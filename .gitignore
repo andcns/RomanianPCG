@@ -1,0 +1,38 @@
+# Unreal generated output (also applies to source plugins)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+# Packaged builds belong in release storage, not source control.
+/Dist/
+/Releases/
+/Builds/
+# Keep Build/ tracked: icons, platform settings and packaging files are authored.
+# Keep Content/, Config/, Source/, Plugins/ and SourceArt/ tracked.
+.vs/
+.idea/
+.vscode/
+*.sln
+*.suo
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+*.xcodeproj/
+*.xcworkspace/
+*.o
+*.obj
+*.pch
+*.pdb
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
+.env
+.env.*
+!.env.example
