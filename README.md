@@ -1,53 +1,81 @@
 # RomanianPCG
 
-Romanian countryside procedural puzzle adventure for GitHub Game Off 2026.
-Target deadline: 1 December 2026. No combat: challenges use folklore knowledge,
-preparation, weather, time, resources and route choices.
+Romanian countryside procedural puzzle adventure, built with Unreal Engine 5.8.
+Jam target: GitHub Game Off 2026, 1 December 2026.
+
+No combat. Challenges use folklore knowledge, preparation, weather, time,
+resources and route choices. PCG recombines authored rules and validates results.
 
 ## Open the project
 
-1. Install Unreal Engine **5.8.3** and Git with Git LFS. All teammates should use the same engine patch.
-2. Clone this repository, run `git lfs install --local`, then `git lfs pull`.
-3. Open `RomanianPCG.uproject`. PCG, Modeling Tools and editor Python are enabled.
+1. Install Unreal Engine **5.8.3** and Git with Git LFS. Use the same engine patch across the team.
+2. Clone the repository. From the repository root, run `git lfs install --local` and `git lfs pull`.
+3. Open `RomanianPCG/RomanianPCG.uproject`.
+4. The startup map is `Content/TopDown/Lvl_TopDown.umap`. Test the template pawn, camera and click-to-move with Play.
 
-This is a Blueprint project with a simple prototype map, floor, lighting and player start.
-No board generation or gameplay has been implemented yet. It needs no C++ compiler
-until the programmers add a C++ module. Rendering starts with DX11, no Lumen,
-no virtual shadow maps and no motion blur; this is a modest baseline for the retro art direction.
-Art materials and visual treatment still need authoring.
+The current starting point is Unreal's **Top Down Blueprint template**. Its
+movement and characters are placeholders for biome exploration. Board generation,
+route selection, resources, dialogue and folklore puzzle logic still need building.
+PCG is enabled. Template rendering settings remain the baseline; tune them after
+the first playable loop. A C++ compiler is only needed when a C++ module is added.
 
-## Structure
+## Repository layout
 
-- `Content/RomanianPCG/`: Maps, Board, Encounters, Biomes, PCG, Art, Audio, UI and Data.
-- `Config/`: shared project settings.
-- `SourceArt/`: authored source files; binary art/audio files use LFS.
-- `Docs/`: team workflow, ownership and asset credits.
-- `Tools/`: editor setup scripts. Do not re-run the map bootstrap over authored work.
+```text
+Repo/
+  .gitattributes              Git LFS and text rules
+  .gitignore                  Generated-file exclusions
+  README.md
+  Docs/                       Workflow, ownership and asset credits
+  RomanianPCG/
+    RomanianPCG.uproject
+    Config/                   Shared Unreal settings
+    Content/
+      TopDown/                Template gameplay, input and startup map
+      Characters/             Template mannequin assets
+      LevelPrototyping/       Template blockout meshes and materials
+      Cursor/                 Existing cursor assets
+      __ExternalActors__/     Unreal map actors; keep tracked
+      __ExternalObjects__/    Unreal map objects; keep tracked
+      RomanianPCG/            Our Board, Encounters, Biomes, PCG, Art, Audio, UI, Data and Maps
+    SourceArt/                Authored art/audio source files
+```
 
-Generated caches, local editor settings and build output are ignored. Authored
-Build settings, source plugin files and map build data remain tracked.
-Use lower-case file extensions for the LFS patterns in this repository.
+Keep Unreal asset paths stable: move or rename assets through the editor so
+references can be repaired. Keep template content in its existing folders and
+put new game-specific assets under `Content/RomanianPCG/`.
 
-## First milestone — Must Have
+`Saved/`, `Intermediate/`, `DerivedDataCache/`, generated `Binaries/` and local
+developer scratch content are ignored. Authored `Build/` settings, map data,
+plugin source and external map actors/objects remain tracked. Lower-case binary
+extensions are covered by LFS. Packaged builds go outside the source repository.
 
-Build one complete short run: generated board with branching routes, dialogue and
-modifier encounters, basic inventory/resources, and one playable biome whose
-folklore puzzle reacts to weather. Validate that every generated run is solvable.
-Extra biomes and progression are Post-Jam until that loop works.
-
-## Ownership
+## Team ownership
 
 | Person | Responsibility |
 | --- | --- |
-| Andrei-Constantin | Art direction, environment, PCG, modular kits, materials, technical-art Blueprints, portfolio |
-| Abi | Core gameplay, board/run logic, interactions, game state, saves/progression |
+| Andrei-Constantin | Art direction, environment art, PCG, modular kits, materials, technical-art Blueprints, portfolio |
+| Abi | Core gameplay, board/run logic, interactions, game state, saving/progression |
 | Robert | Gameplay systems, procedural integration and supporting tools |
 | Vlad | Music, sound design, atmosphere and audio implementation |
 
-## Visibility
+## First milestone — Must Have
 
-Private during development. Review third-party asset redistribution permissions
-and team agreement before making source public. Check the published jam rules
-before submission. No open-source licence is granted by this starter repository.
+One complete short run: generated board, branching routes, dialogue and modifier
+encounters, basic resources/inventory, and one playable biome with a folklore
+puzzle affected by weather. Validate solvability and reproducible seeds.
+Extra biomes and deeper progression are Post-Jam until that loop works.
 
-See [team workflow](Docs/WORKFLOW.md) and [asset credits](Docs/ASSET_CREDITS.md).
+## GitHub Desktop
+
+Add the existing repository at **`D:\RomanianPCG\Repo`**, not the nested Unreal
+project folder. Review Changes, commit to `main` with a message such as
+`Adopt Top Down template and organise repository`, then Push origin.
+Generated caches should not appear in Changes. Normal art, map and Blueprint
+files are stored through LFS. See [team workflow](Docs/WORKFLOW.md).
+
+## Visibility and credits
+
+Private during development. Review the published jam rules, team agreement and
+asset redistribution permissions before making source public. This repository
+does not grant an open-source licence. See [asset credits](Docs/ASSET_CREDITS.md).

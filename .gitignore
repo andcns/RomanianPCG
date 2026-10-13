@@ -4,9 +4,9 @@ Intermediate/
 Saved/
 DerivedDataCache/
 # Packaged builds belong in release storage, not source control.
-/Dist/
-/Releases/
-/Builds/
+Dist/
+Releases/
+Builds/
 # Keep Build/ tracked: icons, platform settings and packaging files are authored.
 # Keep Content/, Config/, Source/, Plugins/ and SourceArt/ tracked.
 .vs/
@@ -36,3 +36,6 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+
+# Local developer scratch assets; shared assets belong in Content/RomanianPCG/.
+**/Content/Developers/

@@ -14,8 +14,8 @@ pull request after another teammate reviews the change.
 5. Open the project and check the affected map/behavior before merging.
 
 LFS storage is not an asset merge system. Manual locks are available when needed:
-`git lfs lock Content/RomanianPCG/Maps/L_Prototype.umap`, `git lfs locks`,
-then `git lfs unlock Content/RomanianPCG/Maps/L_Prototype.umap` after pushing.
+`git lfs lock RomanianPCG/Content/TopDown/Lvl_TopDown.umap`, `git lfs locks`,
+then `git lfs unlock RomanianPCG/Content/TopDown/Lvl_TopDown.umap` after pushing.
 The initial attributes deliberately omit `lockable` to avoid read-only checkout
 surprises; the team must coordinate edits and check locks. Do not force-unlock
 another person's work without agreeing with them.
@@ -33,3 +33,5 @@ For each generator record: what the artist authors; what is generated; exposed
 parameters; gameplay inputs; invalid-state prevention; reproducible seed and debug
 view. Andrei owns the art-facing PCG authoring; coordinate runtime data contracts
 with Abi and Robert. Keep the jam implementation small.
+
+Use GitHub Desktop with the repository root D:\RomanianPCG\Repo. The Unreal project lives one folder below it. Keep template asset paths unchanged; organise new work under Content/RomanianPCG. Content/Developers is ignored local scratch space.
