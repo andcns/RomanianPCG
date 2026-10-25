@@ -13,11 +13,17 @@ resources and route choices. PCG recombines authored rules and validates results
 3. Open `RomanianPCG/RomanianPCG.uproject`.
 4. The startup map is `Content/TopDown/Lvl_TopDown.umap`. Test the template pawn, camera and click-to-move with Play.
 
-The current starting point is Unreal's **Top Down Blueprint template**. Its
-movement and characters are placeholders for biome exploration. Board generation,
-route selection, resources, dialogue and folklore puzzle logic still need building.
-PCG is enabled. Template rendering settings remain the baseline; tune them after
-the first playable loop. A C++ compiler is only needed when a C++ module is added.
+The project uses Unreal's **Top Down Blueprint template**. Its movement and
+characters are placeholders for biome exploration. `BP_BoardGenerator` now builds
+an 8 x 6 stone hex board with seeded generation of 1-3 connected Start-to-Finish
+routes and matching road meshes. Encounter nodes, board movement/route selection,
+resources, dialogue and folklore puzzle logic are the next gameplay work.
+
+See the [board system README](Docs/BOARD_README.md) for controls, generation flow,
+tile/edge data usage and the proposed encounter-node implementation.
+
+PCG is enabled; current board logic runs in Blueprints. A C++ compiler is only
+needed when a C++ module is added.
 
 ## Repository layout
 
