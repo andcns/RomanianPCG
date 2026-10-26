@@ -15,12 +15,13 @@ resources and route choices. PCG recombines authored rules and validates results
 
 The project uses Unreal's **Top Down Blueprint template**. Its movement and
 characters are placeholders for biome exploration. `BP_BoardGenerator` now builds
-an 8 x 6 stone hex board with seeded generation of 1-3 connected Start-to-Finish
-routes and matching road meshes. Encounter nodes, board movement/route selection,
+an 8 x 8 stone hex board with seeded branches that split and rejoin, matching
+road meshes and validated data for gameplay and scatter. Encounter nodes, board movement/route selection,
 resources, dialogue and folklore puzzle logic are the next gameplay work.
 
 See the [board system README](Docs/BOARD_README.md) for controls, generation flow,
-tile/edge data usage and the proposed encounter-node implementation.
+tile/edge data usage and repeatable validation. The [data handoff guide](Docs/BOARD_DATA_HANDOFF.md)
+describes the public Blueprint accessors and generation-complete event.
 
 PCG is enabled; current board logic runs in Blueprints. A C++ compiler is only
 needed when a C++ module is added.
@@ -33,6 +34,7 @@ Repo/
   .gitignore                  Generated-file exclusions
   README.md
   Docs/                       Workflow, ownership and asset credits
+  Tools/                      Optional editor validation scripts
   RomanianPCG/
     RomanianPCG.uproject
     Config/                   Shared Unreal settings
@@ -75,8 +77,8 @@ Extra biomes and deeper progression are Post-Jam until that loop works.
 ## GitHub Desktop
 
 Add the existing repository at **`D:\RomanianPCG\Repo`**, not the nested Unreal
-project folder. Review Changes, commit to `main` with a message such as
-`Adopt Top Down template and organise repository`, then Push origin.
+project folder. Review Changes on the intended feature branch, commit the
+related assets and documentation together, then Push origin.
 Generated caches should not appear in Changes. Normal art, map and Blueprint
 files are stored through LFS. See [team workflow](Docs/WORKFLOW.md).
 

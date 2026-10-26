@@ -1,87 +1,51 @@
-# Board and seeded roads
+# Board generation milestone
 
-Current implementation: `BP_BoardGenerator` in Unreal Engine 5.8. This is a Blueprint generator; it does not currently use a PCG graph for the board logic.
+The current board uses **BP_BoardGenerator in Unreal Engine 5.8**. It generates an 8×8 stone hex board, seeded branching/rejoining roads and explicit data for gameplay and environment consumers. The topology is Blueprint logic; no runtime Python or PCG graph is required to generate the board.
 
-## What works now
+See [BOARD_DATA_HANDOFF.md](BOARD_DATA_HANDOFF.md) for the public Blueprint functions, readiness event and integration instructions.
 
-- An **8 × 6 stone hex board** with unique tile IDs.
-- Seeded generation of **1, 2 or 3 complete Start-to-Finish routes**. All routes share the same Start, split, merge and Finish.
-- Connected roads rendered from the existing Kenney hex-kit meshes, including turns, junctions and endpoint pads.
-- Automatic editor preview when the seed or tile radius changes, plus generation on BeginPlay.
-- Board scale suitable for the existing full-size mannequin: approximately **6 m between neighbouring tile centres**. Tile thickness stays 20 cm; the character and rig are unchanged.
+## Use and test
 
-Encounter nodes, route selection, pawn movement on the board, encounter execution and run persistence are **not implemented yet**.
+1. Open `RomanianPCG/Content/TopDown/Lvl_TopDown`.
+2. Select the placed `BP_BoardGenerator`.
+3. Change **Board → Generation → Generation Seed** to preview another layout. Try `4`, `7`, `1111` or `12345`.
+4. **Regenerate Board** repeats the current seed. BeginPlay generates the same graph in Play/Simulate.
 
-## How to use it
+Grid Width and Grid Height must each be at least six. The intended jam size is **8×8**. Keep actor rotation and scale at their defaults. Hex Radius controls both tile spacing and the matching XY mesh scale; the current radius gives approximately six metres between neighbouring centres. Existing stone thickness and character scale are preserved.
 
-1. Open `Content/TopDown/Lvl_TopDown` and select the placed `BP_BoardGenerator`.
-2. Change **Board → Generation → Generation Seed** to preview another road layout.
-3. Use **Regenerate Board** to rebuild the same seed. Play/Simulate also rebuilds it.
-4. Adjust **Board → Dimensions → Hex Radius** to change tile spacing and the matching road scale together. Radius is in centimetres; the current value is `346.410162`.
+## Generation and rendering
 
-Useful examples: seed `0` gives one route, `3` gives two, and `10` gives three. The same seed and dimensions reproduce the same layout with the current algorithm. Algorithm changes can change that result.
+The generator creates axial hex records, builds a guaranteed Start–Finish trunk, then grows detours between vertices on the existing graph through unused hexes. Later detours can attach to earlier branches. It targets two or three independent loops, makes at most 64 attempts and guarantees at least one loop with an authored fallback.
 
-`GridWidth` and `GridHeight` are Blueprint defaults, currently 8 and 6. Both must be at least 6. The generator logs a warning and skips rebuilding if that requirement is not met. Moving the generator moves the board; keep actor rotation and scale at their defaults because rotated/scaled board transforms have not been validated.
+Every edge joins true hex neighbours. Road-mouth masks select the matching Kenney mesh and 60-degree rotation. Nearby tiles connect only when an explicit edge joins them. The trunk and endpoint row are authored and fixed; detour shapes and junction locations vary with the seed.
 
-## How generation works
+Regeneration clears previous instances. Mesh components are cached once per rebuild and use instancing. The board has **no actor Tick work**. Road overlays use **NoCollision** and do not contribute to navigation; the underlying stone tiles provide the physical surface. This avoids duplicating collision/navigation work on the visual overlays.
 
-`RegenerateBoard` runs this pipeline:
+Runtime validation checks reachability, reciprocal road mouths, bounds, all road tiles in one connected component, two endpoints and the expected independent-loop count. Consumers become ready only after validation, rendering and handoff tile sets finish.
 
-```text
-Validate dimensions → Cache road components → GenerateHexGrid
-→ VisualizeBoardTiles → GenerateSeededRoads → RenderConnectedRoadNetwork
-```
+## Shared data
 
-`GenerateHexGrid` creates tile records with `TileID = Row * GridWidth + Column`. Their world positions use the existing hex layout.
+- `Tiles`: all records, with TileID, axial Q/R under the existing HexColumn/HexRow names, WorldPosition and path/endpoint flags.
+- `Edges`: undirected connected pairs `Tile_A` / `Tile_B`.
+- `GetBoardData`, `GetTileData`, `GetConnectedTileIDs`, `GetScatterTileIDs`, `GetAxialCoordinates`: public accessors.
+- `BoardReady` and `OnBoardGenerated`: readiness and completed-generation notification.
 
-`GenerateSeededRoads` resets a Random Stream from `GenerationSeed`, chooses the route count and which lanes to use, then generates each lane column by column. Upper, middle and lower row bands keep routes apart until their shared merge. This is controlled variation inside an authored layout, rather than an unrestricted maze generator.
+Treat topology as read-only. Gameplay owns encounters, visited state, movement policy and resources separately. Scatter owns its instances and a separate random stream. Non-road tile centres are candidates; prop footprints still need road clearance.
 
-Each connection adds an `ST_BoardEdge` and reciprocal road-mouth bits. The renderer uses those bits to select the mesh and its 60-degree rotation. **Adjacent tiles do not automatically connect.** Mesh lookup tables are saved defaults, components are cached once per rebuild, and old instances are cleared before rendering. There is no per-frame generation or actor tick.
+`GeneratedLoopCount` counts independent loops. The compatibility field `GeneratedBranchCount` means loops + 1; it is not a count of every possible journey. Seed layouts from the old lane algorithm are intentionally different in topology version 2.
 
-## Using the path data
+## Repeatable validation
 
-Keep a reference to the generated **actor instance**, rather than reading the Blueprint class defaults. Read its data after `RegenerateBoard` has completed. There is no generation-complete dispatcher yet; avoid relying on another actor's BeginPlay order.
+With exactly one board in the map, run the repository's `Tools/validate_board.py` through Unreal's **Execute Python Script** command. It also works while Simulate is running.
 
-| Data | Meaning / use |
-| --- | --- |
-| `Tiles` — array of `ST_BoardTile` | Every hex tile, including tiles without roads. |
-| `TileID`, `HexColumn`, `HexRow` | Tile identity and grid coordinates. IDs currently match array indices within one generated board. |
-| `WorldPosition` | World-space tile centre. Use for markers or pawn targets; do not add the generator's location again. Add a suitable height offset above the surface. |
-| `isStart`, `isFinish`, `isPath` | Find the endpoints and filter tiles belonging to the road network. |
-| `Edges` — array of `ST_BoardEdge` | Actual connected pairs, stored as `Tile_A` and `Tile_B`. |
-| `GeneratedBranchCount` | The generated number of complete routes: 1–3. |
+The script checks 37 seeds and five repeat cases, tile IDs and axial coordinates, valid edges, Start–Finish connectivity, road masks, the public accessors, scatter sets, mesh placement/counts, disabled board Tick and road collision/navigation settings. It restores the original seed and writes `RomanianPCG/Saved/BoardValidation/latest.json`, which Git ignores. It does not save assets or rewrite Blueprint graphs.
 
-For example, build a neighbour list like this (pseudocode):
+The current milestone has also passed exact mesh/rotation checks, forced fallback tests at 6×6, 8×8 and 10×8, a fresh actor test, invalid-input/readiness tests and a Blueprint notification listener test. A packaged build has not been verified.
 
-```text
-For each Edge:
-    Neighbours[Edge.Tile_A].AddUnique(Edge.Tile_B)
-    Neighbours[Edge.Tile_B].AddUnique(Edge.Tile_A)
-```
+## Commit scope
 
-Use `Edges` to check legal connections, and `Tiles[TileID].WorldPosition` for placement. Treat the current connection data as undirected unless gameplay explicitly defines a forward-travel contract. Neither the `Tiles` array nor the `Edges` array is an ordered journey, and sorting tile IDs does not produce one. Multiple routes form loops in the undirected graph.
+Include the generator Blueprint, the TopDown map, the board's changed external actor asset under `Content/__ExternalActors__/TopDown/Lvl_TopDown`, both board documents and `Tools/validate_board.py`. The external actor contains the placed board's saved properties; it must travel with the map. Binary Unreal assets use Git LFS.
 
-`RoadMasks`, direction bits, mesh indices, yaws and cached components are rendering/generation internals. Gameplay should use tile IDs, flags and edges, not mesh instance indices or mesh names. Regeneration replaces the board data; reset any node/pawn references associated with the previous layout.
+Do not include Saved, Intermediate, DerivedDataCache, crash reports or local authoring helpers. Do not switch branches or pull binary asset changes while Unreal is open.
 
-## Next: encounter nodes with logic — proposed, not built
-
-**Must Have:** add a small node-generation step after the road graph exists, without changing the road generator.
-
-1. Select eligible `isPath` tiles with spacing rules. Preserve Start/Finish pads and keep junction choices readable.
-2. Create a separate node record keyed by `TileID`: node type, encounter definition, and visit/resolution state. Keep encounter content separate from the tile geometry struct.
-3. Choose authored definitions from a Data Table or Data Assets: **Dialogue/Information**, **Modifier**, or **Biome**. Authors supply requirements, choices and outcomes; generation chooses valid placements.
-4. Use a separate seeded Random Stream for encounter placement so adding encounter draws does not change the road layout.
-5. Spawn a reusable `BP_BoardNode` marker at the tile position. It holds the tile ID and presents the encounter; a run/gameplay controller owns resources, time, inventory and consequences.
-6. On arrival: check requirements → present encounter/choices → apply the selected outcome → record resolution → allow the next route choice. There is no combat.
-
-For forward-only travel, generate explicit **outgoing tile IDs** while building each lane. This preserves split/merge direction and avoids accidentally offering another incoming branch as a way forward. Do not infer forward direction from tile ID or screen position.
-
-**Must Have validation:** nodes only occupy valid road tiles; IDs are unique; every offered route reaches Finish; required information/items are obtainable before a dependent biome puzzle. Use simple authored rules for the first playable run.
-
-**Should Have:** a generation-complete event, node-type colours/labels, and debug display of tile IDs, connections and failed placement rules. **Post-Jam:** richer encounter combinations and deeper progression once the short run works.
-
-Andrei owns the PCG/art-facing board and marker presentation. Coordinate the node data and run-state contract with Abi and Robert; Vlad owns encounter audio and atmosphere.
-
-## Verification so far
-
-The cleanup preserved identical networks across 52 tested seeds, including the full 1–3 route range. Checks covered connectivity, tile IDs, endpoint flags, mesh selection/rotation and overlay placement. A newly spawned board and editor simulation also passed. The Blueprint compiled without warnings/errors. A packaged build has not been verified.
+Andrei owns topology, roads and environment presentation. Abi and Robert build gameplay consumers using the handoff contract. Encounters, economy, movement, scatter implementation and a packaged playable run remain outside this milestone.
