@@ -15,8 +15,8 @@ resources and route choices. PCG recombines authored rules and validates results
 
 The project uses Unreal's **Top Down Blueprint template**. Its movement and
 characters are placeholders for biome exploration. `BP_BoardGenerator` now builds
-an 8 x 8 stone hex board with seeded branches that split and rejoin, matching
-road meshes and validated data for gameplay and scatter. Encounter nodes, board movement/route selection,
+an 8 x 8 stone hex board with seeded edge endpoints, a bending main route,
+branches that split and rejoin, matching road meshes and validated data for gameplay and scatter. Encounter nodes, board movement/route selection,
 resources, dialogue and folklore puzzle logic are the next gameplay work.
 
 See the [board system README](Docs/BOARD_README.md) for controls, generation flow,

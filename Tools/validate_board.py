@@ -23,7 +23,7 @@ def validate(actor):
     ready, tiles, edges, start, finish, seed, version = actor.call_method('GetBoardData')
     width = actor.get_editor_property('GridWidth')
     height = actor.get_editor_property('GridHeight')
-    assert ready and actor.get_editor_property('TopologyValid') and version == 2
+    assert ready and actor.get_editor_property('TopologyValid') and version == 3
     assert len(tiles) == width * height
     assert not actor.is_actor_tick_enabled(), 'Board should not run every frame'
     positions = []
@@ -38,6 +38,7 @@ def validate(actor):
         assert found and lookup.export_text() == tile.export_text()
     assert [i for i, t in enumerate(tiles) if field(t, 'isStart') == 'True'] == [start]
     assert [i for i, t in enumerate(tiles) if field(t, 'isFinish') == 'True'] == [finish]
+    assert start % width == 0 and finish % width == width - 1, 'Endpoints left opposite board edges'
     adjacency = collections.defaultdict(set)
     pairs = []
     masks = [0] * len(tiles)
@@ -69,6 +70,13 @@ def validate(actor):
     loops = len(edges) - len(adjacency) + 1
     assert loops >= 1 and loops == actor.get_editor_property('GeneratedLoopCount')
     assert len([i for i, ns in adjacency.items() if len(ns) >= 3]) >= 2
+    main = list(actor.get_editor_property('MainRouteTileIDs'))
+    assert main and main[0] == start and main[-1] == finish
+    assert len(main) == len(set(main)), 'Main route revisits a tile'
+    assert all(b in adjacency[a] for a, b in zip(main, main[1:])), 'Main route uses a missing edge'
+    main_directions = [deltas.index((b % width - a % width, b // width - a // width)) for a, b in zip(main, main[1:])]
+    main_turns = sum(a != b for a, b in zip(main_directions, main_directions[1:]))
+    assert main_turns >= 2, 'Main route is too straight'
     scatter_ready, roads, land, junctions = actor.call_method('GetScatterTileIDs')
     assert scatter_ready
     assert set(roads) == set(adjacency) == {i for i, t in enumerate(tiles) if field(t, 'isPath') == 'True'}
@@ -94,7 +102,7 @@ def validate(actor):
                 rendered.add(tile_id)
     assert rendered == set(roads), 'Missing or duplicated road meshes'
     digest = hashlib.sha256(json.dumps(sorted(pairs)).encode()).hexdigest()
-    return {'seed': seed, 'signature': digest, 'road_tiles': len(roads), 'edges': len(edges), 'loops': loops}
+    return {'seed': seed, 'signature': digest, 'road_tiles': len(roads), 'edges': len(edges), 'loops': loops, 'start': start, 'finish': finish, 'main_turns': main_turns, 'main_route': main}
 
 
 def run():
@@ -123,6 +131,8 @@ def run():
             board.set_editor_property('GenerationSeed', seed)
             board.call_method('RegenerateBoard')
             assert validate(board)['signature'] == signatures[seed], 'Seed did not reproduce'
+        assert len({(r['start'], r['finish']) for r in results}) >= 8, 'Insufficient endpoint variation'
+        assert len({tuple(r['main_route']) for r in results}) >= 25, 'Insufficient main-route variation'
     finally:
         board.set_editor_property('GenerationSeed', original_seed)
         board.call_method('RegenerateBoard')

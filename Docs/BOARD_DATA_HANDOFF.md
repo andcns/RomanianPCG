@@ -44,9 +44,12 @@ Cache the board/scatter snapshots once per notification. Request connected neigh
 | isStart / isFinish | Endpoint flags, also identified by StartID / FinishID. |
 | isPath | Tile belongs to the traversable road graph. |
 | Edge.Tile_A / Edge.Tile_B | Explicit connected TileID pair. The graph is undirected. |
-| Seed + Version | Current topology is version 2. Matching seed, dimensions and version reproduce matching connectivity. |
+| Seed + Version | Current topology is version 3. Matching seed, dimensions and version reproduce matching connectivity. |
+| MainRouteTileIDs | Ordered simple Start–Finish backbone for inspection after BoardReady. It is one route through the graph, not the complete movement policy. |
 
-Tile IDs identify positions within one generated board. Regeneration replaces the run data; the same ID does not mean the same encounter or object in another run. Arrays are not ordered journeys. Mesh instance IDs are rendering details.
+Tile IDs identify positions within one generated board. Regeneration replaces the run data; the same ID does not mean the same encounter or object in another run. The Tiles and Edges arrays are not ordered journeys; MainRouteTileIDs is deliberately ordered. Mesh instance IDs are rendering details.
+
+Start remains on axial Q=0 and Finish on Q=GridWidth-1, with seeded rows on those edges. Always use the returned StartID/FinishID or flags; do not hardcode endpoint tile IDs. The main route now bends with the seed. Version 3 changes earlier seed layouts while preserving the getter signatures.
 
 ## Abi and Robert: gameplay entry point
 

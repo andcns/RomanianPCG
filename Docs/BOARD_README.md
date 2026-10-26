@@ -15,9 +15,9 @@ Grid Width and Grid Height must each be at least six. The intended jam size is *
 
 ## Generation and rendering
 
-The generator creates axial hex records, builds a guaranteed Start–Finish trunk, then grows detours between vertices on the existing graph through unused hexes. Later detours can attach to earlier branches. It targets two or three independent loops, makes at most 64 attempts and guarantees at least one loop with an authored fallback.
+The generator creates axial hex records, chooses seeded Start/Finish rows on opposite board edges, builds a bending main route, then grows detours between vertices on the existing graph through unused hexes. A seeded bend-and-shortcut section guarantees one fork/rejoin before additional detours. Later detours can attach to earlier branches. It targets two or three independent loops and makes at most 64 extra-detour attempts.
 
-Every edge joins true hex neighbours. Road-mouth masks select the matching Kenney mesh and 60-degree rotation. Nearby tiles connect only when an explicit edge joins them. The trunk and endpoint row are authored and fixed; detour shapes and junction locations vary with the seed.
+Every edge joins true hex neighbours. Road-mouth masks select the matching Kenney mesh and 60-degree rotation. Nearby tiles connect only when an explicit edge joins them. Start stays on axial Q=0 and Finish on Q=GridWidth-1; their rows vary with the seed. Approach/departure bends, the interior bend position and side, and subsequent detours are seeded. The main route always bends, even when both endpoints happen to share a row.
 
 Regeneration clears previous instances. Mesh components are cached once per rebuild and use instancing. The board has **no actor Tick work**. Road overlays use **NoCollision** and do not contribute to navigation; the underlying stone tiles provide the physical surface. This avoids duplicating collision/navigation work on the visual overlays.
 
@@ -29,18 +29,19 @@ Runtime validation checks reachability, reciprocal road mouths, bounds, all road
 - `Edges`: undirected connected pairs `Tile_A` / `Tile_B`.
 - `GetBoardData`, `GetTileData`, `GetConnectedTileIDs`, `GetScatterTileIDs`, `GetAxialCoordinates`: public accessors.
 - `BoardReady` and `OnBoardGenerated`: readiness and completed-generation notification.
+- `MainRouteTileIDs`: the ordered, simple Start–Finish backbone, available after BoardReady for inspection. It is one valid route, not the complete set of travel choices.
 
 Treat topology as read-only. Gameplay owns encounters, visited state, movement policy and resources separately. Scatter owns its instances and a separate random stream. Non-road tile centres are candidates; prop footprints still need road clearance.
 
-`GeneratedLoopCount` counts independent loops. The compatibility field `GeneratedBranchCount` means loops + 1; it is not a count of every possible journey. Seed layouts from the old lane algorithm are intentionally different in topology version 2.
+`GeneratedLoopCount` counts independent loops. The compatibility field `GeneratedBranchCount` means loops + 1; it is not a count of every possible journey. Topology version 3 intentionally changes the version 2 layouts to support moving endpoints and a bending main route. The public getter signatures are unchanged.
 
 ## Repeatable validation
 
 With exactly one board in the map, run the repository's `Tools/validate_board.py` through Unreal's **Execute Python Script** command. It also works while Simulate is running.
 
-The script checks 37 seeds and five repeat cases, tile IDs and axial coordinates, valid edges, Start–Finish connectivity, road masks, the public accessors, scatter sets, mesh placement/counts, disabled board Tick and road collision/navigation settings. It restores the original seed and writes `RomanianPCG/Saved/BoardValidation/latest.json`, which Git ignores. It does not save assets or rewrite Blueprint graphs.
+The script checks 37 seeds and five repeat cases, tile IDs and axial coordinates, valid edges, Start–Finish connectivity, opposite-edge endpoints, simple bending main routes, endpoint/route variation, road masks, the public accessors, scatter sets, mesh placement/counts, disabled board Tick and road collision/navigation settings. It restores the original seed and writes `RomanianPCG/Saved/BoardValidation/latest.json`, which Git ignores. It does not save assets or rewrite Blueprint graphs.
 
-The current milestone has also passed exact mesh/rotation checks, forced fallback tests at 6×6, 8×8 and 10×8, a fresh actor test, invalid-input/readiness tests and a Blueprint notification listener test. A packaged build has not been verified.
+The current topology has also passed 28 exact mesh/rotation and full-journey checks across 6×6, 8×6, 8×8 and 10×8, plus a fresh actor test. The unchanged handoff previously passed invalid-input/readiness and Blueprint notification listener checks. A packaged build has not been verified.
 
 ## Commit scope
 
