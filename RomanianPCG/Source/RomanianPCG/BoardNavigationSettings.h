@@ -41,6 +41,10 @@ public:
     UPROPERTY(Config, EditAnywhere, Category="Markers", meta=(ClampMin="0", Units="cm"))
     float ArrowHeight = 145;
 
+    // Temporary encounter assignment at the first stop. Useful to disable for board-only previews.
+    UPROPERTY(Config, EditAnywhere, Category="Encounters")
+    bool bEnableGraveyardEncounter = true;
+
     UPROPERTY(Config, EditAnywhere, Category="Debug")
     bool bDrawConnections = false;
 };

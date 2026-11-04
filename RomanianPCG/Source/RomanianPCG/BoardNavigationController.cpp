@@ -1,11 +1,13 @@
 #include "BoardNavigationController.h"
 
+#include "BoardBiomeTravel.h"
 #include "BoardNavigationSettings.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -17,12 +19,50 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogBoardNavigation, Log, All);
 
+namespace
+{
+AActor* FindBoardGenerator(UWorld& World)
+{
+    for (TActorIterator<AActor> It(&World); It; ++It)
+    {
+        if (It->FindFunction(TEXT("GetBoardData"))
+            && FindFProperty<FMulticastDelegateProperty>(It->GetClass(), TEXT("OnBoardGenerated")))
+        {
+            return *It;
+        }
+    }
+    return nullptr;
+}
+
+bool SetBoardSeed(AActor& Board, int32 Seed)
+{
+    if (const auto* Property = FindFProperty<FIntProperty>(Board.GetClass(), TEXT("GenerationSeed")))
+    {
+        Property->SetPropertyValue_InContainer(&Board, Seed);
+        return true;
+    }
+    return false;
+}
+}
+
 ABoardNavigationGameMode::ABoardNavigationGameMode()
 {
     static ConstructorHelpers::FClassFinder<APawn> BoardPawn(TEXT("/Game/TopDown/Blueprints/BP_TopDownCharacter"));
     DefaultPawnClass = BoardPawn.Class;
     PlayerControllerClass = ABoardNavigationController::StaticClass();
     HUDClass = ABoardNavigationHUD::StaticClass();
+}
+
+void ABoardNavigationGameMode::StartPlay()
+{
+    if (const FBoardReturnState* Return = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>()->GetBoardReturn())
+    {
+        if (AActor* Generator = FindBoardGenerator(*GetWorld()))
+        {
+            SetBoardSeed(*Generator, Return->Seed);
+        }
+    }
+    Super::StartPlay();
 }
 
 ABoardNavigationController::ABoardNavigationController()
@@ -41,24 +81,16 @@ void ABoardNavigationController::BeginPlay()
     }
 
     bDebug = GetDefault<UBoardNavigationSettings>()->bDrawConnections;
-    for (TActorIterator<AActor> It(GetWorld()); It; ++It)
-    {
-        if (const auto* Event = FindFProperty<FMulticastDelegateProperty>(It->GetClass(), TEXT("OnBoardGenerated")))
-        {
-            if (It->FindFunction(TEXT("GetBoardData")))
-            {
-                Board = *It;
-                BoardGenerated.BindUFunction(this, GET_FUNCTION_NAME_CHECKED(ABoardNavigationController, RefreshBoard));
-                Event->AddDelegate(BoardGenerated, *It);
-                break;
-            }
-        }
-    }
-    if (!Board.IsValid())
+    AActor* Generator = FindBoardGenerator(*GetWorld());
+    if (!Generator)
     {
         UE_LOG(LogBoardNavigation, Error, TEXT("The board map has no generator with the board data contract."));
         return;
     }
+    Board = Generator;
+    const auto* Event = FindFProperty<FMulticastDelegateProperty>(Generator->GetClass(), TEXT("OnBoardGenerated"));
+    BoardGenerated.BindUFunction(this, GET_FUNCTION_NAME_CHECKED(ABoardNavigationController, RefreshBoard));
+    Event->AddDelegate(BoardGenerated, Generator);
     RefreshBoard();
 }
 
@@ -114,6 +146,10 @@ void ABoardNavigationController::SetupInputComponent()
 
 void ABoardNavigationController::RefreshBoard()
 {
+    if (bRestoringBoardSeed || bBiomeTravelPending)
+    {
+        return;
+    }
     if (bNotifying)
     {
         bRefreshPending = true;
@@ -132,6 +168,24 @@ void ABoardNavigationController::RefreshBoard()
     {
         return;
     }
+    const UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+    if (const FBoardReturnState* Return = Travel->GetBoardReturn(); Return && Return->Seed != Snapshot.Seed)
+    {
+        UFunction* Regenerate = Generator->FindFunction(TEXT("RegenerateBoard"));
+        if (!Regenerate || !SetBoardSeed(*Generator, Return->Seed))
+        {
+            UE_LOG(LogBoardNavigation, Error, TEXT("Could not restore board seed %d."), Return->Seed);
+            return;
+        }
+        TGuardValue<bool> Restoring(bRestoringBoardSeed, true);
+        Generator->ProcessEvent(Regenerate, nullptr);
+        Snapshot = {};
+        if (!Snapshot.Read(*Generator) || Snapshot.Seed != Return->Seed)
+        {
+            UE_LOG(LogBoardNavigation, Error, TEXT("Board generation did not restore seed %d."), Return->Seed);
+            return;
+        }
+    }
     const UBoardNavigationSettings& Settings = *GetDefault<UBoardNavigationSettings>();
     if (!Graph.Build(Snapshot, Settings))
     {
@@ -140,6 +194,15 @@ void ABoardNavigationController::RefreshBoard()
         return;
     }
 
+    // The start has one outgoing road. Use its first stop for the prototype encounter.
+    if (Settings.bEnableGraveyardEncounter && Graph.Links[Graph.Start].Num() == 1)
+    {
+        FBoardNavigationNode& FirstStop = Graph.Nodes[Graph.Links[Graph.Start][0].Destination];
+        if (!FirstStop.bIsFinish)
+        {
+            FirstStop.NodeType = EBoardNodeType::Graveyard;
+        }
+    }
     BoardSeed = Snapshot.Seed;
     UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: %d nodes, routes %d–%d moves (mean %.1f)."),
         BoardSeed, Graph.Nodes.Num(), Graph.Shortest, Graph.Longest, Graph.Mean);
@@ -158,6 +221,21 @@ void ABoardNavigationController::StartAtCurrentNode()
     if (bStarting)
     {
         CurrentNode = Graph.Start;
+        UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+        if (const FBoardReturnState* Return = Travel->GetBoardReturn())
+        {
+            if (BoardSeed == Return->Seed && Graph.Nodes.IsValidIndex(Return->NodeID))
+            {
+                CurrentNode = Return->NodeID;
+                MovesCompleted = Return->MovesCompleted;
+                BoardPawn->SetActorRotation(Return->PawnRotation);
+            }
+            else
+            {
+                UE_LOG(LogBoardNavigation, Error, TEXT("Could not restore node %d on board seed %d."), Return->NodeID, BoardSeed);
+            }
+            Travel->CompleteBoardReturn();
+        }
     }
     PawnHeight = GetDefault<UBoardNavigationSettings>()->RoadHeight;
     if (const UCapsuleComponent* Capsule = BoardPawn->FindComponentByClass<UCapsuleComponent>())
@@ -186,7 +264,7 @@ FBoardTravelTurn ABoardNavigationController::GetTravelTurn() const
 TArray<FBoardNavigationNode> ABoardNavigationController::GetAvailableDestinations() const
 {
     TArray<FBoardNavigationNode> Destinations;
-    if (GetPawn() && !IsTravelling() && Graph.Links.IsValidIndex(CurrentNode))
+    if (!bBiomeTravelPending && GetPawn() && !IsTravelling() && Graph.Links.IsValidIndex(CurrentNode))
     {
         for (const FBoardRoadLink& Link : Graph.Links[CurrentNode])
         {
@@ -211,7 +289,7 @@ TArray<int32> ABoardNavigationController::GetOutgoingNodeIDs(int32 NodeID) const
 
 bool ABoardNavigationController::SelectDestination(int32 NodeID)
 {
-    if (bNotifying || !GetPawn() || IsTravelling() || !Graph.Links.IsValidIndex(CurrentNode))
+    if (bNotifying || bBiomeTravelPending || !GetPawn() || IsTravelling() || !Graph.Links.IsValidIndex(CurrentNode))
     {
         return false;
     }
@@ -277,6 +355,13 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         if (Arrived.bIsFinish)
         {
             OnFinishReached.Broadcast(Arrived);
+        }
+        else if (Arrived.NodeType == EBoardNodeType::Graveyard && !bRefreshPending
+            && IsValid(BoardPawn) && GetPawn() == BoardPawn)
+        {
+            UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+            bBiomeTravelPending = Travel->EnterGraveyard(*GetWorld(),
+                {BoardSeed, CurrentNode, MovesCompleted, BoardPawn->GetActorRotation()});
         }
     }
 }

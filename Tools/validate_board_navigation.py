@@ -63,6 +63,7 @@ def validate(world, report):
               if actor.get_class().get_name() == 'BP_BoardGenerator_C']
     settings = unreal.load_object(None, '/Script/RomanianPCG.Default__BoardNavigationSettings')
     initial_seed = board.get_editor_property('GenerationSeed')
+    initial_encounter = settings.get_editor_property('bEnableGraveyardEncounter')
     callbacks = {
         'on_navigation_ready': lambda node, seed: events.append(('ready', node.node_id, seed)),
         'on_node_selected': lambda node: events.append(('selected', node.node_id)),
@@ -74,6 +75,7 @@ def validate(world, report):
     for name, callback in callbacks.items():
         getattr(controller, name).add_callable(callback)
     try:
+        settings.set_editor_property('bEnableGraveyardEncounter', False)
         signatures = {}
         for seed in SEEDS + REPEATS:
             events.clear()
@@ -132,6 +134,7 @@ def validate(world, report):
             else:
                 raise AssertionError('The run did not finish')
     finally:
+        settings.set_editor_property('bEnableGraveyardEncounter', initial_encounter)
         for name, callback in callbacks.items():
             getattr(controller, name).remove_callable(callback)
         board.set_editor_property('GenerationSeed', initial_seed)

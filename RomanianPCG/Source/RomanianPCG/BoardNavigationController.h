@@ -97,6 +97,8 @@ private:
     bool bDebug = false;
     bool bNotifying = false;
     bool bRefreshPending = false;
+    bool bRestoringBoardSeed = false;
+    bool bBiomeTravelPending = false;
 };
 
 UCLASS()
@@ -115,4 +117,5 @@ class ABoardNavigationGameMode : public AGameModeBase
 
 public:
     ABoardNavigationGameMode();
+    virtual void StartPlay() override;
 };

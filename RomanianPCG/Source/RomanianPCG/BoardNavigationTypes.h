@@ -3,6 +3,13 @@
 #include "CoreMinimal.h"
 #include "BoardNavigationTypes.generated.h"
 
+UENUM(BlueprintType)
+enum class EBoardNodeType : uint8
+{
+    Travel,
+    Graveyard
+};
+
 USTRUCT(BlueprintType)
 struct FBoardNavigationNode
 {
@@ -20,6 +27,9 @@ struct FBoardNavigationNode
 
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     bool bIsFinish = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    EBoardNodeType NodeType = EBoardNodeType::Travel;
 };
 
 USTRUCT(BlueprintType)
