@@ -42,6 +42,7 @@ class AGraveyardTravelGameMode : public AGameModeBase
 public:
     AGraveyardTravelGameMode();
     virtual void StartPlay() override;
+    virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
 
     UFUNCTION(BlueprintPure, Category="Graveyard")
     bool CanExitGraveyard() const { return true; }

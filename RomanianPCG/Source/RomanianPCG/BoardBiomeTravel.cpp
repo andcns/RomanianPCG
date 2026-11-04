@@ -1,10 +1,12 @@
 #include "BoardBiomeTravel.h"
 
+#include "CollisionQueryParams.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/TriggerBox.h"
 #include "EngineUtils.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
@@ -32,6 +34,30 @@ AActor* FindGraveyardGenerator(UWorld& World)
     return nullptr;
 }
 
+bool FindEntranceFloor(UWorld& World, const APlayerStart& Entrance,
+    const UCapsuleComponent& Capsule, FVector& SpawnLocation)
+{
+    const FVector Forward = FRotator(0, Entrance.GetActorRotation().Yaw, 0).Vector();
+    const FVector Start = Entrance.GetActorLocation();
+    const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule.GetScaledCapsuleRadius(),
+        Capsule.GetScaledCapsuleHalfHeight());
+    const FCollisionQueryParams Query(SCENE_QUERY_STAT(GraveyardEntrance), false);
+
+    // Probe along the entrance road when the authored start is just beyond a terrain edge.
+    for (int32 Step = 0; Step <= 20; ++Step)
+    {
+        const FVector Probe = Start + Forward * (Step * 60.0);
+        FHitResult Floor;
+        if (World.SweepSingleByChannel(Floor, Probe + FVector(0, 0, 220), Probe - FVector(0, 0, 350),
+            FQuat::Identity, ECC_Pawn, Shape, Query)
+            && !Floor.bStartPenetrating && Floor.ImpactNormal.Z >= 0.7)
+        {
+            SpawnLocation = Floor.Location + FVector(0, 0, 2);
+            return true;
+        }
+    }
+    return false;
+}
 const USceneComponent* FindLandmark(const AActor& Generator, FName Tag)
 {
     const USceneComponent* Found = nullptr;
@@ -104,6 +130,16 @@ void AGraveyardTravelGameMode::StartPlay()
     GetWorldTimerManager().SetTimerForNextTick(this, &AGraveyardTravelGameMode::PrepareEncounter);
 }
 
+void AGraveyardTravelGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer)
+{
+    const UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+    if (!Travel || !Travel->IsInGraveyard())
+    {
+        Super::HandleStartingNewPlayer_Implementation(NewPlayer);
+    }
+    // Encounter players are spawned after the seeded terrain and floor are ready.
+}
+
 void AGraveyardTravelGameMode::PrepareEncounter()
 {
     UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
@@ -125,19 +161,34 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         ? Cast<APlayerStart>(SpawnProperty->GetObjectPropertyValue_InContainer(Generator)) : nullptr;
     const USceneComponent* Exit = Generator ? FindLandmark(*Generator, TEXT("Biome.Landmark.Exit")) : nullptr;
     APlayerController* Player = GetWorld()->GetFirstPlayerController();
-    APawn* Walker = Player ? Player->GetPawn() : nullptr;
-    if (!Entrance || !Exit || !Walker)
+    const UClass* PawnClass = Player ? GetDefaultPawnClassForController(Player) : nullptr;
+    const ACharacter* PawnDefaults = PawnClass ? PawnClass->GetDefaultObject<ACharacter>() : nullptr;
+    if (!Entrance || !Exit || !Player || !PawnDefaults)
     {
         UE_LOG(LogBoardBiomeTravel, Error, TEXT("Graveyard travel could not find its generator, entrance, exit or player."));
         Travel->ReturnToBoard(*GetWorld());
         return;
     }
 
-    const UCapsuleComponent* Capsule = Walker->FindComponentByClass<UCapsuleComponent>();
-    const double HalfHeight = Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 0.0;
+    const UCapsuleComponent* Capsule = PawnDefaults->GetCapsuleComponent();
+    FVector SpawnLocation;
+    if (!Capsule || !FindEntranceFloor(*GetWorld(), *Entrance, *Capsule, SpawnLocation))
+    {
+        UE_LOG(LogBoardBiomeTravel, Error, TEXT("No walkable entrance floor for graveyard seed %d."), Travel->GetGraveyardSeed());
+        Travel->ReturnToBoard(*GetWorld());
+        return;
+    }
+
+    const double HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
     const FRotator EntranceRotation = Entrance->GetActorRotation();
-    Walker->SetActorLocationAndRotation(Entrance->GetActorLocation(), EntranceRotation,
-        false, nullptr, ETeleportType::TeleportPhysics);
+    RestartPlayerAtTransform(Player, FTransform(FRotator(0, EntranceRotation.Yaw, 0), SpawnLocation));
+    APawn* Walker = Player->GetPawn();
+    if (!Walker)
+    {
+        UE_LOG(LogBoardBiomeTravel, Error, TEXT("Could not spawn the player at the graveyard entrance."));
+        Travel->ReturnToBoard(*GetWorld());
+        return;
+    }
     Player->SetControlRotation(EntranceRotation);
     Player->bShowMouseCursor = false;
     Player->SetInputMode(FInputModeGameOnly());
@@ -158,7 +209,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         Travel->ReturnToBoard(*GetWorld());
         return;
     }
-    UE_LOG(LogBoardBiomeTravel, Display, TEXT("Graveyard generated for seed %d. Entrance %s, pawn %s."),
+    UE_LOG(LogBoardBiomeTravel, Display, TEXT("Graveyard generated for seed %d. Entrance %s, grounded spawn %s."),
         Travel->GetGraveyardSeed(), *Entrance->GetActorLocation().ToCompactString(),
         *Walker->GetActorLocation().ToCompactString());
 }

@@ -105,7 +105,7 @@ def tick(_delta):
             entrance = generator.get_editor_property('PreviewPlayerStart').get_actor_location()
             exit_point = get_landmark(generator, 'Exit')
             spawn_delta = pawn.get_actor_location() - entrance
-            assert abs(spawn_delta.x) < 10 and abs(spawn_delta.y) < 10 and abs(spawn_delta.z) < 65, spawn_delta
+            assert spawn_delta.length() < 1250, spawn_delta
             instances = sum(comp.get_instance_count() for comp in generator.get_components_by_class(u.InstancedStaticMeshComponent))
             assert instances > 100
             if report['round_trips']:
@@ -117,6 +117,8 @@ def tick(_delta):
             stage = 'exit'
         elif stage == 'exit' and time.monotonic() - board_wait > .3:
             assert 'LVL_Biome_Graveyard' in world.get_name(), 'left without reaching the exit'
+            movement = pawn.get_component_by_class(u.CharacterMovementComponent)
+            assert movement.is_moving_on_ground(), 'The player did not settle on the entrance floor'
             generator = actor_named(world, 'BP_GraveyardBiomeGenerator_C')
             generator.call_method('RegenerateTerrain')
             assert graveyard_signature(generator) == results['generated_signature'], 'Entry geometry differs from a rebuild using its encounter seed'
