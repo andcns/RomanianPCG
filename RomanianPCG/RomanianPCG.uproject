@@ -3,6 +3,13 @@
 	"EngineAssociation": "5.8",
 	"Category": "Games",
 	"Description": "Romanian countryside procedural puzzle adventure without combat.",
+	"Modules": [
+		{
+			"Name": "RomanianPCG",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
 	"Plugins": [
 		{
 			"Name": "ModelingToolsEditorMode",
