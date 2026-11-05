@@ -15,6 +15,8 @@ assert not levels.is_in_play_in_editor(), 'Stop the current PIE session before s
 settings = u.load_object(None, '/Script/RomanianPCG.Default__BoardNavigationSettings')
 test_settings = {
     'bEnableGraveyardEncounter': True,
+    'StartingDays': 5,
+    'TurnsPerDay': 4,
     'TravelNodeWeight': 0,
     'RumorNodeWeight': 0,
     'EncounterNodeWeight': 100,
@@ -143,9 +145,11 @@ def tick(_delta):
             board = actor_named(world, 'BP_BoardGenerator_C')
             assert snapshot(board, player) == saved, 'board seed, tile data or navigation graph changed'
             assert player.get_current_node_id() == results['return_node']
-            assert player.get_travel_turn().moves_completed == 1
+            turn = player.get_travel_turn()
+            assert (turn.moves_completed, turn.days_remaining, turn.turns_remaining) == (1, 5, 3)
             assert player.get_available_destinations()
-            results.update(returned_same_graph=True, moves_completed=1)
+            results.update(returned_same_graph=True, moves_completed=turn.moves_completed,
+                           days_remaining=turn.days_remaining, turns_remaining=turn.turns_remaining)
             report['round_trips'].append(results)
             case += 1
             if case == len(seeds):

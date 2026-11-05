@@ -46,4 +46,11 @@ struct FBoardTravelTurn
 
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     int32 TurnOfDay = 0;
+
+    // Includes the current day while it still has turns.
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 DaysRemaining = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 TurnsRemaining = 0;
 };

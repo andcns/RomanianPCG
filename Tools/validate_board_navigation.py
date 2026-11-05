@@ -64,6 +64,7 @@ def validate(world, report):
     settings = unreal.load_object(None, '/Script/RomanianPCG.Default__BoardNavigationSettings')
     initial_seed = board.get_editor_property('GenerationSeed')
     initial_encounter = settings.get_editor_property('bEnableGraveyardEncounter')
+    starting_days = settings.get_editor_property('StartingDays')
     callbacks = {
         'on_navigation_ready': lambda node, seed: events.append(('ready', node.node_id, seed)),
         'on_node_selected': lambda node: events.append(('selected', node.node_id)),
@@ -76,6 +77,7 @@ def validate(world, report):
         getattr(controller, name).add_callable(callback)
     try:
         settings.set_editor_property('bEnableGraveyardEncounter', False)
+        settings.set_editor_property('StartingDays', 100)
         signatures = {}
         for seed in SEEDS + REPEATS:
             events.clear()
@@ -94,6 +96,7 @@ def validate(world, report):
         pawn = controller.get_controlled_pawn()
         capsule = pawn.get_component_by_class(unreal.CapsuleComponent)
         height = capsule.get_scaled_capsule_half_height() + settings.get_editor_property('RoadHeight')
+        report['rumors_dismissed'] = 0
         for index, seed in enumerate(TRAVEL_SEEDS):
             board.set_editor_property('GenerationSeed', seed)
             board.call_method('RegenerateBoard')
@@ -121,6 +124,8 @@ def validate(world, report):
                 turn = controller.get_travel_turn()
                 assert (turn.moves_completed, turn.travel_day, turn.turn_of_day) == (
                     move, (move - 1) // turns_per_day + 1, (move - 1) % turns_per_day + 1)
+                assert (turn.days_remaining, turn.turns_remaining) == (
+                    100 - move // turns_per_day, turns_per_day - move % turns_per_day)
                 end = target.world_position + unreal.Vector(0, 0, height)
                 assert (pawn.get_actor_location() - end).length() < 0.05
                 expected = [('selected', target.node_id), ('arrived', target.node_id), ('turn', target.node_id, move)]
@@ -128,6 +133,18 @@ def validate(world, report):
                     expected.append(('finish', target.node_id))
                     assert not controller.get_available_destinations()
                 assert events == expected, events
+                if target.node_type == unreal.BoardNodeType.RUMOR:
+                    assert controller.is_rumor_open()
+                    assert not controller.get_available_destinations()
+                    outgoing = controller.call_method('GetOutgoingNodeIDs', args=(target.node_id,))
+                    assert outgoing and not controller.select_destination(outgoing[0])
+                    controller.dismiss_rumor()
+                    assert not controller.is_rumor_open()
+                    assert controller.get_available_destinations()
+                    assert controller.get_travel_turn().moves_completed == move
+                    report['rumors_dismissed'] += 1
+                else:
+                    assert not controller.is_rumor_open()
                 if target.is_finish:
                     report['played'].append(dict(seed=seed, moves=move))
                     break
@@ -135,6 +152,7 @@ def validate(world, report):
                 raise AssertionError('The run did not finish')
     finally:
         settings.set_editor_property('bEnableGraveyardEncounter', initial_encounter)
+        settings.set_editor_property('StartingDays', starting_days)
         for name, callback in callbacks.items():
             getattr(controller, name).remove_callable(callback)
         board.set_editor_property('GenerationSeed', initial_seed)

@@ -2,26 +2,50 @@
 
 #include "BoardBiomeTravel.h"
 #include "BoardNavigationSettings.h"
+#include "BoardRumorWidget.h"
+#include "CanvasItem.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/Texture2D.h"
+#include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"
 #include "Math/RandomStream.h"
+#include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
+#include "Widgets/SViewport.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBoardNavigation, Log, All);
 
 namespace
 {
+FText GetBoardNodeLabel(const FBoardNavigationNode& Node)
+{
+    if (Node.bIsFinish)
+    {
+        return NSLOCTEXT("BoardNavigation", "Finish", "Finish");
+    }
+    switch (Node.NodeType)
+    {
+    case EBoardNodeType::Graveyard:
+        return NSLOCTEXT("BoardNavigation", "Encounter", "Encounter");
+    case EBoardNodeType::Rumor:
+        return NSLOCTEXT("BoardNavigation", "Rumor", "Rumor");
+    default:
+        return NSLOCTEXT("BoardNavigation", "Travel", "Travel");
+    }
+}
+
 AActor* FindBoardGenerator(UWorld& World)
 {
     for (TActorIterator<AActor> It(&World); It; ++It)
@@ -123,12 +147,7 @@ ABoardNavigationController::ABoardNavigationController()
 void ABoardNavigationController::BeginPlay()
 {
     Super::BeginPlay();
-    if (IsLocalController())
-    {
-        FInputModeGameAndUI InputMode;
-        InputMode.SetHideCursorDuringCapture(false);
-        SetInputMode(InputMode);
-    }
+    SetBoardInputMode();
 
     bDebug = GetDefault<UBoardNavigationSettings>()->bDrawConnections;
     AActor* Generator = FindBoardGenerator(*GetWorld());
@@ -146,6 +165,11 @@ void ABoardNavigationController::BeginPlay()
 
 void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    if (RumorWidget)
+    {
+        RumorWidget->RemoveFromParent();
+        RumorWidget = nullptr;
+    }
     if (AActor* Generator = Board.Get())
     {
         if (const auto* Event = FindFProperty<FMulticastDelegateProperty>(Generator->GetClass(), TEXT("OnBoardGenerated")))
@@ -185,6 +209,7 @@ void ABoardNavigationController::OnPossess(APawn* BoardPawn)
 void ABoardNavigationController::OnUnPossess()
 {
     ActiveLink = nullptr;
+    DismissRumor();
     Super::OnUnPossess();
 }
 
@@ -196,7 +221,7 @@ void ABoardNavigationController::SetupInputComponent()
 
 void ABoardNavigationController::RefreshBoard()
 {
-    if (bRestoringBoardSeed || bBiomeTravelPending)
+    if (bRestoringBoardSeed || bBiomeTravelPending || bRunRestartPending)
     {
         return;
     }
@@ -206,6 +231,7 @@ void ABoardNavigationController::RefreshBoard()
         return;
     }
     bRefreshPending = false;
+    DismissRumor();
     ActiveLink = nullptr;
     Graph = {};
     CurrentNode = INDEX_NONE;
@@ -295,18 +321,26 @@ void ABoardNavigationController::StartAtCurrentNode()
 
 FBoardTravelTurn ABoardNavigationController::GetTravelTurn() const
 {
-    if (MovesCompleted == 0)
+    const UBoardNavigationSettings& Settings = *GetDefault<UBoardNavigationSettings>();
+    const int32 TurnsPerDay = FMath::Max(1, Settings.TurnsPerDay);
+    const int32 StartingDays = FMath::Max(1, Settings.StartingDays);
+    FBoardTravelTurn Turn;
+    Turn.MovesCompleted = MovesCompleted;
+    if (MovesCompleted > 0)
     {
-        return {};
+        Turn.TravelDay = (MovesCompleted - 1) / TurnsPerDay + 1;
+        Turn.TurnOfDay = (MovesCompleted - 1) % TurnsPerDay + 1;
     }
-    const int32 TurnsPerDay = FMath::Max(1, GetDefault<UBoardNavigationSettings>()->TurnsPerDay);
-    return {MovesCompleted, (MovesCompleted - 1) / TurnsPerDay + 1, (MovesCompleted - 1) % TurnsPerDay + 1};
+    Turn.DaysRemaining = FMath::Max(0, StartingDays - MovesCompleted / TurnsPerDay);
+    Turn.TurnsRemaining = Turn.DaysRemaining > 0 ? TurnsPerDay - MovesCompleted % TurnsPerDay : 0;
+    return Turn;
 }
 
 TArray<FBoardNavigationNode> ABoardNavigationController::GetAvailableDestinations() const
 {
     TArray<FBoardNavigationNode> Destinations;
-    if (!bBiomeTravelPending && GetPawn() && !IsTravelling() && Graph.Links.IsValidIndex(CurrentNode))
+    if (!bBiomeTravelPending && !bRunRestartPending && !IsRumorOpen() && GetPawn()
+        && !IsTravelling() && Graph.Links.IsValidIndex(CurrentNode))
     {
         for (const FBoardRoadLink& Link : Graph.Links[CurrentNode])
         {
@@ -331,7 +365,8 @@ TArray<int32> ABoardNavigationController::GetOutgoingNodeIDs(int32 NodeID) const
 
 bool ABoardNavigationController::SelectDestination(int32 NodeID)
 {
-    if (bNotifying || bBiomeTravelPending || !GetPawn() || IsTravelling() || !Graph.Links.IsValidIndex(CurrentNode))
+    if (bNotifying || bBiomeTravelPending || bRunRestartPending || IsRumorOpen()
+        || !GetPawn() || IsTravelling() || !Graph.Links.IsValidIndex(CurrentNode))
     {
         return false;
     }
@@ -391,6 +426,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         ++MovesCompleted;
         const FBoardNavigationNode Arrived = Graph.Nodes[CurrentNode];
         const FBoardTravelTurn Turn = GetTravelTurn();
+        bRunRestartPending = !Arrived.bIsFinish && Turn.DaysRemaining == 0;
         TGuardValue<bool> Notifying(bNotifying, true);
         OnPawnArrived.Broadcast(Arrived);
         OnTurnConsumed.Broadcast(Arrived, Turn);
@@ -398,13 +434,89 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         {
             OnFinishReached.Broadcast(Arrived);
         }
-        else if (Arrived.NodeType == EBoardNodeType::Graveyard && !bRefreshPending
-            && IsValid(BoardPawn) && GetPawn() == BoardPawn)
+        else if (bRunRestartPending)
         {
-            UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
-            bBiomeTravelPending = Travel->EnterGraveyard(*GetWorld(),
-                {BoardSeed, CurrentNode, MovesCompleted, BoardPawn->GetActorRotation()});
+            OnRunTimeExpired.Broadcast(Arrived, Turn);
+            FTimerHandle RestartTimer;
+            GetWorldTimerManager().SetTimer(RestartTimer, this, &ABoardNavigationController::RestartBoardRun, 1.5f);
         }
+        else if (!bRefreshPending && IsValid(BoardPawn) && GetPawn() == BoardPawn)
+        {
+            if (Arrived.NodeType == EBoardNodeType::Graveyard)
+            {
+                UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+                bBiomeTravelPending = Travel->EnterGraveyard(*GetWorld(),
+                    {BoardSeed, CurrentNode, MovesCompleted, BoardPawn->GetActorRotation()});
+            }
+            else if (Arrived.NodeType == EBoardNodeType::Rumor)
+            {
+                ShowRumor(Arrived);
+            }
+        }
+    }
+}
+
+void ABoardNavigationController::RestartBoardRun()
+{
+    const FString Map = UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName());
+    UGameplayStatics::OpenLevel(this, FName(*Map));
+}
+
+void ABoardNavigationController::SetBoardInputMode()
+{
+    if (IsLocalController())
+    {
+        FInputModeGameAndUI InputMode;
+        InputMode.SetHideCursorDuringCapture(false);
+        if (UGameViewportClient* Viewport = GetWorld()->GetGameViewport())
+        {
+            InputMode.SetWidgetToFocus(Viewport->GetGameViewportWidget());
+        }
+        SetInputMode(InputMode);
+    }
+}
+
+void ABoardNavigationController::ShowRumor(const FBoardNavigationNode& Node)
+{
+    if (!GetLocalPlayer() || IsRumorOpen())
+    {
+        return;
+    }
+
+    TSubclassOf<UBoardRumorWidget> WidgetClass = GetDefault<UBoardNavigationSettings>()->RumorWidgetClass;
+    if (!WidgetClass)
+    {
+        WidgetClass = UBoardRumorWidget::StaticClass();
+    }
+    UBoardRumorWidget* Widget = CreateWidget<UBoardRumorWidget>(this, WidgetClass);
+    if (!Widget)
+    {
+        return;
+    }
+
+    Widget->SetRumorNode(Node);
+    Widget->SetIsFocusable(true);
+    RumorWidget = Widget;
+    if (!Widget->AddToPlayerScreen(10))
+    {
+        DismissRumor();
+        return;
+    }
+    if (RumorWidget == Widget)
+    {
+        FInputModeUIOnly InputMode;
+        InputMode.SetWidgetToFocus(Widget->TakeWidget());
+        SetInputMode(InputMode);
+    }
+}
+
+void ABoardNavigationController::DismissRumor()
+{
+    if (UBoardRumorWidget* Widget = RumorWidget)
+    {
+        RumorWidget = nullptr;
+        Widget->RemoveFromParent();
+        SetBoardInputMode();
     }
 }
 
@@ -488,6 +600,25 @@ void ABoardNavigationHUD::DrawHUD()
     }
 
     const float BaseScale = Navigation->GetArrowScale();
+    if (Navigation->IsNavigationReady())
+    {
+        const FBoardTravelTurn Turn = Navigation->GetTravelTurn();
+        const FText Budget = FText::Format(
+            NSLOCTEXT("BoardNavigation", "TimeBudget", "Days left {0}   Turns left {1}"),
+            FText::AsNumber(Turn.DaysRemaining), FText::AsNumber(Turn.TurnsRemaining));
+        const float TextScale = 1.4f * BaseScale;
+        FCanvasTextItem Counter(FVector2D(24, 24), Budget, GEngine->GetMediumFont(), FLinearColor::White);
+        Counter.Scale = FVector2D(TextScale, TextScale);
+        Counter.EnableShadow(FLinearColor::Black, FVector2D(1.5f, 1.5f));
+        Canvas->DrawItem(Counter);
+
+        if (Navigation->bRunRestartPending)
+        {
+            DrawText(NSLOCTEXT("BoardNavigation", "TimeExpired", "Time is up. Restarting…").ToString(),
+                FLinearColor(1.0f, 0.72f, 0.34f), 24, 24 + 25 * BaseScale, GEngine->GetMediumFont(), BaseScale);
+        }
+    }
+
     const int32 Hovered = Navigation->GetHoveredNode();
     for (const FBoardNavigationNode& Node : Navigation->GetAvailableDestinations())
     {
@@ -514,6 +645,15 @@ void ABoardNavigationHUD::DrawHUD()
         DrawHead(13, -2, 16, Border);
         DrawRect(Fill, Position.X - 4 * Scale, Position.Y - 15 * Scale, 8 * Scale, 17 * Scale);
         DrawHead(9, 0, 12, Fill);
+
+        FCanvasTextItem Label(Position - FVector2D(0, 32 * Scale), GetBoardNodeLabel(Node),
+            GEngine->GetMediumFont(), FLinearColor::White);
+        Label.Scale = FVector2D(Scale, Scale);
+        Label.bCentreX = true;
+        Label.bCentreY = true;
+        Label.bOutlined = true;
+        Label.OutlineColor = FLinearColor::Black;
+        Canvas->DrawItem(Label);
     }
 
     if (Navigation->bDebug && Navigation->IsNavigationReady())
@@ -522,30 +662,17 @@ void ABoardNavigationHUD::DrawHUD()
         const FString Status = FString::Printf(TEXT("Seed %d | Turn %d | Node %d | Route moves %d to %d (mean %.1f)"),
             Navigation->GetBoardSeed(), Navigation->MovesCompleted, Navigation->CurrentNode,
             Graph.Shortest, Graph.Longest, Graph.Mean);
-        DrawText(Status, FLinearColor::White, 24, 24);
+        const float DebugY = 24 + (Navigation->bRunRestartPending ? 48 : 25) * BaseScale;
+        DrawText(Status, FLinearColor::White, 24, DebugY);
         for (const FBoardNavigationNode& Node : Graph.Nodes)
         {
             FVector2D Position;
             if (Navigation->ProjectWorldLocationToScreen(Node.WorldPosition + FVector(0, 0, 55), Position))
             {
-                const TCHAR* TypeLabel = TEXT("Travel");
-                if (Node.NodeID == Graph.Start)
-                {
-                    TypeLabel = TEXT("Start");
-                }
-                else if (Node.bIsFinish)
-                {
-                    TypeLabel = TEXT("Finish");
-                }
-                else if (Node.NodeType == EBoardNodeType::Graveyard)
-                {
-                    TypeLabel = TEXT("Encounter");
-                }
-                else if (Node.NodeType == EBoardNodeType::Rumor)
-                {
-                    TypeLabel = TEXT("Rumor");
-                }
-                const FString Label = FString::Printf(TEXT("%d %s"), Node.NodeID, TypeLabel);
+                const FText TypeLabel = Node.NodeID == Graph.Start
+                    ? NSLOCTEXT("BoardNavigation", "Start", "Start")
+                    : GetBoardNodeLabel(Node);
+                const FString Label = FString::Printf(TEXT("%d %s"), Node.NodeID, *TypeLabel.ToString());
                 DrawText(Label, FLinearColor::White, Position.X, Position.Y);
             }
         }

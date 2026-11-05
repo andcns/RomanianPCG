@@ -6,6 +6,8 @@
 #include "GameFramework/PlayerController.h"
 #include "BoardNavigationController.generated.h"
 
+class UBoardRumorWidget;
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardNodeEvent, FBoardNavigationNode, Node);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardTurnConsumed, FBoardNavigationNode, Node, FBoardTravelTurn, Turn);
@@ -29,6 +31,9 @@ public:
 
     UPROPERTY(BlueprintAssignable, Category="Board Navigation")
     FBoardTurnConsumed OnTurnConsumed;
+
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation")
+    FBoardTurnConsumed OnRunTimeExpired;
 
     UPROPERTY(BlueprintAssignable, Category="Board Navigation")
     FBoardNodeEvent OnFinishReached;
@@ -60,6 +65,12 @@ public:
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     TArray<int32> GetOutgoingNodeIDs(int32 NodeID) const;
 
+    UFUNCTION(BlueprintPure, Category="Board Navigation|Rumor")
+    bool IsRumorOpen() const { return RumorWidget != nullptr; }
+
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Rumor")
+    void DismissRumor();
+
     UFUNCTION(Exec)
     void BoardNavDebug();
 
@@ -78,12 +89,18 @@ private:
     void RefreshBoard();
 
     void StartAtCurrentNode();
+    void SetBoardInputMode();
+    void ShowRumor(const FBoardNavigationNode& Node);
     void ClickArrow();
     int32 GetHoveredNode() const;
     bool ProjectArrow(const FBoardNavigationNode& Node, FVector2D& Position) const;
     float GetArrowScale() const;
     void TickTravel(float DeltaSeconds);
+    void RestartBoardRun();
     void DrawConnections() const;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UBoardRumorWidget> RumorWidget;
 
     TWeakObjectPtr<AActor> Board;
     FScriptDelegate BoardGenerated;
@@ -99,6 +116,7 @@ private:
     bool bRefreshPending = false;
     bool bRestoringBoardSeed = false;
     bool bBiomeTravelPending = false;
+    bool bRunRestartPending = false;
 };
 
 UCLASS()

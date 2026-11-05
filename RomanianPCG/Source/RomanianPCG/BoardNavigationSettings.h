@@ -4,6 +4,8 @@
 #include "Engine/DeveloperSettings.h"
 #include "BoardNavigationSettings.generated.h"
 
+class UBoardRumorWidget;
+
 USTRUCT(BlueprintType)
 struct FBoardNodeTypeOverride
 {
@@ -41,7 +43,11 @@ public:
     UPROPERTY(Config, EditAnywhere, Category="Pacing", meta=(ClampMin="1", Units="cm"))
     float MaximumNodeSpacing = 1050;
 
-    UPROPERTY(Config, EditAnywhere, Category="Pacing", meta=(ClampMin="1"))
+    // The board starts with this many full days of travel.
+    UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="1"))
+    int32 StartingDays = 5;
+
+    UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="1"))
     int32 TurnsPerDay = 4;
 
     UPROPERTY(Config, EditAnywhere, Category="Movement", meta=(ClampMin="1", Units="cm/s"))
@@ -74,6 +80,10 @@ public:
     // Replace the generated type at specific stops for a board seed.
     UPROPERTY(Config, EditAnywhere, Category="Encounters", meta=(TitleProperty="NodeID"))
     TArray<FBoardNodeTypeOverride> NodeTypeOverrides;
+
+    // Optional Widget Blueprint based on Board Rumor Widget. Uses the native debug popup when empty.
+    UPROPERTY(Config, EditAnywhere, Category="UI")
+    TSubclassOf<UBoardRumorWidget> RumorWidgetClass;
 
     UPROPERTY(Config, EditAnywhere, Category="Debug")
     bool bDrawConnections = false;
