@@ -14,6 +14,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
+#include "Math/RandomStream.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
 
@@ -42,6 +43,55 @@ bool SetBoardSeed(AActor& Board, int32 Seed)
         return true;
     }
     return false;
+}
+
+void AssignNodeTypes(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings, int32 Seed)
+{
+    const int32 TravelWeight = FMath::Clamp(Settings.TravelNodeWeight, 0, 100);
+    const int32 RumorWeight = FMath::Clamp(Settings.RumorNodeWeight, 0, 100);
+    const int32 EncounterWeight = Settings.bEnableGraveyardEncounter
+        ? FMath::Clamp(Settings.EncounterNodeWeight, 0, 100)
+        : 0;
+    const int32 TotalWeight = TravelWeight + RumorWeight + EncounterWeight;
+    FRandomStream Random(Seed);
+
+    if (TotalWeight > 0)
+    {
+        for (FBoardNavigationNode& Node : Graph.Nodes)
+        {
+            if (Node.NodeID == Graph.Start || Node.bIsFinish)
+            {
+                continue;
+            }
+
+            const int32 Roll = Random.RandHelper(TotalWeight);
+            if (Roll >= TravelWeight)
+            {
+                Node.NodeType = Roll < TravelWeight + RumorWeight
+                    ? EBoardNodeType::Rumor
+                    : EBoardNodeType::Graveyard;
+            }
+        }
+    }
+
+    for (const FBoardNodeTypeOverride& Override : Settings.NodeTypeOverrides)
+    {
+        if (Override.BoardSeed != Seed)
+        {
+            continue;
+        }
+        if (!Graph.Nodes.IsValidIndex(Override.NodeID) || Override.NodeID == Graph.Start || Override.NodeID == Graph.Finish)
+        {
+            UE_LOG(LogBoardNavigation, Warning, TEXT("Seed %d has no editable encounter node %d."), Seed, Override.NodeID);
+            continue;
+        }
+        if (Override.NodeType == EBoardNodeType::Graveyard && !Settings.bEnableGraveyardEncounter)
+        {
+            continue;
+        }
+
+        Graph.Nodes[Override.NodeID].NodeType = Override.NodeType;
+    }
 }
 }
 
@@ -194,15 +244,7 @@ void ABoardNavigationController::RefreshBoard()
         return;
     }
 
-    // The start has one outgoing road. Use its first stop for the prototype encounter.
-    if (Settings.bEnableGraveyardEncounter && Graph.Links[Graph.Start].Num() == 1)
-    {
-        FBoardNavigationNode& FirstStop = Graph.Nodes[Graph.Links[Graph.Start][0].Destination];
-        if (!FirstStop.bIsFinish)
-        {
-            FirstStop.NodeType = EBoardNodeType::Graveyard;
-        }
-    }
+    AssignNodeTypes(Graph, Settings, Snapshot.Seed);
     BoardSeed = Snapshot.Seed;
     UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: %d nodes, routes %d–%d moves (mean %.1f)."),
         BoardSeed, Graph.Nodes.Num(), Graph.Shortest, Graph.Longest, Graph.Mean);
@@ -486,7 +528,25 @@ void ABoardNavigationHUD::DrawHUD()
             FVector2D Position;
             if (Navigation->ProjectWorldLocationToScreen(Node.WorldPosition + FVector(0, 0, 55), Position))
             {
-                DrawText(FString::FromInt(Node.NodeID), FLinearColor::White, Position.X, Position.Y);
+                const TCHAR* TypeLabel = TEXT("Travel");
+                if (Node.NodeID == Graph.Start)
+                {
+                    TypeLabel = TEXT("Start");
+                }
+                else if (Node.bIsFinish)
+                {
+                    TypeLabel = TEXT("Finish");
+                }
+                else if (Node.NodeType == EBoardNodeType::Graveyard)
+                {
+                    TypeLabel = TEXT("Encounter");
+                }
+                else if (Node.NodeType == EBoardNodeType::Rumor)
+                {
+                    TypeLabel = TEXT("Rumor");
+                }
+                const FString Label = FString::Printf(TEXT("%d %s"), Node.NodeID, TypeLabel);
+                DrawText(Label, FLinearColor::White, Position.X, Position.Y);
             }
         }
     }

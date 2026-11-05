@@ -12,6 +12,18 @@ editor = u.get_editor_subsystem(u.UnrealEditorSubsystem)
 levels = u.get_editor_subsystem(u.LevelEditorSubsystem)
 assert editor.get_editor_world().get_path_name().endswith('Lvl_TopDown.Lvl_TopDown')
 assert not levels.is_in_play_in_editor(), 'Stop the current PIE session before starting the test'
+settings = u.load_object(None, '/Script/RomanianPCG.Default__BoardNavigationSettings')
+test_settings = {
+    'bEnableGraveyardEncounter': True,
+    'TravelNodeWeight': 0,
+    'RumorNodeWeight': 0,
+    'EncounterNodeWeight': 100,
+    'NodeTypeOverrides': [],
+}
+original_settings = {key: settings.get_editor_property(key) for key in test_settings}
+for key, value in test_settings.items():
+    settings.set_editor_property(key, value)
+
 u.EditorPythonScripting.set_keep_python_script_alive(True)
 levels.editor_request_begin_play()
 report = {'passed': False, 'round_trips': []}
@@ -56,6 +68,8 @@ def graveyard_signature(generator):
     return hashlib.sha256(json.dumps(entries).encode()).hexdigest()
 
 def finish(error=None):
+    for key, value in original_settings.items():
+        settings.set_editor_property(key, value)
     if error:
         report['failure'] = error
         u.log_error(error)

@@ -7,7 +7,8 @@ UENUM(BlueprintType)
 enum class EBoardNodeType : uint8
 {
     Travel,
-    Graveyard
+    Graveyard UMETA(DisplayName="Encounter", ToolTip="Starts the current Graveyard encounter."),
+    Rumor UMETA(ToolTip="Available to Blueprint arrival events for rumor logic.")
 };
 
 USTRUCT(BlueprintType)

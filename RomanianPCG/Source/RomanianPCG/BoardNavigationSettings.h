@@ -1,7 +1,23 @@
 #pragma once
 
+#include "BoardNavigationTypes.h"
 #include "Engine/DeveloperSettings.h"
 #include "BoardNavigationSettings.generated.h"
+
+USTRUCT(BlueprintType)
+struct FBoardNodeTypeOverride
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Encounters")
+    int32 BoardSeed = 3;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Encounters", meta=(ClampMin="0"))
+    int32 NodeID = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Encounters")
+    EBoardNodeType NodeType = EBoardNodeType::Travel;
+};
 
 UCLASS(Config=Game, DefaultConfig, meta=(DisplayName="Board Navigation"))
 class UBoardNavigationSettings final : public UDeveloperSettings
@@ -41,9 +57,23 @@ public:
     UPROPERTY(Config, EditAnywhere, Category="Markers", meta=(ClampMin="0", Units="cm"))
     float ArrowHeight = 145;
 
-    // Temporary encounter assignment at the first stop. Useful to disable for board-only previews.
+    // Relative weights for each generated stop. A weight of zero excludes that type.
+    UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100"))
+    int32 TravelNodeWeight = 70;
+
+    UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100"))
+    int32 RumorNodeWeight = 20;
+
+    UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100", EditCondition="bEnableGraveyardEncounter"))
+    int32 EncounterNodeWeight = 10;
+
+    // Enables the current playable encounter for both generated and overridden stops.
     UPROPERTY(Config, EditAnywhere, Category="Encounters")
     bool bEnableGraveyardEncounter = true;
+
+    // Replace the generated type at specific stops for a board seed.
+    UPROPERTY(Config, EditAnywhere, Category="Encounters", meta=(TitleProperty="NodeID"))
+    TArray<FBoardNodeTypeOverride> NodeTypeOverrides;
 
     UPROPERTY(Config, EditAnywhere, Category="Debug")
     bool bDrawConnections = false;

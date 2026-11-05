@@ -30,8 +30,16 @@ The project uses a four-million-iteration Blueprint budget to allow the existing
 
 ## Graveyard transition prototype
 
-The first stop after Start has Blueprint **Node Type = Graveyard** when **Enable Graveyard Encounter** is on in Project Settings → Board Navigation. Arrival spends the travel turn, then opens the graveyard. The existing graveyard generator rebuilds from a fresh encounter seed and the walking pawn starts at its authored entrance.
+An **Encounter** stop opens the graveyard after the pawn arrives and spends the travel turn. The graveyard generator rebuilds from a fresh encounter seed and the walking pawn starts at its authored entrance. **Rumor** stops spend a turn and expose their type in the existing **On Pawn Arrived** Blueprint event so dialogue can be hooked up there.
 
 Walk up to the authored exit gate to return. **Can Exit Graveyard** currently always returns true. The board rebuilds from its saved seed and restores the encounter node, turn count and pawn facing, so the next board action continues the run. Opening the graveyard map directly still uses its preview GameMode.
+
+### Set generated node chances
+
+Open **Edit → Project Settings → Board Navigation → Node Generation**. The default weights are **Travel 70**, **Rumor 20** and **Encounter 10**. Each stop is rolled independently using the board seed. The weights are relative, so 2/1/1 gives chances of 50%/25%/25%. Zero excludes a type from generation. When all enabled weights are zero, generated stops use Travel. **Enable Graveyard Encounter** controls whether Encounter can be generated or assigned.
+
+Play the board and run `BoardNavDebug` in the Unreal console to see the seed, each node's ID and type, and the road connections. To pin one stop, stop Play and add a row under **Encounters → Node Type Overrides** with its **Board Seed**, **Node ID** and desired **Node Type**. Start Play again to see the change. Other stops use the generated mix.
+
+Start and Finish have fixed roles. Node IDs are tied to the seed, board dimensions and navigation spacing, so check them again after changing those settings.
 
 For the round-trip smoke test, open the board map and run `Tools/validate_graveyard_transition.py` from the Unreal Python console. It starts and stops its own PIE session and writes `Saved/BoardValidation/graveyard-transition.json`.
