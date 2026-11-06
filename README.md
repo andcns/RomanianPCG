@@ -11,20 +11,18 @@ resources and route choices. PCG recombines authored rules and validates results
 1. Install Unreal Engine **5.8.3** and Git with Git LFS. Use the same engine patch across the team.
 2. Clone the repository. From the repository root, run `git lfs install --local` and `git lfs pull`.
 3. Open `RomanianPCG/RomanianPCG.uproject`.
-4. The startup map is `Content/TopDown/Lvl_TopDown.umap`. Test the template pawn, camera and click-to-move with Play.
+4. The startup map is `Content/TopDown/Lvl_TopDown.umap`. Press Play and click the floating arrows to travel the board.
 
 The project uses Unreal's **Top Down Blueprint template**. Its movement and
 characters are placeholders for biome exploration. `BP_BoardGenerator` now builds
 an 8 x 8 stone hex board with seeded edge endpoints, a bending main route,
-branches that split and rejoin, matching road meshes and validated data for gameplay and scatter. Encounter nodes, board movement/route selection,
-resources, dialogue and folklore puzzle logic are the next gameplay work.
+branches that split and rejoin, matching road meshes and validated data for gameplay and scatter. Board navigation uses the generated roads to place gameplay stops and advance travel turns. See [board navigation](Docs/BOARD_NAVIGATION.md) for controls, settings and Blueprint events.
 
 See the [board system README](Docs/BOARD_README.md) for controls, generation flow,
 tile/edge data usage and repeatable validation. The [data handoff guide](Docs/BOARD_DATA_HANDOFF.md)
 describes the public Blueprint accessors and generation-complete event.
 
-PCG is enabled; current board logic runs in Blueprints. A C++ compiler is only
-needed when a C++ module is added.
+The board and environment generators run in Blueprints. Building the native navigation module requires the Visual Studio C++ tools and a Windows SDK.
 
 ## Repository layout
 

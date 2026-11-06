@@ -1,0 +1,150 @@
+#pragma once
+
+#include "BoardNavigationGraph.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/HUD.h"
+#include "GameFramework/PlayerController.h"
+#include "BoardNavigationController.generated.h"
+
+class UBoardRumorWidget;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardNodeEvent, FBoardNavigationNode, Node);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardTurnConsumed, FBoardNavigationNode, Node, FBoardTravelTurn, Turn);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardResourcesChanged, FBoardResources, Resources);
+
+UCLASS()
+class ABoardNavigationController : public APlayerController
+{
+    GENERATED_BODY()
+
+public:
+    ABoardNavigationController();
+
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation")
+    FBoardNavigationReady OnNavigationReady;
+
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation")
+    FBoardNodeEvent OnNodeSelected;
+
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation")
+    FBoardNodeEvent OnPawnArrived;
+
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation")
+    FBoardTurnConsumed OnTurnConsumed;
+
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation")
+    FBoardTurnConsumed OnRunTimeExpired;
+
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation|Resources")
+    FBoardResourcesChanged OnBoardResourcesChanged;
+
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation")
+    FBoardNodeEvent OnFinishReached;
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    bool IsNavigationReady() const { return Graph.Nodes.IsValidIndex(CurrentNode); }
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    bool IsTravelling() const { return ActiveLink != nullptr; }
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    int32 GetCurrentNodeID() const { return CurrentNode; }
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    int32 GetBoardSeed() const { return BoardSeed; }
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    FBoardTravelTurn GetTravelTurn() const;
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation|Resources")
+    FBoardResources GetBoardResources() const { return Resources; }
+
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Resources")
+    void AdjustBoardResources(int32 BaniDelta, int32 FoodDelta);
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    TArray<FBoardNavigationNode> GetNavigationNodes() const { return Graph.Nodes; }
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    TArray<FBoardNavigationNode> GetAvailableDestinations() const;
+
+    UFUNCTION(BlueprintCallable, Category="Board Navigation")
+    bool SelectDestination(int32 NodeID);
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    TArray<int32> GetOutgoingNodeIDs(int32 NodeID) const;
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation|Rumor")
+    bool IsRumorOpen() const { return RumorWidget != nullptr; }
+
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Rumor")
+    void DismissRumor();
+
+    UFUNCTION(Exec)
+    void BoardNavDebug();
+
+protected:
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+    virtual void OnPossess(APawn* Pawn) override;
+    virtual void OnUnPossess() override;
+    virtual void PlayerTick(float DeltaSeconds) override;
+    virtual void SetupInputComponent() override;
+
+private:
+    friend class ABoardNavigationHUD;
+
+    UFUNCTION()
+    void RefreshBoard();
+
+    void StartAtCurrentNode();
+    void SetBoardInputMode();
+    void ShowRumor(const FBoardNavigationNode& Node);
+    void ClickArrow();
+    int32 GetHoveredNode() const;
+    bool ProjectArrow(const FBoardNavigationNode& Node, FVector2D& Position) const;
+    float GetArrowScale() const;
+    void TickTravel(float DeltaSeconds);
+    void RestartBoardRun();
+    void DrawConnections() const;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UBoardRumorWidget> RumorWidget;
+
+    TWeakObjectPtr<AActor> Board;
+    FScriptDelegate BoardGenerated;
+    FBoardNavigationGraph Graph;
+    const FBoardRoadLink* ActiveLink = nullptr;
+    double DistanceTravelled = 0.0;
+    double PawnHeight = 0.0;
+    int32 CurrentNode = INDEX_NONE;
+    int32 BoardSeed = 0;
+    int32 MovesCompleted = 0;
+    FBoardResources Resources;
+    bool bDebug = false;
+    bool bNotifying = false;
+    bool bRefreshPending = false;
+    bool bRestoringBoardSeed = false;
+    bool bBiomeTravelPending = false;
+    bool bRunRestartPending = false;
+};
+
+UCLASS()
+class ABoardNavigationHUD : public AHUD
+{
+    GENERATED_BODY()
+
+protected:
+    virtual void DrawHUD() override;
+};
+
+UCLASS()
+class ABoardNavigationGameMode : public AGameModeBase
+{
+    GENERATED_BODY()
+
+public:
+    ABoardNavigationGameMode();
+    virtual void StartPlay() override;
+};

@@ -1,0 +1,171 @@
+"""Open the board map and run this script to test two graveyard round trips in PIE."""
+import hashlib
+import json
+import os
+import time
+import traceback
+
+import unreal as u
+
+
+editor = u.get_editor_subsystem(u.UnrealEditorSubsystem)
+levels = u.get_editor_subsystem(u.LevelEditorSubsystem)
+assert editor.get_editor_world().get_path_name().endswith('Lvl_TopDown.Lvl_TopDown')
+assert not levels.is_in_play_in_editor(), 'Stop the current PIE session before starting the test'
+settings = u.load_object(None, '/Script/RomanianPCG.Default__BoardNavigationSettings')
+test_settings = {
+    'bEnableGraveyardEncounter': True,
+    'StartingDays': 5,
+    'TurnsPerDay': 4,
+    'StartingBani': 10,
+    'StartingFood': 5,
+    'TravelNodeWeight': 0,
+    'RumorNodeWeight': 0,
+    'EncounterNodeWeight': 100,
+    'NodeTypeOverrides': [],
+}
+original_settings = {key: settings.get_editor_property(key) for key in test_settings}
+for key, value in test_settings.items():
+    settings.set_editor_property(key, value)
+
+u.EditorPythonScripting.set_keep_python_script_alive(True)
+levels.editor_request_begin_play()
+report = {'passed': False, 'round_trips': []}
+started = time.monotonic()
+stage = 'enter'
+case = 0
+seeds = [7, 1111]
+saved = None
+results = None
+board_wait = None
+exit_point = None
+
+
+def actor_named(world, class_name):
+    return next(a for a in u.GameplayStatics.get_all_actors_of_class(world, u.Actor)
+                if a.get_class().get_name() == class_name)
+
+
+def get_landmark(generator, role):
+    tag = u.Name('Biome.Landmark.' + role)
+    component, = [c for c in generator.get_components_by_class(u.SceneComponent)
+                  if c.component_has_tag(tag)]
+    return component.get_world_location()
+
+
+def snapshot(board, controller):
+    ready, tiles, edges, start, finish, seed, version = board.call_method('GetBoardData')
+    assert ready
+    return (seed, start, finish, version,
+            [t.export_text() for t in tiles], [e.export_text() for e in edges],
+            [n.export_text() for n in controller.get_navigation_nodes()])
+
+
+def graveyard_signature(generator):
+    entries = []
+    components = generator.get_components_by_class(u.InstancedStaticMeshComponent)
+    for comp in sorted(components, key=lambda item: item.get_name()):
+        count = comp.get_instance_count()
+        samples = [comp.get_instance_transform(i, world_space=False).export_text()
+                   for i in sorted({0, count // 2, count - 1})] if count else []
+        entries.append((comp.get_name(), count, samples))
+    return hashlib.sha256(json.dumps(entries).encode()).hexdigest()
+
+def finish(error=None):
+    for key, value in original_settings.items():
+        settings.set_editor_property(key, value)
+    if error:
+        report['failure'] = error
+        u.log_error(error)
+    else:
+        report['passed'] = True
+    folder = os.path.join(u.Paths.project_saved_dir(), 'BoardValidation')
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, 'graveyard-transition.json'), 'w', encoding='utf-8') as stream:
+        json.dump(report, stream, indent=2)
+    u.unregister_slate_post_tick_callback(handle)
+    levels.editor_request_end_play()
+    if globals().get('QUIT_TEST_EDITOR'):
+        u.SystemLibrary.execute_console_command(editor.get_editor_world(), 'QUIT_EDITOR')
+
+
+def tick(_delta):
+    global stage, case, saved, results, exit_point, board_wait
+    try:
+        assert time.monotonic() - started < 100, ('timed out', stage, case)
+        world = editor.get_game_world()
+        player = world and u.GameplayStatics.get_player_controller(world, 0)
+        if not player or not player.get_controlled_pawn():
+            return
+        pawn = player.get_controlled_pawn()
+        on_board = isinstance(player, u.BoardNavigationController)
+        if stage == 'enter' and on_board and player.is_navigation_ready():
+            board = actor_named(world, 'BP_BoardGenerator_C')
+            board.set_editor_property('GenerationSeed', seeds[case])
+            board.call_method('RegenerateBoard')
+            options = player.get_available_destinations()
+            assert len(options) == 1
+            destination = options[0]
+            assert destination.node_type == u.BoardNodeType.GRAVEYARD
+            saved = snapshot(board, player)
+            player.adjust_board_resources(3, -2)
+            resources = player.get_board_resources()
+            assert (resources.bani, resources.food) == (13, 3)
+            results = {'board_seed': seeds[case], 'return_node': destination.node_id}
+            assert player.select_destination(destination.node_id)
+            stage = 'graveyard'
+        elif stage == 'graveyard' and 'LVL_Biome_Graveyard' in world.get_name():
+            if not u.GameplayStatics.get_all_actors_with_tag(world, u.Name('Graveyard.EncounterExit')):
+                return
+            generator = actor_named(world, 'BP_GraveyardBiomeGenerator_C')
+            seed = generator.get_editor_property('Seed')
+            mode = u.GameplayStatics.get_game_mode(world)
+            assert mode.get_class().get_name() == 'GraveyardTravelGameMode'
+            assert mode.can_exit_graveyard()
+            assert pawn.get_class().get_name() == 'BP_GraveyardPreviewCharacter_C'
+            entrance = generator.get_editor_property('PreviewPlayerStart').get_actor_location()
+            exit_point = get_landmark(generator, 'Exit')
+            spawn_delta = pawn.get_actor_location() - entrance
+            assert spawn_delta.length() < 1250, spawn_delta
+            instances = sum(comp.get_instance_count() for comp in generator.get_components_by_class(u.InstancedStaticMeshComponent))
+            assert instances > 100
+            if report['round_trips']:
+                assert seed != report['round_trips'][-1]['graveyard_seed']
+            results.update(graveyard_seed=seed, layout=generator.get_editor_property('LayoutVariant'),
+                           generated_instances=instances, entrance_verified=True,
+                           generated_signature=graveyard_signature(generator))
+            board_wait = time.monotonic()
+            stage = 'exit'
+        elif stage == 'exit' and time.monotonic() - board_wait > .3:
+            assert 'LVL_Biome_Graveyard' in world.get_name(), 'left without reaching the exit'
+            movement = pawn.get_component_by_class(u.CharacterMovementComponent)
+            assert movement.is_moving_on_ground(), 'The player did not settle on the entrance floor'
+            generator = actor_named(world, 'BP_GraveyardBiomeGenerator_C')
+            generator.call_method('RegenerateTerrain')
+            assert graveyard_signature(generator) == results['generated_signature'], 'Entry geometry differs from a rebuild using its encounter seed'
+            half = pawn.get_component_by_class(u.CapsuleComponent).get_scaled_capsule_half_height()
+            assert pawn.set_actor_location(exit_point + u.Vector(0, 0, half + 4), False, True)
+            stage = 'return'
+        elif stage == 'return' and on_board and player.is_navigation_ready():
+            board = actor_named(world, 'BP_BoardGenerator_C')
+            assert snapshot(board, player) == saved, 'board seed, tile data or navigation graph changed'
+            assert player.get_current_node_id() == results['return_node']
+            turn = player.get_travel_turn()
+            assert (turn.moves_completed, turn.days_remaining, turn.turns_remaining) == (1, 5, 3)
+            resources = player.get_board_resources()
+            assert (resources.bani, resources.food) == (13, 3)
+            results.update(bani=resources.bani, food=resources.food)
+            assert player.get_available_destinations()
+            results.update(returned_same_graph=True, moves_completed=turn.moves_completed,
+                           days_remaining=turn.days_remaining, turns_remaining=turn.turns_remaining)
+            report['round_trips'].append(results)
+            case += 1
+            if case == len(seeds):
+                finish()
+            else:
+                stage = 'enter'
+    except Exception:
+        finish(traceback.format_exc())
+
+
+handle = u.register_slate_post_tick_callback(tick)
