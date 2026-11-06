@@ -17,6 +17,8 @@ test_settings = {
     'bEnableGraveyardEncounter': True,
     'StartingDays': 5,
     'TurnsPerDay': 4,
+    'StartingBani': 10,
+    'StartingFood': 5,
     'TravelNodeWeight': 0,
     'RumorNodeWeight': 0,
     'EncounterNodeWeight': 100,
@@ -106,6 +108,9 @@ def tick(_delta):
             destination = options[0]
             assert destination.node_type == u.BoardNodeType.GRAVEYARD
             saved = snapshot(board, player)
+            player.adjust_board_resources(3, -2)
+            resources = player.get_board_resources()
+            assert (resources.bani, resources.food) == (13, 3)
             results = {'board_seed': seeds[case], 'return_node': destination.node_id}
             assert player.select_destination(destination.node_id)
             stage = 'graveyard'
@@ -147,6 +152,9 @@ def tick(_delta):
             assert player.get_current_node_id() == results['return_node']
             turn = player.get_travel_turn()
             assert (turn.moves_completed, turn.days_remaining, turn.turns_remaining) == (1, 5, 3)
+            resources = player.get_board_resources()
+            assert (resources.bani, resources.food) == (13, 3)
+            results.update(bani=resources.bani, food=resources.food)
             assert player.get_available_destinations()
             results.update(returned_same_graph=True, moves_completed=turn.moves_completed,
                            days_remaining=turn.days_remaining, turns_remaining=turn.turns_remaining)

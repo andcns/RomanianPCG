@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BoardNavigationTypes.h"
 #include "GameFramework/GameModeBase.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "BoardBiomeTravel.generated.h"
@@ -11,6 +12,7 @@ struct FBoardReturnState
     int32 NodeID;
     int32 MovesCompleted;
     FRotator PawnRotation;
+    FBoardResources Resources;
 };
 
 UCLASS()

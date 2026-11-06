@@ -11,6 +11,7 @@ class UBoardRumorWidget;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardNodeEvent, FBoardNavigationNode, Node);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardTurnConsumed, FBoardNavigationNode, Node, FBoardTravelTurn, Turn);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardResourcesChanged, FBoardResources, Resources);
 
 UCLASS()
 class ABoardNavigationController : public APlayerController
@@ -35,6 +36,9 @@ public:
     UPROPERTY(BlueprintAssignable, Category="Board Navigation")
     FBoardTurnConsumed OnRunTimeExpired;
 
+    UPROPERTY(BlueprintAssignable, Category="Board Navigation|Resources")
+    FBoardResourcesChanged OnBoardResourcesChanged;
+
     UPROPERTY(BlueprintAssignable, Category="Board Navigation")
     FBoardNodeEvent OnFinishReached;
 
@@ -52,6 +56,12 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     FBoardTravelTurn GetTravelTurn() const;
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation|Resources")
+    FBoardResources GetBoardResources() const { return Resources; }
+
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Resources")
+    void AdjustBoardResources(int32 BaniDelta, int32 FoodDelta);
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     TArray<FBoardNavigationNode> GetNavigationNodes() const { return Graph.Nodes; }
@@ -111,6 +121,7 @@ private:
     int32 CurrentNode = INDEX_NONE;
     int32 BoardSeed = 0;
     int32 MovesCompleted = 0;
+    FBoardResources Resources;
     bool bDebug = false;
     bool bNotifying = false;
     bool bRefreshPending = false;

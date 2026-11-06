@@ -14,7 +14,15 @@ The project now has a small native gameplay module. To rebuild on Windows, insta
 
 **Project Settings → Board Navigation → Time Budget** controls **Starting Days** (5) and **Turns Per Day** (4). The board HUD shows the days left, including the current day, and turns left in that day. Arrival at a node spends one turn. Finishing the current day's turns consumes a day and refills the next day's turns. A Rumor dismissal and time spent in the Graveyard leave the budget at its arrival value.
 
-At zero days and zero turns, the board shows **Time is up** and restarts from Start with the map's configured seed and a fresh budget. Reaching Finish on the final available turn completes the run.
+At zero days and zero turns, the board shows **Time is up** and restarts from Start with a fresh budget and a new board seed. Reaching Finish on the final available turn completes the run.
+
+**Project Settings → Board Navigation → Board Generation → Randomize Seed On New Run** is on by default for Play and automatic restarts. Turn it off to play the placed generator's **Generation Seed** for repeatable debugging. Graveyard returns always restore the current run's seed.
+
+## Bani and Food
+
+The board panel shows **Bani** and **Food** below the time budget. **Project Settings → Board Navigation → Resources** sets the starting values (10 Bani and 5 Food). New runs reset to those values. Graveyard visits preserve the current amounts. Bani and Food change through explicit Blueprint adjustments.
+
+In a board Blueprint, call **Get Board Resources** to read the amounts and **Adjust Board Resources** to apply signed changes. For example, pass Bani Delta **3** and Food Delta **−1** to grant 3 Bani and spend 1 Food. Values stop at zero. Bind **On Board Resources Changed** to refresh custom UI after an adjustment, and read the initial values from **Get Board Resources** on navigation readiness.
 
 ## Blueprint integration
 

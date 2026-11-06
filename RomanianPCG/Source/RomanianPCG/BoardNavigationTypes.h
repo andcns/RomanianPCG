@@ -34,6 +34,18 @@ struct FBoardNavigationNode
 };
 
 USTRUCT(BlueprintType)
+struct FBoardResources
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Resources")
+    int32 Bani = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Resources")
+    int32 Food = 0;
+};
+
+USTRUCT(BlueprintType)
 struct FBoardTravelTurn
 {
     GENERATED_BODY()

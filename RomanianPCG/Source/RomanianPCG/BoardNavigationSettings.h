@@ -27,6 +27,10 @@ class UBoardNavigationSettings final : public UDeveloperSettings
     GENERATED_BODY()
 
 public:
+    // Use the placed generator's seed when this is off so a board can be reproduced in Play.
+    UPROPERTY(Config, EditAnywhere, Category="Board Generation")
+    bool bRandomizeSeedOnNewRun = true;
+
     // Desired mean travel turns when each fork option is equally likely.
     UPROPERTY(Config, EditAnywhere, Category="Pacing", meta=(ClampMin="1"))
     int32 TargetMoves = 16;
@@ -49,6 +53,12 @@ public:
 
     UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="1"))
     int32 TurnsPerDay = 4;
+
+    UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
+    int32 StartingBani = 10;
+
+    UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
+    int32 StartingFood = 5;
 
     UPROPERTY(Config, EditAnywhere, Category="Movement", meta=(ClampMin="1", Units="cm/s"))
     float TravelSpeed = 380;
