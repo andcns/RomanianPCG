@@ -4,6 +4,8 @@ Open **Lvl_TopDown** and press **Play**. Each floating arrow shows its destinati
 
 The board navigation GameMode reuses the top-down pawn and camera. It reads the existing `GetBoardData` snapshot and listens for `OnBoardGenerated`. Start, finish and junctions become mandatory gameplay stops. The navigation graph then places intermediate stops by distance along connected road paths. Node IDs are scoped to the generated board and depend on the board seed, dimensions and navigation settings.
 
+The board pawn plays the mannequin forward-walk animation while it follows a road. At a stop it blends back to the idle in **ABP_Unarmed**. The board controller starts and stops the walk through the Animation Blueprint's **DefaultSlot**.
+
 ## Tuning and debugging
 
 Find **Board Navigation** in **Project Settings**. The defaults target 16 moves within a typical 12–20 range, with four turns per travel day. Minimum and maximum node spacing are in centimetres. The board camera pulls back to frame a full hop using the maximum spacing. Junctions and distinct routes take priority when spacing and pacing conflict. The editor log gives the shortest, longest and mean route lengths for each generated board. Run `BoardNavDebug` in the Play console to show node IDs, directed connections and move counts.

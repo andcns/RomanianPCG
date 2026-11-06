@@ -6,6 +6,8 @@
 #include "GameFramework/PlayerController.h"
 #include "BoardNavigationController.generated.h"
 
+class UAnimMontage;
+class UAnimSequence;
 class UBoardRumorWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
@@ -106,12 +108,18 @@ private:
     bool ProjectArrow(const FBoardNavigationNode& Node, FVector2D& Position) const;
     float GetArrowScale() const;
     void TickTravel(float DeltaSeconds);
+    void StartTravelAnimation();
+    void StopTravelAnimation();
     void RestartBoardRun();
     void DrawConnections() const;
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardRumorWidget> RumorWidget;
 
+    UPROPERTY()
+    TObjectPtr<UAnimSequence> WalkAnimation;
+
+    TWeakObjectPtr<UAnimMontage> TravelMontage;
     TWeakObjectPtr<AActor> Board;
     FScriptDelegate BoardGenerated;
     FBoardNavigationGraph Graph;

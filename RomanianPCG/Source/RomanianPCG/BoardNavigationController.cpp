@@ -1,11 +1,15 @@
 #include "BoardNavigationController.h"
 
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
+#include "Animation/AnimSequence.h"
 #include "BoardBiomeTravel.h"
 #include "BoardNavigationSettings.h"
 #include "BoardRumorWidget.h"
 #include "CanvasItem.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -30,6 +34,14 @@ DEFINE_LOG_CATEGORY_STATIC(LogBoardNavigation, Log, All);
 namespace
 {
 constexpr TCHAR PreviousBoardSeedOption[] = TEXT("PreviousBoardSeed");
+constexpr float WalkBlendTime = 0.16f;
+
+UAnimInstance* GetPawnAnimInstance(APawn* Pawn)
+{
+    const ACharacter* Character = Cast<ACharacter>(Pawn);
+    USkeletalMeshComponent* Mesh = Character ? Character->GetMesh() : nullptr;
+    return Mesh ? Mesh->GetAnimInstance() : nullptr;
+}
 
 FText GetBoardNodeLabel(const FBoardNavigationNode& Node)
 {
@@ -156,6 +168,9 @@ void ABoardNavigationGameMode::StartPlay()
 ABoardNavigationController::ABoardNavigationController()
 {
     bShowMouseCursor = true;
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> Walk(
+        TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd"));
+    WalkAnimation = Walk.Object;
 }
 
 void ABoardNavigationController::BeginPlay()
@@ -222,6 +237,7 @@ void ABoardNavigationController::OnPossess(APawn* BoardPawn)
 
 void ABoardNavigationController::OnUnPossess()
 {
+    StopTravelAnimation();
     ActiveLink = nullptr;
     DismissRumor();
     Super::OnUnPossess();
@@ -246,6 +262,7 @@ void ABoardNavigationController::RefreshBoard()
     }
     bRefreshPending = false;
     DismissRumor();
+    StopTravelAnimation();
     ActiveLink = nullptr;
     Graph = {};
     CurrentNode = INDEX_NONE;
@@ -411,6 +428,7 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     }
     DistanceTravelled = 0.0;
     ActiveLink = Link;
+    StartTravelAnimation();
     const FBoardNavigationNode Node = Graph.Nodes[NodeID];
     TGuardValue<bool> Notifying(bNotifying, true);
     OnNodeSelected.Broadcast(Node);
@@ -456,6 +474,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
     {
         CurrentNode = ActiveLink->Destination;
         ActiveLink = nullptr;
+        StopTravelAnimation();
         ++MovesCompleted;
         const FBoardNavigationNode Arrived = Graph.Nodes[CurrentNode];
         const FBoardTravelTurn Turn = GetTravelTurn();
@@ -487,6 +506,36 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
             }
         }
     }
+}
+
+void ABoardNavigationController::StartTravelAnimation()
+{
+    UAnimInstance* Anim = GetPawnAnimInstance(GetPawn());
+    if (!Anim || !WalkAnimation)
+    {
+        return;
+    }
+
+    // Use the existing locomotion slot while the board controller drives the pawn along the road.
+    if (UAnimMontage* Montage = Anim->PlaySlotAnimationAsDynamicMontage(
+        WalkAnimation, TEXT("DefaultSlot"), WalkBlendTime, WalkBlendTime))
+    {
+        const FName Section = Montage->GetSectionName(0);
+        Anim->Montage_SetNextSection(Section, Section, Montage);
+        TravelMontage = Montage;
+    }
+}
+
+void ABoardNavigationController::StopTravelAnimation()
+{
+    if (UAnimMontage* Montage = TravelMontage.Get())
+    {
+        if (UAnimInstance* Anim = GetPawnAnimInstance(GetPawn()))
+        {
+            Anim->Montage_Stop(WalkBlendTime, Montage);
+        }
+    }
+    TravelMontage.Reset();
 }
 
 void ABoardNavigationController::RestartBoardRun()
