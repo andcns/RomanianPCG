@@ -53,6 +53,37 @@ struct FBoardNavigationNode
 
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     EBoardTerrain Terrain = EBoardTerrain::FarmFields;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Food")
+    int32 FoodGain = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Food")
+    int32 RumorFoodPrice = 0;
+};
+
+USTRUCT(BlueprintType)
+struct FBoardMoveQuote
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 BaseTimeCost = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 TimeCost = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 FoodCost = 0;
+};
+
+USTRUCT(BlueprintType)
+struct FBoardRumorResult
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Rumor")
+    int32 NodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Rumor")
+    bool bInformationGained = false;
+    UPROPERTY(BlueprintReadOnly, Category="Rumor")
+    int32 FoodSpent = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Rumor")
+    int32 TimeSpent = 0;
 };
 
 USTRUCT(BlueprintType)
@@ -115,7 +146,7 @@ struct FBoardRunState
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
-    int32 RulesVersion = 2;
+    int32 RulesVersion = 3;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 Seed = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
@@ -143,4 +174,10 @@ struct FBoardRunState
     EBoardRunStatus Status = EBoardRunStatus::InProgress;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     TArray<EBoardWeather> DailyWeather;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    TArray<int32> ArrivedNodeIDs;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
+    TArray<int32> KnownRumorNodeIDs;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
+    FBoardRumorResult LastRumorResult;
 };

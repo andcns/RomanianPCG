@@ -67,6 +67,8 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     int32 GetDestinationCost(int32 NodeID) const;
+    UFUNCTION(BlueprintPure, Category="Board Navigation|Food")
+    FBoardMoveQuote GetDestinationMoveQuote(int32 NodeID) const;
 
     UFUNCTION(BlueprintCallable, Category="Board Navigation")
     void ReplayRun(int32 Seed);
@@ -143,6 +145,7 @@ private:
     int32 CurrentNode = INDEX_NONE;
     int32 BoardSeed = 0;
     int32 CommittedMoveCost = 0;
+    int32 CommittedFoodCost = 0;
     bool bDebug = false;
     bool bNotifying = false;
     bool bRefreshPending = false;

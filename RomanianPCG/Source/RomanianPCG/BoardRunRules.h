@@ -56,7 +56,8 @@ struct FBoardRunRules
     // Each cost unit is two hours: three units/phase and twelve units/day.
     static constexpr int32 TimeUnitsPerPhase = 3;
     static constexpr int32 TimeUnitsPerDay = PhasesPerDay * TimeUnitsPerPhase;
-    static constexpr int32 Version = 2;
+    static constexpr int32 Version = 3;
+    static constexpr int32 FoodPerBaseTimeUnit = 3;
     static constexpr int32 BudgetAssignmentAttempts = 8;
     // Fixed uint32 avalanche, domain-separated; no GUIDs, process hashes or shared streams.
     static int32 DeriveSeed(int32 Seed, uint32 Domain, int32 Identity);
@@ -70,6 +71,8 @@ struct FBoardRunRules
     static void Initialize(FBoardRunState& State, const UBoardNavigationSettings& Settings, int32 Seed, int32 Start);
     static FBoardTravelTurn GetTurn(const FBoardRunState& State);
     static int32 Quote(const FBoardRunState& State, const UBoardNavigationSettings& Settings, EBoardTerrain Terrain);
+    static FBoardMoveQuote QuoteMove(const FBoardRunState& State, const UBoardNavigationSettings& Settings, EBoardTerrain Terrain);
+    static int32 QuoteNodeTime(const FBoardRunState& State, const UBoardNavigationSettings& Settings, const FBoardNavigationNode& Node);
     static void Arrive(FBoardRunState& State, const UBoardNavigationSettings& Settings,
-        const FBoardNavigationNode& Node, int32 CommittedCost);
+        const FBoardNavigationNode& Node, int32 CommittedCost, int32 CommittedFoodCost = INDEX_NONE);
 };

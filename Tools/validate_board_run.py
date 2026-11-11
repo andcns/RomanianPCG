@@ -23,11 +23,11 @@ settings.set_editor_property('bRandomizeSeedOnNewRun',False)
 for actor in u.GameplayStatics.get_all_actors_of_class(editor.get_editor_world(),u.Actor):
     if actor.get_class().get_name()=='BP_BoardGenerator_C': actor.set_editor_property('GenerationSeed',7)
 u.EditorPythonScripting.set_keep_python_script_alive(True)
-report={'passed':False,'runs':[],'encounters':[]}
+report={'passed':False,'runs':[],'encounters':[],'rumors':[],'food_gains':[]}
 started=time.monotonic()
 stage='start'
 case=0
-seeds=[6,6,2,2,0,0,11,11]
+seeds=[11,11,3,3,0,0,28,28]
 path=[]
 expected=None
 history=[]
@@ -47,9 +47,31 @@ def run_subsystem(world):
     library=u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary')
     return library.call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
 
+def rumor_key(r):
+    return (r.node_id,r.get_editor_property('bInformationGained'),r.food_spent,r.time_spent)
+
+def simulate_step(node,elapsed,food,schedule):
+    row=next(r for r in settings.get_editor_property('TerrainCosts') if r.terrain==node.terrain)
+    weather_prop={u.BoardWeather.CLEAR:'clear',u.BoardWeather.RAIN:'rain',u.BoardWeather.HEAVY_FOG:'heavy_fog'}
+    phase=['morning','noon','afternoon','evening'][(elapsed//3)%4]
+    base=getattr(getattr(row,weather_prop[schedule[elapsed//12]]),phase)
+    move_time=base if food>0 else 2*base
+    food_cost=3*base if food>0 else 0
+    remaining_food=max(0,food-food_cost)
+    after=elapsed+move_time
+    info=None
+    if not node.is_finish:
+        if node.node_type==u.BoardNodeType.TRAVEL: remaining_food+=node.food_gain
+        elif node.node_type==u.BoardNodeType.RUMOR:
+            success=remaining_food>=node.rumor_food_price
+            if success: remaining_food-=node.rumor_food_price
+            else: after+=1
+            info=(node.node_id,success,node.rumor_food_price if success else 0,0 if success else 1)
+    return after,remaining_food,move_time,food_cost,info
+
 def state_key(s):
     return (s.seed,s.node_id,s.moves_completed,s.elapsed_time_units,s.budget_time_units,
-            s.resources.bani,s.resources.food,str(s.status),tuple(str(x) for x in s.daily_weather),str(s.difficulty),s.optimal_route_cost,s.leeway_time_units,s.terrain_assignment_attempt,tuple(s.certified_route))
+            s.resources.bani,s.resources.food,str(s.status),tuple(str(x) for x in s.daily_weather),str(s.difficulty),s.optimal_route_cost,s.leeway_time_units,s.terrain_assignment_attempt,tuple(s.certified_route),tuple(s.get_editor_property('ArrivedNodeIDs')),tuple(s.get_editor_property('KnownRumorNodeIDs')),rumor_key(s.last_rumor_result))
 
 def biome_signature(generator):
     entries=[]
@@ -63,7 +85,7 @@ def biome_signature(generator):
 def finish(error=None):
     report['passed']=not error
     if error: report['error']=error; u.log_error(error)
-    target=Path(u.Paths.project_saved_dir())/'BoardValidation'/'difficulty-runtime.json'
+    target=Path(u.Paths.project_saved_dir())/'BoardValidation'/'food-economy-runtime.json'
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(json.dumps(report,indent=2))
     u.unregister_slate_post_tick_callback(handle)
@@ -84,24 +106,15 @@ def planner(player):
     nodes={n.node_id:n for n in player.get_navigation_nodes()}
     outgoing={i:list(player.call_method('GetOutgoingNodeIDs',args=(i,))) for i in nodes}
     s=player.get_run_state()
-    rows={r.terrain:r for r in settings.get_editor_property('TerrainCosts')}
-    phases=['morning','noon','afternoon','evening']
-    weather_props={u.BoardWeather.CLEAR:'clear',u.BoardWeather.RAIN:'rain',u.BoardWeather.HEAVY_FOG:'heavy_fog'}
     results=[]
     def walk(i,elapsed,food,choices):
         if nodes[i].is_finish:
             results.append((elapsed,choices)); return
         for dest in outgoing[i]:
             n=nodes[dest]
-            if n.terrain==u.BoardTerrain.REST: cost=1
-            else:
-                w=s.daily_weather[elapsed//12]
-                cost=getattr(getattr(rows[n.terrain],weather_props[w]),phases[(elapsed//3)%4])*(1 if food>0 else 2)
-            after=elapsed+cost
+            after,f,move_time,food_cost,info=simulate_step(n,elapsed,food,s.daily_weather)
             if after>s.budget_time_units or (after==s.budget_time_units and not n.is_finish): continue
-            f=max(0,food-settings.get_editor_property('FoodPerMove'))
-            if n.terrain==u.BoardTerrain.REST and not n.is_finish: f+=settings.get_editor_property('RestFoodReward')
-            walk(dest,after,f,choices+[(dest,cost)])
+            walk(dest,after,f,choices+[(dest,after-elapsed)])
     walk(player.get_current_node_id(),s.elapsed_time_units,s.resources.food,[])
     assert results, 'seed has no affordable route under production tuning'
     return min(results,key=lambda r:(r[0],r[1]))[1]
@@ -124,7 +137,23 @@ def tick(_delta):
             expected=None
             stage='choose'
         elif stage=='choose' and on_board and player.is_navigation_ready():
-            if player.is_rumor_open(): player.dismiss_rumor(); return
+            if player.is_rumor_open():
+                result=run.get_run_state().last_rumor_result
+                widgets=u.WidgetLibrary.get_all_widgets_of_class(world,u.BoardRumorWidget,top_level_only=True)
+                assert widgets,'rumour widget missing'
+                widget=widgets[0]
+                gained=result.get_editor_property('bInformationGained')
+                assert widget.was_information_gained()==gained
+                message=str(widget.get_rumor_message())
+                if not gained:
+                    assert 'churchyard' not in message.lower(),'failed trade leaked information'
+                    assert 'no information' in message.lower()
+                report['rumors'].append({'seed':player.get_board_seed(),'node':result.node_id,'gained':gained,
+                    'food_spent':result.food_spent,'time_spent':result.time_spent,'message':message})
+                unchanged=state_key(run.get_run_state())
+                player.dismiss_rumor()
+                assert state_key(run.get_run_state())==unchanged,'dismiss repeated a transaction'
+                return
             assert not player.is_travelling()
             if expected:
                 assert state_key(run.get_run_state())==expected,('return mutated run state',state_key(run.get_run_state()),expected)
@@ -148,11 +177,18 @@ def tick(_delta):
             assert player.get_destination_cost(dest)==cost,'preview differs from planned departure cost'
             pending_node=next(n for n in player.get_navigation_nodes() if n.node_id==dest)
             before=player.get_run_state()
-            expected=(before.seed,dest,before.moves_completed+1,before.elapsed_time_units+cost,before.budget_time_units,
-                before.resources.bani,max(0,before.resources.food-settings.get_editor_property('FoodPerMove'))+
-                (settings.get_editor_property('RestFoodReward') if pending_node.terrain==u.BoardTerrain.REST and not pending_node.is_finish else 0),
-                str(u.BoardRunStatus.SUCCEEDED if pending_node.is_finish else u.BoardRunStatus.IN_PROGRESS),
-                tuple(str(x) for x in before.daily_weather),str(before.difficulty),before.optimal_route_cost,before.leeway_time_units,before.terrain_assignment_attempt,tuple(before.certified_route))
+            after,food,move_time,food_cost,info=simulate_step(pending_node,before.elapsed_time_units,before.resources.food,before.daily_weather)
+            quote=player.get_destination_move_quote(dest)
+            assert (quote.time_cost,quote.food_cost)==(move_time,food_cost)
+            known=list(before.get_editor_property('KnownRumorNodeIDs'))
+            if info and info[1]: known.append(dest)
+            last=info if info else rumor_key(before.last_rumor_result)
+            expected=(before.seed,dest,before.moves_completed+1,after,before.budget_time_units,
+                before.resources.bani,food,str(u.BoardRunStatus.SUCCEEDED if pending_node.is_finish else u.BoardRunStatus.IN_PROGRESS),
+                tuple(str(x) for x in before.daily_weather),str(before.difficulty),before.optimal_route_cost,before.leeway_time_units,
+                before.terrain_assignment_attempt,tuple(before.certified_route),tuple(before.get_editor_property('ArrivedNodeIDs'))+(dest,),tuple(known),last)
+            if pending_node.food_gain>0:
+                report['food_gains'].append({'seed':before.seed,'node':dest,'gain':pending_node.food_gain,'food_after':food})
             assert player.select_destination(dest)
             stage='arrive'
         elif stage=='arrive':

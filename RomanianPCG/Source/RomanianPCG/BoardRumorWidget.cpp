@@ -12,6 +12,16 @@
 
 #define LOCTEXT_NAMESPACE "BoardRumor"
 
+FText UBoardRumorWidget::GetRumorMessage() const
+{
+    if(!RumorResult.bInformationGained)
+        return LOCTEXT("NoInformation","You could not afford the food requested. You lost 1 time unit (2 hours) and received no information.");
+    const FText Information=LOCTEXT("Placeholder","A villager says the road climbs toward the old churchyard.");
+    return RumorResult.FoodSpent>0
+        ? FText::Format(LOCTEXT("PaidInformation","You gave {0} food.\n\n{1}"),FText::AsNumber(RumorResult.FoodSpent),Information)
+        : Information;
+}
+
 void UBoardRumorWidget::CloseRumor()
 {
     if (ABoardNavigationController* BoardController = GetOwningPlayer<ABoardNavigationController>())
@@ -61,7 +71,7 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     .Padding(0.0f, 12.0f, 0.0f, 20.0f)
                     [
                         SNew(STextBlock)
-                        .Text(LOCTEXT("Placeholder", "A villager says the road climbs toward the old churchyard."))
+                        .Text(GetRumorMessage())
                         .Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
                         .ColorAndOpacity(FLinearColor::White)
                         .WrapTextAt(380.0f)

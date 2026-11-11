@@ -1,0 +1,206 @@
+{
+  "date": "2026-11-11",
+  "engine": "5.8.4",
+  "rules_version": 3,
+  "baseline_head": "5ea24c406d675358ccec76159cbb3966ed3f8196",
+  "branch": "dev/gameLoop",
+  "baseline_clean": true,
+  "baseline_ahead_of_origin_commits": 1,
+  "food_rule": {
+    "fed_time": "base",
+    "fed_food": "3 * base time",
+    "hungry_time": "2 * base",
+    "hungry_food": 0,
+    "partial_travel_food": "consume remaining; hunger begins next move",
+    "failed_rumor_extra_time": 1,
+    "failed_rumor_information_gained": false
+  },
+  "defaults": {
+    "starting_food": 30,
+    "farm_gain": 6,
+    "eligible_farm_gain_chance": 35,
+    "paid_rumor_chance": 40,
+    "rumor_price": 3
+  },
+  "native_tests_passed": 10,
+  "sweep": {
+    "certified": 518,
+    "easy": 32,
+    "medium": 323,
+    "hard": 163,
+    "budget_days_minimum": 3,
+    "budget_days_maximum": 12,
+    "reassigned_boards": 8,
+    "fallbacks": 0,
+    "losing_routes": 1112,
+    "total_routes": 1942
+  },
+  "runtime": {
+    "fresh_process_reports_identical": true,
+    "processes": 2,
+    "runs_per_process": 8,
+    "graveyard_visits_per_process": 26,
+    "farm_grants_per_process": 10,
+    "paid_information_per_process": 2,
+    "free_information_per_process": 12,
+    "denied_information_per_process": 4
+  },
+  "navigation_regression": {
+    "passed": true,
+    "distinct_seeds": 37,
+    "played": [
+      {
+        "seed": 4,
+        "moves": 13
+      },
+      {
+        "seed": 7,
+        "moves": 12
+      },
+      {
+        "seed": 1111,
+        "moves": 12
+      },
+      {
+        "seed": 12345,
+        "moves": 14
+      }
+    ]
+  },
+  "graveyard_regression": {
+    "passed": true,
+    "round_trips": [
+      {
+        "board_seed": 7,
+        "return_node": 6,
+        "quoted_cost": 2,
+        "food_cost": 6,
+        "food_before_move": 28,
+        "budget_time_units": 96,
+        "difficulty": "<BoardDifficulty.MEDIUM: 1>",
+        "certificate": [
+          6,
+          7,
+          8,
+          1,
+          18,
+          2,
+          3,
+          26,
+          27,
+          28,
+          4,
+          5
+        ],
+        "weather_schedule": [
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.CLEAR: 0>"
+        ],
+        "graveyard_seed": 1635827150,
+        "layout": 7,
+        "generated_instances": 10815,
+        "entrance_verified": true,
+        "generated_signature": "95856e3bd951655af203144c434e24e60561d6b721510e327854be6f1046b50a",
+        "bani": 13,
+        "food": 22,
+        "returned_same_graph": true,
+        "moves_completed": 1,
+        "days_remaining": 8,
+        "turns_remaining": 4
+      },
+      {
+        "board_seed": 1111,
+        "return_node": 7,
+        "quoted_cost": 2,
+        "food_cost": 6,
+        "food_before_move": 28,
+        "budget_time_units": 88,
+        "difficulty": "<BoardDifficulty.MEDIUM: 1>",
+        "certificate": [
+          7,
+          8,
+          1,
+          9,
+          10,
+          3,
+          35,
+          36,
+          37,
+          4,
+          5,
+          6
+        ],
+        "weather_schedule": [
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.CLEAR: 0>"
+        ],
+        "graveyard_seed": 8183230,
+        "layout": 0,
+        "generated_instances": 8470,
+        "entrance_verified": true,
+        "generated_signature": "d0a9d6c5b1499f39f7d138074fc3497e600a04871e7636dc8672e48e65fed29b",
+        "bani": 13,
+        "food": 22,
+        "returned_same_graph": true,
+        "moves_completed": 1,
+        "days_remaining": 8,
+        "turns_remaining": 4
+      }
+    ]
+  },
+  "offering_conditions_assigned": false,
+  "traveller_shop_implemented": false,
+  "assets_modified": false,
+  "puzzle_files_modified": false,
+  "authoring_editor_restarted": false,
+  "committed": false,
+  "pushed": false,
+  "packaged_build_verified": false,
+  "installed_files_sha256": {
+    "RomanianPCG/Source/RomanianPCG/BoardFoodEconomyTests.cpp": "250f88f54020c759247ef19ec75c2e9aa2826b269dbe68a5fddd01e43cfd9a05",
+    "RomanianPCG/Source/RomanianPCG/BoardNavigationController.cpp": "c34c6acf872ebbe2f84bea6d9841763ae08fe4c8c025b0bd9a6fd171c89a13cf",
+    "RomanianPCG/Source/RomanianPCG/BoardNavigationController.h": "f669ac70c067fd5f8febefcfbb46013eb6806d59b02ed59ec9c93b0d22b8d3fc",
+    "RomanianPCG/Source/RomanianPCG/BoardNavigationSettings.h": "e4528dfda9b23372eceef848cbe387c7609c7383096af99efaef19843237e61e",
+    "RomanianPCG/Source/RomanianPCG/BoardNavigationTypes.h": "06652cb42d00893783951db761d3137794f9b4acec361ffd6400af1e37d03841",
+    "RomanianPCG/Source/RomanianPCG/BoardRumorWidget.cpp": "5b70b95abcca79b1ef7369d02da88ae0fd6f8d54e83b903c377bdc2db39b6112",
+    "RomanianPCG/Source/RomanianPCG/BoardRumorWidget.h": "9b17e1699db404d449c66f4e3e2b06d81ed626164718d470fbdfc703bf1ad54b",
+    "RomanianPCG/Source/RomanianPCG/BoardRunRules.cpp": "ea27704324755f420b1ad013221721f449ceb3b7fe5d68486c1a84616ee15e82",
+    "RomanianPCG/Source/RomanianPCG/BoardRunRules.h": "e255a882fd91df618a93bbd1fb032c8053ae7b7a081d3148dfc85f25631df9d6",
+    "RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.cpp": "0acab8832bf57206f06feec73660d85e1f352b6e00a3a4f3db818c906e260206",
+    "RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.h": "d7489925c0121fbc841fa01a7e96f8a545e2a9050b96a439799916ac25b1b8bb",
+    "RomanianPCG/Source/RomanianPCG/BoardRunTests.cpp": "bdc6db0ee3d17ef56e39fb219c40adb47ac28c7581657c2505cb7b3e19e5e486",
+    "RomanianPCG/Config/DefaultGame.ini": "ca48e07021a5a2a35fe99dc54354004bc16b3d701f260e8223b81c78410608e5",
+    "Tools/validate_board_run.py": "318ee6cdbf3a98df47c1290f8f798fa1b7f3500a9880ca700114d25d0cb0a9e3",
+    "Tools/validate_graveyard_transition.py": "334f635d8919a8cc79cf48db3d07d5e08dacedc09e4fcd9888a8e805ddaa75d7",
+    "Docs/BOARD_DIFFICULTY_BUDGETS.md": "8707f3b191737e734f13816120ab2131eefab7d4b403a408167990933fd9e39b",
+    "Docs/FOOD_ECONOMY.md": "c6e8683e1f440d418882fdc8ff1a06f1f01a0275aa4044f767862f386775bda0",
+    "Docs/Evidence/FoodEconomy/native-tests.json": "a6d8eafc30cd3926133949bf73fd1d4e05224c057c8ec5ab9e4e08e2466a3ac1",
+    "Docs/Evidence/FoodEconomy/runtime.json": "465dcdef0fbc66667fab8476a85bb424636118f6bdb7086b1de0365c57030ba2"
+  }
+}

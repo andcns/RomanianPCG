@@ -47,7 +47,7 @@ bool FBoardCostTests::RunTest(const FString&)
         {
             const int32 Cost=FBoardRunRules::Quote(State,*S,static_cast<EBoardTerrain>(T));
             TestTrue(TEXT("Strict terrain ordering, fed and hungry"),Cost>Previous);
-            if (T==0) TestEqual(TEXT("Rest always one"),Cost,1);
+            if (T==0) TestEqual(TEXT("Rest base one; hunger doubles its time"),Cost,Food==0 ? 2 : 1);
             Previous=Cost;
         }
     }
@@ -74,7 +74,7 @@ bool FBoardClockTests::RunTest(const FString&)
     TestEqual(TEXT("Fractional phase preserved"),Turn.TimeUnitsUntilNextPhase,1);
     TestTrue(TEXT("New day's weather"),Turn.Weather==EBoardWeather::Rain);
     TestEqual(TEXT("Next quote uses new conditions"),FBoardRunRules::Quote(State,*S,N.Terrain),4);
-    State.ElapsedTimeUnits=11; State.Resources.Food=0;
+    FBoardRunRules::Initialize(State,*S,7,0); State.ElapsedTimeUnits=11; State.Resources.Food=0;
     FBoardRunRules::Arrive(State,*S,N,24);
     TestEqual(TEXT("Multi-day cost retains partial phase"),State.ElapsedTimeUnits,35);
     TestEqual(TEXT("Twenty-four units are two days"),FBoardRunRules::GetTurn(State).TravelDay,3);
@@ -174,10 +174,10 @@ bool FBoardResourceTests::RunTest(const FString&)
     TestTrue(TEXT("Resources can be spent explicitly"),Run->AdjustResources(-100,-100));
     TestEqual(TEXT("Food clamps to zero"),Run->GetState().Resources.Food,0);
     TestEqual(TEXT("Bani clamps to zero"),Run->GetState().Resources.Bani,0);
-    FBoardNavigationNode N; N.NodeID=1; N.Terrain=EBoardTerrain::Rest;
+    FBoardNavigationNode N; N.NodeID=1; N.Terrain=EBoardTerrain::FarmFields; N.FoodGain=6;
     Run->Arrive(N,Run->GetMoveCost(N.Terrain));
-    TestEqual(TEXT("Rest supplies after move consumption"),Run->GetState().Resources.Food,S->RestFoodReward);
-    TestEqual(TEXT("Hungry Rest still one two-hour unit"),Run->GetState().ElapsedTimeUnits,1);
+    TestEqual(TEXT("Authored food-granting travel node restores food"),Run->GetState().Resources.Food,6);
+    TestEqual(TEXT("Hungry fields use four time units"),Run->GetState().ElapsedTimeUnits,4);
     const auto Weather=Run->GetState().DailyWeather;
     S->HardMaximumDays=15;
     TestEqual(TEXT("Active deadline frozen after spending resources"),Run->GetState().BudgetTimeUnits,OriginalBudget);
@@ -250,6 +250,8 @@ bool FBoardBudgetTests::RunTest(const FString&)
         {
             TestTrue(TEXT("Return reconstructs recorded terrain"),G.Nodes[I].Terrain==Replay.Nodes[I].Terrain);
             TestTrue(TEXT("Return reconstructs recorded type"),G.Nodes[I].NodeType==Replay.Nodes[I].NodeType);
+            TestEqual(TEXT("Return reconstructs food gains"),G.Nodes[I].FoodGain,Replay.Nodes[I].FoodGain);
+            TestEqual(TEXT("Return reconstructs rumour prices"),G.Nodes[I].RumorFoodPrice,Replay.Nodes[I].RumorFoodPrice);
             TestEqual(TEXT("Topology unchanged"),G.Links[I].Num(),Replay.Links[I].Num());
             for(const auto& Link:G.Links[I])
                 TestTrue(TEXT("Monotonic route progress"),G.Nodes[Link.Destination].RouteProgress>G.Nodes[I].RouteProgress);

@@ -37,9 +37,19 @@ int32 UBoardRunSubsystem::GetMoveCost(EBoardTerrain Terrain) const
 {
     return IsInitialized() ? FBoardRunRules::Quote(State,*Rules,Terrain) : 0;
 }
-void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost)
+FBoardMoveQuote UBoardRunSubsystem::GetMoveQuote(EBoardTerrain Terrain) const
 {
-    if (Rules) FBoardRunRules::Arrive(State,*Rules,Node,Cost);
+    return Rules ? FBoardRunRules::QuoteMove(State,*Rules,Terrain) : FBoardMoveQuote{};
+}
+void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost, int32 FoodCost)
+{
+    if (Rules) FBoardRunRules::Arrive(State,*Rules,Node,Cost,FoodCost);
+}
+bool UBoardRunSubsystem::TrySpendFood(int32 Amount)
+{
+    if (!Rules || State.Status!=EBoardRunStatus::InProgress || Amount<0 || State.Resources.Food<Amount) return false;
+    State.Resources.Food-=Amount;
+    return true;
 }
 bool UBoardRunSubsystem::AdjustResources(int32 BaniDelta, int32 FoodDelta)
 {

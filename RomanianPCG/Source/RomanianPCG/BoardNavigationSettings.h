@@ -20,6 +20,11 @@ struct FBoardNodeTypeOverride
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Encounters")
     EBoardNodeType NodeType = EBoardNodeType::Travel;
+    // -1 preserves generated economy. Explicit rewards apply only to Travel nodes.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Food", meta=(ClampMin="-1"))
+    int32 FoodGain = -1;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Food", meta=(ClampMin="-1"))
+    int32 RumorFoodPrice = -1;
 };
 
 UCLASS(Config=Game, DefaultConfig, meta=(DisplayName="Board Navigation"))
@@ -69,14 +74,18 @@ public:
     int32 StartingBani = 10;
 
     UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
-    int32 StartingFood = 5;
+    int32 StartingFood = 30;
 
     UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
-    int32 FoodPerMove = 1;
+    int32 TravelFoodGain = 6;
 
-    // Supplies are granted once, on an affordable Rest arrival, after eating for the hop.
+    // Only generated Travel nodes in Farm Fields are eligible for the fruit-farm reward.
+    UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0", ClampMax="100"))
+    int32 TravelFoodGainChance = 35;
+    UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0", ClampMax="100"))
+    int32 PaidRumorChance = 40;
     UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
-    int32 RestFoodReward = 3;
+    int32 RumorFoodPrice = 3;
 
     UPROPERTY(Config, EditAnywhere, Category="Travel Costs")
     TArray<FBoardTerrainCosts> TerrainCosts;

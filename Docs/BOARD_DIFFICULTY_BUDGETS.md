@@ -1,5 +1,7 @@
 # Generated difficulty and stable journey budgets
 
+**Food-rule update:** [Food economy — rules version 3](FOOD_ECONOMY.md) supersedes the flat Food-per-move, automatic Rest food, hungry-Rest exemption and historical balance figures below. The generated deadline formula and duration bands remain in use.
+
 11 November 2026 â€” `dev/gameLoop`, rules version **2**. This supersedes the fixed 32-day economy and phase-sized costs described in `MILESTONE1_BOARD_RUN.md`. That report and its evidence remain as historical records.
 
 ## Deadline contract

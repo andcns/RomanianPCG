@@ -37,8 +37,14 @@ bool FBoardRunRules::Validate(const UBoardNavigationSettings& S, FString& Error)
         || S.HardMaximumDays <= S.MediumMaximumDays || S.HardMaximumDays > 30
         || S.BudgetLeewayMoves < 0 || S.BudgetLeewayMoves > 4)
         return Fail(TEXT("Use four phases/day, ordered difficulty day bands (max 30 days), and 0..4 leeway moves."));
-    if (S.FoodPerMove < 0 || S.RestFoodReward < 0)
-        return Fail(TEXT("Food costs/rewards cannot be negative."));
+    if (S.StartingFood<0 || S.TravelFoodGain<0 || S.RumorFoodPrice<0
+        || S.TravelFoodGainChance<0 || S.TravelFoodGainChance>100 || S.PaidRumorChance<0 || S.PaidRumorChance>100)
+        return Fail(TEXT("Food values cannot be negative; food/rumour chances must be 0..100."));
+    for (const auto& O:S.NodeTypeOverrides)
+        if(O.FoodGain < -1 || O.RumorFoodPrice < -1
+            || (O.FoodGain>0 && O.NodeType!=EBoardNodeType::Travel)
+            || (O.RumorFoodPrice>0 && O.NodeType!=EBoardNodeType::Rumor))
+            return Fail(TEXT("Node economy overrides require non-negative values (or -1 for automatic), Travel rewards and Rumor prices."));
     if (S.TerrainCosts.Num() != 6)
         return Fail(TEXT("Author exactly one cost row for each of the six terrains."));
     const FBoardTerrainCosts* Rows[6] = {};
@@ -203,6 +209,24 @@ bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavig
             Node.Terrain=Rest ? EBoardTerrain::Rest : EBoardTerrain::FarmFields;
         }
     }
+    // Independent node economy streams; neither consumes layout, type or terrain randomness.
+    for(auto& Node:Graph.Nodes)
+    {
+        Node.FoodGain=0; Node.RumorFoodPrice=0;
+        if(Node.NodeID==Graph.Start || Node.bIsFinish) continue;
+        FRandomStream FarmRandom(DeriveSeed(Seed,0x464f4f44u,Node.NodeID));
+        FRandomStream RumorRandom(DeriveSeed(Seed,0x52554d52u,Node.NodeID));
+        if(Node.NodeType==EBoardNodeType::Travel && Node.Terrain==EBoardTerrain::FarmFields
+            && FarmRandom.RandHelper(100)<S.TravelFoodGainChance) Node.FoodGain=S.TravelFoodGain;
+        if(Node.NodeType==EBoardNodeType::Rumor && RumorRandom.RandHelper(100)<S.PaidRumorChance)
+            Node.RumorFoodPrice=S.RumorFoodPrice;
+        for(const auto& O:S.NodeTypeOverrides)
+            if(O.BoardSeed==Seed && O.NodeID==Node.NodeID)
+            {
+                if(Node.NodeType==EBoardNodeType::Travel && O.FoodGain>=0) Node.FoodGain=O.FoodGain;
+                if(Node.NodeType==EBoardNodeType::Rumor && O.RumorFoodPrice>=0) Node.RumorFoodPrice=O.RumorFoodPrice;
+            }
+    }
     return true;
 }
 
@@ -213,6 +237,7 @@ void FBoardRunRules::Initialize(FBoardRunState& State, const UBoardNavigationSet
     // This is the certification horizon. PrepareBoard replaces it with a tight deadline.
     State.BudgetTimeUnits = S.HardMaximumDays * TimeUnitsPerDay;
     State.Resources = {FMath::Max(0,S.StartingBani), FMath::Max(0,S.StartingFood)};
+    State.ArrivedNodeIDs.Add(Start);
     // Include the boundary day so exact-budget arrivals have a defined conditions record.
     for (int32 Day = 0; Day <= S.HardMaximumDays; Day += 5)
     {
@@ -320,24 +345,62 @@ FBoardTravelTurn FBoardRunRules::GetTurn(const FBoardRunState& State)
 
 int32 FBoardRunRules::Quote(const FBoardRunState& State, const UBoardNavigationSettings& S, EBoardTerrain Terrain)
 {
-    if (Terrain == EBoardTerrain::Rest) return 1; // Rest always costs one, including while hungry.
+    return QuoteMove(State,S,Terrain).TimeCost;
+}
+
+FBoardMoveQuote FBoardRunRules::QuoteMove(const FBoardRunState& State, const UBoardNavigationSettings& S, EBoardTerrain Terrain)
+{
+    FBoardMoveQuote Result;
     const auto* Row = S.TerrainCosts.FindByPredicate([Terrain](const auto& R) { return R.Terrain == Terrain; });
-    if (!Row) return 0;
+    if (!Row) return Result;
     const auto Turn = GetTurn(State);
-    return Row->At(Turn.Weather, static_cast<int32>(Turn.Phase)) * (State.Resources.Food > 0 ? 1 : 2);
+    Result.BaseTimeCost=Row->At(Turn.Weather,static_cast<int32>(Turn.Phase));
+    const bool Hungry=State.Resources.Food==0;
+    Result.TimeCost=Result.BaseTimeCost*(Hungry ? 2 : 1);
+    Result.FoodCost=Hungry ? 0 : Result.BaseTimeCost*FoodPerBaseTimeUnit;
+    return Result;
+}
+
+int32 FBoardRunRules::QuoteNodeTime(const FBoardRunState& State, const UBoardNavigationSettings& S, const FBoardNavigationNode& Node)
+{
+    const auto Move=QuoteMove(State,S,Node.Terrain);
+    const int32 FoodAfterTravel=FMath::Max(0,State.Resources.Food-Move.FoodCost);
+    const bool FailedTrade=Node.NodeType==EBoardNodeType::Rumor && FoodAfterTravel<Node.RumorFoodPrice;
+    return Move.TimeCost+(FailedTrade ? 1 : 0);
 }
 
 void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSettings& S,
-    const FBoardNavigationNode& Node, int32 Cost)
+    const FBoardNavigationNode& Node, int32 Cost, int32 CommittedFoodCost)
 {
-    if (State.Status != EBoardRunStatus::InProgress || Cost <= 0) return;
+    if (State.Status != EBoardRunStatus::InProgress || Cost <= 0 || State.ArrivedNodeIDs.Contains(Node.NodeID)) return;
+    const int32 FoodCost=CommittedFoodCost>=0 ? CommittedFoodCost : QuoteMove(State,S,Node.Terrain).FoodCost;
     const int32 Remaining = FMath::Max(0, State.BudgetTimeUnits - State.ElapsedTimeUnits);
     State.ElapsedTimeUnits += FMath::Min(Cost,Remaining);
     State.NodeID = Node.NodeID;
     ++State.MovesCompleted;
-    State.Resources.Food = FMath::Max(0,State.Resources.Food - S.FoodPerMove);
+    State.ArrivedNodeIDs.Add(Node.NodeID);
+    State.Resources.Food = FMath::Max(0,State.Resources.Food-FoodCost);
     if (Cost > Remaining || (!Node.bIsFinish && Cost == Remaining)) State.Status = EBoardRunStatus::Expired;
     else if (Node.bIsFinish) State.Status = EBoardRunStatus::Succeeded;
-    if (State.Status == EBoardRunStatus::InProgress && Node.Terrain == EBoardTerrain::Rest)
-        State.Resources.Food = static_cast<int32>(FMath::Min<int64>(MAX_int32, static_cast<int64>(State.Resources.Food) + S.RestFoodReward));
+    if(State.Status!=EBoardRunStatus::InProgress) return;
+    if(Node.NodeType==EBoardNodeType::Travel)
+        State.Resources.Food=static_cast<int32>(FMath::Min<int64>(MAX_int32,static_cast<int64>(State.Resources.Food)+FMath::Max(0,Node.FoodGain)));
+    else if(Node.NodeType==EBoardNodeType::Rumor)
+    {
+        State.LastRumorResult={}; State.LastRumorResult.NodeID=Node.NodeID;
+        if(State.Resources.Food>=Node.RumorFoodPrice)
+        {
+            State.Resources.Food-=Node.RumorFoodPrice;
+            State.LastRumorResult.FoodSpent=Node.RumorFoodPrice;
+            State.LastRumorResult.bInformationGained=true;
+            State.KnownRumorNodeIDs.AddUnique(Node.NodeID);
+        }
+        else
+        {
+            // A failed information exchange always costs exactly one, independent of hunger/weather.
+            ++State.ElapsedTimeUnits;
+            State.LastRumorResult.TimeSpent=1;
+            if(State.ElapsedTimeUnits>=State.BudgetTimeUnits) State.Status=EBoardRunStatus::Expired;
+        }
+    }
 }

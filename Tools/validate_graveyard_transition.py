@@ -17,7 +17,7 @@ test_settings = {
     'bEnableGraveyardEncounter': True,
     'TurnsPerDay': 4,
     'StartingBani': 10,
-    'StartingFood': 5,
+    'StartingFood': 30,
     'TravelNodeWeight': 0,
     'RumorNodeWeight': 0,
     'EncounterNodeWeight': 100,
@@ -117,9 +117,11 @@ def tick(_delta):
             saved = snapshot(board, player)
             player.adjust_board_resources(3, -2)
             resources = player.get_board_resources()
-            assert (resources.bani, resources.food) == (13, 3)
+            assert (resources.bani, resources.food) == (13, test_settings['StartingFood'] - 2)
             results = {'board_seed': seeds[case], 'return_node': destination.node_id}
             results['quoted_cost'] = player.get_destination_cost(destination.node_id)
+            results['food_cost'] = player.get_destination_move_quote(destination.node_id).food_cost
+            results['food_before_move'] = resources.food
             results['budget_time_units'] = player.get_run_state().budget_time_units
             results['difficulty'] = str(player.get_run_state().difficulty)
             results['certificate'] = list(player.get_run_state().certified_route)
@@ -172,7 +174,7 @@ def tick(_delta):
             assert list(player.get_run_state().certified_route) == results['certificate']
             assert [str(w) for w in player.get_run_state().daily_weather] == results['weather_schedule']
             resources = player.get_board_resources()
-            expected_food = max(0, 3 - settings.get_editor_property('FoodPerMove'))
+            expected_food = max(0, results['food_before_move'] - results['food_cost'])
             assert (resources.bani, resources.food) == (13, expected_food)
             results.update(bani=resources.bani, food=resources.food)
             assert player.get_available_destinations()

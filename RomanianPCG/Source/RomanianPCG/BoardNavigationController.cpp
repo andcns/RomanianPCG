@@ -350,7 +350,14 @@ FBoardTravelTurn ABoardNavigationController::GetTravelTurn() const
 int32 ABoardNavigationController::GetDestinationCost(int32 NodeID) const
 {
     if (!Graph.Nodes.IsValidIndex(NodeID)) return 0;
-    return GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->GetMoveCost(Graph.Nodes[NodeID].Terrain);
+    const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    return FBoardRunRules::QuoteNodeTime(Run->GetState(),Run->GetRules(),Graph.Nodes[NodeID]);
+}
+
+FBoardMoveQuote ABoardNavigationController::GetDestinationMoveQuote(int32 NodeID) const
+{
+    return Graph.Nodes.IsValidIndex(NodeID)
+        ? GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->GetMoveQuote(Graph.Nodes[NodeID].Terrain) : FBoardMoveQuote{};
 }
 
 void ABoardNavigationController::ApplyRunConditions()
@@ -408,7 +415,9 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     {
         return false;
     }
-    CommittedMoveCost = GetDestinationCost(NodeID);
+    const auto Quote=GetDestinationMoveQuote(NodeID);
+    CommittedMoveCost=Quote.TimeCost;
+    CommittedFoodCost=Quote.FoodCost;
     if (CommittedMoveCost <= 0) return false;
     DistanceTravelled = 0.0;
     ActiveLink = Link;
@@ -462,7 +471,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         const FBoardNavigationNode Arrived = Graph.Nodes[CurrentNode];
         UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
         const FBoardResources Before = Run->GetState().Resources;
-        Run->Arrive(Arrived, CommittedMoveCost);
+        Run->Arrive(Arrived, CommittedMoveCost, CommittedFoodCost);
         ApplyRunConditions();
         const FBoardTravelTurn Turn = GetTravelTurn();
         const bool bExpired = Run->GetState().Status == EBoardRunStatus::Expired;
@@ -585,6 +594,7 @@ void ABoardNavigationController::ShowRumor(const FBoardNavigationNode& Node)
     }
 
     Widget->SetRumorNode(Node);
+    Widget->SetRumorResult(GetRunState().LastRumorResult);
     Widget->SetIsFocusable(true);
     RumorWidget = Widget;
     if (!Widget->AddToPlayerScreen(10))
@@ -766,8 +776,13 @@ void ABoardNavigationHUD::DrawHUD()
         DrawHead(9, 0, 12, Fill);
 
         const TCHAR* TerrainNames[] = {TEXT("Rest"),TEXT("Farm Fields"),TEXT("Hills"),TEXT("Mountain Path"),TEXT("Marshland"),TEXT("Forest")};
-        const FText DestinationLabel = FText::FromString(FString::Printf(TEXT("%s | %s | %dh"),
-            *GetBoardNodeLabel(Node).ToString(), TerrainNames[static_cast<int32>(Node.Terrain)], 2*Navigation->GetDestinationCost(Node.NodeID)));
+        const auto Quote=Navigation->GetDestinationMoveQuote(Node.NodeID);
+        FString Economy=FString::Printf(TEXT("Food -%d"),FMath::Min(Quote.FoodCost,Navigation->GetBoardResources().Food));
+        if(Node.FoodGain>0) Economy+=FString::Printf(TEXT(" | fruit farm +%d food"),Node.FoodGain);
+        if(Node.NodeType==EBoardNodeType::Rumor)
+            Economy+=Node.RumorFoodPrice>0 ? FString::Printf(TEXT(" | info: %d food"),Node.RumorFoodPrice) : TEXT(" | free info");
+        const FText DestinationLabel = FText::FromString(FString::Printf(TEXT("%s | %s | %dh\n%s"),
+            *GetBoardNodeLabel(Node).ToString(), TerrainNames[static_cast<int32>(Node.Terrain)], 2*Navigation->GetDestinationCost(Node.NodeID),*Economy));
         FCanvasTextItem Label(Position - FVector2D(0, 32 * Scale), DestinationLabel,
             GEngine->GetMediumFont(), FLinearColor::White);
         Label.Scale = FVector2D(Scale, Scale);
