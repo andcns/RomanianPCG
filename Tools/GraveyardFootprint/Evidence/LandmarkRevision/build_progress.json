@@ -1,0 +1,198 @@
+{
+  "state": "complete",
+  "completed": 8,
+  "metrics": [
+    {
+      "layout": 0,
+      "shape": "Square",
+      "cemetery_fraction": 0.5891996142719382,
+      "bounds": [
+        -14240,
+        5280,
+        -9268.51251684408,
+        7051.487483155919
+      ],
+      "spurs": 1,
+      "outdoor_loop": false,
+      "circuit": false,
+      "graves": [
+        290,
+        290,
+        292
+      ],
+      "ground_simple_shapes": [
+        476,
+        103
+      ],
+      "route_cells": 37
+    },
+    {
+      "layout": 1,
+      "shape": "L",
+      "cemetery_fraction": 0.5815602836879432,
+      "bounds": [
+        -9760,
+        5280,
+        -11805.537550532244,
+        16994.462449467756
+      ],
+      "spurs": 2,
+      "outdoor_loop": false,
+      "circuit": false,
+      "graves": [
+        390,
+        391,
+        389
+      ],
+      "ground_simple_shapes": [
+        892,
+        102
+      ],
+      "route_cells": 38
+    },
+    {
+      "layout": 2,
+      "shape": "Rectangle",
+      "cemetery_fraction": 0.6144702842377261,
+      "bounds": [
+        -8800,
+        5600,
+        -15394.462449467756,
+        12125.537550532244
+      ],
+      "spurs": 1,
+      "outdoor_loop": true,
+      "circuit": true,
+      "graves": [
+        376,
+        375,
+        377
+      ],
+      "ground_simple_shapes": [
+        550,
+        120
+      ],
+      "route_cells": 37
+    },
+    {
+      "layout": 3,
+      "shape": "T",
+      "cemetery_fraction": 0.6075757575757575,
+      "bounds": [
+        -15520,
+        7520,
+        -9908.51251684408,
+        7691.487483155919
+      ],
+      "spurs": 2,
+      "outdoor_loop": false,
+      "circuit": false,
+      "graves": [
+        380,
+        379,
+        381
+      ],
+      "ground_simple_shapes": [
+        892,
+        152
+      ],
+      "route_cells": 51
+    },
+    {
+      "layout": 4,
+      "shape": "Rectangle",
+      "cemetery_fraction": 0.6191359660747416,
+      "bounds": [
+        -9440,
+        6240,
+        -14262.974966311838,
+        10377.025033688162
+      ],
+      "spurs": 1,
+      "outdoor_loop": false,
+      "circuit": false,
+      "graves": [
+        369,
+        371,
+        371
+      ],
+      "ground_simple_shapes": [
+        665,
+        116
+      ],
+      "route_cells": 33
+    },
+    {
+      "layout": 5,
+      "shape": "Square",
+      "cemetery_fraction": 0.6036077705827937,
+      "bounds": [
+        -8800,
+        5920,
+        -11805.537550532244,
+        18274.462449467756
+      ],
+      "spurs": 2,
+      "outdoor_loop": false,
+      "circuit": true,
+      "graves": [
+        414,
+        414,
+        414
+      ],
+      "ground_simple_shapes": [
+        611,
+        178
+      ],
+      "route_cells": 42
+    },
+    {
+      "layout": 6,
+      "shape": "T",
+      "cemetery_fraction": 0.6079838528818121,
+      "bounds": [
+        -9760,
+        5920,
+        -16674.462449467756,
+        12445.537550532244
+      ],
+      "spurs": 1,
+      "outdoor_loop": true,
+      "circuit": false,
+      "graves": [
+        429,
+        429,
+        427
+      ],
+      "ground_simple_shapes": [
+        729,
+        176
+      ],
+      "route_cells": 37
+    },
+    {
+      "layout": 7,
+      "shape": "L",
+      "cemetery_fraction": 0.5983957219251337,
+      "bounds": [
+        -14880,
+        6880,
+        -7691.487483155919,
+        9908.51251684408
+      ],
+      "spurs": 2,
+      "outdoor_loop": false,
+      "circuit": true,
+      "graves": [
+        353,
+        353,
+        354
+      ],
+      "ground_simple_shapes": [
+        917,
+        152
+      ],
+      "route_cells": 53
+    }
+  ]
+}

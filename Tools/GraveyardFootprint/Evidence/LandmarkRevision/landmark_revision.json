@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "controls": {
+    "Seed": 6,
+    "TerraceRise": 230.0,
+    "ShowReservations": true,
+    "EnableLargeScatter": true,
+    "EnableGrassScatter": true
+  },
+  "map_saved": false,
+  "distance_definition": "2D direct distances: lower bounds, not measured walking lengths. No new visit-order enforcement.",
+  "layouts": [
+    {
+      "layout": 0,
+      "start_hint_m": 58.99,
+      "hint_bell_m": 185.03,
+      "bell_exit_m": 69.78,
+      "direct_leg_sum_m": 313.8,
+      "bell_rear_fence_m": 5,
+      "bell_side_fence_m": 5,
+      "crypt_branch_edges": 6
+    },
+    {
+      "layout": 1,
+      "start_hint_m": 62.07,
+      "hint_bell_m": 229.59,
+      "bell_exit_m": 133.69,
+      "direct_leg_sum_m": 425.35,
+      "bell_rear_fence_m": 5,
+      "bell_side_fence_m": 5,
+      "crypt_branch_edges": 10
+    },
+    {
+      "layout": 2,
+      "start_hint_m": 61.65,
+      "hint_bell_m": 211.05,
+      "bell_exit_m": 124.1,
+      "direct_leg_sum_m": 396.8,
+      "bell_rear_fence_m": 5,
+      "bell_side_fence_m": 5,
+      "crypt_branch_edges": 9
+    },
+    {
+      "layout": 3,
+      "start_hint_m": 58.7,
+      "hint_bell_m": 244.56,
+      "bell_exit_m": 76.16,
+      "direct_leg_sum_m": 379.42,
+      "bell_rear_fence_m": 5,
+      "bell_side_fence_m": 5,
+      "crypt_branch_edges": 10
+    },
+    {
+      "layout": 4,
+      "start_hint_m": 58.7,
+      "hint_bell_m": 209.39,
+      "bell_exit_m": 108.12,
+      "direct_leg_sum_m": 376.21,
+      "bell_rear_fence_m": 5,
+      "bell_side_fence_m": 5,
+      "crypt_branch_edges": 9
+    },
+    {
+      "layout": 5,
+      "start_hint_m": 62.07,
+      "hint_bell_m": 233.4,
+      "bell_exit_m": 140.09,
+      "direct_leg_sum_m": 435.56,
+      "bell_rear_fence_m": 5,
+      "bell_side_fence_m": 5,
+      "crypt_branch_edges": 10
+    },
+    {
+      "layout": 6,
+      "start_hint_m": 67.78,
+      "hint_bell_m": 238.63,
+      "bell_exit_m": 133.69,
+      "direct_leg_sum_m": 440.1,
+      "bell_rear_fence_m": 5,
+      "bell_side_fence_m": 5,
+      "crypt_branch_edges": 11
+    },
+    {
+      "layout": 7,
+      "start_hint_m": 58.7,
+      "hint_bell_m": 233.95,
+      "bell_exit_m": 76.16,
+      "direct_leg_sum_m": 368.81,
+      "bell_rear_fence_m": 5,
+      "bell_side_fence_m": 5,
+      "crypt_branch_edges": 10
+    }
+  ]
+}

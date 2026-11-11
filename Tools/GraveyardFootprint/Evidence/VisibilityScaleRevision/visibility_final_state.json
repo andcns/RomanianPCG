@@ -1,0 +1,44 @@
+{
+  "controls": {
+    "Seed": 74567,
+    "TerraceRise": 230.0,
+    "ShowReservations": true,
+    "EnableLargeScatter": true,
+    "EnableGrassScatter": true
+  },
+  "dirty_content": [],
+  "dirty_maps": [
+    "/Game/RomanianPCG/Maps/LVL_Biome_Graveyard"
+  ],
+  "components": {
+    "GrassTufts_template": {
+      "instance_start_cull_distance": 0,
+      "instance_end_cull_distance": 0,
+      "never_distance_cull": true,
+      "allow_cull_distance_volume": false,
+      "instance_lod_distance_scale": 100.0
+    },
+    "GrassTufts_preview": {
+      "instance_start_cull_distance": 0,
+      "instance_end_cull_distance": 0,
+      "never_distance_cull": true,
+      "allow_cull_distance_volume": false,
+      "instance_lod_distance_scale": 100.0
+    },
+    "GrassLeaves_template": {
+      "instance_start_cull_distance": 0,
+      "instance_end_cull_distance": 0,
+      "never_distance_cull": true,
+      "allow_cull_distance_volume": false,
+      "instance_lod_distance_scale": 100.0
+    },
+    "GrassLeaves_preview": {
+      "instance_start_cull_distance": 0,
+      "instance_end_cull_distance": 0,
+      "never_distance_cull": true,
+      "allow_cull_distance_volume": false,
+      "instance_lod_distance_scale": 100.0
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,238 @@
+{
+  "passed": true,
+  "unchanged_generator_graphs": [
+    "UserConstructionScript",
+    "RegenerateTerrain",
+    "BuildFlatRow",
+    "BuildGroundRows",
+    "BuildApproachRamp",
+    "ConformPathPiece",
+    "BuildApproachPath",
+    "PositionChurchyardReservations",
+    "BuildChurchyardFence",
+    "BuildDirtLayers",
+    "OrientLayoutMeshes",
+    "PositionPreviewStart",
+    "SelectFieldRelief",
+    "RefreshLargeScatter",
+    "RefreshGrassScatter",
+    "RefreshTrailBoundary",
+    "RefreshYardDressing",
+    "EventGraph"
+  ],
+  "compile_errors": [],
+  "preserved_placeholder_part_transforms": 408,
+  "landmark_tags": {
+    "ExitGate": [
+      "Biome.Landmark.Exit"
+    ],
+    "EntranceApproach": [
+      "Biome.Landmark.Entrance"
+    ],
+    "ChurchReserve": [
+      "Biome.Landmark.Church"
+    ],
+    "SecretReserve": [
+      "Biome.Landmark.Secret"
+    ],
+    "LoreReserve": [
+      "Biome.Landmark.Lore"
+    ],
+    "BellReserve": [
+      "Biome.Landmark.Bell"
+    ],
+    "PuzzleHintAnchor": [
+      "PuzzleHint",
+      "Biome.Landmark.Hint"
+    ],
+    "HintCrypt": [
+      "PuzzleHintLandmark"
+    ]
+  },
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "controls": {
+    "Seed": 6,
+    "TerraceRise": 230.0,
+    "ShowReservations": true,
+    "EnableLargeScatter": true,
+    "EnableGrassScatter": true
+  },
+  "ground_collision": [
+    {
+      "layout": 0,
+      "cemetery_fraction": 0.5891996142719382,
+      "bounds": [
+        -14240,
+        5280,
+        -9268.51251684408,
+        7051.487483155919
+      ],
+      "meshes": {
+        "Terrain": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 20,
+          "convexes": 452
+        },
+        "Yard": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 4,
+          "convexes": 96
+        }
+      }
+    },
+    {
+      "layout": 1,
+      "cemetery_fraction": 0.5815602836879432,
+      "bounds": [
+        -9760,
+        5280,
+        -11805.537550532244,
+        16994.462449467756
+      ],
+      "meshes": {
+        "Terrain": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 28,
+          "convexes": 562
+        },
+        "Yard": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 6,
+          "convexes": 96
+        }
+      }
+    },
+    {
+      "layout": 2,
+      "cemetery_fraction": 0.6144702842377261,
+      "bounds": [
+        -8800,
+        5600,
+        -15394.462449467756,
+        12125.537550532244
+      ],
+      "meshes": {
+        "Terrain": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 21,
+          "convexes": 388
+        },
+        "Yard": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 4,
+          "convexes": 112
+        }
+      }
+    },
+    {
+      "layout": 3,
+      "cemetery_fraction": 0.6075757575757575,
+      "bounds": [
+        -15520,
+        7520,
+        -9908.51251684408,
+        7691.487483155919
+      ],
+      "meshes": {
+        "Terrain": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 28,
+          "convexes": 510
+        },
+        "Yard": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 8,
+          "convexes": 144
+        }
+      }
+    },
+    {
+      "layout": 4,
+      "cemetery_fraction": 0.6191359660747416,
+      "bounds": [
+        -9440,
+        6240,
+        -14262.974966311838,
+        10377.025033688162
+      ],
+      "meshes": {
+        "Terrain": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 15,
+          "convexes": 356
+        },
+        "Yard": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 4,
+          "convexes": 112
+        }
+      }
+    },
+    {
+      "layout": 5,
+      "cemetery_fraction": 0.6036077705827937,
+      "bounds": [
+        -8800,
+        5920,
+        -11805.537550532244,
+        18274.462449467756
+      ],
+      "meshes": {
+        "Terrain": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 25,
+          "convexes": 454
+        },
+        "Yard": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 6,
+          "convexes": 168
+        }
+      }
+    },
+    {
+      "layout": 6,
+      "cemetery_fraction": 0.6079838528818121,
+      "bounds": [
+        -9760,
+        5920,
+        -16674.462449467756,
+        12445.537550532244
+      ],
+      "meshes": {
+        "Terrain": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 14,
+          "convexes": 334
+        },
+        "Yard": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 8,
+          "convexes": 168
+        }
+      }
+    },
+    {
+      "layout": 7,
+      "cemetery_fraction": 0.5983957219251337,
+      "bounds": [
+        -14880,
+        6880,
+        -7691.487483155919,
+        9908.51251684408
+      ],
+      "meshes": {
+        "Terrain": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 31,
+          "convexes": 574
+        },
+        "Yard": {
+          "mode": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+          "boxes": 6,
+          "convexes": 144
+        }
+      }
+    }
+  ]
+}

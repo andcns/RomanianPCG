@@ -1,0 +1,185 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "seed": 2,
+      "layout": 0,
+      "shape": "Square",
+      "cemetery_fraction": 0.5891996142719382,
+      "trace_samples": 524,
+      "capsule_sweeps": 262,
+      "ground_shapes": [
+        472,
+        100
+      ],
+      "graves": 134,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 5,
+      "layout": 1,
+      "shape": "L",
+      "cemetery_fraction": 0.5815602836879432,
+      "trace_samples": 600,
+      "capsule_sweeps": 300,
+      "ground_shapes": [
+        590,
+        102
+      ],
+      "graves": 183,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 1,
+      "layout": 2,
+      "shape": "Rectangle",
+      "cemetery_fraction": 0.6144702842377261,
+      "trace_samples": 626,
+      "capsule_sweeps": 313,
+      "ground_shapes": [
+        409,
+        116
+      ],
+      "graves": 175,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 4,
+      "layout": 3,
+      "shape": "T",
+      "cemetery_fraction": 0.6075757575757575,
+      "trace_samples": 660,
+      "capsule_sweeps": 330,
+      "ground_shapes": [
+        538,
+        152
+      ],
+      "graves": 177,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 0,
+      "layout": 4,
+      "shape": "Rectangle",
+      "cemetery_fraction": 0.6191359660747416,
+      "trace_samples": 514,
+      "capsule_sweeps": 257,
+      "ground_shapes": [
+        371,
+        116
+      ],
+      "graves": 172,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 3,
+      "layout": 5,
+      "shape": "Square",
+      "cemetery_fraction": 0.6036077705827937,
+      "trace_samples": 682,
+      "capsule_sweeps": 341,
+      "ground_shapes": [
+        479,
+        174
+      ],
+      "graves": 191,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 6,
+      "layout": 6,
+      "shape": "T",
+      "cemetery_fraction": 0.6079838528818121,
+      "trace_samples": 578,
+      "capsule_sweeps": 289,
+      "ground_shapes": [
+        348,
+        176
+      ],
+      "graves": 201,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 124,
+      "layout": 7,
+      "shape": "L",
+      "cemetery_fraction": 0.5983957219251337,
+      "trace_samples": 700,
+      "capsule_sweeps": 350,
+      "ground_shapes": [
+        605,
+        150
+      ],
+      "graves": 164,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 42,
+      "layout": 1,
+      "shape": "L",
+      "cemetery_fraction": 0.5815602836879432,
+      "trace_samples": 600,
+      "capsule_sweeps": 300,
+      "ground_shapes": [
+        590,
+        102
+      ],
+      "graves": 180,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 1111,
+      "layout": 3,
+      "shape": "T",
+      "cemetery_fraction": 0.6075757575757575,
+      "trace_samples": 660,
+      "capsule_sweeps": 330,
+      "ground_shapes": [
+        538,
+        152
+      ],
+      "graves": 176,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": 2147483647,
+      "layout": 3,
+      "shape": "T",
+      "cemetery_fraction": 0.6075757575757575,
+      "trace_samples": 660,
+      "capsule_sweeps": 330,
+      "ground_shapes": [
+        538,
+        152
+      ],
+      "graves": 177,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    },
+    {
+      "seed": -2147483648,
+      "layout": 0,
+      "shape": "Square",
+      "cemetery_fraction": 0.5891996142719382,
+      "trace_samples": 524,
+      "capsule_sweeps": 262,
+      "ground_shapes": [
+        472,
+        100
+      ],
+      "graves": 135,
+      "outside_samples_without_ground": 2,
+      "deterministic": true
+    }
+  ]
+}

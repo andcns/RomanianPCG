@@ -1,0 +1,358 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "seed": 2,
+      "layout": 0,
+      "routes": [
+        {
+          "name": "route 0",
+          "waypoints": 31,
+          "falling_frames": 0,
+          "seconds": 36.8
+        },
+        {
+          "name": "route 1",
+          "waypoints": 5,
+          "falling_frames": 0,
+          "seconds": 5.09
+        },
+        {
+          "name": "crypt clue",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 0.84
+        },
+        {
+          "name": "church",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 5.7
+        },
+        {
+          "name": "bell",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 5.75
+        }
+      ],
+      "seconds": 54.27
+    },
+    {
+      "seed": 5,
+      "layout": 1,
+      "routes": [
+        {
+          "name": "route 0",
+          "waypoints": 23,
+          "falling_frames": 0,
+          "seconds": 27.0
+        },
+        {
+          "name": "route 1",
+          "waypoints": 6,
+          "falling_frames": 0,
+          "seconds": 6.33
+        },
+        {
+          "name": "route 2",
+          "waypoints": 6,
+          "falling_frames": 0,
+          "seconds": 6.31
+        },
+        {
+          "name": "crypt clue",
+          "waypoints": 3,
+          "falling_frames": 0,
+          "seconds": 1.62
+        },
+        {
+          "name": "church",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 10.36
+        },
+        {
+          "name": "bell",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 10.83
+        }
+      ],
+      "seconds": 62.52
+    },
+    {
+      "seed": 1,
+      "layout": 2,
+      "routes": [
+        {
+          "name": "route 0",
+          "waypoints": 23,
+          "falling_frames": 0,
+          "seconds": 23.22
+        },
+        {
+          "name": "route 1",
+          "waypoints": 5,
+          "falling_frames": 0,
+          "seconds": 3.83
+        },
+        {
+          "name": "route 2",
+          "waypoints": 4,
+          "falling_frames": 0,
+          "seconds": 2.92
+        },
+        {
+          "name": "route 3",
+          "waypoints": 7,
+          "falling_frames": 0,
+          "seconds": 5.61
+        },
+        {
+          "name": "crypt clue",
+          "waypoints": 3,
+          "falling_frames": 0,
+          "seconds": 1.55
+        },
+        {
+          "name": "church",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 4.98
+        },
+        {
+          "name": "bell",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 4.88
+        }
+      ],
+      "seconds": 47.05
+    },
+    {
+      "seed": 4,
+      "layout": 3,
+      "routes": [
+        {
+          "name": "route 0",
+          "waypoints": 37,
+          "falling_frames": 0,
+          "seconds": 32.75
+        },
+        {
+          "name": "route 1",
+          "waypoints": 5,
+          "falling_frames": 0,
+          "seconds": 3.84
+        },
+        {
+          "name": "route 2",
+          "waypoints": 5,
+          "falling_frames": 0,
+          "seconds": 3.86
+        },
+        {
+          "name": "crypt clue",
+          "waypoints": 3,
+          "falling_frames": 0,
+          "seconds": 1.55
+        },
+        {
+          "name": "church",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 3.22
+        },
+        {
+          "name": "bell",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 3.23
+        }
+      ],
+      "seconds": 48.48
+    },
+    {
+      "seed": 0,
+      "layout": 4,
+      "routes": [
+        {
+          "name": "route 0",
+          "waypoints": 24,
+          "falling_frames": 0,
+          "seconds": 21.03
+        },
+        {
+          "name": "route 1",
+          "waypoints": 6,
+          "falling_frames": 0,
+          "seconds": 4.75
+        },
+        {
+          "name": "crypt clue",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 0.88
+        },
+        {
+          "name": "church",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 4.69
+        },
+        {
+          "name": "bell",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 4.17
+        }
+      ],
+      "seconds": 35.52
+    },
+    {
+      "seed": 3,
+      "layout": 5,
+      "routes": [
+        {
+          "name": "route 0",
+          "waypoints": 23,
+          "falling_frames": 0,
+          "seconds": 20.06
+        },
+        {
+          "name": "route 1",
+          "waypoints": 5,
+          "falling_frames": 0,
+          "seconds": 3.83
+        },
+        {
+          "name": "route 2",
+          "waypoints": 7,
+          "falling_frames": 0,
+          "seconds": 5.61
+        },
+        {
+          "name": "route 3",
+          "waypoints": 7,
+          "falling_frames": 0,
+          "seconds": 5.61
+        },
+        {
+          "name": "crypt clue",
+          "waypoints": 3,
+          "falling_frames": 0,
+          "seconds": 1.55
+        },
+        {
+          "name": "church",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 5.33
+        },
+        {
+          "name": "bell",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 5.39
+        }
+      ],
+      "seconds": 47.45
+    },
+    {
+      "seed": 6,
+      "layout": 6,
+      "routes": [
+        {
+          "name": "route 0",
+          "waypoints": 24,
+          "falling_frames": 0,
+          "seconds": 20.98
+        },
+        {
+          "name": "route 1",
+          "waypoints": 4,
+          "falling_frames": 0,
+          "seconds": 2.92
+        },
+        {
+          "name": "route 2",
+          "waypoints": 5,
+          "falling_frames": 0,
+          "seconds": 3.83
+        },
+        {
+          "name": "crypt clue",
+          "waypoints": 3,
+          "falling_frames": 0,
+          "seconds": 1.53
+        },
+        {
+          "name": "church",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 5.33
+        },
+        {
+          "name": "bell",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 5.06
+        }
+      ],
+      "seconds": 39.67
+    },
+    {
+      "seed": 124,
+      "layout": 7,
+      "routes": [
+        {
+          "name": "route 0",
+          "waypoints": 35,
+          "falling_frames": 0,
+          "seconds": 30.94
+        },
+        {
+          "name": "route 1",
+          "waypoints": 5,
+          "falling_frames": 0,
+          "seconds": 3.84
+        },
+        {
+          "name": "route 2",
+          "waypoints": 6,
+          "falling_frames": 0,
+          "seconds": 4.75
+        },
+        {
+          "name": "route 3",
+          "waypoints": 6,
+          "falling_frames": 0,
+          "seconds": 4.75
+        },
+        {
+          "name": "crypt clue",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 0.88
+        },
+        {
+          "name": "church",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 3.23
+        },
+        {
+          "name": "bell",
+          "waypoints": 2,
+          "falling_frames": 0,
+          "seconds": 3.23
+        }
+      ],
+      "seconds": 51.67
+    }
+  ],
+  "teleport_policy": "Only to the start of each independent test route.",
+  "requested_max_walk_speed": 1200,
+  "note": "The unchanged character Blueprint retains its own movement settings. The harness reduces requested speed near waypoints."
+}
