@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BoardNavigationTypes.h"
+#include "BoardRunRules.h"
 #include "Engine/DeveloperSettings.h"
 #include "BoardNavigationSettings.generated.h"
 
@@ -27,6 +28,7 @@ class UBoardNavigationSettings final : public UDeveloperSettings
     GENERATED_BODY()
 
 public:
+    UBoardNavigationSettings();
     // Use the placed generator's seed when this is off so a board can be reproduced in Play.
     UPROPERTY(Config, EditAnywhere, Category="Board Generation")
     bool bRandomizeSeedOnNewRun = true;
@@ -47,11 +49,20 @@ public:
     UPROPERTY(Config, EditAnywhere, Category="Pacing", meta=(ClampMin="1", Units="cm"))
     float MaximumNodeSpacing = 1050;
 
-    // The board starts with this many full days of travel.
+    // Deadlines are generated from the cheapest verified route, never a fixed starting-day pool.
     UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="1"))
-    int32 StartingDays = 5;
+    int32 MinimumJourneyDays = 3;
+    UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="1"))
+    int32 EasyMaximumDays = 5;
+    UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="1"))
+    int32 MediumMaximumDays = 8;
+    UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="1"))
+    int32 HardMaximumDays = 12;
+    UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="0", ClampMax="4"))
+    int32 BudgetLeewayMoves = 2;
 
-    UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="1"))
+    // Matches authored lighting: Morning, Noon (Lunch), Afternoon, Evening.
+    UPROPERTY(Config, EditAnywhere, Category="Time Budget", meta=(ClampMin="4", ClampMax="4"))
     int32 TurnsPerDay = 4;
 
     UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
@@ -59,6 +70,27 @@ public:
 
     UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
     int32 StartingFood = 5;
+
+    UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
+    int32 FoodPerMove = 1;
+
+    // Supplies are granted once, on an affordable Rest arrival, after eating for the hop.
+    UPROPERTY(Config, EditAnywhere, Category="Resources", meta=(ClampMin="0"))
+    int32 RestFoodReward = 3;
+
+    UPROPERTY(Config, EditAnywhere, Category="Travel Costs")
+    TArray<FBoardTerrainCosts> TerrainCosts;
+
+    // Five authored days per cluster. All three difficulty bands must be present.
+    UPROPERTY(Config, EditAnywhere, Category="Weather")
+    TArray<FBoardWeatherCluster> WeatherClusters;
+
+    // Terrain order: Rest, Farm Fields, Hills, Mountain Path, Marshland, Forest.
+    UPROPERTY(Config, EditAnywhere, Category="Node Generation")
+    TArray<float> EarlyTerrainWeights;
+
+    UPROPERTY(Config, EditAnywhere, Category="Node Generation")
+    TArray<float> LateTerrainWeights;
 
     UPROPERTY(Config, EditAnywhere, Category="Movement", meta=(ClampMin="1", Units="cm/s"))
     float TravelSpeed = 380;
@@ -75,13 +107,20 @@ public:
 
     // Relative weights for each generated stop. A weight of zero excludes that type.
     UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100"))
-    int32 TravelNodeWeight = 70;
+    int32 TravelNodeWeight = 65;
 
     UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100"))
-    int32 RumorNodeWeight = 20;
+    int32 RumorNodeWeight = 30;
 
     UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100", EditCondition="bEnableGraveyardEncounter"))
-    int32 EncounterNodeWeight = 10;
+    int32 EncounterNodeWeight = 5;
+
+    UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100"))
+    int32 LateTravelNodeWeight = 35;
+    UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100"))
+    int32 LateRumorNodeWeight = 20;
+    UPROPERTY(Config, EditAnywhere, Category="Node Generation", meta=(ClampMin="0", ClampMax="100"))
+    int32 LateEncounterNodeWeight = 45;
 
     // Enables the current playable encounter for both generated and overridden stops.
     UPROPERTY(Config, EditAnywhere, Category="Encounters")

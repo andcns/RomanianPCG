@@ -1,0 +1,129 @@
+{
+  "engine": "5.8.4",
+  "rules_version": 2,
+  "tests": [
+    {
+      "testDisplayName": "ClockAndFinish",
+      "fullTestPath": "RomanianPCG.Run.ClockAndFinish",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "CostMatrix",
+      "fullTestPath": "RomanianPCG.Run.CostMatrix",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "GeneratedRouteBudget",
+      "fullTestPath": "RomanianPCG.Run.GeneratedRouteBudget",
+      "state": "Success",
+      "entries": [
+        {
+          "event": {
+            "type": "Warning",
+            "message": "LogBlueprint: Node '/Game/RomanianPCG/Board/BPs/BP_BoardGenerator.BP_BoardGenerator:BuildBoardHandoff.EdGraphNode_Comment_1' missing NodeGuid, this can cause deterministic cooking issues please resave package.",
+            "context": "log",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-16.57.11"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 2, seed 0, budget 98 units, optimal 86, moves 15.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-16.57.11"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 1, seed 2, budget 82 units, optimal 70, moves 12.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-16.57.11"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 0, seed 6, budget 56 units, optimal 48, moves 12.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-16.57.11"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Adjusted example: seed 11, attempt 1, budget 54 units.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-16.57.11"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Certified 518 seeds. Easy 110, Medium 339, Hard 69. Budgets 3.00..11.50 days. Adjusted terrain 10, fallback 0. Losing alternatives 1125/1942.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-16.57.17"
+        }
+      ],
+      "warnings": 1,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "ProgressWeights",
+      "fullTestPath": "RomanianPCG.Run.ProgressWeights",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "ResourcesAndReplay",
+      "fullTestPath": "RomanianPCG.Run.ResourcesAndReplay",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "SeedsAndWeather",
+      "fullTestPath": "RomanianPCG.Run.SeedsAndWeather",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "SolverAndBoundedRepair",
+      "fullTestPath": "RomanianPCG.Run.SolverAndBoundedRepair",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    }
+  ]
+}

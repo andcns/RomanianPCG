@@ -1,0 +1,201 @@
+{
+  "date": "2026-11-11",
+  "engine": "5.8.4",
+  "rules_version": 2,
+  "branch": "dev/gameLoop",
+  "head": "94613f5511b3d5a48ca1380f729193de8085adb8",
+  "cost_unit_hours": 2,
+  "time_units_per_phase": 3,
+  "time_units_per_day": 12,
+  "budget_formula": "optimal route cost + 2 * ceil(optimal route cost / certified move count)",
+  "difficulty_deadline_days": {
+    "easy": [
+      3,
+      5
+    ],
+    "medium": [
+      5,
+      8
+    ],
+    "hard": [
+      8,
+      12
+    ]
+  },
+  "native_tests_passed": 7,
+  "sweep": {
+    "seed_count": 518,
+    "certified": 518,
+    "easy": 110,
+    "medium": 339,
+    "hard": 69,
+    "minimum_deadline_days": 3,
+    "maximum_deadline_days": 11.5,
+    "boards_reassigned": 10,
+    "fallbacks": 0,
+    "losing_routes": 1125,
+    "total_routes": 1942
+  },
+  "runtime": {
+    "fresh_process_reports_identical": true,
+    "processes": 2,
+    "full_runs_per_process": 8,
+    "graveyard_visits_per_process": 20,
+    "seeds": [
+      6,
+      2,
+      0,
+      11
+    ]
+  },
+  "navigation_regression": {
+    "passed": true,
+    "distinct_seeds": 37,
+    "played": [
+      {
+        "seed": 4,
+        "moves": 18
+      },
+      {
+        "seed": 7,
+        "moves": 12
+      },
+      {
+        "seed": 1111,
+        "moves": 12
+      },
+      {
+        "seed": 12345,
+        "moves": 14
+      }
+    ],
+    "rumors_dismissed": 11
+  },
+  "graveyard_regression": {
+    "passed": true,
+    "round_trips": [
+      {
+        "board_seed": 7,
+        "return_node": 6,
+        "quoted_cost": 2,
+        "budget_time_units": 83,
+        "difficulty": "<BoardDifficulty.MEDIUM: 1>",
+        "certificate": [
+          6,
+          7,
+          8,
+          1,
+          18,
+          2,
+          3,
+          26,
+          27,
+          28,
+          4,
+          5
+        ],
+        "weather_schedule": [
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.CLEAR: 0>"
+        ],
+        "graveyard_seed": 1635827150,
+        "layout": 7,
+        "generated_instances": 10815,
+        "entrance_verified": true,
+        "generated_signature": "95856e3bd951655af203144c434e24e60561d6b721510e327854be6f1046b50a",
+        "bani": 13,
+        "food": 2,
+        "returned_same_graph": true,
+        "moves_completed": 1,
+        "days_remaining": 7,
+        "turns_remaining": 4
+      },
+      {
+        "board_seed": 1111,
+        "return_node": 7,
+        "quoted_cost": 2,
+        "budget_time_units": 73,
+        "difficulty": "<BoardDifficulty.MEDIUM: 1>",
+        "certificate": [
+          7,
+          8,
+          1,
+          9,
+          10,
+          3,
+          35,
+          36,
+          37,
+          4,
+          5,
+          6
+        ],
+        "weather_schedule": [
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.CLEAR: 0>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.HEAVY_FOG: 2>",
+          "<BoardWeather.RAIN: 1>",
+          "<BoardWeather.CLEAR: 0>"
+        ],
+        "graveyard_seed": 8183230,
+        "layout": 0,
+        "generated_instances": 8470,
+        "entrance_verified": true,
+        "generated_signature": "d0a9d6c5b1499f39f7d138074fc3497e600a04871e7636dc8672e48e65fed29b",
+        "bani": 13,
+        "food": 2,
+        "returned_same_graph": true,
+        "moves_completed": 1,
+        "days_remaining": 6,
+        "turns_remaining": 4
+      }
+    ]
+  },
+  "authoring_editor_restarted": false,
+  "assets_modified": false,
+  "committed": false,
+  "pushed": false,
+  "packaged_build_verified": false,
+  "installed_files_sha256": {
+    "RomanianPCG/Source/RomanianPCG/BoardNavigationController.cpp": "09fc2fd07c3dcd01effa3922cdb4c0a4080f84b00b5c59738c6fe0692bdfb4f0",
+    "RomanianPCG/Source/RomanianPCG/BoardNavigationSettings.cpp": "643b6a51684a5b90053b461cc048d04d7a80c3546b9c1b824d8861e01a80e4ff",
+    "RomanianPCG/Source/RomanianPCG/BoardNavigationSettings.h": "654c1bba305b06b77c0863c13b03f0287f829b2fabe8fca347c9d787880f6131",
+    "RomanianPCG/Source/RomanianPCG/BoardNavigationTypes.h": "6261a2baf090ad3797ace7f3e0905561a7f849cda18165f49b6e042c7663ead7",
+    "RomanianPCG/Source/RomanianPCG/BoardRunRules.cpp": "2962b44fcc89bd5596113597f3bd1e394365e227408b27b5cc5b603cb9650dcf",
+    "RomanianPCG/Source/RomanianPCG/BoardRunRules.h": "b5f229def8d3639adec18d45df7b4dc9e1124e039e7c0a559a36a3490e076ae4",
+    "RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.cpp": "441adbb52587ba7b74a121f0abe417f9b318989189b736b128800bdf7adebaaa",
+    "RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.h": "cc0d6201cc908b5e48d9a382508d6c993e20b283297e780420eb3bd62f4a9c92",
+    "RomanianPCG/Source/RomanianPCG/BoardRunTests.cpp": "1676fb493e51c9372660df8eec19e1b125f4c6c1507fc767155dee52d236b5dd",
+    "RomanianPCG/Config/DefaultGame.ini": "04b14467831794efafe27077834620a9fa956a97f3a99a732dddc25c8a7dc0b4",
+    "Tools/validate_board_run.py": "3dd97be0336fbafc472ff3316a780d211daaddc8cc81ee1badfb5617be7c152e",
+    "Tools/validate_board_navigation.py": "97582114b013fdf17b411e8ce3ced561bd46de3e8f3497c1be789add5410b2d8",
+    "Tools/validate_graveyard_transition.py": "a8461c1729bb7e2229bff9fe12e9157c63a3d8ba035c65b8d6b5f9b6a00ba55c",
+    "Docs/MILESTONE1_BOARD_RUN.md": "5bca41d395968c5d5c5e97b2b5737e4905caefe88b2a49bb85f472c250145aaa",
+    "Docs/BOARD_DIFFICULTY_BUDGETS.md": "d0de03e2e4f4e932b9136e109e8ce2832312406fb7be09e37ec6eb480c6dc1cb",
+    "Docs/Evidence/DifficultyBudgets/native-tests.json": "2074e1e4d75e7940dab23225cdfc226f41619d87b5c459a6598730b1dcef9d7f",
+    "Docs/Evidence/DifficultyBudgets/runtime.json": "d0c5a9d67bcfaae5f1e750f4b445f2b3a97ffb6a48258d2d4be6b080f74b1946"
+  }
+}

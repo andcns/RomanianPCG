@@ -1,0 +1,76 @@
+{
+  "engine": "5.8.4",
+  "tests": [
+    {
+      "testDisplayName": "ClockAndFinish",
+      "fullTestPath": "RomanianPCG.Run.ClockAndFinish",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "CostMatrix",
+      "fullTestPath": "RomanianPCG.Run.CostMatrix",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "GeneratedRouteBudget",
+      "fullTestPath": "RomanianPCG.Run.GeneratedRouteBudget",
+      "state": "Success",
+      "entries": [
+        {
+          "event": {
+            "type": "Warning",
+            "message": "LogBlueprint: Node '/Game/RomanianPCG/Board/BPs/BP_BoardGenerator.BP_BoardGenerator:BuildBoardHandoff.EdGraphNode_Comment_1' missing NodeGuid, this can cause deterministic cooking issues please resave package.",
+            "context": "log",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-16.04.57"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Budget 32 days/128 phases: 32/32 boards have a feasible route; 100/121 routes finish; route lengths 9..22; successful costs 26..127 phases.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-16.04.58"
+        }
+      ],
+      "warnings": 1,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "ProgressWeights",
+      "fullTestPath": "RomanianPCG.Run.ProgressWeights",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "ResourcesAndReplay",
+      "fullTestPath": "RomanianPCG.Run.ResourcesAndReplay",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "testDisplayName": "SeedsAndWeather",
+      "fullTestPath": "RomanianPCG.Run.SeedsAndWeather",
+      "state": "Success",
+      "entries": [],
+      "warnings": 0,
+      "errors": 0
+    }
+  ]
+}

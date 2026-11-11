@@ -64,7 +64,6 @@ def validate(world, report):
     settings = unreal.load_object(None, '/Script/RomanianPCG.Default__BoardNavigationSettings')
     initial_seed = board.get_editor_property('GenerationSeed')
     initial_encounter = settings.get_editor_property('bEnableGraveyardEncounter')
-    starting_days = settings.get_editor_property('StartingDays')
     callbacks = {
         'on_navigation_ready': lambda node, seed: events.append(('ready', node.node_id, seed)),
         'on_node_selected': lambda node: events.append(('selected', node.node_id)),
@@ -77,7 +76,6 @@ def validate(world, report):
         getattr(controller, name).add_callable(callback)
     try:
         settings.set_editor_property('bEnableGraveyardEncounter', False)
-        settings.set_editor_property('StartingDays', 100)
         signatures = {}
         for seed in SEEDS + REPEATS:
             events.clear()
@@ -102,14 +100,18 @@ def validate(world, report):
             board.call_method('RegenerateBoard')
             yield
             previous = -1
+            certificate = list(controller.get_run_state().certified_route)
+            budget_units = controller.get_run_state().budget_time_units
             for move in range(1, 100):
                 options = controller.get_available_destinations()
                 assert options, 'A non-finish node has no selectable destinations'
-                target = options[index % len(options)]
+                target = next(n for n in options if n.node_id == certificate[move - 1])
                 assert not controller.select_destination(previous), 'Backtracking was accepted'
                 before = pawn.get_actor_location()
                 previous = controller.get_current_node_id()
                 events.clear()
+                quoted_cost = controller.get_destination_cost(target.node_id)
+                elapsed_before = controller.get_run_state().elapsed_time_units
                 assert controller.select_destination(target.node_id)
                 assert controller.is_travelling()
                 assert (pawn.get_actor_location() - before).length() < 0.01, 'Selection moved the pawn instantly'
@@ -122,10 +124,14 @@ def validate(world, report):
                 assert not controller.is_travelling(), 'Movement timed out'
                 assert controller.get_current_node_id() == target.node_id
                 turn = controller.get_travel_turn()
+                elapsed = elapsed_before + quoted_cost
+                remaining = budget_units - elapsed
+                assert turn.elapsed_time_units == elapsed
                 assert (turn.moves_completed, turn.travel_day, turn.turn_of_day) == (
-                    move, (move - 1) // turns_per_day + 1, (move - 1) % turns_per_day + 1)
+                    move, elapsed // 12 + 1, (elapsed // 3) % turns_per_day + 1)
                 assert (turn.days_remaining, turn.turns_remaining) == (
-                    100 - move // turns_per_day, turns_per_day - move % turns_per_day)
+                    (remaining + 11) // 12,
+                    (min(remaining, 12 - elapsed % 12) + 2) // 3)
                 end = target.world_position + unreal.Vector(0, 0, height)
                 assert (pawn.get_actor_location() - end).length() < 0.05
                 expected = [('selected', target.node_id), ('arrived', target.node_id), ('turn', target.node_id, move)]
@@ -152,7 +158,6 @@ def validate(world, report):
                 raise AssertionError('The run did not finish')
     finally:
         settings.set_editor_property('bEnableGraveyardEncounter', initial_encounter)
-        settings.set_editor_property('StartingDays', starting_days)
         for name, callback in callbacks.items():
             getattr(controller, name).remove_callable(callback)
         board.set_editor_property('GenerationSeed', initial_seed)

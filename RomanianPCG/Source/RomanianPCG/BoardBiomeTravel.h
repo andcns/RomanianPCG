@@ -10,9 +10,7 @@ struct FBoardReturnState
 {
     int32 Seed;
     int32 NodeID;
-    int32 MovesCompleted;
     FRotator PawnRotation;
-    FBoardResources Resources;
 };
 
 UCLASS()
@@ -30,9 +28,7 @@ public:
 
 private:
     TOptional<FBoardReturnState> BoardState;
-    FRandomStream BiomeSeeds;
     int32 GraveyardSeed = 0;
-    bool bSeedStreamInitialized = false;
     bool bReturning = false;
 };
 

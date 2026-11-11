@@ -1,4 +1,6 @@
 #include "BoardBiomeTravel.h"
+#include "BoardRunRules.h"
+#include "BoardRunSubsystem.h"
 
 #include "CollisionQueryParams.h"
 #include "Components/BoxComponent.h"
@@ -84,12 +86,10 @@ bool UBoardBiomeTravel::EnterGraveyard(UWorld& World, const FBoardReturnState& S
     {
         return false;
     }
-    if (!bSeedStreamInitialized)
-    {
-        BiomeSeeds.GenerateNewSeed();
-        bSeedStreamInitialized = true;
-    }
-    GraveyardSeed = static_cast<int32>(BiomeSeeds.GetUnsignedInt() & MAX_int32);
+    const UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if (!Run->IsInitialized() || Run->GetState().Status != EBoardRunStatus::InProgress
+        || Run->GetState().Seed != State.Seed || Run->GetState().NodeID != State.NodeID) return false;
+    GraveyardSeed = FBoardRunRules::EncounterSeed(State.Seed, State.NodeID);
     BoardState = State;
 
     const FString Options = FString::Printf(TEXT("game=%s"), *AGraveyardTravelGameMode::StaticClass()->GetPathName());
@@ -209,6 +209,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         Travel->ReturnToBoard(*GetWorld());
         return;
     }
+    GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->ApplyConditions(*GetWorld(), false);
     UE_LOG(LogBoardBiomeTravel, Display, TEXT("Graveyard generated for seed %d. Entrance %s, grounded spawn %s."),
         Travel->GetGraveyardSeed(), *Entrance->GetActorLocation().ToCompactString(),
         *Walker->GetActorLocation().ToCompactString());

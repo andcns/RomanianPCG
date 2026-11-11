@@ -60,7 +60,19 @@ public:
     FBoardTravelTurn GetTravelTurn() const;
 
     UFUNCTION(BlueprintPure, Category="Board Navigation|Resources")
-    FBoardResources GetBoardResources() const { return Resources; }
+    FBoardResources GetBoardResources() const;
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    FBoardRunState GetRunState() const;
+
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    int32 GetDestinationCost(int32 NodeID) const;
+
+    UFUNCTION(BlueprintCallable, Category="Board Navigation")
+    void ReplayRun(int32 Seed);
+
+    UFUNCTION(BlueprintCallable, Category="Board Navigation")
+    void NewRun();
 
     UFUNCTION(BlueprintCallable, Category="Board Navigation|Resources")
     void AdjustBoardResources(int32 BaniDelta, int32 FoodDelta);
@@ -111,6 +123,8 @@ private:
     void StartTravelAnimation();
     void StopTravelAnimation();
     void RestartBoardRun();
+    void ReplayCurrentRun();
+    void ApplyRunConditions();
     void DrawConnections() const;
 
     UPROPERTY(Transient)
@@ -128,8 +142,7 @@ private:
     double PawnHeight = 0.0;
     int32 CurrentNode = INDEX_NONE;
     int32 BoardSeed = 0;
-    int32 MovesCompleted = 0;
-    FBoardResources Resources;
+    int32 CommittedMoveCost = 0;
     bool bDebug = false;
     bool bNotifying = false;
     bool bRefreshPending = false;

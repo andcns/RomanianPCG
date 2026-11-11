@@ -15,13 +15,15 @@ assert not levels.is_in_play_in_editor(), 'Stop the current PIE session before s
 settings = u.load_object(None, '/Script/RomanianPCG.Default__BoardNavigationSettings')
 test_settings = {
     'bEnableGraveyardEncounter': True,
-    'StartingDays': 5,
     'TurnsPerDay': 4,
     'StartingBani': 10,
     'StartingFood': 5,
     'TravelNodeWeight': 0,
     'RumorNodeWeight': 0,
     'EncounterNodeWeight': 100,
+    'LateTravelNodeWeight': 0,
+    'LateRumorNodeWeight': 0,
+    'LateEncounterNodeWeight': 100,
     'NodeTypeOverrides': [],
 }
 original_settings = {key: settings.get_editor_property(key) for key in test_settings}
@@ -86,7 +88,12 @@ def finish(error=None):
     u.unregister_slate_post_tick_callback(handle)
     levels.editor_request_end_play()
     if globals().get('QUIT_TEST_EDITOR'):
-        u.SystemLibrary.execute_console_command(editor.get_editor_world(), 'QUIT_EDITOR')
+        def quit_when_stopped(_delta):
+            if levels.is_in_play_in_editor():
+                return
+            u.unregister_slate_post_tick_callback(shutdown_handle)
+            u.SystemLibrary.execute_console_command(editor.get_editor_world(), 'QUIT_EDITOR')
+        shutdown_handle = u.register_slate_post_tick_callback(quit_when_stopped)
 
 
 def tick(_delta):
@@ -112,6 +119,11 @@ def tick(_delta):
             resources = player.get_board_resources()
             assert (resources.bani, resources.food) == (13, 3)
             results = {'board_seed': seeds[case], 'return_node': destination.node_id}
+            results['quoted_cost'] = player.get_destination_cost(destination.node_id)
+            results['budget_time_units'] = player.get_run_state().budget_time_units
+            results['difficulty'] = str(player.get_run_state().difficulty)
+            results['certificate'] = list(player.get_run_state().certified_route)
+            results['weather_schedule'] = [str(w) for w in player.get_run_state().daily_weather]
             assert player.select_destination(destination.node_id)
             stage = 'graveyard'
         elif stage == 'graveyard' and 'LVL_Biome_Graveyard' in world.get_name():
@@ -151,9 +163,17 @@ def tick(_delta):
             assert snapshot(board, player) == saved, 'board seed, tile data or navigation graph changed'
             assert player.get_current_node_id() == results['return_node']
             turn = player.get_travel_turn()
-            assert (turn.moves_completed, turn.days_remaining, turn.turns_remaining) == (1, 5, 3)
+            cost = results['quoted_cost']
+            remaining = results['budget_time_units'] - cost
+            assert (turn.moves_completed, turn.elapsed_time_units, turn.days_remaining, turn.turns_remaining) == (
+                1, cost, (remaining + 11) // 12, (min(remaining, 12 - cost % 12) + 2) // 3)
+            assert player.get_run_state().budget_time_units == results['budget_time_units']
+            assert str(player.get_run_state().difficulty) == results['difficulty']
+            assert list(player.get_run_state().certified_route) == results['certificate']
+            assert [str(w) for w in player.get_run_state().daily_weather] == results['weather_schedule']
             resources = player.get_board_resources()
-            assert (resources.bani, resources.food) == (13, 3)
+            expected_food = max(0, 3 - settings.get_editor_property('FoodPerMove'))
+            assert (resources.bani, resources.food) == (13, expected_food)
             results.update(bani=resources.bani, food=resources.food)
             assert player.get_available_destinations()
             results.update(returned_same_graph=True, moves_completed=turn.moves_completed,

@@ -4,6 +4,21 @@
 #include "BoardNavigationTypes.generated.h"
 
 UENUM(BlueprintType)
+enum class EBoardWeather : uint8 { Clear, Rain, HeavyFog };
+
+UENUM(BlueprintType)
+enum class EBoardTimePhase : uint8 { Morning, Noon, Afternoon, Evening };
+
+UENUM(BlueprintType)
+enum class EBoardTerrain : uint8 { Rest, FarmFields, Hills, MountainPath, Marshland, Forest };
+
+UENUM(BlueprintType)
+enum class EBoardRunStatus : uint8 { InProgress, Succeeded, Expired };
+
+UENUM(BlueprintType)
+enum class EBoardDifficulty : uint8 { Easy, Medium, Hard };
+
+UENUM(BlueprintType)
 enum class EBoardNodeType : uint8
 {
     Travel,
@@ -31,6 +46,13 @@ struct FBoardNavigationNode
 
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     EBoardNodeType NodeType = EBoardNodeType::Travel;
+
+    // Longest forward hops from Start / (hops from Start + hops to Finish).
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    float RouteProgress = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    EBoardTerrain Terrain = EBoardTerrain::FarmFields;
 };
 
 USTRUCT(BlueprintType)
@@ -65,4 +87,60 @@ struct FBoardTravelTurn
 
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     int32 TurnsRemaining = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 ElapsedPhases = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 TotalPhasesRemaining = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 ElapsedTimeUnits = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 TimeUnitsRemaining = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    int32 TimeUnitsUntilNextPhase = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    EBoardTimePhase Phase = EBoardTimePhase::Morning;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
+    EBoardWeather Weather = EBoardWeather::Clear;
+};
+
+// In-session state. This is deliberately not a disk SaveGame schema.
+USTRUCT(BlueprintType)
+struct FBoardRunState
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 RulesVersion = 2;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 Seed = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 NodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 MovesCompleted = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 ElapsedTimeUnits = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 BudgetTimeUnits = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    EBoardDifficulty Difficulty = EBoardDifficulty::Easy;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 OptimalRouteCost = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 LeewayTimeUnits = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
+    int32 TerrainAssignmentAttempt = 0;
+    // A generation-time proof, not automatically shown to the player.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
+    TArray<int32> CertifiedRoute;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    FBoardResources Resources;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    EBoardRunStatus Status = EBoardRunStatus::InProgress;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    TArray<EBoardWeather> DailyWeather;
 };

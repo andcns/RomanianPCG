@@ -1,0 +1,108 @@
+#include "BoardRunSubsystem.h"
+
+#include "BoardNavigationSettings.h"
+#include "BoardRunRules.h"
+#include "EngineUtils.h"
+#include "UObject/StructOnScope.h"
+#include "UObject/UnrealType.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogBoardRun,Log,All);
+
+bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings)
+{
+    FString Error;
+    if (!FBoardRunRules::Validate(Settings,Error))
+    {
+        UE_LOG(LogBoardRun,Error,TEXT("Cannot start run: %s"),*Error);
+        return false;
+    }
+    FBoardRunState Prepared;
+    if (!FBoardRunRules::PrepareBoard(Graph,Settings,Seed,Prepared,Error))
+    {
+        UE_LOG(LogBoardRun,Error,TEXT("Cannot certify board seed %d: %s"),Seed,*Error);
+        return false;
+    }
+    Rules = DuplicateObject<UBoardNavigationSettings>(&Settings,this);
+    State = MoveTemp(Prepared);
+    return true;
+}
+
+const UBoardNavigationSettings& UBoardRunSubsystem::GetRules() const
+{
+    return Rules ? *Rules : *GetDefault<UBoardNavigationSettings>();
+}
+
+FBoardTravelTurn UBoardRunSubsystem::GetConditions() const { return FBoardRunRules::GetTurn(State); }
+int32 UBoardRunSubsystem::GetMoveCost(EBoardTerrain Terrain) const
+{
+    return IsInitialized() ? FBoardRunRules::Quote(State,*Rules,Terrain) : 0;
+}
+void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost)
+{
+    if (Rules) FBoardRunRules::Arrive(State,*Rules,Node,Cost);
+}
+bool UBoardRunSubsystem::AdjustResources(int32 BaniDelta, int32 FoodDelta)
+{
+    if (!IsInitialized() || State.Status != EBoardRunStatus::InProgress) return false;
+    const FBoardResources Old = State.Resources;
+    State.Resources.Bani = static_cast<int32>(FMath::Clamp<int64>(static_cast<int64>(Old.Bani)+BaniDelta,0,MAX_int32));
+    State.Resources.Food = static_cast<int32>(FMath::Clamp<int64>(static_cast<int64>(Old.Food)+FoodDelta,0,MAX_int32));
+    return Old.Bani != State.Resources.Bani || Old.Food != State.Resources.Food;
+}
+
+namespace
+{
+// Existing BP contract: E_WeatherType has Clear=0, Rain=1, HeavyFog=2;
+// board lighting uses zero-based Morning/Noon/Afternoon/Evening integers.
+bool CallVisual(AActor& Actor, const TCHAR* Name, const FBoardTravelTurn& Conditions)
+{
+    UFunction* Function = Actor.FindFunction(FName(Name));
+    if (!Function) return false;
+    FStructOnScope Parameters(Function);
+    for (TFieldIterator<FProperty> It(Function); It && It->HasAnyPropertyFlags(CPF_Parm); ++It)
+    {
+        FProperty* P = *It;
+        void* Value = P->ContainerPtrToValuePtr<void>(Parameters.GetStructMemory());
+        if (P->GetFName() == TEXT("bIsNight"))
+        {
+            const auto* Bool = CastField<FBoolProperty>(P);
+            if (!Bool) return false;
+            Bool->SetPropertyValue(Value,Conditions.Phase == EBoardTimePhase::Evening);
+        }
+        else if (P->GetFName() == TEXT("TimePhase") || P->GetFName() == TEXT("Weather"))
+        {
+            const int64 Number = P->GetFName() == TEXT("TimePhase") ?
+                static_cast<int64>(Conditions.Phase) : static_cast<int64>(Conditions.Weather);
+            const auto* Enum = CastField<FEnumProperty>(P);
+            const auto* Numeric = Enum ? Enum->GetUnderlyingProperty() : CastField<FNumericProperty>(P);
+            if (!Numeric || !Numeric->IsInteger()) return false;
+            Numeric->SetIntPropertyValue(Value,Number);
+        }
+        else return false; // Fail safely if the Blueprint API changes.
+    }
+    Actor.ProcessEvent(Function,Parameters.GetStructMemory());
+    return true;
+}
+}
+
+void UBoardRunSubsystem::ApplyConditions(UWorld& World, bool bBoard) const
+{
+    if (!IsInitialized()) return;
+    const auto Conditions = GetConditions();
+    for (TActorIterator<AActor> It(&World); It; ++It)
+    {
+        if (!It->FindFunction(TEXT("ApplyEnvironmentVisuals"))) continue;
+        // ApplyBoardWeather reads the preview phase when updating the backdrop.
+        if (auto* Phase = FindFProperty<FIntProperty>(It->GetClass(),TEXT("PreviewTimePhase")))
+            Phase->SetPropertyValue_InContainer(*It,static_cast<int32>(Conditions.Phase));
+        bool bApplied;
+        if (bBoard)
+        {
+            bApplied = CallVisual(**It,TEXT("ApplyBoardLighting"),Conditions);
+            bApplied &= CallVisual(**It,TEXT("ApplyBoardWeather"),Conditions);
+            bApplied &= CallVisual(**It,TEXT("UpdateBoardBackdrop"),Conditions);
+        }
+        else bApplied = CallVisual(**It,TEXT("ApplyEnvironmentVisuals"),Conditions);
+        if (!bApplied) UE_LOG(LogBoardRun,Warning,TEXT("Lighting API mismatch on %s."),*It->GetName());
+    }
+}
