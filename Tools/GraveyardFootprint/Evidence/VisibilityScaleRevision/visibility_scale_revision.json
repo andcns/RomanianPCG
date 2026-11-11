@@ -1,0 +1,502 @@
+{
+  "passed": true,
+  "controls": {
+    "Seed": 74567,
+    "TerraceRise": 230.0,
+    "ShowReservations": true,
+    "EnableLargeScatter": true,
+    "EnableGrassScatter": true
+  },
+  "cases": [
+    {
+      "layout": 0,
+      "choice": 0,
+      "before": {
+        "graves": 290,
+        "bushes": 206,
+        "flowers": 759,
+        "plants": 989
+      },
+      "after": {
+        "graves": 291,
+        "bushes": 171,
+        "flowers": 742,
+        "plants": 978
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.8434276723673535
+    },
+    {
+      "layout": 0,
+      "choice": 1,
+      "before": {
+        "graves": 290,
+        "bushes": 232,
+        "flowers": 702,
+        "plants": 952
+      },
+      "after": {
+        "graves": 291,
+        "bushes": 162,
+        "flowers": 700,
+        "plants": 952
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.494389300173203
+    },
+    {
+      "layout": 0,
+      "choice": 2,
+      "before": {
+        "graves": 292,
+        "bushes": 219,
+        "flowers": 702,
+        "plants": 947
+      },
+      "after": {
+        "graves": 289,
+        "bushes": 142,
+        "flowers": 716,
+        "plants": 965
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.4514499390374371
+    },
+    {
+      "layout": 1,
+      "choice": 0,
+      "before": {
+        "graves": 390,
+        "bushes": 268,
+        "flowers": 699,
+        "plants": 971
+      },
+      "after": {
+        "graves": 389,
+        "bushes": 214,
+        "flowers": 693,
+        "plants": 965
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.7709788488824039
+    },
+    {
+      "layout": 1,
+      "choice": 1,
+      "before": {
+        "graves": 391,
+        "bushes": 271,
+        "flowers": 671,
+        "plants": 947
+      },
+      "after": {
+        "graves": 390,
+        "bushes": 213,
+        "flowers": 669,
+        "plants": 948
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.7685241404772156
+    },
+    {
+      "layout": 1,
+      "choice": 2,
+      "before": {
+        "graves": 389,
+        "bushes": 269,
+        "flowers": 688,
+        "plants": 939
+      },
+      "after": {
+        "graves": 388,
+        "bushes": 218,
+        "flowers": 681,
+        "plants": 921
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.7740904379579179
+    },
+    {
+      "layout": 2,
+      "choice": 0,
+      "before": {
+        "graves": 376,
+        "bushes": 288,
+        "flowers": 664,
+        "plants": 951
+      },
+      "after": {
+        "graves": 376,
+        "bushes": 231,
+        "flowers": 688,
+        "plants": 951
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.7953736024426827
+    },
+    {
+      "layout": 2,
+      "choice": 1,
+      "before": {
+        "graves": 375,
+        "bushes": 282,
+        "flowers": 677,
+        "plants": 951
+      },
+      "after": {
+        "graves": 375,
+        "bushes": 215,
+        "flowers": 699,
+        "plants": 985
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.65913819883595
+    },
+    {
+      "layout": 2,
+      "choice": 2,
+      "before": {
+        "graves": 377,
+        "bushes": 287,
+        "flowers": 675,
+        "plants": 952
+      },
+      "after": {
+        "graves": 376,
+        "bushes": 254,
+        "flowers": 687,
+        "plants": 949
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 2.0114922456871165
+    },
+    {
+      "layout": 3,
+      "choice": 0,
+      "before": {
+        "graves": 380,
+        "bushes": 260,
+        "flowers": 705,
+        "plants": 949
+      },
+      "after": {
+        "graves": 381,
+        "bushes": 223,
+        "flowers": 681,
+        "plants": 959
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.9016067682542412
+    },
+    {
+      "layout": 3,
+      "choice": 1,
+      "before": {
+        "graves": 379,
+        "bushes": 263,
+        "flowers": 713,
+        "plants": 984
+      },
+      "after": {
+        "graves": 380,
+        "bushes": 238,
+        "flowers": 682,
+        "plants": 960
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 2.0206888060554853
+    },
+    {
+      "layout": 3,
+      "choice": 2,
+      "before": {
+        "graves": 381,
+        "bushes": 272,
+        "flowers": 694,
+        "plants": 985
+      },
+      "after": {
+        "graves": 381,
+        "bushes": 229,
+        "flowers": 695,
+        "plants": 980
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.8762149072580065
+    },
+    {
+      "layout": 4,
+      "choice": 0,
+      "before": {
+        "graves": 369,
+        "bushes": 264,
+        "flowers": 672,
+        "plants": 945
+      },
+      "after": {
+        "graves": 369,
+        "bushes": 169,
+        "flowers": 677,
+        "plants": 946
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.3881058948660343
+    },
+    {
+      "layout": 4,
+      "choice": 1,
+      "before": {
+        "graves": 371,
+        "bushes": 269,
+        "flowers": 671,
+        "plants": 962
+      },
+      "after": {
+        "graves": 370,
+        "bushes": 192,
+        "flowers": 665,
+        "plants": 957
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.50510514414574
+    },
+    {
+      "layout": 4,
+      "choice": 2,
+      "before": {
+        "graves": 371,
+        "bushes": 271,
+        "flowers": 707,
+        "plants": 960
+      },
+      "after": {
+        "graves": 369,
+        "bushes": 159,
+        "flowers": 690,
+        "plants": 942
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.251282432618971
+    },
+    {
+      "layout": 5,
+      "choice": 0,
+      "before": {
+        "graves": 414,
+        "bushes": 266,
+        "flowers": 688,
+        "plants": 953
+      },
+      "after": {
+        "graves": 411,
+        "bushes": 230,
+        "flowers": 683,
+        "plants": 964
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.9839103505211326
+    },
+    {
+      "layout": 5,
+      "choice": 1,
+      "before": {
+        "graves": 414,
+        "bushes": 264,
+        "flowers": 673,
+        "plants": 938
+      },
+      "after": {
+        "graves": 412,
+        "bushes": 216,
+        "flowers": 672,
+        "plants": 938
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.787088513147052
+    },
+    {
+      "layout": 5,
+      "choice": 2,
+      "before": {
+        "graves": 414,
+        "bushes": 276,
+        "flowers": 696,
+        "plants": 976
+      },
+      "after": {
+        "graves": 413,
+        "bushes": 256,
+        "flowers": 681,
+        "plants": 967
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 2.107871242349422
+    },
+    {
+      "layout": 6,
+      "choice": 0,
+      "before": {
+        "graves": 429,
+        "bushes": 297,
+        "flowers": 704,
+        "plants": 986
+      },
+      "after": {
+        "graves": 429,
+        "bushes": 283,
+        "flowers": 714,
+        "plants": 988
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 2.214452166940444
+    },
+    {
+      "layout": 6,
+      "choice": 1,
+      "before": {
+        "graves": 429,
+        "bushes": 296,
+        "flowers": 715,
+        "plants": 963
+      },
+      "after": {
+        "graves": 430,
+        "bushes": 272,
+        "flowers": 679,
+        "plants": 945
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 2.085625526089117
+    },
+    {
+      "layout": 6,
+      "choice": 2,
+      "before": {
+        "graves": 427,
+        "bushes": 289,
+        "flowers": 740,
+        "plants": 981
+      },
+      "after": {
+        "graves": 429,
+        "bushes": 271,
+        "flowers": 720,
+        "plants": 977
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 2.082538005219901
+    },
+    {
+      "layout": 7,
+      "choice": 0,
+      "before": {
+        "graves": 353,
+        "bushes": 243,
+        "flowers": 669,
+        "plants": 943
+      },
+      "after": {
+        "graves": 353,
+        "bushes": 203,
+        "flowers": 679,
+        "plants": 961
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.915633506228829
+    },
+    {
+      "layout": 7,
+      "choice": 1,
+      "before": {
+        "graves": 353,
+        "bushes": 247,
+        "flowers": 680,
+        "plants": 938
+      },
+      "after": {
+        "graves": 355,
+        "bushes": 217,
+        "flowers": 679,
+        "plants": 943
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 1.974855052860257
+    },
+    {
+      "layout": 7,
+      "choice": 2,
+      "before": {
+        "graves": 354,
+        "bushes": 235,
+        "flowers": 706,
+        "plants": 964
+      },
+      "after": {
+        "graves": 356,
+        "bushes": 209,
+        "flowers": 661,
+        "plants": 948
+      },
+      "markers_face_into_beds": true,
+      "marker_scale_verified": 1.5,
+      "bed_depth_cm": 330,
+      "summed_bush_footprint_ratio": 2.00031202422225
+    }
+  ],
+  "courtyard_scale": 1.5,
+  "source": "Larger courtyard dressing, resampled grass masks and persistent full-biome grass visibility.",
+  "changed_data": [
+    "YardDressingRanges",
+    "YardDressingTransforms",
+    "YardDressingWeights",
+    "GrassPackedBatches",
+    "YardCoveredGrassBatches"
+  ],
+  "map_saved": false
+}

@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "seed": 6,
+      "layout": 6,
+      "routes": [
+        {
+          "name": "start-hint-bell-exit",
+          "waypoints": 54,
+          "falling_frames": 0,
+          "seconds": 90.0
+        }
+      ],
+      "walk_distance_m": 571.22,
+      "seconds": 90.47
+    },
+    {
+      "seed": 124,
+      "layout": 7,
+      "routes": [
+        {
+          "name": "start-hint-bell-exit",
+          "waypoints": 61,
+          "falling_frames": 0,
+          "seconds": 89.0
+        }
+      ],
+      "walk_distance_m": 506.59,
+      "seconds": 89.61
+    }
+  ],
+  "requested_max_walk_speed": 1200,
+  "note": "The unchanged character Blueprint retains its own movement settings. The harness reduces speed near waypoints.",
+  "teleport_policy": "Only to the start of each independent test route."
+}

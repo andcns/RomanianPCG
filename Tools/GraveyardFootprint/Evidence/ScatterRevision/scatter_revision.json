@@ -1,0 +1,429 @@
+{
+  "passed": true,
+  "controls": {
+    "Seed": 6,
+    "TerraceRise": 230.0,
+    "ShowReservations": true,
+    "EnableLargeScatter": true,
+    "EnableGrassScatter": true
+  },
+  "cases": [
+    {
+      "layout": 0,
+      "choice": 0,
+      "before": {
+        "graves": 134,
+        "bushes": 24,
+        "flowers": 75,
+        "plants": 177
+      },
+      "after": {
+        "graves": 290,
+        "bushes": 242,
+        "flowers": 730,
+        "plants": 977
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 0,
+      "choice": 1,
+      "before": {
+        "graves": 138,
+        "bushes": 24,
+        "flowers": 68,
+        "plants": 175
+      },
+      "after": {
+        "graves": 290,
+        "bushes": 269,
+        "flowers": 694,
+        "plants": 946
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 0,
+      "choice": 2,
+      "before": {
+        "graves": 135,
+        "bushes": 24,
+        "flowers": 78,
+        "plants": 198
+      },
+      "after": {
+        "graves": 290,
+        "bushes": 248,
+        "flowers": 701,
+        "plants": 949
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 1,
+      "choice": 0,
+      "before": {
+        "graves": 180,
+        "bushes": 24,
+        "flowers": 74,
+        "plants": 189
+      },
+      "after": {
+        "graves": 390,
+        "bushes": 328,
+        "flowers": 705,
+        "plants": 975
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 1,
+      "choice": 1,
+      "before": {
+        "graves": 183,
+        "bushes": 24,
+        "flowers": 85,
+        "plants": 173
+      },
+      "after": {
+        "graves": 391,
+        "bushes": 327,
+        "flowers": 676,
+        "plants": 957
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 1,
+      "choice": 2,
+      "before": {
+        "graves": 184,
+        "bushes": 24,
+        "flowers": 70,
+        "plants": 173
+      },
+      "after": {
+        "graves": 388,
+        "bushes": 338,
+        "flowers": 698,
+        "plants": 943
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 2,
+      "choice": 0,
+      "before": {
+        "graves": 175,
+        "bushes": 24,
+        "flowers": 80,
+        "plants": 172
+      },
+      "after": {
+        "graves": 376,
+        "bushes": 353,
+        "flowers": 672,
+        "plants": 955
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 2,
+      "choice": 1,
+      "before": {
+        "graves": 176,
+        "bushes": 24,
+        "flowers": 75,
+        "plants": 183
+      },
+      "after": {
+        "graves": 376,
+        "bushes": 356,
+        "flowers": 687,
+        "plants": 961
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 2,
+      "choice": 2,
+      "before": {
+        "graves": 177,
+        "bushes": 24,
+        "flowers": 59,
+        "plants": 165
+      },
+      "after": {
+        "graves": 375,
+        "bushes": 352,
+        "flowers": 679,
+        "plants": 948
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 3,
+      "choice": 0,
+      "before": {
+        "graves": 178,
+        "bushes": 24,
+        "flowers": 73,
+        "plants": 175
+      },
+      "after": {
+        "graves": 380,
+        "bushes": 305,
+        "flowers": 728,
+        "plants": 975
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 3,
+      "choice": 1,
+      "before": {
+        "graves": 177,
+        "bushes": 24,
+        "flowers": 81,
+        "plants": 181
+      },
+      "after": {
+        "graves": 382,
+        "bushes": 311,
+        "flowers": 702,
+        "plants": 982
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 3,
+      "choice": 2,
+      "before": {
+        "graves": 176,
+        "bushes": 24,
+        "flowers": 71,
+        "plants": 171
+      },
+      "after": {
+        "graves": 382,
+        "bushes": 313,
+        "flowers": 665,
+        "plants": 949
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 4,
+      "choice": 0,
+      "before": {
+        "graves": 172,
+        "bushes": 24,
+        "flowers": 76,
+        "plants": 173
+      },
+      "after": {
+        "graves": 371,
+        "bushes": 326,
+        "flowers": 673,
+        "plants": 926
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 4,
+      "choice": 1,
+      "before": {
+        "graves": 174,
+        "bushes": 24,
+        "flowers": 73,
+        "plants": 175
+      },
+      "after": {
+        "graves": 368,
+        "bushes": 329,
+        "flowers": 671,
+        "plants": 958
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 4,
+      "choice": 2,
+      "before": {
+        "graves": 173,
+        "bushes": 24,
+        "flowers": 80,
+        "plants": 185
+      },
+      "after": {
+        "graves": 371,
+        "bushes": 335,
+        "flowers": 707,
+        "plants": 949
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 5,
+      "choice": 0,
+      "before": {
+        "graves": 192,
+        "bushes": 24,
+        "flowers": 79,
+        "plants": 196
+      },
+      "after": {
+        "graves": 412,
+        "bushes": 340,
+        "flowers": 685,
+        "plants": 953
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 5,
+      "choice": 1,
+      "before": {
+        "graves": 191,
+        "bushes": 24,
+        "flowers": 81,
+        "plants": 172
+      },
+      "after": {
+        "graves": 413,
+        "bushes": 344,
+        "flowers": 675,
+        "plants": 934
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 5,
+      "choice": 2,
+      "before": {
+        "graves": 191,
+        "bushes": 24,
+        "flowers": 78,
+        "plants": 177
+      },
+      "after": {
+        "graves": 413,
+        "bushes": 352,
+        "flowers": 683,
+        "plants": 975
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 6,
+      "choice": 0,
+      "before": {
+        "graves": 201,
+        "bushes": 24,
+        "flowers": 74,
+        "plants": 180
+      },
+      "after": {
+        "graves": 430,
+        "bushes": 377,
+        "flowers": 716,
+        "plants": 995
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 6,
+      "choice": 1,
+      "before": {
+        "graves": 201,
+        "bushes": 24,
+        "flowers": 88,
+        "plants": 182
+      },
+      "after": {
+        "graves": 428,
+        "bushes": 377,
+        "flowers": 682,
+        "plants": 950
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 6,
+      "choice": 2,
+      "before": {
+        "graves": 199,
+        "bushes": 24,
+        "flowers": 72,
+        "plants": 185
+      },
+      "after": {
+        "graves": 427,
+        "bushes": 358,
+        "flowers": 719,
+        "plants": 974
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 7,
+      "choice": 0,
+      "before": {
+        "graves": 165,
+        "bushes": 24,
+        "flowers": 72,
+        "plants": 179
+      },
+      "after": {
+        "graves": 353,
+        "bushes": 283,
+        "flowers": 682,
+        "plants": 957
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 7,
+      "choice": 1,
+      "before": {
+        "graves": 165,
+        "bushes": 24,
+        "flowers": 85,
+        "plants": 183
+      },
+      "after": {
+        "graves": 356,
+        "bushes": 279,
+        "flowers": 673,
+        "plants": 932
+      },
+      "markers_face_into_beds": true
+    },
+    {
+      "layout": 7,
+      "choice": 2,
+      "before": {
+        "graves": 164,
+        "bushes": 24,
+        "flowers": 79,
+        "plants": 184
+      },
+      "after": {
+        "graves": 355,
+        "bushes": 276,
+        "flowers": 670,
+        "plants": 955
+      },
+      "markers_face_into_beds": true
+    }
+  ],
+  "source": "Graveyard-only dressing and grass refresh; terrain, routes, landmarks and gameplay unchanged.",
+  "changed_data": [
+    "YardDressingRanges",
+    "YardDressingTransforms",
+    "YardDressingWeights",
+    "GrassPackedBatches",
+    "YardCoveredGrassBatches"
+  ],
+  "map_saved": false
+}

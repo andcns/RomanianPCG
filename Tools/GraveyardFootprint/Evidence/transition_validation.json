@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "round_trips": [
+    {
+      "board_seed": 7,
+      "return_node": 6,
+      "graveyard_seed": 1644501215,
+      "layout": 0,
+      "generated_instances": 8539,
+      "entrance_verified": true,
+      "generated_signature": "6e549785cb8df84cacb3d420e48ccf3ffd2bc0368d3627691432a8de7f8a12e0",
+      "bani": 13,
+      "food": 3,
+      "returned_same_graph": true,
+      "moves_completed": 1,
+      "days_remaining": 5,
+      "turns_remaining": 3
+    },
+    {
+      "board_seed": 1111,
+      "return_node": 7,
+      "graveyard_seed": 451380630,
+      "layout": 3,
+      "generated_instances": 10609,
+      "entrance_verified": true,
+      "generated_signature": "1c1acd4ac3d9b0eae0aba998c36a5ae9892af3d09b914866d5245e5ada6317cd",
+      "bani": 13,
+      "food": 3,
+      "returned_same_graph": true,
+      "moves_completed": 1,
+      "days_remaining": 5,
+      "turns_remaining": 3
+    }
+  ]
+}

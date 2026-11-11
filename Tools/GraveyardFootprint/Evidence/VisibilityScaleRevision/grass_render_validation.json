@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "seed": 74567,
+  "old_start_end_m": [
+    34,
+    54
+  ],
+  "settings": {
+    "GrassTufts": {
+      "instance_start_cull_distance": 0,
+      "instance_end_cull_distance": 0,
+      "never_distance_cull": true,
+      "allow_cull_distance_volume": false,
+      "ld_max_draw_distance": 0.0,
+      "instance_lod_distance_scale": 100.0
+    },
+    "GrassLeaves": {
+      "instance_start_cull_distance": 0,
+      "instance_end_cull_distance": 0,
+      "never_distance_cull": true,
+      "allow_cull_distance_volume": false,
+      "ld_max_draw_distance": 0.0,
+      "instance_lod_distance_scale": 100.0
+    }
+  },
+  "render_distances_m": [
+    25,
+    60,
+    150,
+    300
+  ],
+  "framing": "Perspective grass-only renders; lens adjusted to hold the same patch framing at each distance."
+}

@@ -1,0 +1,580 @@
+{
+  "controls": {
+    "Seed": 74567,
+    "TerraceRise": 230.0,
+    "ShowReservations": true,
+    "EnableLargeScatter": true,
+    "EnableGrassScatter": true
+  },
+  "playing": false,
+  "dirty_content": [],
+  "dirty_maps": [
+    "/Game/RomanianPCG/Maps/LVL_Biome_Graveyard"
+  ],
+  "components": {
+    "GrassTufts": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/grass_large.grass_large",
+      "count": 3642,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -20.98560905456543,
+          -19.579349517822266,
+          -5.0
+        ],
+        [
+          19.914180755615234,
+          21.209550857543945,
+          20.399999618530273
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 3400,
+        "instance_end_cull_distance": 5400,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.034656,W=0.999399),Translation=(X=-13592.279000,Y=-956.984000,Z=1.712000),Scale3D=(X=1.742337,Y=1.742337,Z=1.742337))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.163007,W=0.986625),Translation=(X=-13530.298000,Y=-823.296000,Z=1.070000),Scale3D=(X=1.614025,Y=1.614025,Z=1.614025))"
+      ]
+    },
+    "GrassLeaves": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/grass_leafsLarge.grass_leafsLarge",
+      "count": 1217,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -23.42868995666504,
+          -24.42460060119629,
+          -5.0
+        ],
+        [
+          24.161029815673828,
+          24.30621910095215,
+          9.25
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 3400,
+        "instance_end_cull_distance": 5400,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.965399,W=0.260776),Translation=(X=-13453.976000,Y=-1215.841000,Z=6.612000),Scale3D=(X=2.722310,Y=2.722310,Z=2.722310))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.979311,W=-0.202361),Translation=(X=-13469.777000,Y=-879.852000,Z=7.996000),Scale3D=(X=2.999257,Y=2.999257,Z=2.999257))"
+      ]
+    },
+    "YardHeadstones": {
+      "mesh": "/Game/RomanianPCG/Biomes/Graveyard/Collision/SM_YardHeadstones_Simple.SM_YardHeadstones_Simple",
+      "count": 156,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -70.0,
+          -20.00002670288086,
+          7.355210982495919e-05
+        ],
+        [
+          70.0,
+          20.000001907348633,
+          160.0000762939453
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.999708,W=0.024183),Translation=(X=-6895.000000,Y=5732.999992,Z=160.999957),Scale3D=(X=0.538490,Y=0.620846,Z=0.587587))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.999070,W=0.043115),Translation=(X=-6750.000001,Y=5732.999992,Z=160.999958),Scale3D=(X=0.527653,Y=0.608352,Z=0.575762))"
+      ]
+    },
+    "YardMarkers": {
+      "mesh": "/Game/RomanianPCG/Biomes/Graveyard/Collision/SM_YardMarkers_Simple.SM_YardMarkers_Simple",
+      "count": 134,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -43.38179397583008,
+          -16.755239486694336,
+          -6.154758125376247e-07
+        ],
+        [
+          37.2137336730957,
+          11.063021659851074,
+          119.61024475097656
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.999832,W=-0.018334),Translation=(X=-3726.984997,Y=5290.457542,Z=161.000000),Scale3D=(X=0.673428,Y=0.867141,Z=0.697458))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.999981,W=-0.006228),Translation=(X=-5239.669367,Y=3970.355951,Z=161.000000),Scale3D=(X=0.714043,Y=0.919439,Z=0.739522))"
+      ]
+    },
+    "YardShrubs": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/plant_bushDetailed.plant_bushDetailed",
+      "count": 113,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -30.12718963623047,
+          -30.12718963623047,
+          -5.0
+        ],
+        [
+          30.12718963623047,
+          30.12718963623047,
+          31.04109001159668
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.915100,W=0.403227),Translation=(X=-2430.000000,Y=811.000000,Z=163.017485),Scale3D=(X=1.410686,Y=1.294512,Z=1.803497))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.998600,W=-0.052890),Translation=(X=-3150.000000,Y=-6669.000000,Z=163.017485),Scale3D=(X=1.410686,Y=1.294512,Z=1.803497))"
+      ]
+    },
+    "YardBushes": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/plant_bushLarge.plant_bushLarge",
+      "count": 119,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -18.715499877929688,
+          -16.78438949584961,
+          -5.0
+        ],
+        [
+          18.715499877929688,
+          16.78438949584961,
+          19.29330062866211
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.733071,W=0.680152),Translation=(X=-4590.000000,Y=-8429.000000,Z=167.378174),Scale3D=(X=2.270845,Y=2.323588,Z=2.675635))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.800634,W=0.599154),Translation=(X=4050.000000,Y=-6229.000000,Z=167.378174),Scale3D=(X=2.270845,Y=2.323588,Z=2.675635))"
+      ]
+    },
+    "GraveDirtPlots": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/floor_dirt_small.floor_dirt_small",
+      "count": 78,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -100.0,
+          -100.0,
+          -50.00001525878906
+        ],
+        [
+          100.0,
+          100.00000762939453,
+          3.0000112056732178
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000),Translation=(X=-6750.000000,Y=5650.999996,Z=162.547168),Scale3D=(X=2.300000,Y=1.100000,Z=0.150943))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000),Translation=(X=-3870.000000,Y=5210.999996,Z=162.547168),Scale3D=(X=2.300000,Y=1.100000,Z=0.150943))"
+      ]
+    },
+    "WildYarrow": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/flower_yellowA.flower_yellowA",
+      "count": 235,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -5.456302165985107,
+          -9.052952766418457,
+          -5.0
+        ],
+        [
+          10.453450202941895,
+          9.052952766418457,
+          14.25
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.185487,W=0.982647),Translation=(X=-3816.760031,Y=-8017.839430,Z=170.739490),Scale3D=(X=2.891146,Y=2.476954,Z=2.747898))",
+        "(Rotation=(X=-0.000000,Y=0.000000,Z=-0.245892,W=0.969297),Translation=(X=-3895.914452,Y=-8042.165608,Z=169.301187),Scale3D=(X=2.588490,Y=2.217656,Z=2.460237))"
+      ]
+    },
+    "WildPurpleFlowers": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/flower_purpleB.flower_purpleB",
+      "count": 232,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -7.860766887664795,
+          -11.958979606628418,
+          -5.0
+        ],
+        [
+          12.872690200805664,
+          11.958979606628418,
+          15.850000381469727
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=1.000000,W=-0.000983),Translation=(X=-5986.440326,Y=3392.778566,Z=172.229591),Scale3D=(X=2.473993,Y=1.991414,Z=3.045918))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.995508,W=-0.094674),Translation=(X=-5955.645984,Y=3525.842513,Z=169.348013),Scale3D=(X=2.005891,Y=1.614620,Z=2.469603))"
+      ]
+    },
+    "WildRedFlowers": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/flower_redC.flower_redC",
+      "count": 235,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -7.606249809265137,
+          -9.052952766418457,
+          -5.0
+        ],
+        [
+          10.453450202941895,
+          9.052952766418457,
+          18.25
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.873447,W=-0.486920),Translation=(X=-3921.184125,Y=-7955.285827,Z=167.672928),Scale3D=(X=2.221835,Y=2.157845,Z=2.134586))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.964756,W=0.263148),Translation=(X=-6040.614316,Y=3428.951002,Z=168.534779),Scale3D=(X=2.401250,Y=2.332093,Z=2.306956))"
+      ]
+    },
+    "WildLeafPlants": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/plant_flatTall.plant_flatTall",
+      "count": 82,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -13.582779884338379,
+          -13.582779884338379,
+          -5.0
+        ],
+        [
+          13.582779884338379,
+          13.582779884338379,
+          23.430940628051758
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.400349,W=0.916363),Translation=(X=-3106.489058,Y=-4904.171179,Z=168.709629),Scale3D=(X=2.239719,Y=2.070684,Z=2.341926))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.907198,W=0.420703),Translation=(X=-6068.143413,Y=2614.847843,Z=168.098112),Scale3D=(X=2.122753,Y=1.962546,Z=2.219622))"
+      ]
+    },
+    "WildLowPlants": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/plant_flatShort.plant_flatShort",
+      "count": 91,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -13.880990028381348,
+          -13.880990028381348,
+          -5.0
+        ],
+        [
+          13.880990028381348,
+          13.880990028381348,
+          18.5079402923584
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.758210,W=0.652010),Translation=(X=-3877.826854,Y=-7979.735739,Z=165.901856),Scale3D=(X=2.135710,Y=2.010080,Z=1.780371))",
+        "(Rotation=(X=-0.000000,Y=0.000000,Z=-0.089979,W=0.995944),Translation=(X=-6038.092046,Y=3444.543237,Z=165.234857),Scale3D=(X=1.975686,Y=1.859469,Z=1.646971))"
+      ]
+    },
+    "WildTanMushrooms": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/mushroom_tanGroup.mushroom_tanGroup",
+      "count": 38,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -13.330160140991211,
+          -14.218299865722656,
+          -5.0
+        ],
+        [
+          13.632940292358398,
+          11.201359748840332,
+          20.048799514770508
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=-0.000000,Y=0.000000,Z=-0.183269,W=0.983063),Translation=(X=-1633.183455,Y=-4022.694039,Z=162.326812),Scale3D=(X=1.484587,Y=1.504741,Z=1.065362))",
+        "(Rotation=(X=-0.000000,Y=0.000000,Z=-0.655064,W=0.755574),Translation=(X=4706.818336,Y=3891.314795,Z=162.123882),Scale3D=(X=1.428030,Y=1.447416,Z=1.024776))"
+      ]
+    },
+    "WildRedMushrooms": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/mushroom_redGroup.mushroom_redGroup",
+      "count": 39,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -13.330160140991211,
+          -14.218299865722656,
+          -5.0
+        ],
+        [
+          13.632940292358398,
+          11.201359748840332,
+          20.048799514770508
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=-0.000000,Y=0.000000,Z=-0.765626,W=0.643286),Translation=(X=-3914.356226,Y=-7955.985554,Z=162.660976),Scale3D=(X=1.484912,Y=1.411003,Z=1.132195))",
+        "(Rotation=(X=-0.000000,Y=0.000000,Z=-0.283207,W=0.959059),Translation=(X=-1638.609780,Y=-3974.549839,Z=165.173035),Scale3D=(X=2.143842,Y=2.037136,Z=1.634607))"
+      ]
+    },
+    "YardStoneA": {
+      "mesh": "/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/path_A.path_A",
+      "count": 390,
+      "mesh_lods": 1,
+      "bounds": [
+        [
+          -96.60518646240234,
+          -93.84918212890625,
+          -1.5289971997844987e-05
+        ],
+        [
+          93.7134780883789,
+          94.52639770507812,
+          10.000219345092773
+        ]
+      ],
+      "properties": {
+        "instance_start_cull_distance": 0,
+        "instance_end_cull_distance": 0,
+        "allow_cull_distance_volume": true,
+        "never_distance_cull": false,
+        "forced_lod_model": 0,
+        "min_lod": 0,
+        "override_min_lod": false,
+        "bounds_scale": 1.0,
+        "visible": true,
+        "hidden_in_game": false,
+        "ld_max_draw_distance": 0.0,
+        "cached_max_draw_distance": 0.0,
+        "instance_lod_distance_scale": 1.0
+      },
+      "samples": [
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.707107,W=0.707107),Translation=(X=-7119.717790,Y=-1027.319785,Z=163.900009),Scale3D=(X=0.824932,Y=0.833441,Z=0.599986))",
+        "(Rotation=(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000),Translation=(X=-6958.807268,Y=-1348.794727,Z=163.900009),Scale3D=(X=0.824932,Y=0.833441,Z=0.599986))"
+      ]
+    }
+  },
+  "materials": {
+    "/Game/RomanianPCG/Biomes/Shared/M_BiomeGrass.M_BiomeGrass": [
+      "MaterialExpressionConstant3Vector",
+      "MaterialExpressionConstant3Vector",
+      "MaterialExpressionPerInstanceRandom",
+      "MaterialExpressionLinearInterpolate",
+      "MaterialExpressionConstant",
+      "MaterialExpressionConstant"
+    ],
+    "/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/HalloweenBits.HalloweenBits": "<Object '/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/HalloweenBits.HalloweenBits' (0x0000026F6E68E800) Class 'MaterialInstanceConstant'>",
+    "/Game/RomanianPCG/Biomes/Graveyard/M_GravePlotSoil.M_GravePlotSoil": [
+      "MaterialExpressionConstant3Vector",
+      "MaterialExpressionConstant3Vector",
+      "MaterialExpressionNoise",
+      "MaterialExpressionLinearInterpolate",
+      "MaterialExpressionConstant"
+    ],
+    "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorYellow.colorYellow": "<Object '/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorYellow.colorYellow' (0x0000026EE2F9D800) Class 'MaterialInstanceConstant'>",
+    "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorPurple.colorPurple": "<Object '/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorPurple.colorPurple' (0x0000026EE2F9C800) Class 'MaterialInstanceConstant'>",
+    "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorRed.colorRed": "<Object '/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorRed.colorRed' (0x0000026EE2D95800) Class 'MaterialInstanceConstant'>",
+    "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorWhite.colorWhite": "<Object '/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorWhite.colorWhite' (0x0000026F6E68A800) Class 'MaterialInstanceConstant'>",
+    "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/_defaultMat._defaultMat": "<Object '/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/_defaultMat._defaultMat' (0x0000026EE2D98000) Class 'MaterialInstanceConstant'>",
+    "/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorTan.colorTan": "<Object '/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/colorTan.colorTan' (0x0000026EE2F9E800) Class 'MaterialInstanceConstant'>"
+  }
+}
