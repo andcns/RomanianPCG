@@ -180,6 +180,9 @@ def run(world=None, done=None):
 
     def tick(_delta):
         try:
+            controller = unreal.GameplayStatics.get_player_controller(world, 0)
+            if controller and controller.is_time_transition_paused():
+                return
             next(steps)
             return
         except StopIteration:

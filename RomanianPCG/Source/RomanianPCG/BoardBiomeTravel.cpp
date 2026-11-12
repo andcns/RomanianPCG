@@ -2,21 +2,25 @@
 #include "BoardRunRules.h"
 #include "BoardRunSubsystem.h"
 #include "BoardNavigationController.h"
+#include "BoardVisualTransition.h"
 
 #include "CollisionQueryParams.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/TriggerBox.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
+#include "Widgets/SWidget.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBoardBiomeTravel, Log, All);
 
@@ -24,6 +28,10 @@ namespace
 {
 const FName BoardMap(TEXT("/Game/TopDown/Lvl_TopDown"));
 const FName GraveyardMap(TEXT("/Game/RomanianPCG/Maps/LVL_Biome_Graveyard"));
+constexpr float TravelSettle = .2f;
+constexpr float TravelClose = .7f;
+constexpr float TravelHold = 1.8f;
+constexpr float TravelOpen = .8f;
 
 AActor* FindGraveyardGenerator(UWorld& World)
 {
@@ -83,7 +91,7 @@ const USceneComponent* FindLandmark(const AActor& Generator, FName Tag)
 
 bool UBoardBiomeTravel::EnterGraveyard(UWorld& World, const FBoardReturnState& State)
 {
-    if (BoardState.IsSet())
+    if (BoardState.IsSet() || IsTravelTransitionActive())
     {
         return false;
     }
@@ -96,16 +104,16 @@ bool UBoardBiomeTravel::EnterGraveyard(UWorld& World, const FBoardReturnState& S
     BoardState = State;
 
     const FString Options = FString::Printf(TEXT("game=%s"), *AGraveyardTravelGameMode::StaticClass()->GetPathName());
-    UGameplayStatics::OpenLevel(&World, GraveyardMap, true, Options);
+    BeginTransition(World, GraveyardMap, Options, NSLOCTEXT("BiomeTravel", "Graveyard", "Graveyard"));
     return true;
 }
 
 void UBoardBiomeTravel::ReturnToBoard(UWorld& World)
 {
-    if (IsInGraveyard())
+    if (IsInGraveyard() && (Stage == EStage::Idle || Stage == EStage::Loading))
     {
         bReturning = true;
-        UGameplayStatics::OpenLevel(&World, BoardMap);
+        BeginTransition(World, BoardMap, FString(), NSLOCTEXT("BiomeTravel", "SafeTravels", "Safe travels"));
     }
 }
 
@@ -118,6 +126,121 @@ void UBoardBiomeTravel::CompleteBoardReturn()
 {
     BoardState.Reset();
     bReturning = false;
+    DestinationReady(*GetWorld());
+}
+
+UWorld* UBoardBiomeTravel::GetWorld() const
+{
+    const UGameInstance* Instance = GetGameInstance();
+    return Instance ? Instance->GetWorld() : nullptr;
+}
+
+void UBoardBiomeTravel::HoldPlayer(UWorld& World)
+{
+    APlayerController* Player = World.GetFirstPlayerController();
+    if (!Player || PausedPlayer.Get() == Player) return;
+    ReleasePlayer();
+    PausedPlayer = Player;
+    Player->SetIgnoreMoveInput(true);
+    if (APawn* Pawn = Player->GetPawn())
+    {
+        Pawn->ConsumeMovementInputVector();
+        if (auto* Movement = Pawn->GetMovementComponent()) Movement->StopMovementImmediately();
+    }
+    if (auto* BoardPlayer = Cast<ABoardNavigationController>(Player)) BoardPlayer->SetTimeTransitionPaused(true);
+}
+
+void UBoardBiomeTravel::ReleasePlayer()
+{
+    if (APlayerController* Player = PausedPlayer.Get())
+    {
+        Player->SetIgnoreMoveInput(false);
+        if (auto* BoardPlayer = Cast<ABoardNavigationController>(Player)) BoardPlayer->SetTimeTransitionPaused(false);
+    }
+    PausedPlayer.Reset();
+}
+
+void UBoardBiomeTravel::BeginTransition(UWorld& World, FName Map, const FString& Options, const FText& Message)
+{
+    World.GetSubsystem<UBoardVisualTransition>()->CancelForTravel();
+    DestinationMap = Map;
+    DestinationOptions = Options;
+    TransitionMessage = Message;
+    bDestinationReady = false;
+    LastTickTime = FPlatformTime::Seconds();
+    HoldPlayer(World);
+    if (UGameViewportClient* GameViewport = World.GetGameViewport())
+    {
+        Viewport = GameViewport;
+        if (!Overlay)
+        {
+            Overlay = UBoardIrisWidget::MakeOverlay(TAttribute<float>::CreateLambda([this]() { return OpenFraction; }),
+                TAttribute<FText>::CreateLambda([this]() { return TransitionMessage; }));
+            GameViewport->AddViewportWidgetContent(Overlay.ToSharedRef(), 10001);
+        }
+    }
+    // Recovering from an invalid destination can reuse an already closed overlay.
+    CloseAfter = LastTickTime + TravelSettle;
+    Stage = OpenFraction == 0.f ? EStage::Covered : EStage::Settling;
+}
+
+void UBoardBiomeTravel::DestinationReady(UWorld& World)
+{
+    if (Stage != EStage::Loading) return;
+    bDestinationReady = true;
+    HoldPlayer(World); // The source controller was destroyed by map travel.
+    HoldUntil = FPlatformTime::Seconds() + TravelHold;
+    Stage = EStage::Holding;
+}
+
+void UBoardBiomeTravel::Tick(float DeltaTime)
+{
+    const double Now = FPlatformTime::Seconds();
+    const float RealDelta = static_cast<float>(Now - LastTickTime);
+    LastTickTime = Now;
+    switch (Stage)
+    {
+    case EStage::Settling:
+        if (Now >= CloseAfter) Stage = EStage::Closing;
+        break;
+    case EStage::Closing:
+        OpenFraction = FMath::Max(0.f, OpenFraction - RealDelta / TravelClose);
+        if (OpenFraction == 0.f) Stage = EStage::Covered;
+        break;
+    case EStage::Covered:
+        Stage = EStage::Loading;
+        UGameplayStatics::OpenLevel(GetWorld(), DestinationMap, true, DestinationOptions);
+        break;
+    case EStage::Holding:
+        if (Now >= HoldUntil) Stage = EStage::Opening;
+        break;
+    case EStage::Opening:
+        OpenFraction = FMath::Min(1.f, OpenFraction + RealDelta / TravelOpen);
+        if (OpenFraction == 1.f)
+        {
+            Stage = EStage::Idle;
+            ReleasePlayer();
+            RemoveOverlay();
+        }
+        break;
+    default: break;
+    }
+    if (Overlay) Overlay->Invalidate(EInvalidateWidgetReason::Paint);
+}
+
+void UBoardBiomeTravel::RemoveOverlay()
+{
+    if (Overlay && Viewport.IsValid()) Viewport->RemoveViewportWidgetContent(Overlay.ToSharedRef());
+    Overlay.Reset();
+    Viewport.Reset();
+}
+
+void UBoardBiomeTravel::Deinitialize()
+{
+    Stage = EStage::Idle;
+    ReleasePlayer();
+    RemoveOverlay();
+    Super::Deinitialize();
 }
 
 AGraveyardTravelGameMode::AGraveyardTravelGameMode()
@@ -225,6 +348,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         return;
     }
     GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->ApplyConditions(*GetWorld(), false);
+    Travel->DestinationReady(*GetWorld());
     UE_LOG(LogBoardBiomeTravel, Display, TEXT("Graveyard generated for seed %d. Entrance %s, grounded spawn %s."),
         Travel->GetGraveyardSeed(), *Entrance->GetActorLocation().ToCompactString(),
         *Walker->GetActorLocation().ToCompactString());

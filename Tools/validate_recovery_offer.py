@@ -37,6 +37,7 @@ def tick(_):
   p=u.GameplayStatics.get_player_controller(world,0)
   if not p or not p.get_controlled_pawn():return
   on_board=isinstance(p,u.BoardNavigationController);run=run_for(world);s=run.get_run_state()
+  if on_board and p.is_time_transition_paused():return
   if stage=='start' and on_board and p.is_navigation_ready():
    if p.get_board_seed()!=cases[case][0]:p.replay_run(cases[case][0]);return
    assert s.resources.food==30 and s.recovery_offer.status==u.BoardRecoveryOfferStatus.NOT_OFFERED

@@ -99,13 +99,25 @@ def finish(error=None):
 def tick(_delta):
     global stage, case, saved, results, exit_point, board_wait
     try:
-        assert time.monotonic() - started < 100, ('timed out', stage, case)
+        assert time.monotonic() - started < 180, ('timed out', stage, case)
         world = editor.get_game_world()
         player = world and u.GameplayStatics.get_player_controller(world, 0)
         if not player or not player.get_controlled_pawn():
             return
         pawn = player.get_controlled_pawn()
         on_board = isinstance(player, u.BoardNavigationController)
+        library=u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary')
+        travel=library.call_method('GetGameInstanceSubsystem',args=(world,u.BoardBiomeTravel))
+        if results is not None and travel.is_travel_transition_active():
+            fraction=travel.get_transition_open_fraction()
+            message=str(travel.get_transition_message())
+            assert player.is_move_input_ignored(),'Player input unlocked under the map transition'
+            if stage=='graveyard' and on_board:
+                assert message=='Graveyard'
+                if fraction==0:results['entry_source_closed']=True
+            if stage=='return' and not on_board:
+                assert message=='Safe travels'
+                if fraction==0:results['exit_source_closed']=True
         if stage == 'enter' and on_board and player.is_navigation_ready():
             board = actor_named(world, 'BP_BoardGenerator_C')
             board.set_editor_property('GenerationSeed', seeds[case])
@@ -140,6 +152,11 @@ def tick(_delta):
         elif stage == 'graveyard' and 'LVL_Biome_Graveyard' in world.get_name():
             if not u.GameplayStatics.get_all_actors_with_tag(world, u.Name('Graveyard.EncounterExit')):
                 return
+            assert travel.is_travel_transition_active() and travel.is_destination_ready()
+            assert travel.get_transition_open_fraction()==0,'Destination was visible before placement finished'
+            assert str(travel.get_transition_message())=='Graveyard'
+            assert results.get('entry_source_closed'),'Map changed before the source screen was fully covered'
+            results['entry_destination_covered']=True
             generator = actor_named(world, 'BP_GraveyardBiomeGenerator_C')
             seed = generator.get_editor_property('Seed')
             mode = u.GameplayStatics.get_game_mode(world)
@@ -176,6 +193,13 @@ def tick(_delta):
             stage = 'exit'
         elif stage == 'exit' and time.monotonic() - board_wait > .3:
             assert 'LVL_Biome_Graveyard' in world.get_name(), 'left without reaching the exit'
+            if travel.is_travel_transition_active():
+                assert str(travel.get_transition_message())=='Graveyard'
+                if travel.get_transition_open_fraction()>0:
+                    assert time.monotonic()-board_wait>=1.75,'Biome title hold was too short'
+                return
+            assert not player.is_move_input_ignored()
+            results['entry_opened_and_input_restored']=True
             # Niagara may defer activation until its shader/PSO and first world tick are ready.
             if '-nullrhi' not in u.SystemLibrary.get_command_line().lower():
                 rain = actor_named(world, 'BP_Weahter_RainFX_C')
@@ -197,6 +221,15 @@ def tick(_delta):
             assert pawn.set_actor_location(exit_point + u.Vector(0, 0, half + 4), False, True)
             stage = 'return'
         elif stage == 'return' and on_board and player.is_navigation_ready():
+            if travel.is_travel_transition_active():
+                assert travel.is_destination_ready()
+                assert str(travel.get_transition_message())=='Safe travels'
+                assert player.is_time_transition_paused()
+                if travel.get_transition_open_fraction()==0:results['exit_destination_covered']=True
+                return
+            assert results.get('exit_source_closed') and results.get('exit_destination_covered')
+            assert not player.is_move_input_ignored() and not player.is_time_transition_paused()
+            results['exit_opened_and_input_restored']=True
             board = actor_named(world, 'BP_BoardGenerator_C')
             assert snapshot(board, player) == saved, 'board seed, tile data or navigation graph changed'
             assert player.get_current_node_id() == results['return_node']

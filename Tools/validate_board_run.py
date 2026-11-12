@@ -91,6 +91,7 @@ def tick(_):
         player=u.GameplayStatics.get_player_controller(world,0)
         if not player or not player.get_controlled_pawn():return
         run=subsystem(world);on_board=isinstance(player,u.BoardNavigationController)
+        if on_board and player.is_time_transition_paused():return
         if stage=='start' and on_board and player.is_navigation_ready():
             if player.get_board_seed()!=seeds[case]:player.replay_run(seeds[case]);return
             s=run.get_run_state()

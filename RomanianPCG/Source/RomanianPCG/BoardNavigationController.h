@@ -131,6 +131,14 @@ protected:
 private:
     friend class ABoardNavigationHUD;
 
+public:
+    // Presentation pause preserves the committed road, payment, and distance travelled.
+    void SetTimeTransitionPaused(bool bPaused);
+    UFUNCTION(BlueprintPure, Category="Board Navigation")
+    bool IsTimeTransitionPaused() const { return bTimeTransitionPaused; }
+
+private:
+
     UFUNCTION()
     void RefreshBoard();
 
@@ -185,6 +193,7 @@ private:
     bool bRestoringBoardSeed = false;
     bool bBiomeTravelPending = false;
     bool bRunRestartPending = false;
+    bool bTimeTransitionPaused = false;
 };
 
 UCLASS()
@@ -194,6 +203,7 @@ class ABoardNavigationHUD : public AHUD
 
 protected:
     virtual void DrawHUD() override;
+    float DrawRunPanels(const FBoardRunState& State, const FBoardTravelTurn& Turn, float Scale);
 };
 
 UCLASS()

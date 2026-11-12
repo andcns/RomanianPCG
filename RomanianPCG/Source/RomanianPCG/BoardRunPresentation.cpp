@@ -1,10 +1,29 @@
 #include "BoardRunPresentation.h"
+#include "BoardRunRules.h"
 
 namespace
 {
 const TCHAR* Terrains[]={TEXT("Rest"),TEXT("Farm Fields"),TEXT("Hills"),TEXT("Mountain Path"),TEXT("Marshland"),TEXT("Forest")};
 const TCHAR* Weathers[]={TEXT("Clear"),TEXT("Rain"),TEXT("Heavy Fog")};
 const TCHAR* Phases[]={TEXT("Morning"),TEXT("Noon"),TEXT("Afternoon"),TEXT("Evening")};
+}
+FString FBoardRunPresentation::WeatherStatus(EBoardWeather Weather)
+{
+    const int32 Index = static_cast<int32>(Weather);
+    return FString::Printf(TEXT("Weather: %s"), Index >= 0 && Index < UE_ARRAY_COUNT(Weathers) ? Weathers[Index] : TEXT("Unknown"));
+}
+FString FBoardRunPresentation::RemainingTime(int32 TimeUnits)
+{
+    const int32 Remaining = FMath::Max(0, TimeUnits);
+    const int32 Days = Remaining / FBoardRunRules::TimeUnitsPerDay;
+    const int32 Hours = (Remaining % FBoardRunRules::TimeUnitsPerDay) * (24 / FBoardRunRules::TimeUnitsPerDay);
+    return FString::Printf(TEXT("%d %s %d %s left"), Days, Days == 1 ? TEXT("day") : TEXT("days"),
+        Hours, Hours == 1 ? TEXT("hour") : TEXT("hours"));
+}
+FString FBoardRunPresentation::TravelCost(const FBoardMoveQuote& Quote)
+{
+    return FString::Printf(TEXT("Travel: %d hours | %d Food"),
+        Quote.TimeCost * (24 / FBoardRunRules::TimeUnitsPerDay), Quote.FoodCost);
 }
 FString FBoardRunPresentation::RouteStatus(EBoardTerrain Terrain, const FBoardMoveQuote& Quote)
 {

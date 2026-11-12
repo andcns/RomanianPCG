@@ -29,6 +29,13 @@ void Chance(UBoardNavigationSettings& S,int32 Percent)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardQualitativeTests,"RomanianPCG.Run.QualitativePreviews",Flags)
 bool FBoardQualitativeTests::RunTest(const FString&)
 {
+    TestEqual(TEXT("Fractional days display as whole days and hours"),FBoardRunPresentation::RemainingTime(75),FString(TEXT("6 days 6 hours left")));
+    TestEqual(TEXT("Day boundary displays exactly"),FBoardRunPresentation::RemainingTime(12),FString(TEXT("1 day 0 hours left")));
+    TestEqual(TEXT("Less than a day displays hours"),FBoardRunPresentation::RemainingTime(11),FString(TEXT("0 days 22 hours left")));
+    TestEqual(TEXT("Expired time cannot display negative hours"),FBoardRunPresentation::RemainingTime(-1),FString(TEXT("0 days 0 hours left")));
+    for(int32 W=0;W<3;++W) TestTrue(TEXT("All current weather types have HUD labels"),FBoardRunPresentation::WeatherStatus(static_cast<EBoardWeather>(W)).StartsWith(TEXT("Weather: ")));
+    FBoardMoveQuote DisplayQuote; DisplayQuote.TimeCost=3; DisplayQuote.FoodCost=2;
+    TestEqual(TEXT("Travel price displays six hours for three units"),FBoardRunPresentation::TravelCost(DisplayQuote),FString(TEXT("Travel: 6 hours | 2 Food")));
     auto* S=NewObject<UBoardNavigationSettings>();
     auto R=AtDecision(*S,11,36); R.DailyWeather[0]=EBoardWeather::Clear;
     for(int32 Food:{8,6,4,0})

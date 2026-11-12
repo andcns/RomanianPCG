@@ -1,8 +1,12 @@
 #include "BoardVisualTransition.h"
 #include "BoardRunSubsystem.h"
+#include "BoardNavigationController.h"
+#include "BoardBiomeTravel.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PawnMovementComponent.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElementTypes.h"
 #include "Rendering/SlateRenderer.h"
@@ -13,6 +17,11 @@
 
 namespace
 {
+constexpr float StopBeforeClose = .2f; // Allow the board walk montage to blend back to idle.
+constexpr float CloseDuration = .7f;
+constexpr float BlackHoldDuration = 1.8f;
+constexpr float OpenDuration = .8f;
+
 class SBoardIris : public SLeafWidget
 {
 public:
@@ -66,14 +75,21 @@ private:
 
 TSharedRef<SWidget> UBoardIrisWidget::RebuildWidget()
 {
-    return SNew(SOverlay)
+    Iris = MakeOverlay(TAttribute<float>::CreateLambda([this]() { return OpenFraction; }),
+        TAttribute<FText>::CreateLambda([this]() { return DestinationTime; }));
+    return Iris.ToSharedRef();
+}
+
+TSharedRef<SWidget> UBoardIrisWidget::MakeOverlay(TAttribute<float> Open, TAttribute<FText> Message)
+{
+    return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible).Clipping(EWidgetClipping::ClipToBoundsAlways)
         + SOverlay::Slot()
-        [SAssignNew(Iris, SBoardIris).OpenFraction_Lambda([this]() { return OpenFraction; })]
+        [SNew(SBoardIris).OpenFraction(Open)]
         + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-        [SNew(STextBlock).Text_Lambda([this]() { return DestinationTime; })
+        [SNew(STextBlock).Text(Message)
             .Font(FCoreStyle::GetDefaultFontStyle("Regular", 36))
-            .ColorAndOpacity_Lambda([this]() { return FSlateColor(FLinearColor(1, 1, 1,
-                FMath::Clamp((.2f - OpenFraction) / .2f, 0.f, 1.f))); })];
+            .ColorAndOpacity_Lambda([Open]() { return FSlateColor(FLinearColor(1, 1, 1,
+                FMath::Clamp((.2f - Open.Get(1.f)) / .2f, 0.f, 1.f))); })];
 }
 void UBoardIrisWidget::SetDestinationPhase(EBoardTimePhase Phase)
 {
@@ -103,22 +119,52 @@ void UBoardVisualTransition::ApplyPending()
     bHasApplied = true;
 }
 
+void UBoardVisualTransition::PausePlayer()
+{
+    if (PausedPlayer.IsValid()) return;
+    APlayerController* Player = GetWorld()->GetFirstPlayerController();
+    if (!Player) return;
+    PausedPlayer = Player;
+    Player->SetIgnoreMoveInput(true); // Balanced with our own false call; preserve other input locks.
+    if (APawn* Pawn = Player->GetPawn())
+    {
+        Pawn->ConsumeMovementInputVector();
+        if (UPawnMovementComponent* Movement = Pawn->GetMovementComponent()) Movement->StopMovementImmediately();
+    }
+    if (auto* BoardPlayer = Cast<ABoardNavigationController>(Player)) BoardPlayer->SetTimeTransitionPaused(true);
+}
+
+void UBoardVisualTransition::ResumePlayer()
+{
+    if (APlayerController* Player = PausedPlayer.Get())
+    {
+        Player->SetIgnoreMoveInput(false);
+        if (auto* BoardPlayer = Cast<ABoardNavigationController>(Player)) BoardPlayer->SetTimeTransitionPaused(false);
+    }
+    PausedPlayer.Reset();
+}
+
 void UBoardVisualTransition::Request(const FBoardTravelTurn& Conditions, bool bBoard)
 {
     Pending = Conditions;
     bPendingBoard = bBoard;
     PendingKey = UBoardRunSubsystem::VisualTimeKey(*GetWorld(), bBoard, Conditions);
+    if (const auto* Travel = GetWorld()->GetGameInstance()->GetSubsystem<UBoardBiomeTravel>(); Travel->IsTravelTransitionActive())
+    {
+        ApplyPending(); // The map-travel overlay already covers this visual update.
+        return;
+    }
     if (Widget) Widget->SetDestinationPhase(Conditions.Phase);
     if (!bHasApplied || (Stage == EStage::Idle && PendingKey == AppliedKey))
     {
         ApplyPending(); // Initial map setup and weather-only updates need no time transition.
         return;
     }
-    if (Stage == EStage::Closing || Stage == EStage::Covered) return; // Latest snapshot wins.
+    if (Stage == EStage::Settling || Stage == EStage::Closing || Stage == EStage::Covered) return; // Latest snapshot wins.
     if (Stage == EStage::Holding)
     {
         ApplyPending(); // Already black; keep the minimum hold after the latest change.
-        HoldUntil = FPlatformTime::Seconds() + .6;
+        HoldUntil = FPlatformTime::Seconds() + BlackHoldDuration;
         return;
     }
     if (Stage == EStage::Opening && PendingKey == AppliedKey)
@@ -142,7 +188,9 @@ void UBoardVisualTransition::Request(const FBoardTravelTurn& Conditions, bool bB
         Widget->AddToViewport(10000);
     }
     LastTickTime = FPlatformTime::Seconds();
-    Stage = EStage::Closing;
+    PausePlayer();
+    CloseAfter = LastTickTime + StopBeforeClose;
+    Stage = EStage::Settling;
 }
 
 void UBoardVisualTransition::Tick(float DeltaTime)
@@ -153,25 +201,29 @@ void UBoardVisualTransition::Tick(float DeltaTime)
     LastTickTime = Now;
     switch (Stage)
     {
+    case EStage::Settling:
+        if (Now >= CloseAfter) Stage = EStage::Closing;
+        break;
     case EStage::Closing:
-        OpenFraction = FMath::Max(0.f, OpenFraction - RealDelta / .4f);
+        OpenFraction = FMath::Max(0.f, OpenFraction - RealDelta / CloseDuration);
         if (OpenFraction == 0.f) Stage = EStage::Covered;
         break;
     case EStage::Covered:
         ApplyPending(); // A completely black frame has been presented before changing lighting.
-        HoldUntil = Now + .6;
+        HoldUntil = Now + BlackHoldDuration;
         Stage = EStage::Holding;
         break;
     case EStage::Holding:
         if (Now >= HoldUntil) Stage = EStage::Opening;
         break;
     case EStage::Opening:
-        OpenFraction = FMath::Min(1.f, OpenFraction + RealDelta / .5f);
+        OpenFraction = FMath::Min(1.f, OpenFraction + RealDelta / OpenDuration);
         if (OpenFraction == 1.f)
         {
             Stage = EStage::Idle;
             Widget->RemoveFromParent();
             Widget = nullptr;
+            ResumePlayer();
         }
         break;
     default: break;
@@ -181,8 +233,14 @@ void UBoardVisualTransition::Tick(float DeltaTime)
 
 void UBoardVisualTransition::Deinitialize()
 {
+    CancelForTravel();
+    Super::Deinitialize();
+}
+
+void UBoardVisualTransition::CancelForTravel()
+{
+    ResumePlayer();
     if (Widget) Widget->RemoveFromParent();
     Widget = nullptr;
     Stage = EStage::Idle;
-    Super::Deinitialize();
 }

@@ -304,6 +304,7 @@ void ABoardNavigationController::StartAtCurrentNode()
     }
 
     const bool bStarting = CurrentNode == INDEX_NONE;
+    bool bRestoredReturn = false;
     if (bStarting)
     {
         CurrentNode = Graph.Start;
@@ -320,7 +321,7 @@ void ABoardNavigationController::StartAtCurrentNode()
             }
             CurrentNode = Return->NodeID;
             BoardPawn->SetActorRotation(Return->PawnRotation);
-            Travel->CompleteBoardReturn();
+            bRestoredReturn = true;
         }
         else if (!Run->IsInitialized() || Run->GetState().Seed != BoardSeed)
         {
@@ -339,6 +340,7 @@ void ABoardNavigationController::StartAtCurrentNode()
     {
         TGuardValue<bool> Notifying(bNotifying, true);
         ApplyRunConditions();
+        if (bRestoredReturn) GetGameInstance()->GetSubsystem<UBoardBiomeTravel>()->CompleteBoardReturn();
         OnNavigationReady.Broadcast(Node, BoardSeed);
     }
     if(bStarting && !bRefreshing) PresentRecoveryDecision();
@@ -417,7 +419,7 @@ TArray<int32> ABoardNavigationController::GetOutgoingNodeIDs(int32 NodeID) const
 
 bool ABoardNavigationController::SelectDestination(int32 NodeID)
 {
-    if (GetRunState().Status != EBoardRunStatus::InProgress || bNotifying || bBiomeTravelPending || bRunRestartPending || bRecoveryDecisionPending || IsRumorOpen() || DecisionWidget || GetRunState().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
+    if (bTimeTransitionPaused || GetRunState().Status != EBoardRunStatus::InProgress || bNotifying || bBiomeTravelPending || bRunRestartPending || bRecoveryDecisionPending || IsRumorOpen() || DecisionWidget || GetRunState().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
         || GetRunState().PendingRumorNodeID!=INDEX_NONE || !GetPawn() || IsTravelling() || !Graph.Links.IsValidIndex(CurrentNode))
     {
         return false;
@@ -458,7 +460,7 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
     { RemoveDecision(); ShowDecision(false); } // Re-present, never reroll, a recorded offer.
     if(IsNavigationReady() && GetRunState().Status!=EBoardRunStatus::InProgress && !bReportPresented && !bRunRestartPending && !bBiomeTravelPending)
     { ShowDecision(true); bReportPresented=DecisionWidget!=nullptr; }
-    if (IsTravelling())
+    if (IsTravelling() && !bTimeTransitionPaused)
     {
         TickTravel(DeltaSeconds);
     }
@@ -528,6 +530,14 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
             else PresentRecoveryDecision();
         }
     }
+}
+
+void ABoardNavigationController::SetTimeTransitionPaused(bool bPaused)
+{
+    if (bTimeTransitionPaused == bPaused) return;
+    bTimeTransitionPaused = bPaused;
+    if (bPaused) StopTravelAnimation();
+    else if (IsTravelling()) StartTravelAnimation();
 }
 
 void ABoardNavigationController::StartTravelAnimation()
@@ -754,6 +764,45 @@ void ABoardNavigationController::DrawConnections() const
     }
 }
 
+float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoardTravelTurn& Turn, float Scale)
+{
+    UFont* Font = GEngine->GetMediumFont();
+    const float TextScale = 2.6f * Scale;
+    const float DetailScale = 1.5f * Scale;
+    const float Padding = 16.f * Scale, Gap = 8.f * Scale, Margin = 24.f;
+    const FString Time = FBoardRunPresentation::RemainingTime(Turn.TimeUnitsRemaining);
+    const FString Weather = FBoardRunPresentation::WeatherStatus(Turn.Weather);
+    const TCHAR* Difficulties[] = {TEXT("Easy"), TEXT("Medium"), TEXT("Hard")};
+    const TCHAR* Phases[] = {TEXT("Morning"), TEXT("Noon"), TEXT("Afternoon"), TEXT("Evening")};
+    const FString Detail = FString::Printf(TEXT("%s | Day %d | %s"),
+        Difficulties[static_cast<int32>(State.Difficulty)], Turn.TravelDay, Phases[static_cast<int32>(Turn.Phase)]);
+    float TimeW, TimeH, WeatherW, WeatherH, DetailW, DetailH;
+    GetTextSize(Time, TimeW, TimeH, Font, TextScale);
+    GetTextSize(Weather, WeatherW, WeatherH, Font, TextScale);
+    GetTextSize(Detail, DetailW, DetailH, Font, DetailScale);
+    const float LeftW = FMath::Max3(TimeW, WeatherW, DetailW) + 2 * Padding;
+    const float LeftH = TimeH + WeatherH + DetailH + 2 * Gap + 2 * Padding;
+    const FLinearColor Panel(.022f,.030f,.037f,.94f);
+    DrawRect(Panel, Margin, Margin, LeftW, LeftH);
+    DrawText(Time, FLinearColor::White, Margin + Padding, Margin + Padding, Font, TextScale);
+    DrawText(Weather, FLinearColor(.78f,.88f,1.f), Margin + Padding,
+        Margin + Padding + TimeH + Gap, Font, TextScale);
+    DrawText(Detail, FLinearColor(.85f,.85f,.85f), Margin + Padding,
+        Margin + Padding + TimeH + WeatherH + 2 * Gap, Font, DetailScale);
+
+    const FString Food = FText::Format(NSLOCTEXT("BoardNavigation", "HudFood", "Food  {0}"), FText::AsNumber(State.Resources.Food)).ToString();
+    const FString Bani = FText::Format(NSLOCTEXT("BoardNavigation", "HudBani", "Bani  {0}"), FText::AsNumber(State.Resources.Bani)).ToString();
+    float FoodW, FoodH, BaniW, BaniH;
+    GetTextSize(Food, FoodW, FoodH, Font, TextScale);
+    GetTextSize(Bani, BaniW, BaniH, Font, TextScale);
+    const float RightW = FMath::Max(FoodW, BaniW) + 2 * Padding;
+    const float RightX = Canvas->SizeX - Margin - RightW;
+    DrawRect(Panel, RightX, Margin, RightW, FoodH + BaniH + Gap + 2 * Padding);
+    DrawText(Food, FLinearColor(1.f,.91f,.73f), RightX + Padding, Margin + Padding, Font, TextScale);
+    DrawText(Bani, FLinearColor(1.f,.91f,.73f), RightX + Padding, Margin + Padding + FoodH + Gap, Font, TextScale);
+    return Margin + LeftH + Padding;
+}
+
 void ABoardNavigationHUD::DrawHUD()
 {
     Super::DrawHUD();
@@ -763,9 +812,13 @@ void ABoardNavigationHUD::DrawHUD()
     {
         if(GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>())
         {
-            DrawRect(FLinearColor(.02f,.03f,.04f,.94f),20,20,FMath::Min(660.f,Canvas->SizeX-40.f),78);
-            DrawText(TEXT("Graveyard - follow the path to the wooden exit sign."),FLinearColor::White,32,32,GEngine->GetMediumFont());
-            DrawText(TEXT("Reach the gate marked Exit to return to the road."),FLinearColor::White,32,60,GEngine->GetMediumFont());
+            const UBoardRunSubsystem* Run = GetWorld()->GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+            float InstructionsY = 24.f;
+            if (Run && Run->IsInitialized())
+                InstructionsY = DrawRunPanels(Run->GetState(), Run->GetConditions(), FMath::Clamp(Canvas->SizeY / 900.f,.8f,1.5f));
+            DrawRect(FLinearColor(.02f,.03f,.04f,.94f),24,InstructionsY,FMath::Min(760.f,Canvas->SizeX-48.f),78);
+            DrawText(TEXT("Graveyard - follow the path to the wooden exit sign."),FLinearColor::White,36,InstructionsY+12,GEngine->GetMediumFont(),1.3f);
+            DrawText(TEXT("Reach the gate marked Exit to return to the road."),FLinearColor::White,36,InstructionsY+42,GEngine->GetMediumFont(),1.3f);
             for(TActorIterator<ATriggerBox> It(GetWorld());It;++It) if(It->ActorHasTag(TEXT("Graveyard.EncounterExit")))
             {
                 FVector2D Exit;
@@ -782,47 +835,14 @@ void ABoardNavigationHUD::DrawHUD()
     {
         const FBoardTravelTurn Turn = Navigation->GetTravelTurn();
         const auto State = Navigation->GetRunState();
-        const FBoardResources Resources = State.Resources;
-        const TCHAR* DifficultyNames[] = {TEXT("Easy"),TEXT("Medium"),TEXT("Hard")};
-        const FString Budget = FString::Printf(TEXT("%s | %.2f days left"),
-            DifficultyNames[static_cast<int32>(State.Difficulty)],
-            Turn.TimeUnitsRemaining / static_cast<float>(FBoardRunRules::TimeUnitsPerDay));
-        const FString Supplies = FText::Format(
-            NSLOCTEXT("BoardNavigation", "Supplies", "Bani {0}    Food {1}"),
-            FText::AsNumber(Resources.Bani), FText::AsNumber(Resources.Food)).ToString();
-
-        UFont* Font = GEngine->GetMediumFont();
-        const float TextScale = 2.0f * BaseScale;
-        const float Padding = 12.0f * BaseScale;
-        const float RowGap = 5.0f * BaseScale;
-        constexpr float PanelX = 24.0f;
-        constexpr float PanelY = 24.0f;
-        float BudgetWidth, BudgetHeight, SuppliesWidth, SuppliesHeight;
-        GetTextSize(Budget, BudgetWidth, BudgetHeight, Font, TextScale);
-        GetTextSize(Supplies, SuppliesWidth, SuppliesHeight, Font, TextScale);
-        const float PanelHeight = BudgetHeight + SuppliesHeight + BudgetHeight + 2 * RowGap + 2 * Padding;
-        DrawRect(FLinearColor(0.022f, 0.030f, 0.037f, 0.92f), PanelX, PanelY,
-            FMath::Max(560.0f * BaseScale, FMath::Max(BudgetWidth, SuppliesWidth)) + 2 * Padding, PanelHeight);
-
-        const float TextX = PanelX + Padding;
-        const float TextY = PanelY + Padding;
-        DrawText(Budget, FLinearColor::White, TextX, TextY, Font, TextScale);
-        DrawText(Supplies, FLinearColor(1.0f, 0.91f, 0.73f), TextX,
-            TextY + BudgetHeight + RowGap, Font, TextScale);
-        const TCHAR* PhaseNames[] = {TEXT("Morning"), TEXT("Noon"), TEXT("Afternoon"), TEXT("Evening")};
-        const TCHAR* WeatherNames[] = {TEXT("Clear"), TEXT("Rain"), TEXT("Heavy Fog")};
-        DrawText(FString::Printf(TEXT("Day %d | %s | %s | Journey %.2f days"), Turn.TravelDay,
-            PhaseNames[static_cast<int32>(Turn.Phase)], WeatherNames[static_cast<int32>(Turn.Weather)],
-            State.CurrentDeadline / static_cast<float>(FBoardRunRules::TimeUnitsPerDay)),
-            FLinearColor::White, TextX, TextY + BudgetHeight + SuppliesHeight + 2 * RowGap, Font, BaseScale);
-        DebugY = PanelY + PanelHeight + Padding;
+        DebugY = DrawRunPanels(State, Turn, BaseScale);
         if (State.Status != EBoardRunStatus::InProgress)
         {
-            DrawRect(FLinearColor(.02f,.03f,.04f,.97f),PanelX,DebugY-4,620*BaseScale,BudgetHeight+12);
+            DrawRect(FLinearColor(.02f,.03f,.04f,.97f),24,DebugY-4,760*BaseScale,52*BaseScale);
             DrawText(State.Status == EBoardRunStatus::Succeeded ?
                 TEXT("Finish reached! Enter: new run | R: replay") : TEXT("Time is up. Enter: new run | R: replay"),
-                FLinearColor(1.0f, 0.72f, 0.34f), PanelX, DebugY, Font, TextScale);
-            DebugY += BudgetHeight + RowGap;
+                FLinearColor(1.0f, 0.72f, 0.34f), 24, DebugY, GEngine->GetMediumFont(),2.f*BaseScale);
+            DebugY += 60*BaseScale;
         }
     }
 
@@ -897,12 +917,13 @@ FString ABoardNavigationController::GetDestinationDescription(int32 NodeID) cons
     if(!Graph.Nodes.IsValidIndex(NodeID)) return {};
     const auto& Node=Graph.Nodes[NodeID];
     const auto Quote=GetDestinationMoveQuote(NodeID); // Current departure conditions, one authoritative formula.
-    FString Text=GetBoardNodeLabel(Node).ToString()+TEXT("\n")+FBoardRunPresentation::RouteStatus(Node.Terrain,Quote);
+    FString Text=GetBoardNodeLabel(Node).ToString()+TEXT("\n")+FBoardRunPresentation::TravelCost(Quote)
+        +TEXT("\n")+FBoardRunPresentation::RouteStatus(Node.Terrain,Quote);
     if(GetDefault<UBoardNavigationSettings>()->bShowTravelTerrainLabels)
         Text+=TEXT("\nTravel terrain: ")+UEnum::GetValueAsString(Node.Terrain);
     if(Node.FoodGain>0) Text+=FString::Printf(TEXT("\nKnown supplies: +%d Food"),Node.FoodGain);
     if(Node.NodeType==EBoardNodeType::Rumor)
-        Text+=Node.RumorFoodPrice>0 ? FString::Printf(TEXT("\nInformation: %d Food, or decline for 1 time"),Node.RumorFoodPrice) : TEXT("\nFree information");
+        Text+=Node.RumorFoodPrice>0 ? FString::Printf(TEXT("\nInformation: %d Food, or decline for 2 hours"),Node.RumorFoodPrice) : TEXT("\nFree information");
     return Text;
 }
 void ABoardNavigationController::SetFeedback(const FString& Text)

@@ -4,7 +4,11 @@
 #include "BoardNavigationTypes.h"
 #include "GameFramework/GameModeBase.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "Tickable.h"
 #include "BoardBiomeTravel.generated.h"
+
+class SWidget;
+class UGameViewportClient;
 
 struct FBoardReturnState
 {
@@ -14,7 +18,7 @@ struct FBoardReturnState
 };
 
 UCLASS()
-class UBoardBiomeTravel : public UGameInstanceSubsystem
+class UBoardBiomeTravel : public UGameInstanceSubsystem, public FTickableGameObject
 {
     GENERATED_BODY()
 
@@ -26,10 +30,42 @@ public:
     int32 GetGraveyardSeed() const { return GraveyardSeed; }
     bool IsInGraveyard() const { return BoardState.IsSet() && !bReturning; }
 
+    UFUNCTION(BlueprintPure, Category="Graveyard|Transition")
+    bool IsTravelTransitionActive() const { return Stage != EStage::Idle; }
+    UFUNCTION(BlueprintPure, Category="Graveyard|Transition")
+    float GetTransitionOpenFraction() const { return OpenFraction; }
+    UFUNCTION(BlueprintPure, Category="Graveyard|Transition")
+    FText GetTransitionMessage() const { return TransitionMessage; }
+    UFUNCTION(BlueprintPure, Category="Graveyard|Transition")
+    bool IsDestinationReady() const { return bDestinationReady; }
+    void DestinationReady(UWorld& World);
+    virtual UWorld* GetWorld() const override;
+    virtual void Tick(float DeltaTime) override;
+    virtual bool IsTickable() const override { return !IsTemplate() && IsTravelTransitionActive(); }
+    virtual bool IsTickableWhenPaused() const override { return true; }
+    virtual UWorld* GetTickableGameObjectWorld() const override { return GetWorld(); }
+    virtual TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(UBoardBiomeTravel, STATGROUP_Tickables); }
+    virtual void Deinitialize() override;
+
 private:
+    enum class EStage : uint8 { Idle, Settling, Closing, Covered, Loading, Holding, Opening };
+    void BeginTransition(UWorld& World, FName Map, const FString& Options, const FText& Message);
+    void HoldPlayer(UWorld& World);
+    void ReleasePlayer();
+    void RemoveOverlay();
     TOptional<FBoardReturnState> BoardState;
     int32 GraveyardSeed = 0;
     bool bReturning = false;
+    EStage Stage = EStage::Idle;
+    FName DestinationMap;
+    FString DestinationOptions;
+    FText TransitionMessage;
+    TSharedPtr<SWidget> Overlay;
+    TWeakObjectPtr<class UGameViewportClient> Viewport;
+    TWeakObjectPtr<APlayerController> PausedPlayer;
+    float OpenFraction = 1.f;
+    double LastTickTime = 0, CloseAfter = 0, HoldUntil = 0;
+    bool bDestinationReady = false;
 };
 
 UCLASS()
