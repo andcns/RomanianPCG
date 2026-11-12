@@ -198,6 +198,16 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     Player->bShowMouseCursor = false;
     Player->SetInputMode(FInputModeGameOnly());
 
+    // The authored rain BeginPlay runs before this deliberately delayed pawn spawn.
+    // Reuse its original snap-to-player + 800 cm offset, rather than replacing weather.
+    for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+    {
+        if (UFunction* Attach = It->FindFunction(TEXT("AttachToPlayer")))
+        {
+            It->ProcessEvent(Attach, nullptr);
+        }
+    }
+
     const FVector ExitCenter = Exit->GetComponentLocation() + FVector(0, 0, HalfHeight);
     ATriggerBox* ExitTrigger = GetWorld()->SpawnActor<ATriggerBox>(ExitCenter, Exit->GetComponentRotation());
     if (ExitTrigger)

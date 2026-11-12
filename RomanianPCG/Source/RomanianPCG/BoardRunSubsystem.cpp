@@ -4,6 +4,7 @@
 #include "BoardRunRules.h"
 #include "BoardNavigationController.h"
 #include "BoardBiomeTravel.h"
+#include "BoardVisualTransition.h"
 #include "EngineUtils.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
@@ -137,7 +138,35 @@ bool CallVisual(AActor& Actor, const TCHAR* Name, const FBoardTravelTurn& Condit
 void UBoardRunSubsystem::ApplyConditions(UWorld& World, bool bBoard) const
 {
     if (!IsInitialized()) return;
-    const auto Conditions = GetConditions();
+    World.GetSubsystem<UBoardVisualTransition>()->Request(GetConditions(), bBoard);
+}
+
+FString UBoardRunSubsystem::VisualTimeKey(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions)
+{
+    FString Key;
+    const TCHAR* BoardPresets[] = {TEXT("BoardMorningPreset"), TEXT("BoardLunchPreset"),
+        TEXT("BoardAfternoonPreset"), TEXT("BoardEveningPreset")};
+    const int32 Phase = FMath::Clamp(static_cast<int32>(Conditions.Phase), 0, 3);
+    for (TActorIterator<AActor> It(&World); It; ++It)
+    {
+        if (!It->FindFunction(TEXT("ApplyEnvironmentVisuals"))) continue;
+        const FName Preset(bBoard ? BoardPresets[Phase] : Phase == 3 ? TEXT("NightPreset") : TEXT("DayPreset"));
+        if (const FProperty* Property = It->GetClass()->FindPropertyByName(Preset))
+        {
+            FString PresetText;
+            Property->ExportText_InContainer(0, PresetText, *It, nullptr, *It, PPF_None);
+            Key += PresetText;
+        }
+        // The board backdrop has its own authored time artwork and brightness.
+        const auto* Backdrop = FindFProperty<FBoolProperty>(It->GetClass(), TEXT("bUseBackdrop"));
+        if (bBoard && Backdrop && Backdrop->GetPropertyValue_InContainer(*It))
+            Key += FString::Printf(TEXT("/BackdropPhase=%d"), Phase);
+    }
+    return Key;
+}
+
+void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions)
+{
     for (TActorIterator<AActor> It(&World); It; ++It)
     {
         if (!It->FindFunction(TEXT("ApplyEnvironmentVisuals"))) continue;

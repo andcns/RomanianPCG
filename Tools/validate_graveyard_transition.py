@@ -150,6 +150,21 @@ def tick(_delta):
             exit_point = get_landmark(generator, 'Exit')
             spawn_delta = pawn.get_actor_location() - entrance
             assert spawn_delta.length() < 1250, spawn_delta
+            rain = actor_named(world, 'BP_Weahter_RainFX_C')
+            lighting = actor_named(world, 'BP_LightingController_C')
+            rain_weather = type(lighting.get_editor_property('CurrentWeather')).RAIN
+            lighting.call_method('ApplyEnvironmentVisuals', args=(False, rain_weather))
+            if '-nullrhi' in u.SystemLibrary.get_command_line().lower():
+                results['rain_activation_check'] = 'Skipped: Niagara cannot activate without rendering'
+            assert rain.get_attach_parent_actor() == pawn, 'Rain missed the delayed encounter pawn'
+            offset = rain.get_actor_location() - pawn.get_actor_location()
+            assert (offset - u.Vector(0, 0, 800)).length() < 1, offset
+            old_location = pawn.get_actor_location()
+            pawn.set_actor_location(old_location + u.Vector(1600, 900, 0), False, True)
+            assert ((rain.get_actor_location() - pawn.get_actor_location()) - offset).length() < 1, 'Rain did not follow the pawn'
+            pawn.set_actor_location(old_location, False, True)
+            results['rain_attached_to_delayed_pawn'] = True
+            results['rain_followed_1600x900cm_move'] = True
             instances = sum(comp.get_instance_count() for comp in generator.get_components_by_class(u.InstancedStaticMeshComponent))
             assert instances > 100
             if report['round_trips']:
@@ -161,6 +176,18 @@ def tick(_delta):
             stage = 'exit'
         elif stage == 'exit' and time.monotonic() - board_wait > .3:
             assert 'LVL_Biome_Graveyard' in world.get_name(), 'left without reaching the exit'
+            # Niagara may defer activation until its shader/PSO and first world tick are ready.
+            if '-nullrhi' not in u.SystemLibrary.get_command_line().lower():
+                rain = actor_named(world, 'BP_Weahter_RainFX_C')
+                if not rain.get_component_by_class(u.NiagaraComponent).is_active():
+                    assert time.monotonic() - board_wait < 15, 'Authored rain Niagara did not activate'
+                    return
+                results['rain_niagara_active'] = True
+                location = pawn.get_actor_location()
+                pawn.set_actor_location(location + u.Vector(1600, 900, 0), False, True)
+                assert ((rain.get_actor_location() - pawn.get_actor_location()) - u.Vector(0, 0, 800)).length() < 1
+                pawn.set_actor_location(location, False, True)
+                results['active_rain_followed_player'] = True
             movement = pawn.get_component_by_class(u.CharacterMovementComponent)
             assert movement.is_moving_on_ground(), 'The player did not settle on the entrance floor'
             generator = actor_named(world, 'BP_GraveyardBiomeGenerator_C')

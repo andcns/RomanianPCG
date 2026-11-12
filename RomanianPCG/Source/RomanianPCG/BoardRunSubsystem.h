@@ -55,6 +55,10 @@ public:
     // Calls the existing visual BP API on runtime actors only; never edits assets.
     void ApplyConditions(UWorld& World, bool bBoard) const;
 
+    // Presentation snapshots only: the iris never delays or modifies the run clock.
+    static void ApplyVisualSnapshot(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions);
+    static FString VisualTimeKey(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions);
+
 private:
     FBoardNavigationGraph RunGraph;
     TOptional<FBoardMovementRecord> PendingMovement;
