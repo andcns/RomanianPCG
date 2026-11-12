@@ -81,6 +81,8 @@ struct FBoardRumorResult
     UPROPERTY(BlueprintReadOnly, Category="Rumor")
     bool bInformationGained = false;
     UPROPERTY(BlueprintReadOnly, Category="Rumor")
+    bool bResolved = false;
+    UPROPERTY(BlueprintReadOnly, Category="Rumor")
     int32 FoodSpent = 0;
     UPROPERTY(BlueprintReadOnly, Category="Rumor")
     int32 TimeSpent = 0;
@@ -139,6 +141,118 @@ struct FBoardTravelTurn
     EBoardWeather Weather = EBoardWeather::Clear;
 };
 
+UENUM(BlueprintType)
+enum class EBoardRunEventType : uint8 { RumorPaid, RumorDeclined, AdditionalDays, RecoveryOffered, RecoveryAccepted, RecoveryDeclined, Movement, EncounterEntered, ResourceAdjustment };
+
+USTRUCT(BlueprintType)
+struct FBoardRunEvent
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    EBoardRunEventType Type = EBoardRunEventType::AdditionalDays;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    FString SourceEventID;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 NodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 Amount = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 ElapsedTimeUnits = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 FoodAfter = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 Sequence = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 BaniDelta = 0;
+};
+
+// Internal planning facts. Never displayed by the player HUD.
+USTRUCT(BlueprintType)
+struct FBoardRouteAssessment
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Assessment")
+    bool bEvaluationSucceeded = false;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Assessment")
+    int32 CheapestRemainingTime = -1;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Assessment")
+    int32 RemainingTime = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Assessment")
+    int32 TimeSlack = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Assessment")
+    bool CanFinishWithoutRecovery = false;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Assessment")
+    int32 TimeDeficit = 0;
+};
+
+UENUM(BlueprintType)
+enum class EBoardRecoveryPressure : uint8 { Healthy, LowSlack, NeedsRecovery, Unknown };
+
+USTRUCT(BlueprintType)
+struct FBoardRecoveryAssessment
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Assessment")
+    EBoardRecoveryPressure Pressure = EBoardRecoveryPressure::Unknown;
+    // A deterministic input for future optional event weighting, not an event guarantee.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Assessment")
+    int32 DecisionSeed = 0;
+};
+
+UENUM(BlueprintType)
+enum class EBoardRecoveryOfferStatus : uint8 { NotOffered, Pending, Accepted, Declined };
+
+USTRUCT(BlueprintType)
+struct FBoardRecoveryOffer
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    EBoardRecoveryOfferStatus Status = EBoardRecoveryOfferStatus::NotOffered;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    FString SourceEventID;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 NodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 FoodPrice = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
+    int32 DecisionSeed = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
+    int32 Roll = -1;
+};
+
+// Captured at commitment, completed from actual arrival deltas. Never reconstructed.
+USTRUCT(BlueprintType)
+struct FBoardMovementRecord
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 Origin = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 Destination = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    EBoardTerrain Terrain = EBoardTerrain::Rest;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    EBoardWeather Weather = EBoardWeather::Clear;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    EBoardTimePhase Phase = EBoardTimePhase::Morning;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 DepartureDay = 1;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 ElapsedBefore = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 BaseTime = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 QuotedTime = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 HungerPenalty = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 FoodSpent = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 TimeCharged = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 FoodReward = 0;
+};
+
 // In-session state. This is deliberately not a disk SaveGame schema.
 USTRUCT(BlueprintType)
 struct FBoardRunState
@@ -146,7 +260,7 @@ struct FBoardRunState
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
-    int32 RulesVersion = 3;
+    int32 RulesVersion = 4;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 Seed = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
@@ -156,7 +270,11 @@ struct FBoardRunState
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 ElapsedTimeUnits = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
-    int32 BudgetTimeUnits = 0;
+    int32 CurrentDeadline = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 InitialDeadline = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    int32 EarnedTimeExtension = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     EBoardDifficulty Difficulty = EBoardDifficulty::Easy;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
@@ -168,6 +286,8 @@ struct FBoardRunState
     // A generation-time proof, not automatically shown to the player.
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
     TArray<int32> CertifiedRoute;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
+    TArray<int32> CertifiedRumorPayNodeIDs;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     FBoardResources Resources;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
@@ -180,4 +300,21 @@ struct FBoardRunState
     TArray<int32> KnownRumorNodeIDs;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
     FBoardRumorResult LastRumorResult;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
+    int32 PendingRumorNodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
+    int32 PendingRumorFoodPrice = 0;
+    // Array order is transaction order; stable IDs and integer snapshots support replay.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
+    TArray<FBoardRunEvent> EventHistory;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    TArray<FBoardMovementRecord> MovementHistory;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    TArray<int32> EncounterNodeIDs;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 NextTransactionSequence = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
+    TArray<int32> RecoveryDecisionNodeIDs;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    FBoardRecoveryOffer RecoveryOffer;
 };

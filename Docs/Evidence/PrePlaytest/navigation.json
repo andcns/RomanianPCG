@@ -1,0 +1,283 @@
+{
+  "passed": true,
+  "seeds": [
+    {
+      "seed": 0,
+      "nodes": 26,
+      "shortest": 15,
+      "longest": 17,
+      "mean": 15.75
+    },
+    {
+      "seed": 1,
+      "nodes": 28,
+      "shortest": 14,
+      "longest": 18,
+      "mean": 16.0
+    },
+    {
+      "seed": 2,
+      "nodes": 30,
+      "shortest": 12,
+      "longest": 18,
+      "mean": 15.5
+    },
+    {
+      "seed": 3,
+      "nodes": 20,
+      "shortest": 14,
+      "longest": 19,
+      "mean": 15.5
+    },
+    {
+      "seed": 4,
+      "nodes": 27,
+      "shortest": 13,
+      "longest": 18,
+      "mean": 16.0
+    },
+    {
+      "seed": 5,
+      "nodes": 29,
+      "shortest": 11,
+      "longest": 21,
+      "mean": 16.5
+    },
+    {
+      "seed": 6,
+      "nodes": 26,
+      "shortest": 12,
+      "longest": 18,
+      "mean": 15.5
+    },
+    {
+      "seed": 7,
+      "nodes": 29,
+      "shortest": 12,
+      "longest": 21,
+      "mean": 15.833333333333334
+    },
+    {
+      "seed": 8,
+      "nodes": 31,
+      "shortest": 12,
+      "longest": 21,
+      "mean": 16.5
+    },
+    {
+      "seed": 9,
+      "nodes": 23,
+      "shortest": 15,
+      "longest": 17,
+      "mean": 16.0
+    },
+    {
+      "seed": 10,
+      "nodes": 29,
+      "shortest": 12,
+      "longest": 20,
+      "mean": 15.5
+    },
+    {
+      "seed": 11,
+      "nodes": 34,
+      "shortest": 10,
+      "longest": 20,
+      "mean": 14.25
+    },
+    {
+      "seed": 12,
+      "nodes": 27,
+      "shortest": 9,
+      "longest": 22,
+      "mean": 15.75
+    },
+    {
+      "seed": 13,
+      "nodes": 26,
+      "shortest": 11,
+      "longest": 20,
+      "mean": 14.333333333333334
+    },
+    {
+      "seed": 14,
+      "nodes": 40,
+      "shortest": 14,
+      "longest": 19,
+      "mean": 16.0
+    },
+    {
+      "seed": 15,
+      "nodes": 25,
+      "shortest": 11,
+      "longest": 20,
+      "mean": 15.75
+    },
+    {
+      "seed": 16,
+      "nodes": 34,
+      "shortest": 11,
+      "longest": 19,
+      "mean": 16.0
+    },
+    {
+      "seed": 17,
+      "nodes": 25,
+      "shortest": 15,
+      "longest": 16,
+      "mean": 15.75
+    },
+    {
+      "seed": 18,
+      "nodes": 27,
+      "shortest": 14,
+      "longest": 17,
+      "mean": 16.0
+    },
+    {
+      "seed": 19,
+      "nodes": 28,
+      "shortest": 11,
+      "longest": 20,
+      "mean": 16.0
+    },
+    {
+      "seed": 20,
+      "nodes": 23,
+      "shortest": 11,
+      "longest": 20,
+      "mean": 15.5
+    },
+    {
+      "seed": 21,
+      "nodes": 25,
+      "shortest": 12,
+      "longest": 20,
+      "mean": 15.0
+    },
+    {
+      "seed": 22,
+      "nodes": 26,
+      "shortest": 15,
+      "longest": 17,
+      "mean": 15.75
+    },
+    {
+      "seed": 23,
+      "nodes": 24,
+      "shortest": 14,
+      "longest": 19,
+      "mean": 16.5
+    },
+    {
+      "seed": 24,
+      "nodes": 30,
+      "shortest": 15,
+      "longest": 17,
+      "mean": 15.5
+    },
+    {
+      "seed": 25,
+      "nodes": 33,
+      "shortest": 16,
+      "longest": 18,
+      "mean": 16.5
+    },
+    {
+      "seed": 26,
+      "nodes": 26,
+      "shortest": 13,
+      "longest": 16,
+      "mean": 15.25
+    },
+    {
+      "seed": 27,
+      "nodes": 24,
+      "shortest": 9,
+      "longest": 20,
+      "mean": 14.5
+    },
+    {
+      "seed": 28,
+      "nodes": 27,
+      "shortest": 15,
+      "longest": 17,
+      "mean": 16.0
+    },
+    {
+      "seed": 29,
+      "nodes": 29,
+      "shortest": 14,
+      "longest": 20,
+      "mean": 15.875
+    },
+    {
+      "seed": 30,
+      "nodes": 30,
+      "shortest": 12,
+      "longest": 20,
+      "mean": 16.0
+    },
+    {
+      "seed": 31,
+      "nodes": 32,
+      "shortest": 13,
+      "longest": 22,
+      "mean": 15.75
+    },
+    {
+      "seed": 1111,
+      "nodes": 38,
+      "shortest": 12,
+      "longest": 21,
+      "mean": 15.875
+    },
+    {
+      "seed": 12345,
+      "nodes": 30,
+      "shortest": 14,
+      "longest": 17,
+      "mean": 16.0
+    },
+    {
+      "seed": -1,
+      "nodes": 27,
+      "shortest": 15,
+      "longest": 18,
+      "mean": 16.0
+    },
+    {
+      "seed": -2147483648,
+      "nodes": 23,
+      "shortest": 12,
+      "longest": 20,
+      "mean": 15.25
+    },
+    {
+      "seed": 2147483647,
+      "nodes": 25,
+      "shortest": 11,
+      "longest": 21,
+      "mean": 14.75
+    }
+  ],
+  "played": [
+    {
+      "seed": 4,
+      "moves": 13
+    },
+    {
+      "seed": 7,
+      "moves": 12
+    },
+    {
+      "seed": 1111,
+      "moves": 12
+    },
+    {
+      "seed": 12345,
+      "moves": 14
+    }
+  ],
+  "rumors_dismissed": 11
+}

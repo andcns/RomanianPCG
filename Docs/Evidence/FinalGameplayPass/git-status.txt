@@ -1,0 +1,49 @@
+ M Docs/BOARD_DIFFICULTY_BUDGETS.md
+ M Docs/FOOD_ECONOMY.md
+ M RomanianPCG/Source/RomanianPCG/BoardBiomeTravel.cpp
+ M RomanianPCG/Source/RomanianPCG/BoardFoodEconomyTests.cpp
+ M RomanianPCG/Source/RomanianPCG/BoardNavigationController.cpp
+ M RomanianPCG/Source/RomanianPCG/BoardNavigationController.h
+ M RomanianPCG/Source/RomanianPCG/BoardNavigationSettings.cpp
+ M RomanianPCG/Source/RomanianPCG/BoardNavigationSettings.h
+ M RomanianPCG/Source/RomanianPCG/BoardNavigationTypes.h
+ M RomanianPCG/Source/RomanianPCG/BoardRumorWidget.cpp
+ M RomanianPCG/Source/RomanianPCG/BoardRumorWidget.h
+ M RomanianPCG/Source/RomanianPCG/BoardRunRules.cpp
+ M RomanianPCG/Source/RomanianPCG/BoardRunRules.h
+ M RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.cpp
+ M RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.h
+ M RomanianPCG/Source/RomanianPCG/BoardRunTests.cpp
+ M Tools/validate_board_navigation.py
+ M Tools/validate_board_run.py
+ M Tools/validate_graveyard_transition.py
+?? Docs/BOARD_LOOP_REVIEW.md
+?? Docs/Evidence/FinalGameplayPass/assisted-journey-report.txt
+?? Docs/Evidence/FinalGameplayPass/build-final.txt
+?? Docs/Evidence/FinalGameplayPass/build-initial.txt
+?? Docs/Evidence/FinalGameplayPass/editor.json
+?? Docs/Evidence/FinalGameplayPass/git-status.txt
+?? Docs/Evidence/FinalGameplayPass/native-tests.json
+?? Docs/Evidence/FinalGameplayPass/navigation.json
+?? Docs/Evidence/FinalGameplayPass/recovery.json
+?? Docs/Evidence/FinalGameplayPass/runtime.json
+?? Docs/Evidence/FinalGameplayPass/transitions.json
+?? Docs/Evidence/FinalGameplayPass/verification.json
+?? Docs/Evidence/LoopAudit/asset-references.json
+?? Docs/Evidence/LoopAudit/native-tests.json
+?? Docs/Evidence/LoopAudit/verification.json
+?? Docs/Evidence/PrePlaytest/graveyard-transition.json
+?? Docs/Evidence/PrePlaytest/native-tests.json
+?? Docs/Evidence/PrePlaytest/navigation.json
+?? Docs/Evidence/PrePlaytest/runtime.json
+?? Docs/Evidence/PrePlaytest/verification.json
+?? Docs/FINAL_PRE_PLAYTEST_GAMEPLAY_PASS.md
+?? Docs/HUMAN_PLAYTEST_CHECKLIST.md
+?? Docs/PRE_PLAYTEST_GAMEPLAY_UPDATE.md
+?? RomanianPCG/Source/RomanianPCG/BoardDecisionWidget.cpp
+?? RomanianPCG/Source/RomanianPCG/BoardDecisionWidget.h
+?? RomanianPCG/Source/RomanianPCG/BoardFinalPassTests.cpp
+?? RomanianPCG/Source/RomanianPCG/BoardRecoveryTests.cpp
+?? RomanianPCG/Source/RomanianPCG/BoardRunPresentation.cpp
+?? RomanianPCG/Source/RomanianPCG/BoardRunPresentation.h
+?? Tools/validate_recovery_offer.py

@@ -26,6 +26,14 @@ protected:
 
     UFUNCTION(BlueprintCallable, Category="Rumor")
     void CloseRumor();
+    UFUNCTION(BlueprintPure, Category="Rumor")
+    bool IsChoicePending() const { return !RumorResult.bResolved && RumorNode.RumorFoodPrice>0; }
+    UFUNCTION(BlueprintPure, Category="Rumor")
+    bool CanPay() const;
+    UFUNCTION(BlueprintCallable, Category="Rumor")
+    void PayFood();
+    UFUNCTION(BlueprintCallable, Category="Rumor")
+    void Decline();
 
     virtual TSharedRef<SWidget> RebuildWidget() override;
 };

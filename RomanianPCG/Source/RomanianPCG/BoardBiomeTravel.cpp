@@ -1,6 +1,7 @@
 #include "BoardBiomeTravel.h"
 #include "BoardRunRules.h"
 #include "BoardRunSubsystem.h"
+#include "BoardNavigationController.h"
 
 #include "CollisionQueryParams.h"
 #include "Components/BoxComponent.h"
@@ -88,6 +89,8 @@ bool UBoardBiomeTravel::EnterGraveyard(UWorld& World, const FBoardReturnState& S
     }
     const UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     if (!Run->IsInitialized() || Run->GetState().Status != EBoardRunStatus::InProgress
+        || Run->IsMovementCommitted() || Run->GetState().PendingRumorNodeID!=INDEX_NONE
+        || Run->GetState().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
         || Run->GetState().Seed != State.Seed || Run->GetState().NodeID != State.NodeID) return false;
     GraveyardSeed = FBoardRunRules::EncounterSeed(State.Seed, State.NodeID);
     BoardState = State;
@@ -122,10 +125,12 @@ AGraveyardTravelGameMode::AGraveyardTravelGameMode()
     static ConstructorHelpers::FClassFinder<APawn> GraveyardPawn(
         TEXT("/Game/RomanianPCG/Biomes/Graveyard/BP_GraveyardPreviewCharacter"));
     DefaultPawnClass = GraveyardPawn.Class;
+    HUDClass = ABoardNavigationHUD::StaticClass();
 }
 
 void AGraveyardTravelGameMode::StartPlay()
 {
+    GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->RecordEncounterEntry();
     Super::StartPlay();
     GetWorldTimerManager().SetTimerForNextTick(this, &AGraveyardTravelGameMode::PrepareEncounter);
 }

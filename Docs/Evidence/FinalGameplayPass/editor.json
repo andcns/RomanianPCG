@@ -1,0 +1,11 @@
+{
+  "map": "/Game/TopDown/Lvl_TopDown.Lvl_TopDown",
+  "pie": false,
+  "dirty_maps": [],
+  "dirty_assets": [],
+  "rules_version": 4,
+  "starting_food": 30,
+  "recovery_food_price": 6,
+  "weights": "[{pressure: Healthy, chance_percent: 0}, {pressure: LowSlack, chance_percent: 20}, {pressure: NeedsRecovery, chance_percent: 60}, {pressure: Unknown, chance_percent: 0}]",
+  "new_widget_loaded": true
+}

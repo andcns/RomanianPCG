@@ -101,7 +101,7 @@ def validate(world, report):
             yield
             previous = -1
             certificate = list(controller.get_run_state().certified_route)
-            budget_units = controller.get_run_state().budget_time_units
+            budget_units = controller.get_run_state().current_deadline
             for move in range(1, 100):
                 options = controller.get_available_destinations()
                 assert options, 'A non-finish node has no selectable destinations'
@@ -144,6 +144,11 @@ def validate(world, report):
                     assert not controller.get_available_destinations()
                     outgoing = controller.call_method('GetOutgoingNodeIDs', args=(target.node_id,))
                     assert outgoing and not controller.select_destination(outgoing[0])
+                    if controller.get_run_state().pending_rumor_node_id != -1:
+                        controller.dismiss_rumor()
+                        assert controller.is_rumor_open(), 'Unresolved paid choice was bypassed'
+                        pay = target.node_id in controller.get_run_state().get_editor_property('CertifiedRumorPayNodeIDs')
+                        assert controller.resolve_rumor(pay)
                     controller.dismiss_rumor()
                     assert not controller.is_rumor_open()
                     assert controller.get_available_destinations()
@@ -152,6 +157,9 @@ def validate(world, report):
                 else:
                     assert not controller.is_rumor_open()
                 if target.is_finish:
+                    yield
+                    assert unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.BoardDecisionWidget, top_level_only=True), 'Journey report did not open after board regeneration'
+                    controller.dismiss_journey_report()
                     report['played'].append(dict(seed=seed, moves=move))
                     break
             else:

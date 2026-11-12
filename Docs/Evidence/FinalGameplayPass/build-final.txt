@@ -1,0 +1,32 @@
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" RomanianPCGEditor Win64 Development -Project=D:/RomanianPCG/Repo/RomanianPCG/RomanianPCG.uproject -WaitMutex -NoHotReloadFromIDE -gather
+Log file: C:\Users\Andrei\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (20 physical cores, 28 logical cores)
+  Executing up to 20 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (D:\RomanianPCG\Repo).
+UbaServer - Listening on 0.0.0.0:1345
+Available x64 toolchains (1):
+ * C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231
+    (Family=14.51.36231, FamilyRank=2, Version=14.51.36260, HostArchitecture=x64, ReleaseChannel=Latest, Architecture=x64)
+Visual Studio compiler version 14.51.36260 is newer than latest preferred version 14.50.35717. Please use caution as this compiler has not been heavily tested
+Building RomanianPCGEditor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.51.36260 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+Warning: Visual Studio compiler 14.51.36260 is not a preferred version
+[Adaptive Build] Excluded from RomanianPCG unity file: BoardBiomeTravel.cpp, BoardDecisionWidget.cpp, BoardFinalPassTests.cpp, BoardFoodEconomyTests.cpp, BoardNavigationController.cpp, BoardNavigationSettings.cpp, BoardRecoveryTests.cpp, BoardRumorWidget.cpp, BoardRunPresentation.cpp, BoardRunRules.cpp, BoardRunSubsystem.cpp, BoardRunTests.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 2 action(s)
+  CPU 20 physical cores, 28 logical cores
+  Memory 31.76 GB physical, 20.11 GB/33.93 GB committed
+  UBA Storage capacity 40 GB
+[1/2] Link [x64] UnrealEditor-RomanianPCG.dll
+[2/2] WriteMetadata RomanianPCGEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 1.57 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Total execution time: 2.32 seconds
+Trace written to file C:\Users\Andrei\AppData\Local\UnrealBuildTool\Trace.uba with size 4.8kb

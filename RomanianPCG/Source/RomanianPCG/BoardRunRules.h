@@ -56,7 +56,7 @@ struct FBoardRunRules
     // Each cost unit is two hours: three units/phase and twelve units/day.
     static constexpr int32 TimeUnitsPerPhase = 3;
     static constexpr int32 TimeUnitsPerDay = PhasesPerDay * TimeUnitsPerPhase;
-    static constexpr int32 Version = 3;
+    static constexpr int32 Version = 4;
     static constexpr int32 FoodPerBaseTimeUnit = 3;
     static constexpr int32 BudgetAssignmentAttempts = 8;
     // Fixed uint32 avalanche, domain-separated; no GUIDs, process hashes or shared streams.
@@ -67,12 +67,22 @@ struct FBoardRunRules
     static bool PrepareBoard(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings,
         int32 Seed, FBoardRunState& State, FString& Error);
     static bool FindCheapestRoute(const FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings,
-        const FBoardRunState& InitialState, TArray<int32>& Route, int32& Cost, FString& Error);
+        const FBoardRunState& InitialState, TArray<int32>& Route, int32& Cost, FString& Error, TArray<int32>* PaidRumors = nullptr);
+    static bool TryOfferRecovery(FBoardRunState& State, const FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings);
+    static bool CanAcceptRecovery(const FBoardRunState& State);
+    static bool ResolveRecovery(FBoardRunState& State, const UBoardNavigationSettings& Settings, bool bAccept);
+    static void RecordEvent(FBoardRunState& State, FBoardRunEvent Event);
+    static bool CanPayRumor(const FBoardRunState& State);
+    static bool ResolveRumor(FBoardRunState& State, bool bPay);
+    static bool TryGrantAdditionalDays(FBoardRunState& State, const UBoardNavigationSettings& Settings,
+        int32 Days, const FString& SourceEventID);
+    static void EnsureForecast(FBoardRunState& State, const UBoardNavigationSettings& Settings, int32 ThroughDay);
+    static FBoardRouteAssessment AssessRemaining(const FBoardNavigationGraph& Graph,
+        const UBoardNavigationSettings& Settings, const FBoardRunState& State);
+    static FBoardRecoveryAssessment AssessRecovery(const FBoardRunState& State, const FBoardRouteAssessment& Route);
     static void Initialize(FBoardRunState& State, const UBoardNavigationSettings& Settings, int32 Seed, int32 Start);
     static FBoardTravelTurn GetTurn(const FBoardRunState& State);
-    static int32 Quote(const FBoardRunState& State, const UBoardNavigationSettings& Settings, EBoardTerrain Terrain);
     static FBoardMoveQuote QuoteMove(const FBoardRunState& State, const UBoardNavigationSettings& Settings, EBoardTerrain Terrain);
-    static int32 QuoteNodeTime(const FBoardRunState& State, const UBoardNavigationSettings& Settings, const FBoardNavigationNode& Node);
     static void Arrive(FBoardRunState& State, const UBoardNavigationSettings& Settings,
         const FBoardNavigationNode& Node, int32 CommittedCost, int32 CommittedFoodCost = INDEX_NONE);
 };

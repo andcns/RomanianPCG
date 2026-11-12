@@ -1,0 +1,64 @@
+Win - Finish reached
+Seed: 11
+Time used: 49 units
+Initial deadline: 52 units
+Additional days earned: 1
+Final deadline: 64 units
+Remaining time: 15 units
+Food: 0 | Bani: 10
+Nodes visited (including Start): 11 | Graveyard entries: 2
+Rumours learned: 1
+
+Journey record
+
+Road 0 -> 1 | Rest
+Departure: day 1, Morning, Clear
+Base time 1; hunger penalty +0; quoted time 1; time charged 1; movement Food spent 0; supplies found +0.
+
+Road 1 -> 8 | Hills
+Departure: day 1, Morning, Clear
+Base time 3; hunger penalty +0; quoted time 3; time charged 3; movement Food spent 9; supplies found +0.
+Entered the Graveyard at node 8. No additional puzzle consequence was applied.
+Supplies changed: Food -21; Bani +0.
+
+Road 8 -> 3 | Farm Fields
+Departure: day 1, Noon, Clear
+Base time 2; hunger penalty +2; quoted time 4; time charged 4; movement Food spent 0; supplies found +6.
+
+Road 3 -> 28 | Hills
+Departure: day 1, Afternoon, Clear
+Base time 3; hunger penalty +3; quoted time 6; time charged 6; movement Food spent 0; supplies found +0.
+Entered the Graveyard at node 28. No additional puzzle consequence was applied.
+A Traveller's Offer appeared.
+Time extension: +12 units.
+Accepted the traveller's offer: surrendered 6 Food for one additional day.
+
+Road 28 -> 5 | Marshland
+Departure: day 2, Morning, Rain
+Base time 8; hunger penalty +8; quoted time 16; time charged 16; movement Food spent 0; supplies found +0.
+
+Road 5 -> 31 | Hills
+Departure: day 3, Afternoon, Rain
+Base time 5; hunger penalty +5; quoted time 10; time charged 10; movement Food spent 0; supplies found +0.
+Rumour at 31: declined; conversation cost 1 time unit; no information learned.
+
+Road 31 -> 32 | Farm Fields
+Departure: day 4, Noon, Clear
+Base time 2; hunger penalty +2; quoted time 4; time charged 4; movement Food spent 0; supplies found +6.
+
+Road 32 -> 33 | Farm Fields
+Departure: day 4, Evening, Clear
+Base time 2; hunger penalty +0; quoted time 2; time charged 2; movement Food spent 6; supplies found +0.
+Free rumour learned; no exchange Food or conversation time spent.
+
+Road 33 -> 6 | Rest
+Departure: day 4, Evening, Clear
+Base time 1; hunger penalty +0; quoted time 1; time charged 1; movement Food spent 0; supplies found +0.
+
+Road 6 -> 7 | Rest
+Departure: day 5, Morning, Clear
+Base time 1; hunger penalty +0; quoted time 1; time charged 1; movement Food spent 0; supplies found +0.
+
+Paid rumours: 0 | Declined rumours: 1
+Information learned (placeholder content):
+Node 33: A villager mentioned an old churchyard.

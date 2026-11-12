@@ -1,107 +1,62 @@
-# Food economy — rules version 3
+# Food economy — rules version 4
 
-11 November 2026, `dev/gameLoop`, baseline commit `5ea24c406d675358ccec76159cbb3966ed3f8196`. This replaces the provisional flat Food-per-move and automatic Rest-food rules. The generated difficulty/deadline formula and four-phase clock remain in place.
+11 November 2026. Current contract for the pre-playtest update on `dev/gameLoop`, based on HEAD `483449e44aa0b1518560cfac6e60378c78e09696`. This supersedes version 3's partial-food movement, hungry Rest and automatic paid-rumour exchange. Historical evidence in `Evidence/FoodEconomy/` remains unchanged; current final-pass evidence belongs in `Evidence/FinalGameplayPass/`; earlier version 4 evidence remains under `Evidence/PrePlaytest/`. See [final gameplay pass](FINAL_PRE_PLAYTEST_GAMEPLAY_PASS.md).
 
 ## Movement
 
-The terrain, departure phase and departure day's weather determine a **base time cost**. Time and food are quoted once when committing the move.
+Departure terrain, phase and daily weather determine BaseTime. The controller obtains **one movement quote** at commitment and carries its time and Food charges through arrival.
 
-| Food at departure | Movement time | Food charge |
-|---|---|---|
-| Greater than zero | Base time cost | Three times base time cost |
-| Zero | Twice base time cost | Zero |
+| Ordinary Travel / Rumour / Encounter movement | Time charged | Food charged |
+|---|---:|---:|
+| CurrentFood >= 3 × BaseTime | BaseTime | 3 × BaseTime |
+| CurrentFood < 3 × BaseTime, including a positive balance | 2 × BaseTime | 0 |
+| Rest, under every condition and at every Food balance | **1** | **0** |
 
-For a base-2 move this means **2 time + 6 food** while fed, or **4 time + 0 food** while hungry. Hunger never doubles a food charge. Food never becomes negative and reaching zero Food does not fail the run.
+A base-2 move costs 2 time and 6 Food from balances 8 or 6; it costs 4 time and no Food from balances 4 or 0. Insufficient Food is retained. Food never becomes negative; hunger alone does not end a run. Rest grants no automatic Food.
 
-Hunger is checked at commitment. If a positive balance cannot cover the full nominal travel-food cost, the remaining food is consumed and clamped to zero; that move retains its quoted normal time. The next move starts hungry. This preserves the departure-state cost contract.
+One time unit is two hours, three units form a phase, and twelve form a day. A move crossing a phase or midnight retains its departure quote; the next quote uses the resulting phase and weather. A Finish arrival using exactly the last available unit succeeds. An over-budget Finish or time exhausted elsewhere expires the run.
 
-The latest general hunger rule also applies to Rest: its authored **base** remains 1 in every condition, charging 3 Food while fed; at zero Food it costs 2 time and no Food. The earlier special exemption that kept hungry Rest at 1 time is superseded.
+The authored terrain table and weather probabilities are unchanged. Clear is most forgiving; the ordering is Rest < Farm Fields < Hills < Mountain Path < Marshland < Forest. Fields peak on rainy afternoons; Hills peak on heavy-fog evenings.
 
-One time unit remains two hours. The ordinary terrain/weather/phase table is otherwise unchanged, including rainy-Afternoon fields and heavy-fog Evening hills. Expiry of the generated time allowance is the failure condition; the existing affordable final-unit Finish success rule is retained.
+## Food rewards and tuning
 
-## Travel-node food gains
-
-Some Travel nodes grant an authored `FoodGain`, applied **after** movement costs. Generated fruit-farm rewards are restricted to Farm Fields and default to **+6 Food**. They are not attached to every Travel node. Rest grants no food automatically.
-
-Arrival records prevent duplicate spending, rewards or information if an arrival is accidentally requested twice. Closing UI and rebuilding/returning from a map do not repeat effects. An expired arrival cannot grant food. Food gain is clamped safely at MAX_int32.
-
-## Rumours
-
-Each Rumour node has an authored `RumorFoodPrice`:
-
-- **0:** information is free, including when Food is zero. There is no exchange-time penalty.
-- **Positive and affordable after movement:** the full price is paid and information is gained.
-- **Unaffordable after movement:** exactly **1 additional time unit** is spent, no exchange food is taken and no information is gained. Partial trade payment is not accepted.
-
-The one-unit failed-exchange penalty is independent of terrain, phase, weather and hunger. It is separate from reaching the node: a hungry base-2 trip to an unaffordable paid rumour costs 4 movement time + 1 exchange time, with zero food charged. The penalty can exhaust the remaining time and expire the run.
-
-For this board-loop implementation, the exchange resolves automatically on arrival after the displayed route cost/price is committed. There is no separate pay/decline dialogue choice yet. Prices are shown on destination labels. `GetDestinationCost` now includes a predictable failed-exchange time penalty; `GetDestinationMoveQuote` exposes base time, movement time and food separately so the controller never charges the penalty twice.
-
-The run records successfully learned Rumour NodeIDs and the last trade result. The native popup gates its placeholder clue through that result: denied information is not displayed. Dismissing it does not repeat payment, time expenditure or learning. Custom replacement widgets can use `WasInformationGained`, `GetRumorMessage` and the exposed result; they must honour that outcome when presenting their own content.
-
-## Provisional authoring values
-
-These amounts/chances are editable in Project Settings → Board Navigation. They are starting values for playtesting, not a settled food balance.
+Valid non-terminal Travel arrivals can grant `FoodGain` after paying for movement. Generated fruit-farm rewards remain restricted to Farm Fields. Expired arrivals grant no reward. Arrived NodeIDs prevent replaying a reward or movement charge. Resources, arrival records and frozen authoring values live in the GameInstance subsystem across maps.
 
 | Setting | Default |
 |---|---:|
 | Starting Food | 30 |
-| Travel food reward | 6 |
+| Eligible farm reward | 6 |
 | Reward chance on eligible Travel/Farm Fields nodes | 35% |
 | Paid-rumour chance | 40% |
 | Paid-rumour price | 3 Food |
 
-Thirty starting Food represents five clear-field moves at six Food each; the previous five Food would not cover one such nominal charge. The fixed movement-food multiplier is 3.
+These are provisional playtest values. Seed/NodeID overrides retain `FoodGain` and `RumorFoodPrice` (-1 generated; 0 explicitly disabled). Separate seed domains preserve board, terrain, weather and encounter identities. No fruit-farm art is spawned by these gameplay labels.
 
-Existing seed/NodeID type overrides now also accept `FoodGain` and `RumorFoodPrice`: -1 preserves the generated value and 0 explicitly disables that effect. Positive gains belong to Travel nodes and positive information prices to Rumour nodes. Generated rewards/prices use independent seed domains, without consuming board/terrain/weather/biome random streams. They are reconstructed from frozen run settings on return.
+## Rumour decisions
 
-## Deadlines and validation
+Movement and information exchange are separate transactions. Destination previews use the authoritative movement quote internally, showing only sufficient/insufficient supplies or the Rest exception, plus the explicit information price; an optional decline is not silently included in movement time.
 
-The exact route certifier uses the same transition as gameplay: movement time and food → time-expiry check → food gain or rumour trade → possible one-unit exchange penalty. The cheapest-route calculation therefore includes hunger, farm rewards, paid information and failed exchanges. Each accepted board still receives its fixed cheapest-route cost plus two average moves of leeway, within the 3–5 / 5–8 / 8–12 day bands. Resource changes during play do not enlarge the deadline.
+Free rumours (`RumorFoodPrice == 0`) reveal and record their placeholder information on arrival, with no additional Food or time, even at zero Food.
 
-Evidence is under `Docs/Evidence/FoodEconomy/`:
+Detailed rumours (`RumorFoodPrice > 0`) create a pending choice after movement:
 
-- UE **5.8.4 Editor Development build passed** in the isolated test project.
-- **10 native tests passed**, covering all terrain/weather/phase food quotes, zero-food behaviour, partial travel food, free/paid/denied rumours, fixed one-unit penalties, no duplicate effects, expiry, seeded replay and complete board certification.
-- **518/518 generated boards certified**: 32 Easy, 323 Medium, 163 Hard. Deadlines 3.00–12.00 days; eight boards needed an ordinary terrain reassignment and none needed a fallback. 1,112 of 1,942 alternative routes exceeded their board deadlines.
-- Two fresh processes each completed **8 full runs**, replaying seeds 11, 3, 0 and reassigned seed 28. Full histories, knowledge, food, forecasts, budgets, node metadata and encounter signatures matched exactly.
-- Each process exercised **2 paid information trades, 12 free rumours, 4 denied exchanges, 10 farm grants and 26 Graveyard visits**. Denied UI messages were checked for absence of the clue, and dismissal was checked for no further state changes.
-- Existing navigation regression passed 37 distinct seeds and four played certified routes. Existing Graveyard regression passed two further round trips with the new food deductions restored correctly.
+- **Pay Food:** enabled only if the full exchange price is affordable *after movement*. Spend that amount, reveal information and record the Rumour NodeID. No additional time.
+- **Decline:** spend exactly 1 additional time unit, no exchange Food and learn nothing. This fixed penalty ignores hunger, phase and weather and can expire the run.
 
-## Offerings and later purchases
+The native popup uses existing widget architecture. Free and detailed placeholder messages are distinguished. Detailed information remains hidden until payment succeeds. Continue appears after resolution. Dismissal is refused while a paid decision is pending; removing the widget causes the controller to recreate the pending choice. Movement is also blocked by authoritative pending state. A second payment/decline or repeated arrival cannot resolve the transaction again. Custom replacement widgets should use `IsChoicePending`, `CanPay`, `PayFood`, `Decline` and `CloseRumor`; they must not invent another resolution path.
 
-No encounter offering weather condition or amount is assigned: those remain TBD. `UBoardRunSubsystem::TrySpendFood(Amount)` is an atomic helper for future authored interactions; it refuses negative/unaffordable payments without spending food or time and does not fail the run. The caller must own its weather/interaction conditions and any once-only offering guard. This is not an implemented offering puzzle.
+`FBoardRunRules::ResolveRumor` is shared by UI/runtime and route planning. It records paid/declined transactions, source IDs, amounts and integer state snapshots in deterministic order. Learned information and resolved outcomes are never rerolled on map return.
 
-Abi's puzzle and the ungated Graveyard exit remain untouched. The wandering-traveller shop is deferred; no purchase menu or prices are invented. Adding mandatory offering costs or other encounter consequences requires including those transitions in future route certification.
+## Deadlines, certification and recovery foundation
 
-## Changed files
+See [board budgets](BOARD_DIFFICULTY_BUDGETS.md). Initial certification uses corrected movement, unclaimed Food rewards and **both legal paid-rumour choices**. A certificate contains the forward route and the IDs on which to pay. Saving Food by declining can be better later; always buying information is not assumed optimal.
 
-Under `RomanianPCG/Source/RomanianPCG/`:
+The generated initial allowance remains the cheapest complete journey plus two typical moves. Optional time recovery is not needed to certify a new board. Starting Food need not cover every move; hunger is part of the simulated route economy.
 
-- `BoardNavigationTypes.h`: quotes, per-node economy, arrival/knowledge records and trade result.
-- `BoardNavigationSettings.h`: provisional food tuning and per-node overrides.
-- `BoardRunRules.h/.cpp`: food-aware movement, outcomes, determinism and route certification.
-- `BoardRunSubsystem.h/.cpp`: frozen food quotes and future payment helper.
-- `BoardNavigationController.h/.cpp`: committed charges, accurate preview and resource labels.
-- `BoardRumorWidget.h/.cpp`: information gating and trade feedback.
-- `BoardRunTests.cpp`: updated economy and restoration checks.
-- `BoardFoodEconomyTests.cpp` (new): focused food, rumour and reward tests.
+The run now separates `InitialDeadline`, `EarnedTimeExtension` and `CurrentDeadline`. A unique validated day grant adds twelve units without changing initial difficulty. Hidden remaining-route and recovery assessments use the same transactions. They are absent from the player HUD. The final pass adds one optional, deterministic traveller offer: default 6 Food for one 12-unit day, at most once per run, with explicit acceptance or free decline. Default offer chances are Healthy 0%, LowSlack 20%, NeedsRecovery 60%, Unknown 0%. See the [final report](FINAL_PRE_PLAYTEST_GAMEPLAY_PASS.md) for decision points, persistence and tests.
 
-Other changes:
+## Deferred interactions and limits
 
-- `RomanianPCG/Config/DefaultGame.ini`
-- `Tools/validate_board_run.py`
-- `Tools/validate_graveyard_transition.py`
-- `Docs/BOARD_DIFFICULTY_BUDGETS.md` (superseded food-rule notice only)
-- `Docs/FOOD_ECONOMY.md` (new)
-- `Docs/Evidence/FoodEconomy/native-tests.json` (new)
-- `Docs/Evidence/FoodEconomy/runtime.json` (new)
-- `Docs/Evidence/FoodEconomy/verification.json` (new, exact paths and hashes)
+`TrySpendFood` remains an atomic helper for future authored offerings; weather conditions and offering prices are TBD. It does not implement a puzzle or make an offering repeat-safe by itself. Abi's puzzle and the ungated Graveyard exit are untouched.
 
-The unchanged navigation harness was rerun. No generator assets, map, puzzle files, commit, push or branch change are part of this revision. Historical evidence is retained.
-
-## Remaining limits
-
-Food amounts, reward density and rumour prices still need human playtesting. Rumour content is still the existing placeholder, with genuine payment/knowledge gating. Food-source labels are gameplay metadata; this does not place new fruit-farm art in the accepted environment. No disk Save/Continue, offering conditions, traveller shop or additional puzzle consequences are included. Headless/editor validation does not replace packaged, visual/HUD, performance or audio checks.
-
-The author's open editor was preserved. Restart/rebuild it to load the new native structures and rules.
+The final pass adds a minimal recovery director, immediate feedback and a terminal report of captured transactions. No merchant, inventory/equipment, weather reroll, new biome, final narrative rumour or puzzle-result integration is added. State persists across maps during the session, not disk Save/Continue. Human balance, packaged-build, audio and performance testing remain separate from the recorded automated checks.

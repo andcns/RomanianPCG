@@ -9,6 +9,7 @@
 class UAnimMontage;
 class UAnimSequence;
 class UBoardRumorWidget;
+class UBoardDecisionWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardNodeEvent, FBoardNavigationNode, Node);
@@ -97,6 +98,25 @@ public:
     UFUNCTION(BlueprintCallable, Category="Board Navigation|Rumor")
     void DismissRumor();
 
+    UFUNCTION(BlueprintPure, Category="Board Navigation|Rumor")
+    bool CanPayRumor() const;
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Rumor")
+    bool ResolveRumor(bool bPay);
+    // Development console only. No player control or normal recovery event is added.
+    UFUNCTION(Exec)
+    void BoardGrantDay();
+    UFUNCTION(BlueprintPure, Category="Board UI")
+    FString GetJourneyReport() const;
+    UFUNCTION(BlueprintPure, Category="Board UI")
+    FString GetDestinationDescription(int32 NodeID) const;
+    UFUNCTION(BlueprintPure, Category="Board UI")
+    bool IsRecoveryOpen() const;
+    UFUNCTION(BlueprintPure, Category="Board UI")
+    bool CanAcceptRecovery() const;
+    UFUNCTION(BlueprintCallable, Category="Board UI")
+    bool ResolveRecovery(bool bAccept);
+    UFUNCTION(BlueprintCallable, Category="Board UI")
+    void DismissJourneyReport();
     UFUNCTION(Exec)
     void BoardNavDebug();
 
@@ -116,6 +136,10 @@ private:
 
     void StartAtCurrentNode();
     void SetBoardInputMode();
+    void PresentRecoveryDecision();
+    void ShowDecision(bool bJourney);
+    void RemoveDecision();
+    void SetFeedback(const FString& Text);
     void ShowRumor(const FBoardNavigationNode& Node);
     void ClickArrow();
     int32 GetHoveredNode() const;
@@ -131,6 +155,15 @@ private:
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardRumorWidget> RumorWidget;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UBoardDecisionWidget> DecisionWidget;
+    bool bJourneyDecision = false;
+    bool bReportPresented = false;
+    bool bRefreshing = false;
+    bool bRecoveryDecisionPending = false;
+    FString FeedbackText;
+    double FeedbackUntil = 0;
 
     UPROPERTY()
     TObjectPtr<UAnimSequence> WalkAnimation;

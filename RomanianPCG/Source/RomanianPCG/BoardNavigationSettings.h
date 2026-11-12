@@ -27,6 +27,16 @@ struct FBoardNodeTypeOverride
     int32 RumorFoodPrice = -1;
 };
 
+USTRUCT(BlueprintType)
+struct FBoardRecoveryWeight
+{
+    GENERATED_BODY()
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Recovery")
+    EBoardRecoveryPressure Pressure = EBoardRecoveryPressure::Healthy;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Recovery", meta=(ClampMin="0", ClampMax="100"))
+    int32 ChancePercent = 0;
+};
+
 UCLASS(Config=Game, DefaultConfig, meta=(DisplayName="Board Navigation"))
 class UBoardNavigationSettings final : public UDeveloperSettings
 {
@@ -138,6 +148,14 @@ public:
     // Replace the generated type at specific stops for a board seed.
     UPROPERTY(Config, EditAnywhere, Category="Encounters", meta=(TitleProperty="NodeID"))
     TArray<FBoardNodeTypeOverride> NodeTypeOverrides;
+
+    UPROPERTY(Config, EditAnywhere, Category="Recovery", meta=(ClampMin="1"))
+    int32 RecoveryFoodPrice = 6;
+    UPROPERTY(Config, EditAnywhere, Category="Recovery")
+    TArray<FBoardRecoveryWeight> RecoveryWeights;
+    // Enable only when the board art consistently represents the assigned travel terrain.
+    UPROPERTY(Config, EditAnywhere, Category="UI")
+    bool bShowTravelTerrainLabels = false;
 
     // Optional Widget Blueprint based on Board Rumor Widget. Uses the native debug popup when empty.
     UPROPERTY(Config, EditAnywhere, Category="UI")

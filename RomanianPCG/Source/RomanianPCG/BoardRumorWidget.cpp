@@ -14,13 +14,21 @@
 
 FText UBoardRumorWidget::GetRumorMessage() const
 {
+    if(IsChoicePending())
+        return FText::Format(LOCTEXT("Choice","Detailed rumour (placeholder)\nPay {0} Food to learn it, with no additional conversation time. Or decline for 1 additional time unit (2 hours), without spending exchange Food."),FText::AsNumber(RumorNode.RumorFoodPrice));
     if(!RumorResult.bInformationGained)
-        return LOCTEXT("NoInformation","You could not afford the food requested. You lost 1 time unit (2 hours) and received no information.");
-    const FText Information=LOCTEXT("Placeholder","A villager says the road climbs toward the old churchyard.");
-    return RumorResult.FoodSpent>0
-        ? FText::Format(LOCTEXT("PaidInformation","You gave {0} food.\n\n{1}"),FText::AsNumber(RumorResult.FoodSpent),Information)
-        : Information;
+        return LOCTEXT("Declined","Detailed rumour declined. You spent 1 time unit (2 hours). No information learned.");
+    return RumorNode.RumorFoodPrice>0
+        ? FText::Format(LOCTEXT("PaidPlaceholder","Exchanged {0} Food. No additional conversation time.\n\nDetailed rumour learned (placeholder): the old churchyard lies beyond the hills."),FText::AsNumber(RumorResult.FoodSpent))
+        : LOCTEXT("FreePlaceholder","Free rumour (placeholder): a villager mentions an old churchyard.");
 }
+
+bool UBoardRumorWidget::CanPay() const
+{ const auto* C=GetOwningPlayer<ABoardNavigationController>(); return C && IsChoicePending() && C->CanPayRumor(); }
+void UBoardRumorWidget::PayFood()
+{ if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ResolveRumor(true); }
+void UBoardRumorWidget::Decline()
+{ if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ResolveRumor(false); }
 
 void UBoardRumorWidget::CloseRumor()
 {
@@ -50,7 +58,7 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
         .VAlign(VAlign_Center)
         [
             SNew(SBox)
-            .WidthOverride(430.0f)
+            .WidthOverride(510.0f)
             [
                 SNew(SBorder)
                 .BorderImage(WhiteBrush)
@@ -71,17 +79,35 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     .Padding(0.0f, 12.0f, 0.0f, 20.0f)
                     [
                         SNew(STextBlock)
-                        .Text(GetRumorMessage())
-                        .Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
+                        .Text_Lambda([this](){return GetRumorMessage();})
+                        .Font(FCoreStyle::GetDefaultFontStyle("Regular", 16))
                         .ColorAndOpacity(FLinearColor::White)
-                        .WrapTextAt(380.0f)
+                        .WrapTextAt(450.0f)
+                    ]
+                    + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
+                    [
+                        SNew(SButton)
+                        .ContentPadding(FMargin(14,10))
+                        .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
+                        .IsEnabled_Lambda([this](){return CanPay();})
+                        .Text_Lambda([this](){return FText::Format(LOCTEXT("Pay","Pay {0} Food"),FText::AsNumber(RumorNode.RumorFoodPrice));})
+                        .OnClicked_Lambda([this](){PayFood(); return FReply::Handled();})
+                    ]
+                    + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
+                    [
+                        SNew(SButton)
+                        .ContentPadding(FMargin(14,10))
+                        .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
+                        .Text(LOCTEXT("Decline","Decline (+1 time)"))
+                        .OnClicked_Lambda([this](){Decline(); return FReply::Handled();})
                     ]
                     + SVerticalBox::Slot()
                     .AutoHeight()
                     .HAlign(HAlign_Right)
                     [
                         SNew(SButton)
-                        .ContentPadding(FMargin(15.0f, 8.0f))
+                        .ContentPadding(FMargin(14,10))
+                        .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Collapsed : EVisibility::Visible;})
                         .Text(LOCTEXT("Continue", "Continue"))
                         .OnClicked_Lambda([this]()
                         {

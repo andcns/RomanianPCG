@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BoardNavigationTypes.h"
+#include "BoardNavigationGraph.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "BoardRunSubsystem.generated.h"
 
@@ -17,7 +17,16 @@ public:
     const FBoardRunState& GetState() const { return State; }
     const UBoardNavigationSettings& GetRules() const;
     bool IsInitialized() const { return Rules != nullptr; }
+    bool IsMovementCommitted() const { return PendingMovement.IsSet(); }
     void Arrive(const FBoardNavigationNode& Node, int32 Cost, int32 FoodCost = INDEX_NONE);
+    FBoardMoveQuote CommitMove(const FBoardNavigationNode& Node);
+    void RecordEncounterEntry();
+    UFUNCTION(BlueprintCallable, Category="Board Run|Recovery")
+    bool EvaluateRecovery();
+    UFUNCTION(BlueprintPure, Category="Board Run|Recovery")
+    bool CanAcceptRecovery() const;
+    UFUNCTION(BlueprintCallable, Category="Board Run|Recovery")
+    bool ResolveRecovery(bool bAccept);
     bool AdjustResources(int32 BaniDelta, int32 FoodDelta);
 
     UFUNCTION(BlueprintPure, Category="Board Run")
@@ -32,10 +41,23 @@ public:
     UFUNCTION(BlueprintCallable, Category="Board Run|Food")
     bool TrySpendFood(int32 Amount);
 
+    UFUNCTION(BlueprintPure, Category="Board Run|Rumor")
+    bool CanPayRumor() const;
+    UFUNCTION(BlueprintCallable, Category="Board Run|Rumor")
+    bool ResolveRumor(bool bPay);
+    UFUNCTION(BlueprintCallable, Category="Board Run")
+    bool TryGrantAdditionalDays(int32 Days, const FString& SourceEventID);
+    UFUNCTION(BlueprintPure, Category="Board Run|Assessment")
+    FBoardRouteAssessment AssessRemaining() const;
+    UFUNCTION(BlueprintPure, Category="Board Run|Assessment")
+    FBoardRecoveryAssessment AssessRecovery() const;
+
     // Calls the existing visual BP API on runtime actors only; never edits assets.
     void ApplyConditions(UWorld& World, bool bBoard) const;
 
 private:
+    FBoardNavigationGraph RunGraph;
+    TOptional<FBoardMovementRecord> PendingMovement;
     UPROPERTY(Transient)
     FBoardRunState State;
     // Freeze tuning for this run so loading another map cannot change its rules.

@@ -1,0 +1,185 @@
+{
+  "report_created": "2026.11.11-23.45.28",
+  "rules_version": 4,
+  "passed": 16,
+  "failed": 0,
+  "not_run": 0,
+  "succeeded_with_warnings": 1,
+  "tests": [
+    {
+      "testDisplayName": "ClockAndFinish",
+      "fullTestPath": "RomanianPCG.Run.ClockAndFinish",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "CommittedJourneyRecords",
+      "fullTestPath": "RomanianPCG.Run.CommittedJourneyRecords",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "CostMatrix",
+      "fullTestPath": "RomanianPCG.Run.CostMatrix",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "ExtendableDeadline",
+      "fullTestPath": "RomanianPCG.Run.ExtendableDeadline",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "FoodGainsAndIdempotence",
+      "fullTestPath": "RomanianPCG.Run.FoodGainsAndIdempotence",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "FoodRumorTransactions",
+      "fullTestPath": "RomanianPCG.Run.FoodRumorTransactions",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "FoodTravelCosts",
+      "fullTestPath": "RomanianPCG.Run.FoodTravelCosts",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "GeneratedRouteBudget",
+      "fullTestPath": "RomanianPCG.Run.GeneratedRouteBudget",
+      "state": "Success",
+      "entries": [
+        {
+          "event": {
+            "type": "Warning",
+            "message": "LogBlueprint: Node '/Game/RomanianPCG/Board/BPs/BP_BoardGenerator.BP_BoardGenerator:BuildBoardHandoff.EdGraphNode_Comment_1' missing NodeGuid, this can cause deterministic cooking issues please resave package.",
+            "context": "log",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-23.45.21"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 2, seed 0, budget 125 units, optimal 109, moves 15.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-23.45.21"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 1, seed 3, budget 82 units, optimal 72, moves 15.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-23.45.21"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 0, seed 6, budget 59 units, optimal 49, moves 12.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-23.45.21"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Adjusted example: seed 14, attempt 1, budget 96 units.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-23.45.21"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Certified 518 seeds. Easy 30, Medium 321, Hard 167. Budgets 3.33..12.00 days. Adjusted terrain 9, fallback 0. Losing alternatives 1119/1942.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-23.45.28"
+        }
+      ]
+    },
+    {
+      "testDisplayName": "ProgressWeights",
+      "fullTestPath": "RomanianPCG.Run.ProgressWeights",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "QualitativePreviews",
+      "fullTestPath": "RomanianPCG.Run.QualitativePreviews",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "RecoveryAtomicChoices",
+      "fullTestPath": "RomanianPCG.Run.RecoveryAtomicChoices",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "RecoveryDecisionRolls",
+      "fullTestPath": "RomanianPCG.Run.RecoveryDecisionRolls",
+      "state": "Success",
+      "entries": [
+        {
+          "event": {
+            "type": "Info",
+            "message": "512 seeds: low-slack offers 84, needs-recovery offers 299.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.11-23.45.28"
+        }
+      ]
+    },
+    {
+      "testDisplayName": "RemainingRouteViability",
+      "fullTestPath": "RomanianPCG.Run.RemainingRouteViability",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "ResourcesAndReplay",
+      "fullTestPath": "RomanianPCG.Run.ResourcesAndReplay",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "SeedsAndWeather",
+      "fullTestPath": "RomanianPCG.Run.SeedsAndWeather",
+      "state": "Success",
+      "entries": []
+    },
+    {
+      "testDisplayName": "SolverAndBoundedRepair",
+      "fullTestPath": "RomanianPCG.Run.SolverAndBoundedRepair",
+      "state": "Success",
+      "entries": []
+    }
+  ]
+}

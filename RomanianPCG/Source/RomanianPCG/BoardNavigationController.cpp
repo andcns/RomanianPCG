@@ -6,6 +6,8 @@
 #include "BoardBiomeTravel.h"
 #include "BoardNavigationSettings.h"
 #include "BoardRumorWidget.h"
+#include "BoardDecisionWidget.h"
+#include "BoardRunPresentation.h"
 #include "BoardRunSubsystem.h"
 #include "BoardRunRules.h"
 #include "CanvasItem.h"
@@ -18,6 +20,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Texture2D.h"
+#include "Engine/TriggerBox.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -154,6 +157,7 @@ void ABoardNavigationController::BeginPlay()
 
 void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    RemoveDecision();
     if (RumorWidget)
     {
         RumorWidget->RemoveFromParent();
@@ -199,7 +203,8 @@ void ABoardNavigationController::OnUnPossess()
 {
     StopTravelAnimation();
     ActiveLink = nullptr;
-    DismissRumor();
+    if(RumorWidget) { RumorWidget->RemoveFromParent(); RumorWidget=nullptr; }
+    RemoveDecision();
     Super::OnUnPossess();
 }
 
@@ -222,7 +227,9 @@ void ABoardNavigationController::RefreshBoard()
         bRefreshPending = true;
         return;
     }
+    TGuardValue<bool> Refreshing(bRefreshing,true);
     bRefreshPending = false;
+    RemoveDecision();
     DismissRumor();
     StopTravelAnimation();
     ActiveLink = nullptr;
@@ -281,6 +288,7 @@ void ABoardNavigationController::RefreshBoard()
         Graph = {};
         return;
     }
+    if (!bReturning) bReportPresented = false;
     BoardSeed = Snapshot.Seed;
     UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: %d nodes, routes %d–%d moves (mean %.1f)."),
         BoardSeed, Graph.Nodes.Num(), Graph.Shortest, Graph.Longest, Graph.Mean);
@@ -333,6 +341,12 @@ void ABoardNavigationController::StartAtCurrentNode()
         ApplyRunConditions();
         OnNavigationReady.Broadcast(Node, BoardSeed);
     }
+    if(bStarting && !bRefreshing) PresentRecoveryDecision();
+    else if(bStarting && CurrentNode!=Graph.Start)
+    {
+        bRecoveryDecisionPending=true;
+        GetWorldTimerManager().SetTimerForNextTick(this,&ABoardNavigationController::PresentRecoveryDecision);
+    }
 }
 
 FBoardRunState ABoardNavigationController::GetRunState() const
@@ -349,9 +363,7 @@ FBoardTravelTurn ABoardNavigationController::GetTravelTurn() const
 
 int32 ABoardNavigationController::GetDestinationCost(int32 NodeID) const
 {
-    if (!Graph.Nodes.IsValidIndex(NodeID)) return 0;
-    const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
-    return FBoardRunRules::QuoteNodeTime(Run->GetState(),Run->GetRules(),Graph.Nodes[NodeID]);
+    return GetDestinationMoveQuote(NodeID).TimeCost;
 }
 
 FBoardMoveQuote ABoardNavigationController::GetDestinationMoveQuote(int32 NodeID) const
@@ -378,7 +390,8 @@ void ABoardNavigationController::AdjustBoardResources(int32 BaniDelta, int32 Foo
 TArray<FBoardNavigationNode> ABoardNavigationController::GetAvailableDestinations() const
 {
     TArray<FBoardNavigationNode> Destinations;
-    if (GetRunState().Status == EBoardRunStatus::InProgress && !bBiomeTravelPending && !bRunRestartPending && !IsRumorOpen() && GetPawn()
+    if (GetRunState().Status == EBoardRunStatus::InProgress && GetRunState().PendingRumorNodeID==INDEX_NONE
+        && !bBiomeTravelPending && !bRunRestartPending && !bRecoveryDecisionPending && !IsRumorOpen() && !DecisionWidget && GetRunState().RecoveryOffer.Status!=EBoardRecoveryOfferStatus::Pending && GetPawn()
         && !IsTravelling() && Graph.Links.IsValidIndex(CurrentNode))
     {
         for (const FBoardRoadLink& Link : Graph.Links[CurrentNode])
@@ -404,8 +417,8 @@ TArray<int32> ABoardNavigationController::GetOutgoingNodeIDs(int32 NodeID) const
 
 bool ABoardNavigationController::SelectDestination(int32 NodeID)
 {
-    if (GetRunState().Status != EBoardRunStatus::InProgress || bNotifying || bBiomeTravelPending || bRunRestartPending || IsRumorOpen()
-        || !GetPawn() || IsTravelling() || !Graph.Links.IsValidIndex(CurrentNode))
+    if (GetRunState().Status != EBoardRunStatus::InProgress || bNotifying || bBiomeTravelPending || bRunRestartPending || bRecoveryDecisionPending || IsRumorOpen() || DecisionWidget || GetRunState().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
+        || GetRunState().PendingRumorNodeID!=INDEX_NONE || !GetPawn() || IsTravelling() || !Graph.Links.IsValidIndex(CurrentNode))
     {
         return false;
     }
@@ -415,7 +428,9 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     {
         return false;
     }
-    const auto Quote=GetDestinationMoveQuote(NodeID);
+    const auto Quote=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->CommitMove(Graph.Nodes[NodeID]);
+    if(Quote.TimeCost>Quote.BaseTimeCost)
+        SetFeedback(TEXT("[!] Insufficient Food - this journey will take longer. Travel is still possible."));
     CommittedMoveCost=Quote.TimeCost;
     CommittedFoodCost=Quote.FoodCost;
     if (CommittedMoveCost <= 0) return false;
@@ -435,6 +450,14 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
     {
         RefreshBoard();
     }
+    if(IsNavigationReady() && !IsTravelling() && GetRunState().PendingRumorNodeID!=INDEX_NONE
+        && (!RumorWidget || !RumorWidget->IsInViewport()))
+    { RumorWidget=nullptr; ShowRumor(Graph.Nodes[CurrentNode]); }
+    if(IsNavigationReady() && GetRunState().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
+        && !IsTravelling() && !IsRumorOpen() && (!DecisionWidget || !DecisionWidget->IsInViewport()))
+    { RemoveDecision(); ShowDecision(false); } // Re-present, never reroll, a recorded offer.
+    if(IsNavigationReady() && GetRunState().Status!=EBoardRunStatus::InProgress && !bReportPresented && !bRunRestartPending && !bBiomeTravelPending)
+    { ShowDecision(true); bReportPresented=DecisionWidget!=nullptr; }
     if (IsTravelling())
     {
         TickTravel(DeltaSeconds);
@@ -472,6 +495,8 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
         const FBoardResources Before = Run->GetState().Resources;
         Run->Arrive(Arrived, CommittedMoveCost, CommittedFoodCost);
+        if(!Run->GetState().MovementHistory.IsEmpty())
+            SetFeedback(FBoardRunPresentation::MovementFeedback(Run->GetState().MovementHistory.Last()));
         ApplyRunConditions();
         const FBoardTravelTurn Turn = GetTravelTurn();
         const bool bExpired = Run->GetState().Status == EBoardRunStatus::Expired;
@@ -500,6 +525,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
             {
                 ShowRumor(Arrived);
             }
+            else PresentRecoveryDecision();
         }
     }
 }
@@ -547,7 +573,7 @@ void ABoardNavigationController::ReplayCurrentRun()
 
 void ABoardNavigationController::ReplayRun(int32 Seed)
 {
-    if (IsTravelling() || bNotifying || bBiomeTravelPending || bRunRestartPending || IsRumorOpen()) return;
+    if (IsTravelling() || bNotifying || bBiomeTravelPending || bRunRestartPending || IsRumorOpen() || DecisionWidget) return;
     bRunRestartPending = true;
     const FString Map = UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName());
     UGameplayStatics::OpenLevel(this, FName(*Map), true, FString::Printf(TEXT("RunSeed=%d"), Seed));
@@ -610,13 +636,47 @@ void ABoardNavigationController::ShowRumor(const FBoardNavigationNode& Node)
     }
 }
 
+bool ABoardNavigationController::CanPayRumor() const
+{ return GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->CanPayRumor(); }
+
+bool ABoardNavigationController::ResolveRumor(bool bPay)
+{
+    if(!IsRumorOpen() || bNotifying || IsTravelling()) return false;
+    auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if(!Run->ResolveRumor(bPay)) return false;
+    RumorWidget->SetRumorResult(Run->GetState().LastRumorResult);
+    SetFeedback(bPay ? FString::Printf(TEXT("Exchanged %d Food for information. No additional conversation time."),Run->GetState().LastRumorResult.FoodSpent)
+        : TEXT("Declined the exchange. Conversation cost 1 time unit. No information learned."));
+    ApplyRunConditions();
+    TGuardValue<bool> Notifying(bNotifying,true);
+    OnBoardResourcesChanged.Broadcast(Run->GetState().Resources);
+    if(!bPay) OnTurnConsumed.Broadcast(Graph.Nodes[CurrentNode],GetTravelTurn());
+    if(Run->GetState().Status==EBoardRunStatus::Expired)
+    {
+        DismissRumor();
+        OnRunTimeExpired.Broadcast(Graph.Nodes[CurrentNode],GetTravelTurn());
+    }
+    return true;
+}
+
+void ABoardNavigationController::BoardGrantDay()
+{
+#if !UE_BUILD_SHIPPING
+    if(IsTravelling() || bNotifying || bBiomeTravelPending) return;
+    auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    Run->TryGrantAdditionalDays(1,FString::Printf(TEXT("debug/day/%d"),Run->GetState().EventHistory.Num()));
+#endif
+}
+
 void ABoardNavigationController::DismissRumor()
 {
+    if(GetRunState().PendingRumorNodeID!=INDEX_NONE) return;
     if (UBoardRumorWidget* Widget = RumorWidget)
     {
         RumorWidget = nullptr;
         Widget->RemoveFromParent();
         SetBoardInputMode();
+        if(!bRefreshing) PresentRecoveryDecision();
     }
 }
 
@@ -636,7 +696,11 @@ bool ABoardNavigationController::ProjectArrow(const FBoardNavigationNode& Node, 
 {
     const double Bob = 12.0 * FMath::Sin(GetWorld()->GetTimeSeconds() * 3.6);
     const double Height = GetDefault<UBoardNavigationSettings>()->ArrowHeight + Bob;
-    return ProjectWorldLocationToScreen(Node.WorldPosition + FVector(0, 0, Height), Position);
+    if(!ProjectWorldLocationToScreen(Node.WorldPosition + FVector(0, 0, Height), Position)) return false;
+    int32 Width,ScreenHeight; GetViewportSize(Width,ScreenHeight);
+    Position.X=FMath::Clamp(Position.X,32.0,FMath::Max(32.0,Width-32.0));
+    Position.Y=FMath::Clamp(Position.Y,200.0,FMath::Max(200.0,ScreenHeight-50.0));
+    return true;
 }
 
 int32 ABoardNavigationController::GetHoveredNode() const
@@ -657,7 +721,7 @@ int32 ABoardNavigationController::GetHoveredNode() const
         {
             const FVector2D Offset = FVector2D(MouseX, MouseY) - Position;
             const double Distance = Offset.SizeSquared();
-            if (FMath::Abs(Offset.X) <= 16 * Scale && Offset.Y >= -22 * Scale && Offset.Y <= 20 * Scale && Distance < Best)
+            if (FMath::Abs(Offset.X) <= 26 * Scale && Offset.Y >= -30 * Scale && Offset.Y <= 28 * Scale && Distance < Best)
             {
                 Best = Distance;
                 Closest = Node.NodeID;
@@ -694,8 +758,21 @@ void ABoardNavigationHUD::DrawHUD()
 {
     Super::DrawHUD();
     const ABoardNavigationController* Navigation = Cast<ABoardNavigationController>(PlayerOwner);
-    if (!Canvas || !Navigation)
+    if(!Canvas) return;
+    if(!Navigation)
     {
+        if(GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>())
+        {
+            DrawRect(FLinearColor(.02f,.03f,.04f,.94f),20,20,FMath::Min(660.f,Canvas->SizeX-40.f),78);
+            DrawText(TEXT("Graveyard - follow the path to the wooden exit sign."),FLinearColor::White,32,32,GEngine->GetMediumFont());
+            DrawText(TEXT("Reach the gate marked Exit to return to the road."),FLinearColor::White,32,60,GEngine->GetMediumFont());
+            for(TActorIterator<ATriggerBox> It(GetWorld());It;++It) if(It->ActorHasTag(TEXT("Graveyard.EncounterExit")))
+            {
+                FVector2D Exit;
+                if(PlayerOwner->ProjectWorldLocationToScreen(It->GetActorLocation()+FVector(0,0,220),Exit))
+                { DrawRect(FLinearColor(.02f,.03f,.04f,.94f),Exit.X-55,Exit.Y-5,190,28); DrawText(TEXT("[Exit] Return to the road"),FLinearColor::White,Exit.X-50,Exit.Y,GEngine->GetMediumFont()); }
+            }
+        }
         return;
     }
 
@@ -704,8 +781,8 @@ void ABoardNavigationHUD::DrawHUD()
     if (Navigation->IsNavigationReady())
     {
         const FBoardTravelTurn Turn = Navigation->GetTravelTurn();
-        const FBoardResources Resources = Navigation->GetBoardResources();
         const auto State = Navigation->GetRunState();
+        const FBoardResources Resources = State.Resources;
         const TCHAR* DifficultyNames[] = {TEXT("Easy"),TEXT("Medium"),TEXT("Hard")};
         const FString Budget = FString::Printf(TEXT("%s | %.2f days left"),
             DifficultyNames[static_cast<int32>(State.Difficulty)],
@@ -736,18 +813,24 @@ void ABoardNavigationHUD::DrawHUD()
         const TCHAR* WeatherNames[] = {TEXT("Clear"), TEXT("Rain"), TEXT("Heavy Fog")};
         DrawText(FString::Printf(TEXT("Day %d | %s | %s | Journey %.2f days"), Turn.TravelDay,
             PhaseNames[static_cast<int32>(Turn.Phase)], WeatherNames[static_cast<int32>(Turn.Weather)],
-            State.BudgetTimeUnits / static_cast<float>(FBoardRunRules::TimeUnitsPerDay)),
+            State.CurrentDeadline / static_cast<float>(FBoardRunRules::TimeUnitsPerDay)),
             FLinearColor::White, TextX, TextY + BudgetHeight + SuppliesHeight + 2 * RowGap, Font, BaseScale);
         DebugY = PanelY + PanelHeight + Padding;
-        if (Navigation->GetRunState().Status != EBoardRunStatus::InProgress)
+        if (State.Status != EBoardRunStatus::InProgress)
         {
-            DrawText(Navigation->GetRunState().Status == EBoardRunStatus::Succeeded ?
+            DrawRect(FLinearColor(.02f,.03f,.04f,.97f),PanelX,DebugY-4,620*BaseScale,BudgetHeight+12);
+            DrawText(State.Status == EBoardRunStatus::Succeeded ?
                 TEXT("Finish reached! Enter: new run | R: replay") : TEXT("Time is up. Enter: new run | R: replay"),
                 FLinearColor(1.0f, 0.72f, 0.34f), PanelX, DebugY, Font, TextScale);
             DebugY += BudgetHeight + RowGap;
         }
     }
 
+    if(!Navigation->FeedbackText.IsEmpty() && GetWorld()->GetTimeSeconds()<Navigation->FeedbackUntil)
+    {
+        DrawRect(FLinearColor(.02f,.03f,.04f,.96f),24,DebugY+4, FMath::Min(820.f,Canvas->SizeX-48.f),54);
+        DrawText(Navigation->FeedbackText,FLinearColor::White,34,DebugY+12,GEngine->GetMediumFont());
+    }
     const int32 Hovered = Navigation->GetHoveredNode();
     for (const FBoardNavigationNode& Node : Navigation->GetAvailableDestinations())
     {
@@ -775,14 +858,7 @@ void ABoardNavigationHUD::DrawHUD()
         DrawRect(Fill, Position.X - 4 * Scale, Position.Y - 15 * Scale, 8 * Scale, 17 * Scale);
         DrawHead(9, 0, 12, Fill);
 
-        const TCHAR* TerrainNames[] = {TEXT("Rest"),TEXT("Farm Fields"),TEXT("Hills"),TEXT("Mountain Path"),TEXT("Marshland"),TEXT("Forest")};
-        const auto Quote=Navigation->GetDestinationMoveQuote(Node.NodeID);
-        FString Economy=FString::Printf(TEXT("Food -%d"),FMath::Min(Quote.FoodCost,Navigation->GetBoardResources().Food));
-        if(Node.FoodGain>0) Economy+=FString::Printf(TEXT(" | fruit farm +%d food"),Node.FoodGain);
-        if(Node.NodeType==EBoardNodeType::Rumor)
-            Economy+=Node.RumorFoodPrice>0 ? FString::Printf(TEXT(" | info: %d food"),Node.RumorFoodPrice) : TEXT(" | free info");
-        const FText DestinationLabel = FText::FromString(FString::Printf(TEXT("%s | %s | %dh\n%s"),
-            *GetBoardNodeLabel(Node).ToString(), TerrainNames[static_cast<int32>(Node.Terrain)], 2*Navigation->GetDestinationCost(Node.NodeID),*Economy));
+        const FText DestinationLabel=FText::FromString(Navigation->GetDestinationDescription(Node.NodeID));
         FCanvasTextItem Label(Position - FVector2D(0, 32 * Scale), DestinationLabel,
             GEngine->GetMediumFont(), FLinearColor::White);
         Label.Scale = FVector2D(Scale, Scale);
@@ -815,3 +891,63 @@ void ABoardNavigationHUD::DrawHUD()
         }
     }
 }
+
+FString ABoardNavigationController::GetDestinationDescription(int32 NodeID) const
+{
+    if(!Graph.Nodes.IsValidIndex(NodeID)) return {};
+    const auto& Node=Graph.Nodes[NodeID];
+    const auto Quote=GetDestinationMoveQuote(NodeID); // Current departure conditions, one authoritative formula.
+    FString Text=GetBoardNodeLabel(Node).ToString()+TEXT("\n")+FBoardRunPresentation::RouteStatus(Node.Terrain,Quote);
+    if(GetDefault<UBoardNavigationSettings>()->bShowTravelTerrainLabels)
+        Text+=TEXT("\nTravel terrain: ")+UEnum::GetValueAsString(Node.Terrain);
+    if(Node.FoodGain>0) Text+=FString::Printf(TEXT("\nKnown supplies: +%d Food"),Node.FoodGain);
+    if(Node.NodeType==EBoardNodeType::Rumor)
+        Text+=Node.RumorFoodPrice>0 ? FString::Printf(TEXT("\nInformation: %d Food, or decline for 1 time"),Node.RumorFoodPrice) : TEXT("\nFree information");
+    return Text;
+}
+void ABoardNavigationController::SetFeedback(const FString& Text)
+{ FeedbackText=Text; FeedbackUntil=GetWorld()->GetTimeSeconds()+8; }
+FString ABoardNavigationController::GetJourneyReport() const
+{ return FBoardRunPresentation::JourneyReport(GetRunState()); }
+bool ABoardNavigationController::IsRecoveryOpen() const
+{ return DecisionWidget && !bJourneyDecision; }
+bool ABoardNavigationController::CanAcceptRecovery() const
+{ return GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->CanAcceptRecovery(); }
+void ABoardNavigationController::RemoveDecision()
+{
+    if(DecisionWidget) DecisionWidget->RemoveFromParent();
+    DecisionWidget=nullptr; bJourneyDecision=false;
+}
+void ABoardNavigationController::ShowDecision(bool bJourney)
+{
+    if(DecisionWidget || !GetLocalPlayer()) return;
+    auto* Widget=CreateWidget<UBoardDecisionWidget>(this,UBoardDecisionWidget::StaticClass());
+    if(!Widget) return;
+    Widget->SetJourneyMode(bJourney); Widget->SetIsFocusable(true);
+    if(bJourney) Widget->SetJourneyText(GetJourneyReport());
+    DecisionWidget=Widget; bJourneyDecision=bJourney;
+    Widget->AddToPlayerScreen(20);
+    FInputModeUIOnly Mode; Mode.SetWidgetToFocus(Widget->TakeWidget()); SetInputMode(Mode);
+}
+void ABoardNavigationController::PresentRecoveryDecision()
+{
+    bRecoveryDecisionPending=false;
+    if(bRefreshing || bBiomeTravelPending || bRunRestartPending || !IsNavigationReady() || !GetPawn()
+        || IsTravelling() || IsRumorOpen() || DecisionWidget) return;
+    auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if(Run->GetState().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending || Run->EvaluateRecovery()) ShowDecision(false);
+}
+bool ABoardNavigationController::ResolveRecovery(bool bAccept)
+{
+    if(!IsRecoveryOpen() || IsTravelling() || bNotifying || IsRumorOpen()) return false;
+    auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    const int32 Price=Run->GetState().RecoveryOffer.FoodPrice;
+    if(!Run->ResolveRecovery(bAccept)) return false;
+    RemoveDecision(); SetBoardInputMode();
+    SetFeedback(bAccept ? FString::Printf(TEXT("Surrendered %d Food. Gained one additional day."),Price)
+        : TEXT("Declined the traveller's offer. No Food or time spent."));
+    TGuardValue<bool> Notifying(bNotifying,true); OnBoardResourcesChanged.Broadcast(Run->GetState().Resources);
+    return true;
+}
+void ABoardNavigationController::DismissJourneyReport()
+{ if(DecisionWidget && bJourneyDecision) {RemoveDecision(); SetBoardInputMode();} }

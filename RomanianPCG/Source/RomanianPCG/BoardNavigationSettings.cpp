@@ -13,6 +13,8 @@ UBoardNavigationSettings::UBoardNavigationSettings()
     };
     EarlyTerrainWeights = {10,45,25,10,7,3};
     LateTerrainWeights = {10,20,25,20,15,10};
+    RecoveryWeights = {{EBoardRecoveryPressure::Healthy,0}, {EBoardRecoveryPressure::LowSlack,20},
+        {EBoardRecoveryPressure::NeedsRecovery,60}, {EBoardRecoveryPressure::Unknown,0}};
     using W = EBoardWeather;
     WeatherClusters = {
         {0, {W::Clear,W::Clear,W::Rain,W::Rain,W::Clear}},

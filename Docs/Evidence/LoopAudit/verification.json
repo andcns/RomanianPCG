@@ -1,0 +1,198 @@
+{
+  "date": "2026-11-11",
+  "engine": "5.8.4",
+  "rules_version": 4,
+  "head": "483449e44aa0b1518560cfac6e60378c78e09696",
+  "branch": "dev/gameLoop",
+  "baseline_working_tree": "Preserved previous pre-playtest changes: 16 modified files and 7 untracked files; not reset.",
+  "cleanup_files": [
+    {
+      "path": "D:\\RomanianPCG\\Repo\\RomanianPCG\\Source\\RomanianPCG\\BoardFoodEconomyTests.cpp",
+      "sha256": "5e5cb9e850495ff5704237cf6585d296960036e3f0d3070225e9997c099eefed",
+      "baseline_sha256": "72ddffc95b297af1172148ae4b1a48488669aaeca0d4891abdcabd97129866bd"
+    },
+    {
+      "path": "D:\\RomanianPCG\\Repo\\RomanianPCG\\Source\\RomanianPCG\\BoardNavigationController.cpp",
+      "sha256": "558849426ac8cb2e2114f6e373ae9be55396df0bd34350a69d060bfb3e976ee6",
+      "baseline_sha256": "ba32f8faba1b6e334de1e6e23529e8ff08462dbdbf7cdb9dd2d220eb7f3a14ec"
+    },
+    {
+      "path": "D:\\RomanianPCG\\Repo\\RomanianPCG\\Source\\RomanianPCG\\BoardRunRules.cpp",
+      "sha256": "10cf11a3679e9abb26fdb26abb7521a10cd63f8a7574ffc5d8cfd3e8c33ecfdc",
+      "baseline_sha256": "178929bda6b964ff4e964c1fcceb799e6cfc3ec3c7c812bbf07689cb66ec7705"
+    },
+    {
+      "path": "D:\\RomanianPCG\\Repo\\RomanianPCG\\Source\\RomanianPCG\\BoardRunRules.h",
+      "sha256": "266b69ae85f9a8134e3260ee4cbdbe30a95cb582544aba730741f23a42f0fe57",
+      "baseline_sha256": "20f82883057b8f4a5f0a8ec60a503f4f3c24014104b9ba02865072470bb673a8"
+    },
+    {
+      "path": "D:\\RomanianPCG\\Repo\\RomanianPCG\\Source\\RomanianPCG\\BoardRunSubsystem.cpp",
+      "sha256": "9cc76cffa427adb85f4b598b84d19cad249fa83a23e327885d9d31bd96158154",
+      "baseline_sha256": "763a3de16beec9d88927f67c62c99e84a547edd9d23c823a43958b7cef9d336a"
+    },
+    {
+      "path": "D:\\RomanianPCG\\Repo\\RomanianPCG\\Source\\RomanianPCG\\BoardRunTests.cpp",
+      "sha256": "2124d28985611dc3cbd7038a69ea602b763d9c053ebde286351416e649cca405",
+      "baseline_sha256": "cbb8e09c2baf8d58ec17303a710700f99a53a2b10c67a68f5db910ae1f1748e8"
+    }
+  ],
+  "public_blueprint_functions_removed": [],
+  "blueprint_assets_removed": [],
+  "content_config_modified": false,
+  "build_passed": true,
+  "build_seconds": 92.54,
+  "final_build_seconds": 6.17,
+  "native_tests_passed": 12,
+  "certification_passed": 518,
+  "native_sweep_summary": [
+    "Certified 518 seeds. Easy 30, Medium 321, Hard 167. Budgets 3.33..12.00 days. Adjusted terrain 9, fallback 0. Losing alternatives 1119/1942."
+  ],
+  "navigation_passed": true,
+  "navigation_distinct_seeds": 37,
+  "navigation_completed_routes": 4,
+  "dedicated_graveyard_passed": true,
+  "dedicated_graveyard_round_trips": 2,
+  "fresh_processes": 2,
+  "runs_per_process": 8,
+  "encounters_per_process": 26,
+  "rumors_per_process": {
+    "pay": 2,
+    "decline": 4,
+    "free": 12
+  },
+  "reports_byte_identical_to_each_other_and_pre_cleanup": true,
+  "runtime_sha256": "a05d163deacc5f8cfa150f0929f3f7e31377c9964a8d8540d7f97afe21cae4a6",
+  "existing_full_runtime_evidence": "Docs/Evidence/PrePlaytest/runtime.json",
+  "raw_followup_reports": [
+    "C:\\Users\\Andrei\\.codex\\.chatgpt-projects\\g-p-6a8a5ca429a08191af236cdb5de7a85a\\loop_audit\\runtime-2.json",
+    "C:\\Users\\Andrei\\.codex\\.chatgpt-projects\\g-p-6a8a5ca429a08191af236cdb5de7a85a\\loop_audit\\runtime-3.json",
+    "C:\\Users\\Andrei\\.codex\\.chatgpt-projects\\g-p-6a8a5ca429a08191af236cdb5de7a85a\\loop_audit\\navigation-final.json",
+    "C:\\Users\\Andrei\\.codex\\.chatgpt-projects\\g-p-6a8a5ca429a08191af236cdb5de7a85a\\loop_audit\\transition-final.json"
+  ],
+  "editor": {
+    "success": true,
+    "map": "/Game/TopDown/Lvl_TopDown.Lvl_TopDown",
+    "pie": false,
+    "rules_version": 4,
+    "starting_food": 30,
+    "dirty_maps": [],
+    "dirty_assets": []
+  },
+  "new_unassisted_manual_playtest_performed": false,
+  "deferred": [
+    "Meaningful folklore information",
+    "Full adaptive recovery director",
+    "First optional recovery opportunity",
+    "Merchant",
+    "Adaptive weather/Rest/resources",
+    "Unassisted human complete playtest"
+  ],
+  "git_status": "## dev/gameLoop...origin/dev/gameLoop [ahead 2]\n M Docs/BOARD_DIFFICULTY_BUDGETS.md\n M Docs/FOOD_ECONOMY.md\n M RomanianPCG/Source/RomanianPCG/BoardFoodEconomyTests.cpp\n M RomanianPCG/Source/RomanianPCG/BoardNavigationController.cpp\n M RomanianPCG/Source/RomanianPCG/BoardNavigationController.h\n M RomanianPCG/Source/RomanianPCG/BoardNavigationTypes.h\n M RomanianPCG/Source/RomanianPCG/BoardRumorWidget.cpp\n M RomanianPCG/Source/RomanianPCG/BoardRumorWidget.h\n M RomanianPCG/Source/RomanianPCG/BoardRunRules.cpp\n M RomanianPCG/Source/RomanianPCG/BoardRunRules.h\n M RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.cpp\n M RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.h\n M RomanianPCG/Source/RomanianPCG/BoardRunTests.cpp\n M Tools/validate_board_navigation.py\n M Tools/validate_board_run.py\n M Tools/validate_graveyard_transition.py\n?? Docs/BOARD_LOOP_REVIEW.md\n?? Docs/Evidence/LoopAudit/asset-references.json\n?? Docs/Evidence/LoopAudit/native-tests.json\n?? Docs/Evidence/LoopAudit/verification.json\n?? Docs/Evidence/PrePlaytest/graveyard-transition.json\n?? Docs/Evidence/PrePlaytest/native-tests.json\n?? Docs/Evidence/PrePlaytest/navigation.json\n?? Docs/Evidence/PrePlaytest/runtime.json\n?? Docs/Evidence/PrePlaytest/verification.json\n?? Docs/PRE_PLAYTEST_GAMEPLAY_UPDATE.md\n?? RomanianPCG/Source/RomanianPCG/BoardRecoveryTests.cpp",
+  "changed_files_sha256_excluding_this_verification_file": [
+    {
+      "path": "Docs/BOARD_DIFFICULTY_BUDGETS.md",
+      "sha256": "a0f539d28e420fdd6443607d067fd61cb88047bb89852b064b4baa26fc85ecb4"
+    },
+    {
+      "path": "Docs/FOOD_ECONOMY.md",
+      "sha256": "b8a1a7e3b47e4f62ff62182748b0f7ad4d97f5a09b2cd671120310c1536d0d05"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardFoodEconomyTests.cpp",
+      "sha256": "5e5cb9e850495ff5704237cf6585d296960036e3f0d3070225e9997c099eefed"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardNavigationController.cpp",
+      "sha256": "558849426ac8cb2e2114f6e373ae9be55396df0bd34350a69d060bfb3e976ee6"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardNavigationController.h",
+      "sha256": "fce8f4429b527c4be0edb7ed2b856d94799ceeefd17ebbc7693fb83f884086d8"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardNavigationTypes.h",
+      "sha256": "f24d69fc5d6509d6c3e8ae2c38dcc0c831bf7feef3331ec37c4863feb53d3b5f"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRumorWidget.cpp",
+      "sha256": "7c88b735257ccfdbcd77d22a84a1a76009b9775aefe2186069b1fd6ce80d7129"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRumorWidget.h",
+      "sha256": "49fcd1bf5bbc11eb3e2e4c5aca1f5d392001df285f50b4fa390943582ed743e6"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunRules.cpp",
+      "sha256": "10cf11a3679e9abb26fdb26abb7521a10cd63f8a7574ffc5d8cfd3e8c33ecfdc"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunRules.h",
+      "sha256": "266b69ae85f9a8134e3260ee4cbdbe30a95cb582544aba730741f23a42f0fe57"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.cpp",
+      "sha256": "9cc76cffa427adb85f4b598b84d19cad249fa83a23e327885d9d31bd96158154"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.h",
+      "sha256": "32ccd316e7ce9389492ae753062bc75a354d2528403babd4fa53a3caf07bc788"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunTests.cpp",
+      "sha256": "2124d28985611dc3cbd7038a69ea602b763d9c053ebde286351416e649cca405"
+    },
+    {
+      "path": "Tools/validate_board_navigation.py",
+      "sha256": "7ecc28c48959ef42bb8b1982717e92d4ef57811f1e75d594d4930bb9f4b2f4da"
+    },
+    {
+      "path": "Tools/validate_board_run.py",
+      "sha256": "e7a65d0fe915b6ea4eda20b56fb0feeb3f932ec69d72842e184e4bc5efefb920"
+    },
+    {
+      "path": "Tools/validate_graveyard_transition.py",
+      "sha256": "80893bbfd1a0778c7d7031a67227823a3d367ba78e1b38696bb0706ed54ef888"
+    },
+    {
+      "path": "Docs/BOARD_LOOP_REVIEW.md",
+      "sha256": "3ca60a7ad8121d8a93c60642dd51fa4df42ea094bf2282f52de62566e91dbc3f"
+    },
+    {
+      "path": "Docs/Evidence/LoopAudit/asset-references.json",
+      "sha256": "4c9afd8cb5d9fc86d0d5f12f1d98bcda30f9dec4387f06f5487f2a4b152c1b15"
+    },
+    {
+      "path": "Docs/Evidence/LoopAudit/native-tests.json",
+      "sha256": "4bd7ce3f17e07028026ad7a660472cb3c31dba3b9bdc0bb5c836db443c0dcca0"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/graveyard-transition.json",
+      "sha256": "a8b35f396dcc69f3c99522621863e83c4f474e20d7e1d647d083a81a9d3e67c9"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/native-tests.json",
+      "sha256": "2e4464c77313fc4d5e26118bf78feebb20cd5ca8a95c3ea30396d400e4085edd"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/navigation.json",
+      "sha256": "3b97db01fef8da68148c7a7bf819a41ac827cab00475cb845a91c6de820adb32"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/runtime.json",
+      "sha256": "a05d163deacc5f8cfa150f0929f3f7e31377c9964a8d8540d7f97afe21cae4a6"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/verification.json",
+      "sha256": "153e7f4308c97cc416f7c72dc150a3550d75846f47fe7930dc1e6a561702928c"
+    },
+    {
+      "path": "Docs/PRE_PLAYTEST_GAMEPLAY_UPDATE.md",
+      "sha256": "7427fa6a19eb90de0dbb95ee71a32584a7c69c3f3eca57d7995a9d98102ff063"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRecoveryTests.cpp",
+      "sha256": "1509553a292672e30ebd4963a56791c74b44d9acc85fe3f277a0e9b566ee0bbc"
+    }
+  ]
+}

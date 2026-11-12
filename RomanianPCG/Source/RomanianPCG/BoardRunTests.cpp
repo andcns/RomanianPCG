@@ -38,16 +38,16 @@ bool FBoardCostTests::RunTest(const FString&)
     TestTrue(TEXT("Valid authored tuning"),FBoardRunRules::Validate(*S,Error));
     for (int32 W = 0; W < 3; ++W)
     for (int32 P = 0; P < 4; ++P)
-    for (int32 Food : {0,1})
+    for (int32 Food : {0,1,1000})
     {
         FBoardRunState State; FBoardRunRules::Initialize(State,*S,7,0);
         State.ElapsedTimeUnits=P*FBoardRunRules::TimeUnitsPerPhase; State.DailyWeather[0]=static_cast<EBoardWeather>(W); State.Resources.Food=Food;
         int32 Previous=0;
         for (int32 T=0;T<6;++T)
         {
-            const int32 Cost=FBoardRunRules::Quote(State,*S,static_cast<EBoardTerrain>(T));
+            const int32 Cost=FBoardRunRules::QuoteMove(State,*S,static_cast<EBoardTerrain>(T)).TimeCost;
             TestTrue(TEXT("Strict terrain ordering, fed and hungry"),Cost>Previous);
-            if (T==0) TestEqual(TEXT("Rest base one; hunger doubles its time"),Cost,Food==0 ? 2 : 1);
+            if (T==0) TestEqual(TEXT("Rest absolute one in all conditions"),Cost,1);
             Previous=Cost;
         }
     }
@@ -63,7 +63,7 @@ bool FBoardClockTests::RunTest(const FString&)
     FBoardRunRules::Initialize(State,*S,7,0);
     State.ElapsedTimeUnits=11; State.DailyWeather[0]=EBoardWeather::Clear; State.DailyWeather[1]=EBoardWeather::Rain;
     FBoardNavigationNode N; N.NodeID=4; N.Terrain=EBoardTerrain::Hills;
-    const int32 Cost=FBoardRunRules::Quote(State,*S,N.Terrain);
+    const int32 Cost=FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost;
     TestEqual(TEXT("Departure quote"),Cost,3);
     FBoardRunRules::Arrive(State,*S,N,Cost);
     auto Turn=FBoardRunRules::GetTurn(State);
@@ -73,14 +73,14 @@ bool FBoardClockTests::RunTest(const FString&)
     TestTrue(TEXT("Current phase morning"),Turn.Phase==EBoardTimePhase::Morning);
     TestEqual(TEXT("Fractional phase preserved"),Turn.TimeUnitsUntilNextPhase,1);
     TestTrue(TEXT("New day's weather"),Turn.Weather==EBoardWeather::Rain);
-    TestEqual(TEXT("Next quote uses new conditions"),FBoardRunRules::Quote(State,*S,N.Terrain),4);
+    TestEqual(TEXT("Next quote uses new conditions"),FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost,4);
     FBoardRunRules::Initialize(State,*S,7,0); State.ElapsedTimeUnits=11; State.Resources.Food=0;
     FBoardRunRules::Arrive(State,*S,N,24);
     TestEqual(TEXT("Multi-day cost retains partial phase"),State.ElapsedTimeUnits,35);
     TestEqual(TEXT("Twenty-four units are two days"),FBoardRunRules::GetTurn(State).TravelDay,3);
     for(bool Finish:{false,true}) for(int32 Quoted:{1,2})
     {
-        FBoardRunRules::Initialize(State,*S,7,0); State.ElapsedTimeUnits=State.BudgetTimeUnits-1;
+        FBoardRunRules::Initialize(State,*S,7,0); State.ElapsedTimeUnits=State.CurrentDeadline-1;
         N.bIsFinish=Finish; FBoardRunRules::Arrive(State,*S,N,Quoted);
         TestTrue(TEXT("Only affordable final-unit Finish wins"),State.Status==
             (Finish && Quoted==1 ? EBoardRunStatus::Succeeded : EBoardRunStatus::Expired));
@@ -170,7 +170,7 @@ bool FBoardResourceTests::RunTest(const FString&)
     auto* Run=NewObject<UBoardRunSubsystem>(Instance);
     auto Graph=TestGraph();
     if(!TestTrue(TEXT("Run initializes from a certified board"),Run->BeginRun(7,Graph,*S))) return false;
-    const int32 OriginalBudget=Run->GetState().BudgetTimeUnits;
+    const int32 OriginalBudget=Run->GetState().CurrentDeadline;
     TestTrue(TEXT("Resources can be spent explicitly"),Run->AdjustResources(-100,-100));
     TestEqual(TEXT("Food clamps to zero"),Run->GetState().Resources.Food,0);
     TestEqual(TEXT("Bani clamps to zero"),Run->GetState().Resources.Bani,0);
@@ -180,7 +180,7 @@ bool FBoardResourceTests::RunTest(const FString&)
     TestEqual(TEXT("Hungry fields use four time units"),Run->GetState().ElapsedTimeUnits,4);
     const auto Weather=Run->GetState().DailyWeather;
     S->HardMaximumDays=15;
-    TestEqual(TEXT("Active deadline frozen after spending resources"),Run->GetState().BudgetTimeUnits,OriginalBudget);
+    TestEqual(TEXT("Active deadline frozen after spending resources"),Run->GetState().CurrentDeadline,OriginalBudget);
     TestEqual(TEXT("Active rules frozen"),Run->GetRules().HardMaximumDays,12);
     TestTrue(TEXT("Schedule not rerolled"),Run->GetState().DailyWeather==Weather);
     S->HardMaximumDays=12;
@@ -189,8 +189,8 @@ bool FBoardResourceTests::RunTest(const FString&)
     {
         N.NodeID=I; N.bIsFinish=I==16;
         N.Terrain=I%4==0 ? EBoardTerrain::Rest : EBoardTerrain::FarmFields;
-        FBoardRunRules::Arrive(A,*S,N,FBoardRunRules::Quote(A,*S,N.Terrain));
-        FBoardRunRules::Arrive(B,*S,N,FBoardRunRules::Quote(B,*S,N.Terrain));
+        FBoardRunRules::Arrive(A,*S,N,FBoardRunRules::QuoteMove(A,*S,N.Terrain).TimeCost);
+        FBoardRunRules::Arrive(B,*S,N,FBoardRunRules::QuoteMove(B,*S,N.Terrain).TimeCost);
         TestEqual(TEXT("Every choice replays elapsed time"),A.ElapsedTimeUnits,B.ElapsedTimeUnits);
         TestEqual(TEXT("Every choice replays Food"),A.Resources.Food,B.Resources.Food);
     }
@@ -227,24 +227,25 @@ bool FBoardBudgetTests::RunTest(const FString&)
         if(!TestTrue(*FString::Printf(TEXT("Seed %d certified: %s"),Seed,*Error),FBoardRunRules::PrepareBoard(G,*S,Seed,Initial,Error)))
             { AddInfo(FString::Printf(TEXT("Seed %d: %s"),Seed,*Error)); continue; }
         TestTrue(TEXT("Generation replay certified"),FBoardRunRules::PrepareBoard(Replay,*S,Seed,Repeated,Error));
-        TestEqual(TEXT("Stable deadline"),Initial.BudgetTimeUnits,Repeated.BudgetTimeUnits);
+        TestEqual(TEXT("Stable deadline"),Initial.CurrentDeadline,Repeated.CurrentDeadline);
         TestTrue(TEXT("Stable difficulty"),Initial.Difficulty==Repeated.Difficulty);
         TestTrue(TEXT("Stable solution"),Initial.CertifiedRoute==Repeated.CertifiedRoute);
+        TestTrue(TEXT("Stable certified choices"),Initial.CertifiedRumorPayNodeIDs==Repeated.CertifiedRumorPayNodeIDs);
         TestTrue(TEXT("Stable weather"),Initial.DailyWeather==Repeated.DailyWeather);
-        TestTrue(TEXT("Budget inside 3..12 days"),Initial.BudgetTimeUnits>=36 && Initial.BudgetTimeUnits<=144);
+        TestTrue(TEXT("Budget inside 3..12 days"),Initial.CurrentDeadline>=36 && Initial.CurrentDeadline<=144);
         const int32 Expected=Initial.OptimalRouteCost+2*FMath::DivideAndRoundUp(Initial.OptimalRouteCost,Initial.CertifiedRoute.Num());
-        TestEqual(TEXT("Deadline is exactly optimal cost plus two typical moves"),Initial.BudgetTimeUnits,Expected);
+        TestEqual(TEXT("Deadline is exactly optimal cost plus two typical moves"),Initial.CurrentDeadline,Expected);
         const int32 Band=static_cast<int32>(Initial.Difficulty);
         const int32 Minimums[]={36,61,97},Maximums[]={60,96,144};
-        TestTrue(TEXT("Classification matches duration band"),Initial.BudgetTimeUnits>=Minimums[Band] && Initial.BudgetTimeUnits<=Maximums[Band]);
+        TestTrue(TEXT("Classification matches duration band"),Initial.CurrentDeadline>=Minimums[Band] && Initial.CurrentDeadline<=Maximums[Band]);
         ++Bands[Band]; Adjusted+=Initial.TerrainAssignmentAttempt>0;
         if(Bands[Band]==1)
             AddInfo(FString::Printf(TEXT("Difficulty example: band %d, seed %d, budget %d units, optimal %d, moves %d."),
-                Band,Seed,Initial.BudgetTimeUnits,Initial.OptimalRouteCost,Initial.CertifiedRoute.Num()));
+                Band,Seed,Initial.CurrentDeadline,Initial.OptimalRouteCost,Initial.CertifiedRoute.Num()));
         if(Adjusted==1 && Initial.TerrainAssignmentAttempt>0)
-            AddInfo(FString::Printf(TEXT("Adjusted example: seed %d, attempt %d, budget %d units."),Seed,Initial.TerrainAssignmentAttempt,Initial.BudgetTimeUnits));
+            AddInfo(FString::Printf(TEXT("Adjusted example: seed %d, attempt %d, budget %d units."),Seed,Initial.TerrainAssignmentAttempt,Initial.CurrentDeadline));
         Fallbacks+=Initial.TerrainAssignmentAttempt>=FBoardRunRules::BudgetAssignmentAttempts;
-        MinBudget=FMath::Min(MinBudget,Initial.BudgetTimeUnits); MaxBudget=FMath::Max(MaxBudget,Initial.BudgetTimeUnits);
+        MinBudget=FMath::Min(MinBudget,Initial.CurrentDeadline); MaxBudget=FMath::Max(MaxBudget,Initial.CurrentDeadline);
         FBoardRunRules::AssignNodes(Replay,*S,Seed,Initial.TerrainAssignmentAttempt);
         for(int32 I=0;I<G.Nodes.Num();++I)
         {
@@ -262,7 +263,10 @@ bool FBoardBudgetTests::RunTest(const FString&)
         {
             TestTrue(TEXT("Certificate follows actual connections"),G.Links[Previous].ContainsByPredicate([ID](const auto& L){return L.Destination==ID;}));
             const auto& N=G.Nodes[ID];
-            FBoardRunRules::Arrive(Play,*S,N,FBoardRunRules::Quote(Play,*S,N.Terrain)); Previous=ID;
+            FBoardRunRules::Arrive(Play,*S,N,FBoardRunRules::QuoteMove(Play,*S,N.Terrain).TimeCost);
+            if(Play.PendingRumorNodeID!=INDEX_NONE)
+                TestTrue(TEXT("Certificate includes legal explicit rumour choice"),FBoardRunRules::ResolveRumor(Play,Initial.CertifiedRumorPayNodeIDs.Contains(ID)));
+            Previous=ID;
         }
         TestTrue(TEXT("Certified route really finishes"),Play.Status==EBoardRunStatus::Succeeded);
         TestEqual(TEXT("Certified cost reproduced"),Play.ElapsedTimeUnits,Initial.OptimalRouteCost);
@@ -274,7 +278,9 @@ bool FBoardBudgetTests::RunTest(const FString&)
             for(const auto& Link:G.Links[ID])
             {
                 auto Next=Current; const auto& N=G.Nodes[Link.Destination];
-                FBoardRunRules::Arrive(Next,*S,N,FBoardRunRules::Quote(Next,*S,N.Terrain)); Walk(Link.Destination,Next);
+                FBoardRunRules::Arrive(Next,*S,N,FBoardRunRules::QuoteMove(Next,*S,N.Terrain).TimeCost);
+                if(Next.PendingRumorNodeID!=INDEX_NONE) FBoardRunRules::ResolveRumor(Next,FBoardRunRules::CanPayRumor(Next));
+                Walk(Link.Destination,Next);
             }
         };
         Walk(G.Start,Initial);
@@ -319,7 +325,7 @@ bool FBoardSolverTests::RunTest(const FString&)
     auto Trivial=Linear(9);
     TestTrue(TEXT("Short trivial route is re-authored instead of receiving excessive minimum-day padding"),FBoardRunRules::PrepareBoard(Trivial,*S,7,Initial,Error));
     TestEqual(TEXT("Moderate fallback is recorded"),Initial.TerrainAssignmentAttempt,FBoardRunRules::BudgetAssignmentAttempts+1);
-    TestEqual(TEXT("No hidden minimum-day slack"),Initial.BudgetTimeUnits,Initial.OptimalRouteCost+2*FMath::DivideAndRoundUp(Initial.OptimalRouteCost,Initial.CertifiedRoute.Num()));
+    TestEqual(TEXT("No hidden minimum-day slack"),Initial.CurrentDeadline,Initial.OptimalRouteCost+2*FMath::DivideAndRoundUp(Initial.OptimalRouteCost,Initial.CertifiedRoute.Num()));
     auto Impossible=Linear(200);
     TestFalse(TEXT("Impossible settings never expose an uncertified board"),FBoardRunRules::PrepareBoard(Impossible,*S,7,Initial,Error));
     TestTrue(TEXT("Rejected board has actionable error"),!Error.IsEmpty());

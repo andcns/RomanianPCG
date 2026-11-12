@@ -1,0 +1,235 @@
+{
+  "date": "2026-11-11",
+  "engine": "5.8.4",
+  "rules_version": 4,
+  "branch": "dev/gameLoop",
+  "baseline_head": "483449e44aa0b1518560cfac6e60378c78e09696",
+  "baseline_clean": true,
+  "ahead_of_origin_commits": 2,
+  "build": {
+    "target": "RomanianPCGEditor Win64 Development",
+    "result": "Succeeded",
+    "final_build_seconds": 156.57,
+    "live_coding_used": false,
+    "project": "D:/RomanianPCG/Repo/RomanianPCG/RomanianPCG.uproject"
+  },
+  "native_tests": {
+    "passed": 12,
+    "failed": 0,
+    "existing_blueprint_warnings": 1
+  },
+  "certification": {
+    "passed": 518,
+    "tested": 518,
+    "easy": 30,
+    "medium": 321,
+    "hard": 167,
+    "deadline_days_min": 3.3333333333333335,
+    "deadline_days_max": 12,
+    "ordinary_terrain_reassignments": 9,
+    "fallbacks": 0,
+    "losing_alternatives": 1119,
+    "alternative_routes": 1942,
+    "deadline_formula_changed": false
+  },
+  "fresh_process_replay": {
+    "processes": 2,
+    "byte_identical": true,
+    "sha256": "a05d163deacc5f8cfa150f0929f3f7e31377c9964a8d8540d7f97afe21cae4a6",
+    "completed_runs_per_process": 8,
+    "graveyard_visits_per_process": 26,
+    "rumor_choices_per_process": {
+      "pay": 2,
+      "decline": 4,
+      "free": 12
+    },
+    "food_gains_per_process": 10,
+    "seeds": [
+      11,
+      11,
+      3,
+      3,
+      0,
+      0,
+      28,
+      28
+    ],
+    "popup_removal_recovery_tested": true,
+    "initial_assessment_checked_against_independent_optimum": true
+  },
+  "navigation": {
+    "passed": true,
+    "distinct_seeds": 37,
+    "completed_routes": 4
+  },
+  "dedicated_graveyard_transition": {
+    "passed": true,
+    "round_trips": 2,
+    "earned_units_persisted": 12,
+    "duplicate_grant_rejected_after_return": true
+  },
+  "interactive_editor": {
+    "performed": true,
+    "project_editor_instances": 1,
+    "map": "/Game/TopDown/Lvl_TopDown",
+    "loaded_rules_version": 4,
+    "starting_food": 30,
+    "setup": "Seed 11 selected through ReplayRun; normal TravelSpeed 380; developer BoardGrantDay invoked after first Rest move.",
+    "ui_inputs": "All ten board moves selected using visible route arrows. Paid Pay and both rumour Continue buttons clicked. Finish banner observed. R key replay verified.",
+    "assistance": "Two Graveyard exits used scripted placement on the existing exit trigger, rather than manual walking. State inspected using Unreal Python.",
+    "rest_observed": {
+      "time": 1,
+      "food_spent": 0
+    },
+    "insufficient_positive_food_observed": {
+      "food": 12,
+      "required_food": 15,
+      "base_time": 5,
+      "charged_time": 10,
+      "food_spent": 0
+    },
+    "exact_threshold_observed": {
+      "food": 9,
+      "base_time": 3,
+      "movement_food_spent": 9,
+      "arrival_food_gain": 6
+    },
+    "paid_rumor_observed": {
+      "node": 31,
+      "food_before": 12,
+      "food_after": 9,
+      "elapsed_before": 29,
+      "elapsed_after": 29,
+      "recorded_learned": true
+    },
+    "free_rumor_observed": {
+      "node": 33,
+      "extra_time": 0,
+      "extra_food": 0,
+      "recorded_learned": true
+    },
+    "graveyard_state_byte_equal_after_first_return": true,
+    "initial_deadline": 52,
+    "earned_extension": 12,
+    "current_deadline": 64,
+    "initial_difficulty": "Easy",
+    "completed_state": "(RulesVersion=4,Seed=11,NodeID=7,MovesCompleted=10,ElapsedTimeUnits=42,CurrentDeadline=64,InitialDeadline=52,EarnedTimeExtension=12,Difficulty=Easy,OptimalRouteCost=42,LeewayTimeUnits=10,TerrainAssignmentAttempt=0,CertifiedRoute=(1,8,3,28,5,31,32,33,6,7),CertifiedRumorPayNodeIDs=(31),Resources=(Bani=10,Food=6),Status=Succeeded,DailyWeather=(Clear,Rain,Rain,Clear,Clear,HeavyFog,Rain,Rain,HeavyFog,Clear,HeavyFog,HeavyFog,Rain,HeavyFog,Clear),ArrivedNodeIDs=(0,1,8,3,28,5,31,32,33,6,7),KnownRumorNodeIDs=(31,33),LastRumorResult=(NodeID=33,bInformationGained=True,bResolved=True,FoodSpent=0,TimeSpent=0),PendingRumorNodeID=-1,PendingRumorFoodPrice=0,EventHistory=((SourceEventID=\"debug/day/0\",NodeID=1,Amount=12,ElapsedTimeUnits=1,FoodAfter=30),(Type=RumorPaid,SourceEventID=\"rumor/31\",NodeID=31,Amount=3,ElapsedTimeUnits=29,FoodAfter=9)))",
+    "replayed_start_state": "(RulesVersion=4,Seed=11,NodeID=0,MovesCompleted=0,ElapsedTimeUnits=0,CurrentDeadline=52,InitialDeadline=52,EarnedTimeExtension=0,Difficulty=Easy,OptimalRouteCost=42,LeewayTimeUnits=10,TerrainAssignmentAttempt=0,CertifiedRoute=(1,8,3,28,5,31,32,33,6,7),CertifiedRumorPayNodeIDs=(31),Resources=(Bani=10,Food=30),Status=InProgress,DailyWeather=(Clear,Rain,Rain,Clear,Clear,HeavyFog,Rain,Rain,HeavyFog,Clear,HeavyFog,HeavyFog,Rain,HeavyFog,Clear),ArrivedNodeIDs=(0),KnownRumorNodeIDs=,LastRumorResult=(NodeID=-1,bInformationGained=False,bResolved=False,FoodSpent=0,TimeSpent=0),PendingRumorNodeID=-1,PendingRumorFoodPrice=0,EventHistory=)",
+    "final_editor": "Open on board map; PIE stopped; no dirty map or content packages.",
+    "not_manually_checked": [
+      "Walking to Graveyard exit",
+      "Disabled Pay and Decline/expiry with real mouse input (covered by automated rules/controller/widget tests)",
+      "Human balance without certificate knowledge",
+      "Packaged build",
+      "Audio",
+      "Performance"
+    ]
+  },
+  "protected": {
+    "generator_and_puzzle_assets_unchanged": true,
+    "config_unchanged": true,
+    "no_map_saved": true,
+    "no_commit_or_push": true,
+    "no_branch_switch_or_reset": true,
+    "synced_sources_read_only": true
+  },
+  "limits": [
+    "In-session map persistence only; no disk save migration",
+    "Exact bounded solver: 512 nodes / 100000 states; unknown if evaluation fails",
+    "No recovery events are generated yet",
+    "Placeholder rumours and no puzzle-result costs",
+    "Existing board Blueprint comment missing NodeGuid warning; asset intentionally unchanged",
+    "Finish banner contrast on patterned backdrop remains an existing readability item"
+  ],
+  "changed_files_sha256_excluding_this_verification_file": [
+    {
+      "path": "Docs/BOARD_DIFFICULTY_BUDGETS.md",
+      "sha256": "a0f539d28e420fdd6443607d067fd61cb88047bb89852b064b4baa26fc85ecb4"
+    },
+    {
+      "path": "Docs/FOOD_ECONOMY.md",
+      "sha256": "b8a1a7e3b47e4f62ff62182748b0f7ad4d97f5a09b2cd671120310c1536d0d05"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardFoodEconomyTests.cpp",
+      "sha256": "72ddffc95b297af1172148ae4b1a48488669aaeca0d4891abdcabd97129866bd"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardNavigationController.cpp",
+      "sha256": "ba32f8faba1b6e334de1e6e23529e8ff08462dbdbf7cdb9dd2d220eb7f3a14ec"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardNavigationController.h",
+      "sha256": "fce8f4429b527c4be0edb7ed2b856d94799ceeefd17ebbc7693fb83f884086d8"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardNavigationTypes.h",
+      "sha256": "f24d69fc5d6509d6c3e8ae2c38dcc0c831bf7feef3331ec37c4863feb53d3b5f"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRumorWidget.cpp",
+      "sha256": "7c88b735257ccfdbcd77d22a84a1a76009b9775aefe2186069b1fd6ce80d7129"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRumorWidget.h",
+      "sha256": "49fcd1bf5bbc11eb3e2e4c5aca1f5d392001df285f50b4fa390943582ed743e6"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunRules.cpp",
+      "sha256": "178929bda6b964ff4e964c1fcceb799e6cfc3ec3c7c812bbf07689cb66ec7705"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunRules.h",
+      "sha256": "20f82883057b8f4a5f0a8ec60a503f4f3c24014104b9ba02865072470bb673a8"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.cpp",
+      "sha256": "763a3de16beec9d88927f67c62c99e84a547edd9d23c823a43958b7cef9d336a"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.h",
+      "sha256": "32ccd316e7ce9389492ae753062bc75a354d2528403babd4fa53a3caf07bc788"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRunTests.cpp",
+      "sha256": "cbb8e09c2baf8d58ec17303a710700f99a53a2b10c67a68f5db910ae1f1748e8"
+    },
+    {
+      "path": "Tools/validate_board_navigation.py",
+      "sha256": "7ecc28c48959ef42bb8b1982717e92d4ef57811f1e75d594d4930bb9f4b2f4da"
+    },
+    {
+      "path": "Tools/validate_board_run.py",
+      "sha256": "e7a65d0fe915b6ea4eda20b56fb0feeb3f932ec69d72842e184e4bc5efefb920"
+    },
+    {
+      "path": "Tools/validate_graveyard_transition.py",
+      "sha256": "80893bbfd1a0778c7d7031a67227823a3d367ba78e1b38696bb0706ed54ef888"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/graveyard-transition.json",
+      "sha256": "a8b35f396dcc69f3c99522621863e83c4f474e20d7e1d647d083a81a9d3e67c9"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/native-tests.json",
+      "sha256": "2e4464c77313fc4d5e26118bf78feebb20cd5ca8a95c3ea30396d400e4085edd"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/navigation.json",
+      "sha256": "3b97db01fef8da68148c7a7bf819a41ac827cab00475cb845a91c6de820adb32"
+    },
+    {
+      "path": "Docs/Evidence/PrePlaytest/runtime.json",
+      "sha256": "a05d163deacc5f8cfa150f0929f3f7e31377c9964a8d8540d7f97afe21cae4a6"
+    },
+    {
+      "path": "Docs/PRE_PLAYTEST_GAMEPLAY_UPDATE.md",
+      "sha256": "9e6aeea7389022f7fcb5346e53e66d6b52ed8565e938cd8cd6b55d01f7be400f"
+    },
+    {
+      "path": "RomanianPCG/Source/RomanianPCG/BoardRecoveryTests.cpp",
+      "sha256": "1509553a292672e30ebd4963a56791c74b44d9acc85fe3f277a0e9b566ee0bbc"
+    }
+  ],
+  "git_status": "## dev/gameLoop...origin/dev/gameLoop [ahead 2]\n M Docs/BOARD_DIFFICULTY_BUDGETS.md\n M Docs/FOOD_ECONOMY.md\n M RomanianPCG/Source/RomanianPCG/BoardFoodEconomyTests.cpp\n M RomanianPCG/Source/RomanianPCG/BoardNavigationController.cpp\n M RomanianPCG/Source/RomanianPCG/BoardNavigationController.h\n M RomanianPCG/Source/RomanianPCG/BoardNavigationTypes.h\n M RomanianPCG/Source/RomanianPCG/BoardRumorWidget.cpp\n M RomanianPCG/Source/RomanianPCG/BoardRumorWidget.h\n M RomanianPCG/Source/RomanianPCG/BoardRunRules.cpp\n M RomanianPCG/Source/RomanianPCG/BoardRunRules.h\n M RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.cpp\n M RomanianPCG/Source/RomanianPCG/BoardRunSubsystem.h\n M RomanianPCG/Source/RomanianPCG/BoardRunTests.cpp\n M Tools/validate_board_navigation.py\n M Tools/validate_board_run.py\n M Tools/validate_graveyard_transition.py\n?? Docs/Evidence/PrePlaytest/graveyard-transition.json\n?? Docs/Evidence/PrePlaytest/native-tests.json\n?? Docs/Evidence/PrePlaytest/navigation.json\n?? Docs/Evidence/PrePlaytest/runtime.json\n?? Docs/Evidence/PrePlaytest/verification.json\n?? Docs/PRE_PLAYTEST_GAMEPLAY_UPDATE.md\n?? RomanianPCG/Source/RomanianPCG/BoardRecoveryTests.cpp"
+}

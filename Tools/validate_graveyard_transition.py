@@ -122,7 +122,16 @@ def tick(_delta):
             results['quoted_cost'] = player.get_destination_cost(destination.node_id)
             results['food_cost'] = player.get_destination_move_quote(destination.node_id).food_cost
             results['food_before_move'] = resources.food
-            results['budget_time_units'] = player.get_run_state().budget_time_units
+            library=u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary')
+            run=library.call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
+            initial=run.get_run_state().initial_deadline
+            assert run.try_grant_additional_days(1,'transition/test/day')
+            assert not run.try_grant_additional_days(1,'transition/test/day')
+            results['initial_deadline']=initial
+            results['extension']=run.get_run_state().earned_time_extension
+            assert results['extension']==12
+            results['event_history']=[e.export_text() for e in run.get_run_state().event_history if e.type==u.BoardRunEventType.ADDITIONAL_DAYS]
+            results['current_deadline'] = player.get_run_state().current_deadline
             results['difficulty'] = str(player.get_run_state().difficulty)
             results['certificate'] = list(player.get_run_state().certified_route)
             results['weather_schedule'] = [str(w) for w in player.get_run_state().daily_weather]
@@ -166,10 +175,21 @@ def tick(_delta):
             assert player.get_current_node_id() == results['return_node']
             turn = player.get_travel_turn()
             cost = results['quoted_cost']
-            remaining = results['budget_time_units'] - cost
+            remaining = results['current_deadline'] - cost
             assert (turn.moves_completed, turn.elapsed_time_units, turn.days_remaining, turn.turns_remaining) == (
                 1, cost, (remaining + 11) // 12, (min(remaining, 12 - cost % 12) + 2) // 3)
-            assert player.get_run_state().budget_time_units == results['budget_time_units']
+            assert player.get_run_state().current_deadline == results['current_deadline']
+            assert player.get_run_state().initial_deadline == results['initial_deadline']
+            assert player.get_run_state().earned_time_extension == 12
+            # Movement and real encounter entry are now recorded after the pre-move grant snapshot.
+            current_events=player.get_run_state().event_history
+            assert [e.export_text() for e in current_events if e.type==u.BoardRunEventType.ADDITIONAL_DAYS] == results['event_history']
+            assert sum(e.type==u.BoardRunEventType.MOVEMENT for e in current_events)==1
+            assert sum(e.type==u.BoardRunEventType.ENCOUNTER_ENTERED for e in current_events)==1
+            assert len(player.get_run_state().movement_history)==1
+            library=u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary')
+            run=library.call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
+            assert not run.try_grant_additional_days(1,'transition/test/day'), 'Return duplicated extension'
             assert str(player.get_run_state().difficulty) == results['difficulty']
             assert list(player.get_run_state().certified_route) == results['certificate']
             assert [str(w) for w in player.get_run_state().daily_weather] == results['weather_schedule']

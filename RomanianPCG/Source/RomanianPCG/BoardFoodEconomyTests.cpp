@@ -24,26 +24,38 @@ bool FBoardTravelFoodTests::RunTest(const FString&)
         State.DailyWeather[0]=static_cast<EBoardWeather>(W); State.ElapsedTimeUnits=Phase*3;
         const auto Terrain=static_cast<EBoardTerrain>(T);
         const auto Fed=FBoardRunRules::QuoteMove(State,*S,Terrain);
-        TestEqual(TEXT("Food is triple base time in every terrain/phase/weather"),Fed.FoodCost,3*Fed.BaseTimeCost);
+        TestEqual(TEXT("Food is triple base time in every terrain/phase/weather"),Fed.FoodCost,T==0 ? 0 : 3*Fed.BaseTimeCost);
         TestEqual(TEXT("Fed time equals base"),Fed.TimeCost,Fed.BaseTimeCost);
         State.Resources.Food=0;
         const auto Hungry=FBoardRunRules::QuoteMove(State,*S,Terrain);
         TestEqual(TEXT("Zero food charges no food"),Hungry.FoodCost,0);
-        TestEqual(TEXT("Zero food doubles time only"),Hungry.TimeCost,2*Fed.BaseTimeCost);
+        TestEqual(TEXT("Zero food doubles time only"),Hungry.TimeCost,T==0 ? 1 : 2*Fed.BaseTimeCost);
     }
     FBoardNavigationNode N; N.NodeID=1; N.Terrain=EBoardTerrain::FarmFields;
-    auto State=Fresh(*S); State.Resources.Food=12;
-    auto Quote=FBoardRunRules::QuoteMove(State,*S,N.Terrain);
-    TestEqual(TEXT("Example two-time move"),Quote.TimeCost,2);
-    TestEqual(TEXT("Example six-food cost"),Quote.FoodCost,6);
+    for(int32 Food:{8,6,4,0})
+    {
+        auto State=Fresh(*S); State.Resources.Food=Food;
+        const auto Quote=FBoardRunRules::QuoteMove(State,*S,N.Terrain);
+        const bool Fed=Food>=6;
+        TestEqual(TEXT("Two-time move threshold"),Quote.TimeCost,Fed ? 2 : 4);
+        TestEqual(TEXT("Full requirement or zero food charged"),Quote.FoodCost,Fed ? 6 : 0);
+        FBoardRunRules::Arrive(State,*S,N,Quote.TimeCost,Quote.FoodCost);
+        TestEqual(TEXT("Insufficient positive food is retained"),State.Resources.Food,Fed ? Food-6 : Food);
+        TestEqual(TEXT("Committed time is charged"),State.ElapsedTimeUnits,Quote.TimeCost);
+        TestTrue(TEXT("Food cannot become negative"),State.Resources.Food>=0);
+        TestTrue(TEXT("Hunger alone is nonfatal"),State.Status==EBoardRunStatus::InProgress);
+    }
+    auto State=Fresh(*S); State.Resources.Food=4; State.ElapsedTimeUnits=11;
+    State.DailyWeather[1]=EBoardWeather::Rain;
+    const auto Quote=FBoardRunRules::QuoteMove(State,*S,N.Terrain);
     FBoardRunRules::Arrive(State,*S,N,Quote.TimeCost,Quote.FoodCost);
-    TestEqual(TEXT("Food actually deducted"),State.Resources.Food,6);
-    State=Fresh(*S); State.Resources.Food=3;
-    FBoardRunRules::Arrive(State,*S,N,FBoardRunRules::Quote(State,*S,N.Terrain));
-    TestEqual(TEXT("Partial food clamps at zero without debt"),State.Resources.Food,0);
-    TestEqual(TEXT("Partial food does not trigger hunger until next move"),State.ElapsedTimeUnits,2);
-    TestTrue(TEXT("Zero food is not failure"),State.Status==EBoardRunStatus::InProgress);
-    TestEqual(TEXT("Next move uses doubled time"),FBoardRunRules::Quote(State,*S,N.Terrain),4);
+    TestEqual(TEXT("Departure threshold quote crosses midnight unchanged"),State.ElapsedTimeUnits,15);
+    TestEqual(TEXT("Next phase uses rainy noon with insufficient food"),FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost,6);
+    State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=State.CurrentDeadline-1;
+    N.Terrain=EBoardTerrain::Rest; N.bIsFinish=true;
+    FBoardRunRules::Arrive(State,*S,N,FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost);
+    TestTrue(TEXT("Hungry final legal Rest move reaches Finish"),State.Status==EBoardRunStatus::Succeeded);
+
     return true;
 }
 
@@ -54,37 +66,53 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     FBoardNavigationNode N; N.NodeID=1; N.NodeType=EBoardNodeType::Rumor; N.Terrain=EBoardTerrain::FarmFields;
     N.RumorFoodPrice=3;
     auto State=Fresh(*S); State.Resources.Food=9;
-    FBoardRunRules::Arrive(State,*S,N,FBoardRunRules::Quote(State,*S,N.Terrain));
+    FBoardRunRules::Arrive(State,*S,N,FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost);
+    TestEqual(TEXT("Arrival spends travel food only"),State.Resources.Food,3);
+    TestFalse(TEXT("Paid information hidden before decision"),State.LastRumorResult.bInformationGained);
+    TestTrue(TEXT("Exact exchange price affordable"),FBoardRunRules::CanPayRumor(State));
+    auto Blocked=State;
+    FBoardNavigationNode Other=N; Other.NodeID=2;
+    FBoardRunRules::Arrive(Blocked,*S,Other,2);
+    TestEqual(TEXT("Pending choice blocks next arrival"),Blocked.NodeID,State.NodeID);
+    TestTrue(TEXT("Explicit pay succeeds"),FBoardRunRules::ResolveRumor(State,true));
     TestEqual(TEXT("Travel six plus rumour three"),State.Resources.Food,0);
-    TestTrue(TEXT("Affordable information granted"),State.LastRumorResult.bInformationGained && State.KnownRumorNodeIDs.Contains(1));
-    TestEqual(TEXT("Paid exchange spends no additional time"),State.ElapsedTimeUnits,2);
-    const auto Paid=State;
+    TestTrue(TEXT("Information learned once"),State.KnownRumorNodeIDs==TArray<int32>{1});
+    TestEqual(TEXT("Payment adds no time"),State.ElapsedTimeUnits,2);
+    TestFalse(TEXT("Duplicate payment rejected"),FBoardRunRules::ResolveRumor(State,true));
+    TestFalse(TEXT("Duplicate decline rejected"),FBoardRunRules::ResolveRumor(State,false));
     FBoardRunRules::Arrive(State,*S,N,2,6);
-    TestEqual(TEXT("Repeated arrival cannot buy twice"),State.ElapsedTimeUnits,Paid.ElapsedTimeUnits);
-    TestEqual(TEXT("Knowledge recorded once"),State.KnownRumorNodeIDs.Num(),1);
+    TestEqual(TEXT("Reopened popup has no second transaction"),State.EventHistory.Num(),1);
     for(int32 W=0;W<3;++W) for(int32 Phase=0;Phase<4;++Phase)
     {
         State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=Phase*3;
         State.DailyWeather[0]=static_cast<EBoardWeather>(W);
-        const int32 Before=State.ElapsedTimeUnits,Move=FBoardRunRules::Quote(State,*S,N.Terrain);
-        TestEqual(TEXT("Preview includes one fixed exchange penalty"),FBoardRunRules::QuoteNodeTime(State,*S,N),Move+1);
+        const int32 Before=State.ElapsedTimeUnits,Move=FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost;
         FBoardRunRules::Arrive(State,*S,N,Move);
-        TestEqual(TEXT("Failed exchange always one time unit"),State.ElapsedTimeUnits-Before-Move,1);
-        TestFalse(TEXT("Failed exchange reveals nothing"),State.LastRumorResult.bInformationGained);
-        TestFalse(TEXT("No knowledge stored on failure"),State.KnownRumorNodeIDs.Contains(1));
-        TestEqual(TEXT("Failed exchange never creates food debt"),State.Resources.Food,0);
+        TestEqual(TEXT("Paid arrival charges movement only before explicit decision"),State.ElapsedTimeUnits-Before,Move);
+        TestFalse(TEXT("Insufficient food disables payment"),FBoardRunRules::CanPayRumor(State));
+        TestFalse(TEXT("Unaffordable payment rejected authoritatively"),FBoardRunRules::ResolveRumor(State,true));
+        TestEqual(TEXT("Rejected payment does not resolve choice"),State.PendingRumorNodeID,1);
+        TestTrue(TEXT("Explicit decline succeeds"),FBoardRunRules::ResolveRumor(State,false));
+        TestEqual(TEXT("Decline always one extra time unit"),State.ElapsedTimeUnits-Before-Move,1);
+        TestFalse(TEXT("Decline reveals nothing"),State.LastRumorResult.bInformationGained);
+        TestFalse(TEXT("Decline stores no knowledge"),State.KnownRumorNodeIDs.Contains(1));
+        TestEqual(TEXT("Decline spends no exchange food"),State.Resources.Food,0);
     }
-    State=Fresh(*S); State.Resources.Food=7;
+    State=Fresh(*S); State.Resources.Food=9;
     FBoardRunRules::Arrive(State,*S,N,2);
-    TestEqual(TEXT("Insufficient remaining food is not partially sold"),State.Resources.Food,1);
-    TestFalse(TEXT("Partial payment does not reveal information"),State.LastRumorResult.bInformationGained);
+    TestTrue(TEXT("Affordable player may explicitly decline"),FBoardRunRules::ResolveRumor(State,false));
+    TestEqual(TEXT("Affordable decline retains food"),State.Resources.Food,3);
     State=Fresh(*S); State.Resources.Food=0; N.RumorFoodPrice=0;
     FBoardRunRules::Arrive(State,*S,N,4);
-    TestTrue(TEXT("Free rumour works with zero food"),State.LastRumorResult.bInformationGained);
+    TestTrue(TEXT("Free rumour resolves at zero food"),State.LastRumorResult.bResolved && State.LastRumorResult.bInformationGained);
     TestEqual(TEXT("Free rumour adds no time"),State.ElapsedTimeUnits,4);
-    N.RumorFoodPrice=3; State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=State.BudgetTimeUnits-5;
+    TestEqual(TEXT("Free rumour no pending choice"),State.PendingRumorNodeID,INDEX_NONE);
+    N.RumorFoodPrice=3; State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=State.CurrentDeadline-5;
     FBoardRunRules::Arrive(State,*S,N,4);
-    TestTrue(TEXT("Failed rumour can exhaust time"),State.Status==EBoardRunStatus::Expired);
+    TestTrue(TEXT("Still active before decline"),State.Status==EBoardRunStatus::InProgress);
+    FBoardRunRules::ResolveRumor(State,false);
+    TestTrue(TEXT("Decline can exhaust time"),State.Status==EBoardRunStatus::Expired);
+
     return true;
 }
 
@@ -102,10 +130,10 @@ bool FBoardFoodGainTests::RunTest(const FString&)
     TestEqual(TEXT("Repeated arrival spends no time"),State.ElapsedTimeUnits,After.ElapsedTimeUnits);
     TestEqual(TEXT("One arrival recorded"),State.MovesCompleted,1);
     State=Fresh(*S); State.Resources.Food=0; N.Terrain=EBoardTerrain::Rest; N.FoodGain=0;
-    FBoardRunRules::Arrive(State,*S,N,2,0);
+    FBoardRunRules::Arrive(State,*S,N,FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost,0);
     TestEqual(TEXT("Rest has no automatic food reward"),State.Resources.Food,0);
     TestTrue(TEXT("Food remains non-fatal"),State.Status==EBoardRunStatus::InProgress);
-    State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=State.BudgetTimeUnits-4;
+    State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=State.CurrentDeadline-4;
     N.Terrain=EBoardTerrain::FarmFields; N.FoodGain=6;
     FBoardRunRules::Arrive(State,*S,N,4,0);
     TestTrue(TEXT("Time exhaustion is failure"),State.Status==EBoardRunStatus::Expired);
