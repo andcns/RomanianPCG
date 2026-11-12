@@ -24,6 +24,9 @@ describes the public Blueprint accessors and generation-complete event.
 
 The board and environment generators run in Blueprints. Building the native navigation module requires the Visual Studio C++ tools and a Windows SDK.
 
+The packaged game starts at the main menu with **New Run** and **Quit**. See
+[main menu and Windows builds](Docs/MAIN_MENU_AND_BUILDS.md) for packaging instructions.
+
 ## Repository layout
 
 ```text

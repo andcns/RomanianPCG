@@ -1,0 +1,61 @@
+#pragma once
+
+#include "Blueprint/UserWidget.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/GameModeBase.h"
+#include "Styling/SlateTypes.h"
+#include "MainMenu.generated.h"
+
+UCLASS()
+class UMainMenuWidget : public UUserWidget
+{
+    GENERATED_BODY()
+public:
+    UMainMenuWidget(const FObjectInitializer& Initializer);
+    TSharedPtr<SWidget> GetInitialFocusWidget() const { return FirstAction; }
+    virtual void ReleaseSlateResources(bool bReleaseChildren) override;
+protected:
+    virtual TSharedRef<SWidget> RebuildWidget() override;
+    virtual FReply NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
+private:
+    bool CanChoose() const;
+    FButtonStyle PrimaryStyle, SecondaryStyle;
+    FSlateBrush PatternBrush;
+    TSharedPtr<SWidget> FirstAction;
+    UPROPERTY()
+    TObjectPtr<class UTexture2D> PatternTexture;
+};
+
+UCLASS()
+class AMainMenuController : public APlayerController
+{
+    GENERATED_BODY()
+public:
+    AMainMenuController();
+    UFUNCTION(BlueprintCallable, Category="Main Menu")
+    void StartNewRun();
+    UFUNCTION(BlueprintCallable, Category="Main Menu")
+    void QuitToDesktop();
+    UFUNCTION(BlueprintPure, Category="Main Menu")
+    bool IsStartingRun() const { return bStartingRun; }
+protected:
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+private:
+    bool bStartingRun = false;
+    UPROPERTY()
+    TSubclassOf<UMainMenuWidget> MenuWidgetClass;
+    UPROPERTY(Transient)
+    TObjectPtr<UMainMenuWidget> Menu;
+};
+
+UCLASS()
+class AMainMenuGameMode : public AGameModeBase
+{
+    GENERATED_BODY()
+public:
+    AMainMenuGameMode();
+protected:
+    virtual void HandleStartingNewPlayer_Implementation(APlayerController* Player) override;
+    virtual void InitializeHUDForPlayer_Implementation(APlayerController* Player) override;
+};
