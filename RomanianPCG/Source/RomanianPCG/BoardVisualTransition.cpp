@@ -14,13 +14,20 @@
 #include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Components/LightComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/PostProcessVolume.h"
+#include "EngineUtils.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UnrealType.h"
 
 namespace
 {
-constexpr float StopBeforeClose = .2f; // Allow the board walk montage to blend back to idle.
-constexpr float CloseDuration = .7f;
-constexpr float BlackHoldDuration = 1.8f;
-constexpr float OpenDuration = .8f;
+constexpr float StopBeforeBlend = .18f;
+constexpr float LightingBlendDuration = 2.f;
 
 class SBoardIris : public SLeafWidget
 {
@@ -75,6 +82,16 @@ private:
 
 TSharedRef<SWidget> UBoardIrisWidget::RebuildWidget()
 {
+    if (bCaptionOnly)
+    {
+        return SAssignNew(Iris, SOverlay).Visibility(EVisibility::HitTestInvisible)
+            + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+            [SNew(STextBlock).Text_Lambda([this]() { return DestinationTime; })
+                .Font(FCoreStyle::GetDefaultFontStyle("Regular", 36))
+                .ShadowOffset(FVector2D(2,2))
+                .ShadowColorAndOpacity_Lambda([this]() { return FLinearColor(0,0,0,.8f*CaptionOpacity); })
+                .ColorAndOpacity_Lambda([this]() { return FSlateColor(FLinearColor(1,1,1,CaptionOpacity)); })];
+    }
     Iris = MakeOverlay(TAttribute<float>::CreateLambda([this]() { return OpenFraction; }),
         TAttribute<FText>::CreateLambda([this]() { return DestinationTime; }));
     return Iris.ToSharedRef();
@@ -106,141 +123,249 @@ void UBoardIrisWidget::SetOpenFraction(float Value)
     OpenFraction = Value;
     if (Iris) Iris->Invalidate(EInvalidateWidgetReason::Paint);
 }
+void UBoardIrisWidget::SetCaptionOpacity(float Value)
+{
+    CaptionOpacity = Value;
+    if (Iris) Iris->Invalidate(EInvalidateWidgetReason::Paint);
+}
 void UBoardIrisWidget::ReleaseSlateResources(bool bReleaseChildren)
 {
     Super::ReleaseSlateResources(bReleaseChildren);
     Iris.Reset();
 }
 
+namespace
+{
+AActor* ReferencedActor(AActor& Owner, FName Name)
+{
+    const auto* Property = FindFProperty<FObjectPropertyBase>(Owner.GetClass(), Name);
+    return Property ? Cast<AActor>(Property->GetObjectPropertyValue_InContainer(&Owner)) : nullptr;
+}
+
+struct FLightingFrame
+{
+    TWeakObjectPtr<ULightComponent> Sun;
+    TWeakObjectPtr<USkyLightComponent> Sky;
+    TWeakObjectPtr<UExponentialHeightFogComponent> Fog;
+    TWeakObjectPtr<APostProcessVolume> Post;
+    TWeakObjectPtr<UStaticMeshComponent> SkyMesh;
+    TWeakObjectPtr<UMaterialInterface> SkyMaterial;
+    TStrongObjectPtr<UMaterialInstanceDynamic> SkyParameters;
+    float SunIntensity=0, SkyIntensity=0, FogDensity=0;
+    FLinearColor SunColor=FLinearColor::White, FogColor=FLinearColor::Black;
+    FQuat SunRotation=FQuat::Identity;
+    FPostProcessSettings PostSettings;
+
+    static FLightingFrame Capture(AActor& Owner)
+    {
+        FLightingFrame Frame;
+        if (auto* Actor=ReferencedActor(Owner,TEXT("SunLightRef")))
+            if (auto* C=Actor->FindComponentByClass<ULightComponent>())
+            { Frame.Sun=C; Frame.SunIntensity=C->Intensity; Frame.SunColor=C->GetLightColor(); Frame.SunRotation=C->GetComponentQuat(); }
+        if (auto* Actor=ReferencedActor(Owner,TEXT("SkyLightRef")))
+            if (auto* C=Actor->FindComponentByClass<USkyLightComponent>()) { Frame.Sky=C; Frame.SkyIntensity=C->Intensity; }
+        if (auto* Actor=ReferencedActor(Owner,TEXT("FogRef")))
+            if (auto* C=Actor->FindComponentByClass<UExponentialHeightFogComponent>())
+            { Frame.Fog=C; Frame.FogDensity=C->FogDensity; Frame.FogColor=C->FogInscatteringLuminance; }
+        if (auto* Actor=Cast<APostProcessVolume>(ReferencedActor(Owner,TEXT("PostProcessRef"))))
+        { Frame.Post=Actor; Frame.PostSettings=Actor->Settings; }
+        if (auto* Actor=ReferencedActor(Owner,TEXT("SkySphereRef")))
+            if (auto* C=Actor->FindComponentByClass<UStaticMeshComponent>())
+            {
+                Frame.SkyMesh=C; Frame.SkyMaterial=C->GetMaterial(0);
+                if (auto* Material=Frame.SkyMaterial.Get())
+                {
+                    Frame.SkyParameters.Reset(UMaterialInstanceDynamic::Create(Material,GetTransientPackage()));
+                    Frame.SkyParameters->CopyMaterialUniformParameters(Material);
+                }
+            }
+        return Frame;
+    }
+};
+}
+
+// Endpoints come from the existing Blueprint visual API, including its weather
+// multipliers. Only the displayed properties are interpolated; authored data is untouched.
+struct FBoardLightingBlend
+{
+    struct FEntry
+    {
+        TWeakObjectPtr<AActor> Owner;
+        FLightingFrame From, To;
+        TStrongObjectPtr<UMaterialInstanceDynamic> WorkingSky;
+    };
+    TArray<FEntry> Entries;
+
+    void CaptureStart(UWorld& World)
+    {
+        for (TActorIterator<AActor> It(&World); It; ++It)
+        {
+            if (!It->FindFunction(TEXT("ApplyEnvironmentVisuals"))) continue;
+            auto& Entry=Entries.AddDefaulted_GetRef(); Entry.Owner=*It;
+            Entry.From=FLightingFrame::Capture(**It);
+        }
+    }
+    void CaptureTarget()
+    {
+        for (auto& Entry:Entries)
+        {
+            if (!Entry.Owner.IsValid()) continue;
+            Entry.To=FLightingFrame::Capture(*Entry.Owner);
+            auto* A=Entry.From.SkyParameters.Get(); auto* B=Entry.To.SkyParameters.Get();
+            if (A && B && A->GetBaseMaterial()==B->GetBaseMaterial())
+            {
+                auto* Existing=Cast<UMaterialInstanceDynamic>(Entry.To.SkyMaterial.Get());
+                Entry.WorkingSky.Reset(Existing ? Existing : UMaterialInstanceDynamic::Create(Entry.To.SkyMaterial.Get(),Entry.Owner.Get()));
+            }
+        }
+    }
+    void Apply(float Alpha)
+    {
+        for (auto& Entry:Entries)
+        {
+            const auto& A=Entry.From; const auto& B=Entry.To;
+            if (auto* C=B.Sun.Get())
+            {
+                C->SetIntensity(FMath::Lerp(A.SunIntensity,B.SunIntensity,Alpha));
+                C->SetLightColor(FMath::Lerp(A.SunColor,B.SunColor,Alpha));
+                C->SetWorldRotation(FQuat::Slerp(A.SunRotation,B.SunRotation,Alpha));
+            }
+            if (auto* C=B.Sky.Get()) C->SetIntensity(FMath::Lerp(A.SkyIntensity,B.SkyIntensity,Alpha));
+            if (auto* C=B.Fog.Get())
+            {
+                C->SetFogDensity(FMath::Lerp(A.FogDensity,B.FogDensity,Alpha));
+                C->SetFogInscatteringColor(FMath::Lerp(A.FogColor,B.FogColor,Alpha));
+            }
+            if (auto* C=B.Post.Get())
+            {
+                auto P=B.PostSettings;
+                P.AutoExposureBias=FMath::Lerp(A.PostSettings.AutoExposureBias,B.PostSettings.AutoExposureBias,Alpha);
+                P.BloomIntensity=FMath::Lerp(A.PostSettings.BloomIntensity,B.PostSettings.BloomIntensity,Alpha);
+                P.ColorSaturation=FMath::Lerp(A.PostSettings.ColorSaturation,B.PostSettings.ColorSaturation,Alpha);
+                P.ColorContrast=FMath::Lerp(A.PostSettings.ColorContrast,B.PostSettings.ColorContrast,Alpha);
+                P.ColorGainShadows=FMath::Lerp(A.PostSettings.ColorGainShadows,B.PostSettings.ColorGainShadows,Alpha);
+                P.FilmGrainIntensity=FMath::Lerp(A.PostSettings.FilmGrainIntensity,B.PostSettings.FilmGrainIntensity,Alpha);
+                P.FilmGrainScale=FMath::Lerp(A.PostSettings.FilmGrainScale,B.PostSettings.FilmGrainScale,Alpha);
+                P.VignetteIntensity=FMath::Lerp(A.PostSettings.VignetteIntensity,B.PostSettings.VignetteIntensity,Alpha);
+                C->Settings=P;
+            }
+            if (auto* C=B.SkyMesh.Get())
+            {
+                if (Entry.WorkingSky.IsValid())
+                {
+                    Entry.WorkingSky->K2_InterpolateMaterialInstanceParams(A.SkyParameters.Get(),B.SkyParameters.Get(),Alpha);
+                    C->SetMaterial(0,Entry.WorkingSky.Get());
+                }
+                else C->SetMaterial(0,Alpha<1.f ? A.SkyMaterial.Get() : B.SkyMaterial.Get());
+                if (Alpha==1.f) C->SetMaterial(0,B.SkyMaterial.Get());
+            }
+        }
+    }
+};
+
+UBoardVisualTransition::UBoardVisualTransition()=default;
+UBoardVisualTransition::~UBoardVisualTransition()=default;
+
 void UBoardVisualTransition::ApplyPending()
 {
-    UBoardRunSubsystem::ApplyVisualSnapshot(*GetWorld(), bPendingBoard, Pending);
-    AppliedKey = PendingKey;
-    bHasApplied = true;
+    UBoardRunSubsystem::ApplyVisualSnapshot(*GetWorld(),bPendingBoard,Pending);
+    AppliedKey=PendingKey;
+    bHasApplied=true;
 }
 
 void UBoardVisualTransition::PausePlayer()
 {
     if (PausedPlayer.IsValid()) return;
-    APlayerController* Player = GetWorld()->GetFirstPlayerController();
+    APlayerController* Player=GetWorld()->GetFirstPlayerController();
     if (!Player) return;
-    PausedPlayer = Player;
-    Player->SetIgnoreMoveInput(true); // Balanced with our own false call; preserve other input locks.
-    if (APawn* Pawn = Player->GetPawn())
+    PausedPlayer=Player; Player->SetIgnoreMoveInput(true);
+    if (APawn* Pawn=Player->GetPawn())
     {
         Pawn->ConsumeMovementInputVector();
-        if (UPawnMovementComponent* Movement = Pawn->GetMovementComponent()) Movement->StopMovementImmediately();
+        if (auto* Movement=Pawn->GetMovementComponent()) Movement->StopMovementImmediately();
     }
-    if (auto* BoardPlayer = Cast<ABoardNavigationController>(Player)) BoardPlayer->SetTimeTransitionPaused(true);
+    if (auto* BoardPlayer=Cast<ABoardNavigationController>(Player)) BoardPlayer->SetTimeTransitionPaused(true);
 }
 
 void UBoardVisualTransition::ResumePlayer()
 {
-    if (APlayerController* Player = PausedPlayer.Get())
+    if (APlayerController* Player=PausedPlayer.Get())
     {
         Player->SetIgnoreMoveInput(false);
-        if (auto* BoardPlayer = Cast<ABoardNavigationController>(Player)) BoardPlayer->SetTimeTransitionPaused(false);
+        if (auto* BoardPlayer=Cast<ABoardNavigationController>(Player)) BoardPlayer->SetTimeTransitionPaused(false);
     }
     PausedPlayer.Reset();
 }
 
-void UBoardVisualTransition::Request(const FBoardTravelTurn& Conditions, bool bBoard)
+void UBoardVisualTransition::Request(const FBoardTravelTurn& Conditions,bool bBoard)
 {
-    Pending = Conditions;
-    bPendingBoard = bBoard;
-    PendingKey = UBoardRunSubsystem::VisualTimeKey(*GetWorld(), bBoard, Conditions);
-    if (const auto* Travel = GetWorld()->GetGameInstance()->GetSubsystem<UBoardBiomeTravel>(); Travel->IsTravelTransitionActive())
+    const FString Key=UBoardRunSubsystem::VisualTimeKey(*GetWorld(),bBoard,Conditions);
+    const auto* Travel=GetWorld()->GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+    if (IsTransitionActive() && Key==PendingKey && Conditions.Weather==Pending.Weather && bBoard==bPendingBoard && !Travel->IsTravelTransitionActive()) return;
+    const bool bWasActive=IsTransitionActive();
+    Pending=Conditions; bPendingBoard=bBoard; PendingKey=Key;
+    if (!bHasApplied || Travel->IsTravelTransitionActive() || (!bWasActive && Key==AppliedKey))
     {
-        ApplyPending(); // The map-travel overlay already covers this visual update.
-        return;
+        CancelForTravel(); ApplyPending(); return;
     }
-    if (Widget) Widget->SetDestinationPhase(Conditions.Phase);
-    if (!bHasApplied || (Stage == EStage::Idle && PendingKey == AppliedKey))
-    {
-        ApplyPending(); // Initial map setup and weather-only updates need no time transition.
-        return;
-    }
-    if (Stage == EStage::Settling || Stage == EStage::Closing || Stage == EStage::Covered) return; // Latest snapshot wins.
-    if (Stage == EStage::Holding)
-    {
-        ApplyPending(); // Already black; keep the minimum hold after the latest change.
-        HoldUntil = FPlatformTime::Seconds() + BlackHoldDuration;
-        return;
-    }
-    if (Stage == EStage::Opening && PendingKey == AppliedKey)
-    {
-        ApplyPending();
-        return;
-    }
-    APlayerController* Player = GetWorld()->GetFirstPlayerController();
-    if (!Player || !Player->IsLocalController() || !GetWorld()->GetGameViewport())
-    {
-        ApplyPending();
-        return;
-    }
+
+    auto Next=MakeShared<FBoardLightingBlend>();
+    Next->CaptureStart(*GetWorld());
+    UBoardRunSubsystem::ApplyVisualSnapshot(*GetWorld(),bBoard,Conditions);
+    Next->CaptureTarget();
+    Next->Apply(0.f); // Restore the visible start before this frame is rendered.
+    Blend=MoveTemp(Next);
+    BlendProgress=0.f; CaptionOpacity=0.f;
+    PausePlayer();
+    BlendAfter=FPlatformTime::Seconds()+(bWasActive ? 0.0 : StopBeforeBlend);
+    Stage=EStage::Settling;
     if (!Widget)
     {
-        Widget = CreateWidget<UBoardIrisWidget>(Player);
-        if (!Widget) { ApplyPending(); return; }
-        Widget->SetVisibility(ESlateVisibility::HitTestInvisible);
-        Widget->SetClipping(EWidgetClipping::ClipToBoundsAlways);
-        Widget->SetDestinationPhase(Conditions.Phase);
-        Widget->AddToViewport(10000);
+        if (auto* Player=GetWorld()->GetFirstPlayerController(); Player && Player->IsLocalController() && GetWorld()->GetGameViewport())
+        {
+            Widget=CreateWidget<UBoardIrisWidget>(Player);
+            if (Widget)
+            {
+                Widget->SetCaptionOnly();
+                Widget->SetVisibility(ESlateVisibility::HitTestInvisible);
+                Widget->AddToViewport(10000);
+            }
+        }
     }
-    LastTickTime = FPlatformTime::Seconds();
-    PausePlayer();
-    CloseAfter = LastTickTime + StopBeforeClose;
-    Stage = EStage::Settling;
+    if (Widget) { Widget->SetDestinationPhase(Conditions.Phase); Widget->SetCaptionOpacity(0.f); }
 }
 
 void UBoardVisualTransition::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
-    const double Now = FPlatformTime::Seconds();
-    const float RealDelta = static_cast<float>(Now - LastTickTime);
-    LastTickTime = Now;
-    switch (Stage)
+    const double Now=FPlatformTime::Seconds();
+    if (Stage==EStage::Settling)
     {
-    case EStage::Settling:
-        if (Now >= CloseAfter) Stage = EStage::Closing;
-        break;
-    case EStage::Closing:
-        OpenFraction = FMath::Max(0.f, OpenFraction - RealDelta / CloseDuration);
-        if (OpenFraction == 0.f) Stage = EStage::Covered;
-        break;
-    case EStage::Covered:
-        ApplyPending(); // A completely black frame has been presented before changing lighting.
-        HoldUntil = Now + BlackHoldDuration;
-        Stage = EStage::Holding;
-        break;
-    case EStage::Holding:
-        if (Now >= HoldUntil) Stage = EStage::Opening;
-        break;
-    case EStage::Opening:
-        OpenFraction = FMath::Min(1.f, OpenFraction + RealDelta / OpenDuration);
-        if (OpenFraction == 1.f)
-        {
-            Stage = EStage::Idle;
-            Widget->RemoveFromParent();
-            Widget = nullptr;
-            ResumePlayer();
-        }
-        break;
-    default: break;
+        if (Now<BlendAfter) return;
+        BlendStarted=Now; Stage=EStage::Blending;
     }
-    if (Widget) Widget->SetOpenFraction(OpenFraction);
-}
-
-void UBoardVisualTransition::Deinitialize()
-{
-    CancelForTravel();
-    Super::Deinitialize();
+    if (Stage!=EStage::Blending || !Blend) return;
+    BlendProgress=FMath::Clamp(static_cast<float>((Now-BlendStarted)/LightingBlendDuration),0.f,1.f);
+    const float Smooth=FMath::SmoothStep(0.f,1.f,BlendProgress);
+    Blend->Apply(Smooth);
+    CaptionOpacity=BlendProgress<.25f ? FMath::SmoothStep(0.f,.25f,BlendProgress) : 1.f-FMath::SmoothStep(.6f,1.f,BlendProgress);
+    if (Widget) Widget->SetCaptionOpacity(CaptionOpacity);
+    if (BlendProgress==1.f)
+    {
+        AppliedKey=PendingKey;
+        CancelForTravel();
+    }
 }
 
 void UBoardVisualTransition::CancelForTravel()
 {
-    ResumePlayer();
+    Blend.Reset();
     if (Widget) Widget->RemoveFromParent();
-    Widget = nullptr;
-    Stage = EStage::Idle;
+    Widget=nullptr; CaptionOpacity=0.f; Stage=EStage::Idle;
+    ResumePlayer();
+}
+
+void UBoardVisualTransition::Deinitialize()
+{
+    CancelForTravel(); Super::Deinitialize();
 }

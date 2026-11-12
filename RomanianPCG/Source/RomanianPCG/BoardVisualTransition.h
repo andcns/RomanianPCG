@@ -13,6 +13,8 @@ class UBoardIrisWidget : public UUserWidget
 public:
     void SetOpenFraction(float Value);
     void SetDestinationPhase(EBoardTimePhase Phase);
+    void SetCaptionOnly() { bCaptionOnly = true; }
+    void SetCaptionOpacity(float Value);
     // Direct Slate content lets the same iris survive map travel in the game viewport.
     static TSharedRef<SWidget> MakeOverlay(TAttribute<float> Open, TAttribute<FText> Message);
     virtual void ReleaseSlateResources(bool bReleaseChildren) override;
@@ -22,6 +24,8 @@ private:
     float OpenFraction = 1.f;
     FText DestinationTime;
     TSharedPtr<SWidget> Iris;
+    bool bCaptionOnly = false;
+    float CaptionOpacity = 0.f;
 };
 
 // World ownership prevents a pending lighting update from surviving map travel.
@@ -30,6 +34,8 @@ class UBoardVisualTransition : public UTickableWorldSubsystem
 {
     GENERATED_BODY()
 public:
+    UBoardVisualTransition();
+    virtual ~UBoardVisualTransition();
     UFUNCTION(BlueprintCallable, Category="Presentation")
     void Request(const FBoardTravelTurn& Conditions, bool bBoard);
     void CancelForTravel();
@@ -41,12 +47,16 @@ public:
     UFUNCTION(BlueprintPure, Category="Presentation")
     bool IsTransitionActive() const { return Stage != EStage::Idle; }
     UFUNCTION(BlueprintPure, Category="Presentation")
-    float GetOpenFraction() const { return OpenFraction; }
+    float GetOpenFraction() const { return 1.f; } // Time changes never cover the screen.
+    UFUNCTION(BlueprintPure, Category="Presentation")
+    float GetBlendProgress() const { return BlendProgress; }
+    UFUNCTION(BlueprintPure, Category="Presentation")
+    float GetCaptionOpacity() const { return CaptionOpacity; }
 protected:
     virtual bool DoesSupportWorldType(EWorldType::Type Type) const override
     { return Type == EWorldType::Game || Type == EWorldType::PIE; }
 private:
-    enum class EStage : uint8 { Idle, Settling, Closing, Covered, Holding, Opening };
+    enum class EStage : uint8 { Idle, Settling, Blending };
     void ApplyPending();
     void PausePlayer();
     void ResumePlayer();
@@ -54,8 +64,9 @@ private:
     FBoardTravelTurn Pending;
     FString AppliedKey, PendingKey;
     bool bHasApplied = false, bPendingBoard = false;
-    float OpenFraction = 1.f;
-    double LastTickTime = 0, HoldUntil = 0, CloseAfter = 0;
+    float BlendProgress = 1.f, CaptionOpacity = 0.f;
+    double BlendAfter = 0, BlendStarted = 0;
+    TSharedPtr<struct FBoardLightingBlend> Blend;
     TWeakObjectPtr<APlayerController> PausedPlayer;
     UPROPERTY(Transient)
     TObjectPtr<UBoardIrisWidget> Widget;
