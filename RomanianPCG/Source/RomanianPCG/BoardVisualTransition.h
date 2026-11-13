@@ -13,6 +13,7 @@ class UBoardIrisWidget : public UUserWidget
 public:
     void SetOpenFraction(float Value);
     void SetDestinationPhase(EBoardTimePhase Phase);
+    void SetDestinationDay(int32 Day);
     void SetCaptionOnly() { bCaptionOnly = true; }
     void SetCaptionOpacity(float Value);
     // Direct Slate content lets the same iris survive map travel in the game viewport.
@@ -38,6 +39,9 @@ public:
     virtual ~UBoardVisualTransition();
     UFUNCTION(BlueprintCallable, Category="Presentation")
     void Request(const FBoardTravelTurn& Conditions, bool bBoard);
+    // Turn UI supplies the only clock, including fast-forward.
+    void BeginCoordinatedTurn(const FBoardTravelTurn& Conditions);
+    void SetCoordinatedProgress(float Progress);
     void CancelForTravel();
     virtual void Tick(float DeltaTime) override;
     virtual bool IsTickable() const override { return Super::IsTickable() && Stage != EStage::Idle; }
@@ -64,6 +68,7 @@ private:
     FBoardTravelTurn Pending;
     FString AppliedKey, PendingKey;
     bool bHasApplied = false, bPendingBoard = false;
+    bool bCoordinated = false;
     float BlendProgress = 1.f, CaptionOpacity = 0.f;
     double BlendAfter = 0, BlendStarted = 0;
     TSharedPtr<struct FBoardLightingBlend> Blend;

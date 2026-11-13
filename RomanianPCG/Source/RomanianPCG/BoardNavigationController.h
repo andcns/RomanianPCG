@@ -10,6 +10,7 @@ class UAnimMontage;
 class UAnimSequence;
 class UBoardRumorWidget;
 class UBoardDecisionWidget;
+class UBoardTurnResolutionWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardNodeEvent, FBoardNavigationNode, Node);
@@ -89,6 +90,13 @@ public:
     UFUNCTION(BlueprintCallable, Category="Board Navigation")
     bool SelectDestination(int32 NodeID);
 
+    UFUNCTION(BlueprintPure, Category="Board UI")
+    bool IsTurnResolving() const { return ResolutionWidget != nullptr; }
+    UFUNCTION(BlueprintPure, Category="Board UI")
+    float GetTurnResolutionProgress() const { return ResolutionProgress; }
+    UFUNCTION(BlueprintCallable, Category="Board UI")
+    void FastForwardTurnResolution();
+
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     TArray<int32> GetOutgoingNodeIDs(int32 NodeID) const;
 
@@ -159,6 +167,8 @@ private:
     void RestartBoardRun();
     void ReplayCurrentRun();
     void ApplyRunConditions();
+    void TickTurnResolution(float DeltaSeconds);
+    void CancelTurnResolution();
     void DrawConnections() const;
 
     UPROPERTY(Transient)
@@ -166,6 +176,12 @@ private:
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardDecisionWidget> DecisionWidget;
+    UPROPERTY(Transient)
+    TObjectPtr<UBoardTurnResolutionWidget> ResolutionWidget;
+    FBoardRunState PresentedArrival;
+    float ResolutionProgress=0.f;
+    bool bFastResolution=false;
+    float FastResolutionRate=0.f;
     bool bJourneyDecision = false;
     bool bReportPresented = false;
     bool bRefreshing = false;

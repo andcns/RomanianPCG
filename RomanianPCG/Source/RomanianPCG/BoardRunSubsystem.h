@@ -20,6 +20,9 @@ public:
     bool IsMovementCommitted() const { return PendingMovement.IsSet(); }
     void Arrive(const FBoardNavigationNode& Node, int32 Cost, int32 FoodCost = INDEX_NONE);
     FBoardMoveQuote CommitMove(const FBoardNavigationNode& Node);
+    // Prepared once at commitment; presentation reads it, physical arrival applies it.
+    const FBoardRunState* GetCommittedArrival() const { return PendingArrival.IsSet() ? &PendingArrival.GetValue() : nullptr; }
+    void CancelCommittedMove() { PendingMovement.Reset(); PendingArrival.Reset(); }
     void RecordEncounterEntry();
     UFUNCTION(BlueprintCallable, Category="Board Run|Recovery")
     bool EvaluateRecovery();
@@ -62,6 +65,7 @@ public:
 private:
     FBoardNavigationGraph RunGraph;
     TOptional<FBoardMovementRecord> PendingMovement;
+    TOptional<FBoardRunState> PendingArrival;
     UPROPERTY(Transient)
     FBoardRunState State;
     // Freeze tuning for this run so loading another map cannot change its rules.

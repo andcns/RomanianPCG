@@ -1,6 +1,7 @@
 #include "BoardVisualTransition.h"
 #include "BoardRunSubsystem.h"
 #include "BoardNavigationController.h"
+#include "BoardNavigationSettings.h"
 #include "BoardBiomeTravel.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -123,6 +124,10 @@ void UBoardIrisWidget::SetOpenFraction(float Value)
     OpenFraction = Value;
     if (Iris) Iris->Invalidate(EInvalidateWidgetReason::Paint);
 }
+void UBoardIrisWidget::SetDestinationDay(int32 Day)
+{
+    DestinationTime=FText::Format(NSLOCTEXT("TimeTransition","DayPhase","Day {0} - {1}"),FText::AsNumber(Day),DestinationTime);
+}
 void UBoardIrisWidget::SetCaptionOpacity(float Value)
 {
     CaptionOpacity = Value;
@@ -175,7 +180,11 @@ struct FLightingFrame
                 Frame.SkyMesh=C; Frame.SkyMaterial=C->GetMaterial(0);
                 if (auto* Material=Frame.SkyMaterial.Get())
                 {
-                    Frame.SkyParameters.Reset(UMaterialInstanceDynamic::Create(Material,GetTransientPackage()));
+                    // A MID cannot parent another MID. Use its authored parent,
+                    // then copy the displayed uniforms into an independent snapshot.
+                    auto* Parent=Material;
+                    while (auto* Dynamic=Cast<UMaterialInstanceDynamic>(Parent)) Parent=Dynamic->Parent;
+                    Frame.SkyParameters.Reset(UMaterialInstanceDynamic::Create(Parent,GetTransientPackage()));
                     Frame.SkyParameters->CopyMaterialUniformParameters(Material);
                 }
             }
@@ -240,6 +249,8 @@ struct FBoardLightingBlend
             {
                 auto P=B.PostSettings;
                 P.AutoExposureBias=FMath::Lerp(A.PostSettings.AutoExposureBias,B.PostSettings.AutoExposureBias,Alpha);
+                P.AutoExposureMinBrightness=FMath::Lerp(A.PostSettings.AutoExposureMinBrightness,B.PostSettings.AutoExposureMinBrightness,Alpha);
+                P.AutoExposureMaxBrightness=FMath::Lerp(A.PostSettings.AutoExposureMaxBrightness,B.PostSettings.AutoExposureMaxBrightness,Alpha);
                 P.BloomIntensity=FMath::Lerp(A.PostSettings.BloomIntensity,B.PostSettings.BloomIntensity,Alpha);
                 P.ColorSaturation=FMath::Lerp(A.PostSettings.ColorSaturation,B.PostSettings.ColorSaturation,Alpha);
                 P.ColorContrast=FMath::Lerp(A.PostSettings.ColorContrast,B.PostSettings.ColorContrast,Alpha);
@@ -263,12 +274,34 @@ struct FBoardLightingBlend
     }
 };
 
+namespace
+{
+void ConfigureBoardExposure(UWorld& World,EBoardTimePhase Phase)
+{
+    // Equal EV limits disable eye adaptation. Interpolate that fixed EV together
+    // with the authored lighting, rather than running a second adaptation clock.
+    const auto& Values=GetDefault<UBoardNavigationSettings>()->BoardExposureEV100;
+    const int32 Index=static_cast<int32>(Phase);
+    const float EV=Values.IsValidIndex(Index) && FMath::IsFinite(Values[Index]) ? FMath::Clamp(Values[Index],-10.f,20.f) : 0.f;
+    for (TActorIterator<AActor> It(&World); It; ++It)
+        if (It->FindFunction(TEXT("ApplyBoardLighting")))
+            if (auto* Post=Cast<APostProcessVolume>(ReferencedActor(**It,TEXT("PostProcessRef"))))
+            {
+                Post->Settings.bOverride_AutoExposureMinBrightness=true;
+                Post->Settings.bOverride_AutoExposureMaxBrightness=true;
+                Post->Settings.AutoExposureMinBrightness=EV;
+                Post->Settings.AutoExposureMaxBrightness=EV;
+            }
+}
+}
+
 UBoardVisualTransition::UBoardVisualTransition()=default;
 UBoardVisualTransition::~UBoardVisualTransition()=default;
 
 void UBoardVisualTransition::ApplyPending()
 {
     UBoardRunSubsystem::ApplyVisualSnapshot(*GetWorld(),bPendingBoard,Pending);
+    if (bPendingBoard) ConfigureBoardExposure(*GetWorld(),Pending.Phase);
     AppliedKey=PendingKey;
     bHasApplied=true;
 }
@@ -304,7 +337,7 @@ void UBoardVisualTransition::Request(const FBoardTravelTurn& Conditions,bool bBo
     if (IsTransitionActive() && Key==PendingKey && Conditions.Weather==Pending.Weather && bBoard==bPendingBoard && !Travel->IsTravelTransitionActive()) return;
     const bool bWasActive=IsTransitionActive();
     Pending=Conditions; bPendingBoard=bBoard; PendingKey=Key;
-    if (!bHasApplied || Travel->IsTravelTransitionActive() || (!bWasActive && Key==AppliedKey))
+    if (!bHasApplied || Travel->IsTravelTransitionActive() || (!bCoordinated && !bWasActive && Key==AppliedKey))
     {
         CancelForTravel(); ApplyPending(); return;
     }
@@ -312,6 +345,7 @@ void UBoardVisualTransition::Request(const FBoardTravelTurn& Conditions,bool bBo
     auto Next=MakeShared<FBoardLightingBlend>();
     Next->CaptureStart(*GetWorld());
     UBoardRunSubsystem::ApplyVisualSnapshot(*GetWorld(),bBoard,Conditions);
+    if (bBoard) ConfigureBoardExposure(*GetWorld(),Conditions.Phase);
     Next->CaptureTarget();
     Next->Apply(0.f); // Restore the visible start before this frame is rendered.
     Blend=MoveTemp(Next);
@@ -332,12 +366,18 @@ void UBoardVisualTransition::Request(const FBoardTravelTurn& Conditions,bool bBo
             }
         }
     }
-    if (Widget) { Widget->SetDestinationPhase(Conditions.Phase); Widget->SetCaptionOpacity(0.f); }
+    if (Widget)
+    {
+        Widget->SetDestinationPhase(Conditions.Phase);
+        if (bCoordinated) Widget->SetDestinationDay(Conditions.TravelDay);
+        Widget->SetCaptionOpacity(0.f);
+    }
 }
 
 void UBoardVisualTransition::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+    if (bCoordinated) return;
     const double Now=FPlatformTime::Seconds();
     if (Stage==EStage::Settling)
     {
@@ -359,10 +399,27 @@ void UBoardVisualTransition::Tick(float DeltaTime)
 
 void UBoardVisualTransition::CancelForTravel()
 {
+    bCoordinated=false;
     Blend.Reset();
     if (Widget) Widget->RemoveFromParent();
     Widget=nullptr; CaptionOpacity=0.f; Stage=EStage::Idle;
     ResumePlayer();
+}
+
+void UBoardVisualTransition::BeginCoordinatedTurn(const FBoardTravelTurn& Conditions)
+{
+    bCoordinated=true;
+    Request(Conditions,true);
+}
+
+void UBoardVisualTransition::SetCoordinatedProgress(float Progress)
+{
+    if (!bCoordinated || !Blend) return;
+    BlendProgress=FMath::Clamp(Progress,0.f,1.f);
+    Blend->Apply(FMath::SmoothStep(0.f,1.f,BlendProgress));
+    CaptionOpacity=FMath::SmoothStep(0.f,.15f,BlendProgress)*(1.f-FMath::SmoothStep(.84f,1.f,BlendProgress));
+    if (Widget) Widget->SetCaptionOpacity(CaptionOpacity);
+    if (BlendProgress>=1.f) { AppliedKey=PendingKey; CancelForTravel(); }
 }
 
 void UBoardVisualTransition::Deinitialize()

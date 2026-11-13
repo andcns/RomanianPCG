@@ -157,6 +157,15 @@ public:
     UPROPERTY(Config, EditAnywhere, Category="UI")
     bool bShowTravelTerrainLabels = false;
 
+    // Andrei owns presentation pacing; this never changes the committed price.
+    UPROPERTY(Config, EditAnywhere, Category="UI", meta=(ClampMin="0.5", ClampMax="6.0", Units="s"))
+    float TurnResolutionDuration = 3.f;
+
+    // Fixed exposure per Morning/Noon/Afternoon/Evening; blends with the lights.
+    // Board only. Preset compensation remains in BP_LightingController.
+    UPROPERTY(Config, EditAnywhere, Category="UI|Board Lighting", meta=(ClampMin="-10", ClampMax="20"))
+    TArray<float> BoardExposureEV100 = {0.f,1.f,-1.f,-2.f};
+
     // Optional Widget Blueprint based on Board Rumor Widget. Uses the native debug popup when empty.
     UPROPERTY(Config, EditAnywhere, Category="UI")
     TSubclassOf<UBoardRumorWidget> RumorWidgetClass;

@@ -10,6 +10,8 @@
 #include "BoardRunPresentation.h"
 #include "BoardRunSubsystem.h"
 #include "BoardRunRules.h"
+#include "BoardVisualTransition.h"
+#include "BoardTurnResolutionWidget.h"
 #include "CanvasItem.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
@@ -157,6 +159,7 @@ void ABoardNavigationController::BeginPlay()
 
 void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    CancelTurnResolution();
     RemoveDecision();
     if (RumorWidget)
     {
@@ -201,6 +204,14 @@ void ABoardNavigationController::OnPossess(APawn* BoardPawn)
 
 void ABoardNavigationController::OnUnPossess()
 {
+    const bool bInterruptedJourney=IsTravelling();
+    CancelTurnResolution();
+    if (bInterruptedJourney && GetGameInstance())
+    {
+        auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+        Run->CancelCommittedMove();
+        Run->ApplyConditions(*GetWorld(),true);
+    }
     StopTravelAnimation();
     ActiveLink = nullptr;
     if(RumorWidget) { RumorWidget->RemoveFromParent(); RumorWidget=nullptr; }
@@ -214,6 +225,7 @@ void ABoardNavigationController::SetupInputComponent()
     InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &ABoardNavigationController::NewRun);
     InputComponent->BindKey(EKeys::R, IE_Pressed, this, &ABoardNavigationController::ReplayCurrentRun);
     InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &ABoardNavigationController::ClickArrow);
+    InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &ABoardNavigationController::FastForwardTurnResolution);
 }
 
 void ABoardNavigationController::RefreshBoard()
@@ -229,6 +241,7 @@ void ABoardNavigationController::RefreshBoard()
     }
     TGuardValue<bool> Refreshing(bRefreshing,true);
     bRefreshPending = false;
+    CancelTurnResolution();
     RemoveDecision();
     DismissRumor();
     StopTravelAnimation();
@@ -430,7 +443,9 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     {
         return false;
     }
-    const auto Quote=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->CommitMove(Graph.Nodes[NodeID]);
+    auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    const auto Before=Run->GetState();
+    const auto Quote=Run->CommitMove(Graph.Nodes[NodeID]);
     if(Quote.TimeCost>Quote.BaseTimeCost)
         SetFeedback(TEXT("[!] Insufficient Food - this journey will take longer. Travel is still possible."));
     CommittedMoveCost=Quote.TimeCost;
@@ -438,7 +453,16 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     if (CommittedMoveCost <= 0) return false;
     DistanceTravelled = 0.0;
     ActiveLink = Link;
-    StartTravelAnimation();
+    PresentedArrival=*Run->GetCommittedArrival();
+    ResolutionProgress=0.f; bFastResolution=false;
+    ResolutionWidget=CreateWidget<UBoardTurnResolutionWidget>(this);
+    if (ResolutionWidget)
+    {
+        ResolutionWidget->InitializeResult(Before,PresentedArrival,CommittedFoodCost);
+        ResolutionWidget->AddToViewport(9000);
+        GetWorld()->GetSubsystem<UBoardVisualTransition>()->BeginCoordinatedTurn(FBoardRunRules::GetTurn(PresentedArrival));
+    }
+    else StartTravelAnimation(); // A missing viewport must never strand a committed journey.
     const FBoardNavigationNode Node = Graph.Nodes[NodeID];
     TGuardValue<bool> Notifying(bNotifying, true);
     OnNodeSelected.Broadcast(Node);
@@ -460,7 +484,8 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
     { RemoveDecision(); ShowDecision(false); } // Re-present, never reroll, a recorded offer.
     if(IsNavigationReady() && GetRunState().Status!=EBoardRunStatus::InProgress && !bReportPresented && !bRunRestartPending && !bBiomeTravelPending)
     { ShowDecision(true); bReportPresented=DecisionWidget!=nullptr; }
-    if (IsTravelling() && !bTimeTransitionPaused)
+    TickTurnResolution(DeltaSeconds);
+    if (IsTravelling() && !bTimeTransitionPaused && !IsTurnResolving())
     {
         TickTravel(DeltaSeconds);
     }
@@ -692,7 +717,40 @@ void ABoardNavigationController::DismissRumor()
 
 void ABoardNavigationController::ClickArrow()
 {
+    if (IsTurnResolving()) { FastForwardTurnResolution(); return; }
     SelectDestination(GetHoveredNode());
+}
+
+void ABoardNavigationController::FastForwardTurnResolution()
+{
+    if (IsTurnResolving() && !bFastResolution)
+    {
+        bFastResolution=true;
+        FastResolutionRate=(1.f-ResolutionProgress)/.35f;
+    }
+}
+
+void ABoardNavigationController::TickTurnResolution(float DeltaSeconds)
+{
+    if (!ResolutionWidget) return;
+    const float Duration=FMath::Clamp(GetDefault<UBoardNavigationSettings>()->TurnResolutionDuration,.5f,6.f);
+    // Fast-forward completes in at most 0.35 s, without restarting a row or paying again.
+    const float Rate=bFastResolution ? FMath::Max(1.f/Duration,FastResolutionRate) : 1.f/Duration;
+    ResolutionProgress=FMath::Min(1.f,ResolutionProgress+DeltaSeconds*Rate);
+    ResolutionWidget->SetProgress(ResolutionProgress);
+    GetWorld()->GetSubsystem<UBoardVisualTransition>()->SetCoordinatedProgress(ResolutionProgress);
+    if (ResolutionProgress>=1.f)
+    {
+        ResolutionWidget->RemoveFromParent(); ResolutionWidget=nullptr;
+        if (!bTimeTransitionPaused) StartTravelAnimation();
+    }
+}
+
+void ABoardNavigationController::CancelTurnResolution()
+{
+    if (!ResolutionWidget) return;
+    ResolutionWidget->RemoveFromParent(); ResolutionWidget=nullptr;
+    GetWorld()->GetSubsystem<UBoardVisualTransition>()->CancelForTravel();
 }
 
 float ABoardNavigationController::GetArrowScale() const
@@ -833,10 +891,12 @@ void ABoardNavigationHUD::DrawHUD()
     float DebugY = 24;
     if (Navigation->IsNavigationReady())
     {
-        const FBoardTravelTurn Turn = Navigation->GetTravelTurn();
-        const auto State = Navigation->GetRunState();
+        // Hold the presented endpoint through the road walk; gameplay still commits on arrival.
+        const auto State = Navigation->IsTravelling() ? Navigation->PresentedArrival : Navigation->GetRunState();
+        const FBoardTravelTurn Turn = Navigation->IsTravelling() ? FBoardRunRules::GetTurn(State) : Navigation->GetTravelTurn();
+        if (Navigation->IsTurnResolving()) return;
         DebugY = DrawRunPanels(State, Turn, BaseScale);
-        if (State.Status != EBoardRunStatus::InProgress)
+        if (!Navigation->IsTravelling() && State.Status != EBoardRunStatus::InProgress)
         {
             DrawRect(FLinearColor(.02f,.03f,.04f,.97f),24,DebugY-4,760*BaseScale,52*BaseScale);
             DrawText(State.Status == EBoardRunStatus::Succeeded ?

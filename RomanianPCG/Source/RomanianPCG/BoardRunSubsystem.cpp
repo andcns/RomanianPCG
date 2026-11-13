@@ -24,6 +24,7 @@ bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, cons
     State = MoveTemp(Prepared);
     RunGraph = Graph;
     PendingMovement.Reset();
+    PendingArrival.Reset();
     return true;
 }
 
@@ -50,7 +51,12 @@ void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost, in
         if(PendingMovement->Destination!=Node.NodeID) return;
         Cost=PendingMovement->QuotedTime; FoodCost=PendingMovement->FoodSpent;
     }
-    FBoardRunRules::Arrive(State,*Rules,Node,Cost,FoodCost);
+    if (PendingMovement.IsSet() && PendingArrival.IsSet())
+    {
+        State = MoveTemp(PendingArrival.GetValue());
+        PendingArrival.Reset();
+    }
+    else FBoardRunRules::Arrive(State,*Rules,Node,Cost,FoodCost);
     if(State.MovesCompleted==BeforeMoves || !PendingMovement.IsSet()) return;
     auto Record=PendingMovement.GetValue(); PendingMovement.Reset();
     Record.TimeCharged=State.ElapsedTimeUnits-Record.ElapsedBefore;
@@ -92,9 +98,9 @@ bool UBoardRunSubsystem::AdjustResources(int32 BaniDelta, int32 FoodDelta)
 }
 
 bool UBoardRunSubsystem::CanPayRumor() const { return Rules && FBoardRunRules::CanPayRumor(State); }
-bool UBoardRunSubsystem::ResolveRumor(bool bPay) { return Rules && FBoardRunRules::ResolveRumor(State,bPay); }
+bool UBoardRunSubsystem::ResolveRumor(bool bPay) { return Rules && !PendingMovement.IsSet() && FBoardRunRules::ResolveRumor(State,bPay); }
 bool UBoardRunSubsystem::TryGrantAdditionalDays(int32 Days, const FString& SourceEventID)
-{ return Rules && FBoardRunRules::TryGrantAdditionalDays(State,*Rules,Days,SourceEventID); }
+{ return Rules && !PendingMovement.IsSet() && FBoardRunRules::TryGrantAdditionalDays(State,*Rules,Days,SourceEventID); }
 FBoardRouteAssessment UBoardRunSubsystem::AssessRemaining() const
 { return Rules ? FBoardRunRules::AssessRemaining(RunGraph,*Rules,State) : FBoardRouteAssessment{}; }
 FBoardRecoveryAssessment UBoardRunSubsystem::AssessRecovery() const
@@ -138,7 +144,10 @@ bool CallVisual(AActor& Actor, const TCHAR* Name, const FBoardTravelTurn& Condit
 void UBoardRunSubsystem::ApplyConditions(UWorld& World, bool bBoard) const
 {
     if (!IsInitialized()) return;
-    World.GetSubsystem<UBoardVisualTransition>()->Request(GetConditions(), bBoard);
+    // A deferred startup/refresh request must not retarget a committed turn back
+    // to departure conditions while its presentation (or road walk) is active.
+    const auto Conditions=bBoard && PendingArrival.IsSet() ? FBoardRunRules::GetTurn(PendingArrival.GetValue()) : GetConditions();
+    World.GetSubsystem<UBoardVisualTransition>()->Request(Conditions, bBoard);
 }
 
 FString UBoardRunSubsystem::VisualTimeKey(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions)
@@ -197,6 +206,9 @@ FBoardMoveQuote UBoardRunSubsystem::CommitMove(const FBoardNavigationNode& Node)
     Record.Weather=Turn.Weather; Record.Phase=Turn.Phase; Record.DepartureDay=Turn.TravelDay;
     Record.ElapsedBefore=State.ElapsedTimeUnits; Record.BaseTime=Quote.BaseTimeCost;
     Record.QuotedTime=Quote.TimeCost; Record.HungerPenalty=Quote.TimeCost-Quote.BaseTimeCost; Record.FoodSpent=Quote.FoodCost;
+    PendingArrival=State;
+    FBoardRunRules::Arrive(PendingArrival.GetValue(),*Rules,Node,Quote.TimeCost,Quote.FoodCost);
+    if (PendingArrival->MovesCompleted == State.MovesCompleted) { PendingArrival.Reset(); return {}; }
     PendingMovement=Record; return Quote;
 }
 
