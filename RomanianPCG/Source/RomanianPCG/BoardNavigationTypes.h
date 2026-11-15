@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "BoardNavigationTypes.generated.h"
 
 UENUM(BlueprintType)
@@ -47,6 +48,13 @@ struct FBoardNavigationNode
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     EBoardNodeType NodeType = EBoardNodeType::Travel;
 
+    // Derived after final terrain assignment. Never inferred from decorative tiles.
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Environment")
+    FGameplayTagContainer EnvironmentalTags;
+    // Encounter -> one direct gameplay link -> junction with 2 or 3 distinct choices.
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Environment")
+    bool bBeforeCrossroads = false;
+
     // Longest forward hops from Start / (hops from Start + hops to Finish).
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     float RouteProgress = 0;
@@ -60,12 +68,34 @@ struct FBoardNavigationNode
     int32 RumorFoodPrice = 0;
 };
 
+// Debug equipment only; BeginRun resets it. No ownership, inventory, slots or rewards.
+USTRUCT(BlueprintType)
+struct FBoardTravelEquipment
+{
+    GENERATED_BODY()
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Board Run|Debug Equipment")
+    bool bBoots = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Board Run|Debug Equipment")
+    bool bStaff = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Board Run|Debug Equipment")
+    bool bLantern = false;
+};
+
 USTRUCT(BlueprintType)
 struct FBoardMoveQuote
 {
     GENERATED_BODY()
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
-    int32 BaseTimeCost = 0;
+    int32 BaseTimeCost = 0; // Equipment-adjusted, before hunger.
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Equipment")
+    int32 AuthoredBaseTimeCost = 0;
+    // Requested reduction before the minimum-one clamp.
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Equipment")
+    int32 EquipmentReduction = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Equipment")
+    FString EquipmentExplanation;
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Equipment")
+    FBoardTravelEquipment EquipmentSnapshot;
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     int32 TimeCost = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
@@ -240,7 +270,15 @@ struct FBoardMovementRecord
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     int32 ElapsedBefore = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
-    int32 BaseTime = 0;
+    int32 BaseTime = 0; // Adjusted base, consistent with BaseTimeCost.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 AuthoredBaseTime = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 EquipmentReduction = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    FBoardTravelEquipment EquipmentSnapshot;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    FString EquipmentExplanation;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     int32 QuotedTime = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
@@ -290,6 +328,8 @@ struct FBoardRunState
     TArray<int32> CertifiedRumorPayNodeIDs;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     FBoardResources Resources;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug Equipment")
+    FBoardTravelEquipment DebugTravelEquipment;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     EBoardRunStatus Status = EBoardRunStatus::InProgress;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")

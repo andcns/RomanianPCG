@@ -6,10 +6,40 @@
 #include "BoardBiomeTravel.h"
 #include "BoardVisualTransition.h"
 #include "EngineUtils.h"
+#include "Engine/GameInstance.h"
+#include "HAL/IConsoleManager.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBoardRun,Log,All);
+
+#if !UE_BUILD_SHIPPING
+static FAutoConsoleCommandWithWorldAndArgs BoardTravelEquipmentCommand(
+    TEXT("Board.TravelEquipment"),
+    TEXT("Debug flags: Board.TravelEquipment <Boots 0|1> <Staff 0|1> <Lantern 0|1>. New runs reset all flags."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+    {
+        if (Args.Num() != 3 || Args.ContainsByPredicate([](const FString& A) { return A != TEXT("0") && A != TEXT("1"); }))
+        { UE_LOG(LogBoardRun,Display,TEXT("Use Board.TravelEquipment <Boots 0|1> <Staff 0|1> <Lantern 0|1>.")); return; }
+        auto* Instance = World ? World->GetGameInstance() : nullptr;
+        auto* Run = Instance ? Instance->GetSubsystem<UBoardRunSubsystem>() : nullptr;
+        if (!Run || !Run->DebugSetTravelEquipment(Args[0] == TEXT("1"), Args[1] == TEXT("1"), Args[2] == TEXT("1")))
+            UE_LOG(LogBoardRun,Display,TEXT("Equipment unchanged: use an active, idle run with no pending decision."));
+    }));
+#endif
+
+bool UBoardRunSubsystem::DebugSetTravelEquipment(bool bBoots, bool bStaff, bool bLantern)
+{
+#if UE_BUILD_SHIPPING
+    return false;
+#else
+    if (!Rules || PendingMovement.IsSet() || State.Status != EBoardRunStatus::InProgress
+        || State.PendingRumorNodeID != INDEX_NONE || State.RecoveryOffer.Status == EBoardRecoveryOfferStatus::Pending) return false;
+    State.DebugTravelEquipment = {bBoots,bStaff,bLantern};
+    UE_LOG(LogBoardRun,Display,TEXT("Debug travel equipment: Boots=%d Staff=%d Lantern=%d. Rest remains 1 time/0 Food."),bBoots,bStaff,bLantern);
+    return true;
+#endif
+}
 
 bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings)
 {
@@ -205,11 +235,17 @@ FBoardMoveQuote UBoardRunSubsystem::CommitMove(const FBoardNavigationNode& Node)
     Record.Origin=State.NodeID; Record.Destination=Node.NodeID; Record.Terrain=Node.Terrain;
     Record.Weather=Turn.Weather; Record.Phase=Turn.Phase; Record.DepartureDay=Turn.TravelDay;
     Record.ElapsedBefore=State.ElapsedTimeUnits; Record.BaseTime=Quote.BaseTimeCost;
+    Record.AuthoredBaseTime=Quote.AuthoredBaseTimeCost; Record.EquipmentReduction=Quote.EquipmentReduction;
+    Record.EquipmentSnapshot=Quote.EquipmentSnapshot; Record.EquipmentExplanation=Quote.EquipmentExplanation;
     Record.QuotedTime=Quote.TimeCost; Record.HungerPenalty=Quote.TimeCost-Quote.BaseTimeCost; Record.FoodSpent=Quote.FoodCost;
     PendingArrival=State;
     FBoardRunRules::Arrive(PendingArrival.GetValue(),*Rules,Node,Quote.TimeCost,Quote.FoodCost);
     if (PendingArrival->MovesCompleted == State.MovesCompleted) { PendingArrival.Reset(); return {}; }
-    PendingMovement=Record; return Quote;
+    PendingMovement=Record;
+    UE_LOG(LogBoardRun,Verbose,TEXT("Move %d -> %d: authored=%d reduction=%d adjusted=max(1,authored-reduction)=%d; required Food=%d; time=%d Food=%d. %s"),
+        Record.Origin,Record.Destination,Quote.AuthoredBaseTimeCost,Quote.EquipmentReduction,Quote.BaseTimeCost,
+        Node.Terrain==EBoardTerrain::Rest ? 0 : 3*Quote.BaseTimeCost,Quote.TimeCost,Quote.FoodCost,*Quote.EquipmentExplanation);
+    return Quote;
 }
 
 bool UBoardRunSubsystem::EvaluateRecovery()

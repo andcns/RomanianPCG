@@ -1,6 +1,7 @@
 #include "BoardRunRules.h"
 
 #include "BoardNavigationGraph.h"
+#include "BoardEnvironmentTags.h"
 #include "BoardNavigationSettings.h"
 #include "Math/RandomStream.h"
 
@@ -107,6 +108,40 @@ bool FBoardRunRules::Validate(const UBoardNavigationSettings& S, FString& Error)
     if (!Bands[0] || !Bands[1] || !Bands[2]) return Fail(TEXT("Author at least one weather cluster in each difficulty band."));
     Error.Reset();
     return true;
+}
+
+void FBoardRunRules::AssignEnvironmentalMetadata(FBoardNavigationGraph& Graph)
+{
+    using namespace BoardEnvironmentTags;
+    for (auto& Node : Graph.Nodes)
+    {
+        Node.EnvironmentalTags.Reset();
+        Node.bBeforeCrossroads = false;
+        switch (Node.Terrain)
+        {
+        case EBoardTerrain::Rest: Node.EnvironmentalTags.AddTag(Rest); break;
+        case EBoardTerrain::FarmFields: Node.EnvironmentalTags.AddTag(Farm); break;
+        case EBoardTerrain::Hills: Node.EnvironmentalTags.AddTag(Hills); break;
+        case EBoardTerrain::MountainPath: Node.EnvironmentalTags.AddTag(MountainPath); break;
+        case EBoardTerrain::Marshland: Node.EnvironmentalTags.AddTag(Marshland); break;
+        case EBoardTerrain::Forest: Node.EnvironmentalTags.AddTag(Forest); break;
+        }
+        if (Node.NodeType != EBoardNodeType::Graveyard) continue;
+        Node.EnvironmentalTags.AddTag(BurialGround);
+        // Links are indexed by Gameplay NodeID, including intermediate road stops.
+        // Do not follow chains, count tile neighbours or mark the junction itself.
+        if (!Graph.Links.IsValidIndex(Node.NodeID) || Graph.Links[Node.NodeID].Num() != 1) continue;
+        const int32 Junction = Graph.Links[Node.NodeID][0].Destination;
+        if (!Graph.Nodes.IsValidIndex(Junction) || !Graph.Links.IsValidIndex(Junction)) continue;
+        TSet<int32> Choices;
+        bool bValid = true;
+        for (const auto& Link : Graph.Links[Junction])
+        {
+            if (!Graph.Nodes.IsValidIndex(Link.Destination)) { bValid = false; break; }
+            Choices.Add(Link.Destination);
+        }
+        Node.bBeforeCrossroads = bValid && (Choices.Num() == 2 || Choices.Num() == 3);
+    }
 }
 
 bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& S, int32 Seed, int32 TerrainAttempt)
@@ -238,6 +273,7 @@ bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavig
                 if(Node.NodeType==EBoardNodeType::Rumor && O.RumorFoodPrice>=0) Node.RumorFoodPrice=O.RumorFoodPrice;
             }
     }
+    AssignEnvironmentalMetadata(Graph);
     return true;
 }
 
@@ -330,6 +366,8 @@ bool FBoardRunRules::PrepareBoard(FBoardNavigationGraph& Graph, const UBoardNavi
 {
     if(!Validate(S,Error)) return false;
     FBoardRunState Initial;
+    // Generation certificate deliberately assumes no equipment. Runtime assessments
+    // use the active state's equipment and its resulting departure phases/weather.
     Initialize(Initial,S,Seed,Graph.Start);
     for(int32 Attempt=0;Attempt<=BudgetAssignmentAttempts+1;++Attempt)
     {
@@ -378,15 +416,47 @@ FBoardTravelTurn FBoardRunRules::GetTurn(const FBoardRunState& State)
     return Turn;
 }
 
+int32 FBoardRunRules::TravelEquipmentReduction(EBoardTerrain Terrain, EBoardWeather Weather,
+    const FBoardTravelEquipment& Equipment, FString& Explanation)
+{
+    Explanation.Reset();
+    if (Terrain == EBoardTerrain::Rest) return 0;
+    int32 Reduction = 0;
+    if (Equipment.bBoots && Weather == EBoardWeather::Rain
+        && (Terrain == EBoardTerrain::Forest || Terrain == EBoardTerrain::Marshland))
+    {
+        ++Reduction;
+        Explanation += TEXT("Rain + Forest/Marshland + Boots: -1 base time. ");
+    }
+    if (Equipment.bStaff && (Terrain == EBoardTerrain::FarmFields
+        || Terrain == EBoardTerrain::Hills || Terrain == EBoardTerrain::Marshland))
+    {
+        const bool bDouble = Equipment.bBoots && Weather == EBoardWeather::Rain && Terrain == EBoardTerrain::Marshland;
+        Reduction += bDouble ? 2 : 1;
+        Explanation += bDouble ? TEXT("Rain + Marshland + Boots + Staff: Staff -2 base time. ")
+            : TEXT("Farm/Hills/Marshland + Staff: -1 base time. ");
+    }
+    if (Equipment.bLantern && Weather == EBoardWeather::HeavyFog)
+    {
+        ++Reduction;
+        Explanation += TEXT("Heavy Fog + Lantern: -1 base time. ");
+    }
+    return Reduction;
+}
+
 FBoardMoveQuote FBoardRunRules::QuoteMove(const FBoardRunState& State, const UBoardNavigationSettings& S, EBoardTerrain Terrain)
 {
     FBoardMoveQuote Result;
+    Result.EquipmentSnapshot = State.DebugTravelEquipment;
     if(Terrain==EBoardTerrain::Rest)
-    { Result.BaseTimeCost=1; Result.TimeCost=1; return Result; }
+    { Result.AuthoredBaseTimeCost=1; Result.BaseTimeCost=1; Result.TimeCost=1; return Result; }
     const auto* Row = S.TerrainCosts.FindByPredicate([Terrain](const auto& R) { return R.Terrain == Terrain; });
     if (!Row) return Result;
     const auto Turn = GetTurn(State);
-    Result.BaseTimeCost=Row->At(Turn.Weather,static_cast<int32>(Turn.Phase));
+    Result.AuthoredBaseTimeCost=Row->At(Turn.Weather,static_cast<int32>(Turn.Phase));
+    Result.EquipmentReduction=TravelEquipmentReduction(Terrain,Turn.Weather,
+        Result.EquipmentSnapshot,Result.EquipmentExplanation);
+    Result.BaseTimeCost=FMath::Max(1,Result.AuthoredBaseTimeCost-Result.EquipmentReduction);
     const int32 RequiredFood=Result.BaseTimeCost*FoodPerBaseTimeUnit;
     const bool Hungry=State.Resources.Food<RequiredFood;
     Result.TimeCost=Result.BaseTimeCost*(Hungry ? 2 : 1);

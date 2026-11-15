@@ -40,6 +40,9 @@ public:
     int32 GetMoveCost(EBoardTerrain Terrain) const;
     UFUNCTION(BlueprintPure, Category="Board Run")
     FBoardMoveQuote GetMoveQuote(EBoardTerrain Terrain) const;
+    // Temporary development flags. Rejected during a committed move or pending decision.
+    UFUNCTION(BlueprintCallable, Category="Board Run|Debug Equipment")
+    bool DebugSetTravelEquipment(bool bBoots, bool bStaff, bool bLantern);
     // Atomic payment helper for future authored offerings/travellers. It assigns no conditions.
     UFUNCTION(BlueprintCallable, Category="Board Run|Food")
     bool TrySpendFood(int32 Amount);
