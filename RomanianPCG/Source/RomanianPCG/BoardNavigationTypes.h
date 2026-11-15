@@ -68,7 +68,22 @@ struct FBoardNavigationNode
     int32 RumorFoodPrice = 0;
 };
 
-// Debug equipment only; BeginRun resets it. No ownership, inventory, slots or rewards.
+// Two authoritative run-owned slots; all seven debug items are available.
+UENUM(BlueprintType)
+enum class EBoardItem : uint8 { None, Boots, Staff, Lantern, Garlic, Pelin, IronCross, Martisor };
+
+USTRUCT(BlueprintType)
+struct FBoardEquippedItems
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Equipment")
+    EBoardItem Slot1 = EBoardItem::None;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Equipment")
+    EBoardItem Slot2 = EBoardItem::None;
+    bool Contains(EBoardItem Item) const { return Item != EBoardItem::None && (Slot1 == Item || Slot2 == Item); }
+};
+
+// Derived quote breakdown, never a separate mutable run-state flag source.
 USTRUCT(BlueprintType)
 struct FBoardTravelEquipment
 {
@@ -96,6 +111,8 @@ struct FBoardMoveQuote
     FString EquipmentExplanation;
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Equipment")
     FBoardTravelEquipment EquipmentSnapshot;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Equipment")
+    FBoardEquippedItems EquippedItemsSnapshot;
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     int32 TimeCost = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
@@ -277,6 +294,8 @@ struct FBoardMovementRecord
     int32 EquipmentReduction = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     FBoardTravelEquipment EquipmentSnapshot;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Equipment")
+    FBoardEquippedItems EquippedItemsSnapshot;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     FString EquipmentExplanation;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
@@ -328,8 +347,12 @@ struct FBoardRunState
     TArray<int32> CertifiedRumorPayNodeIDs;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     FBoardResources Resources;
-    UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug Equipment")
-    FBoardTravelEquipment DebugTravelEquipment;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Equipment")
+    FBoardEquippedItems EquippedItems;
+    FBoardTravelEquipment GetTravelEquipment() const
+    {
+        return {EquippedItems.Contains(EBoardItem::Boots), EquippedItems.Contains(EBoardItem::Staff), EquippedItems.Contains(EBoardItem::Lantern)};
+    }
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     EBoardRunStatus Status = EBoardRunStatus::InProgress;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")

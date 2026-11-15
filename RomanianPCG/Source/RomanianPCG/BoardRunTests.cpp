@@ -12,7 +12,7 @@
 
 namespace
 {
-constexpr auto Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+constexpr auto BoardRunTestsFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 UBoardNavigationSettings* TestSettings()
 {
     auto* S = NewObject<UBoardNavigationSettings>();
@@ -31,7 +31,7 @@ FBoardNavigationGraph TestGraph()
 }
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardCostTests,"RomanianPCG.Run.CostMatrix",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardCostTests,"RomanianPCG.Run.CostMatrix",BoardRunTestsFlags)
 bool FBoardCostTests::RunTest(const FString&)
 {
     auto* S = TestSettings(); FString Error;
@@ -56,7 +56,7 @@ bool FBoardCostTests::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardClockTests,"RomanianPCG.Run.ClockAndFinish",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardClockTests,"RomanianPCG.Run.ClockAndFinish",BoardRunTestsFlags)
 bool FBoardClockTests::RunTest(const FString&)
 {
     auto* S=TestSettings(); FBoardRunState State;
@@ -91,7 +91,7 @@ bool FBoardClockTests::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardWeatherTests,"RomanianPCG.Run.SeedsAndWeather",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardWeatherTests,"RomanianPCG.Run.SeedsAndWeather",BoardRunTestsFlags)
 bool FBoardWeatherTests::RunTest(const FString&)
 {
     auto* S=TestSettings();
@@ -126,7 +126,7 @@ bool FBoardWeatherTests::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardAssignmentTests,"RomanianPCG.Run.ProgressWeights",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardAssignmentTests,"RomanianPCG.Run.ProgressWeights",BoardRunTestsFlags)
 bool FBoardAssignmentTests::RunTest(const FString&)
 {
     auto* S=TestSettings();
@@ -161,7 +161,7 @@ bool FBoardAssignmentTests::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardResourceTests,"RomanianPCG.Run.ResourcesAndReplay",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardResourceTests,"RomanianPCG.Run.ResourcesAndReplay",BoardRunTestsFlags)
 bool FBoardResourceTests::RunTest(const FString&)
 {
     auto* S=TestSettings();
@@ -197,7 +197,7 @@ bool FBoardResourceTests::RunTest(const FString&)
     TestTrue(TEXT("Full deterministic route can finish"),A.Status==EBoardRunStatus::Succeeded);
     return true;
 }
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardBudgetTests,"RomanianPCG.Run.GeneratedRouteBudget",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardBudgetTests,"RomanianPCG.Run.GeneratedRouteBudget",BoardRunTestsFlags)
 bool FBoardBudgetTests::RunTest(const FString&)
 {
     FEditorScriptExecutionGuard ScriptGuard;
@@ -293,7 +293,7 @@ bool FBoardBudgetTests::RunTest(const FString&)
     World->DestroyWorld(false); return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardSolverTests,"RomanianPCG.Run.SolverAndBoundedRepair",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardSolverTests,"RomanianPCG.Run.SolverAndBoundedRepair",BoardRunTestsFlags)
 bool FBoardSolverTests::RunTest(const FString&)
 {
     auto* S=TestSettings();

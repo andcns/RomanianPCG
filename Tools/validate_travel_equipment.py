@@ -31,6 +31,9 @@ def subsystem(world):
  return u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary').call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
 
 def flags(e):return (e.get_editor_property('bBoots'),e.get_editor_property('bStaff'),e.get_editor_property('bLantern'))
+def state_flags(s):
+ items=(s.equipped_items.slot1,s.equipped_items.slot2)
+ return tuple(i in items for i in (u.BoardItem.BOOTS,u.BoardItem.STAFF,u.BoardItem.LANTERN))
 
 def expected(terrain,weather,phase,e,food):
  row=next(r for r in settings.get_editor_property('TerrainCosts') if r.terrain==terrain)
@@ -73,9 +76,9 @@ def tick(_):
   if p.is_time_transition_paused():return
   if stage=='start':
    if p.get_board_seed()!=11:p.replay_run(11);return
-   s=run.get_run_state();assert flags(s.debug_travel_equipment)==(False,False,False)
+   s=run.get_run_state();assert state_flags(s)==(False,False,False)
    metadata(p);certificate=(s.optimal_route_cost,list(s.certified_route),s.initial_deadline)
-   for mask in range(8):
+   for mask in range(7):
     e=tuple(bool(mask&(1<<bit)) for bit in range(3));assert run.debug_set_travel_equipment(*e)
     for terrain in terrains:
      base=expected(terrain,weathers[case],0,e,10000)[2]
@@ -97,7 +100,7 @@ def tick(_):
     case+=1
     if case==len(weathers):finish();return
     forecast(weathers[case]);p.dismiss_journey_report();p.replay_run(11);stage='start';return
-   committed_flags=tuple(bool((len(path)%8)&(1<<bit)) for bit in range(3))
+   committed_flags=tuple(bool((len(path)%7)&(1<<bit)) for bit in range(3))
    assert run.debug_set_travel_equipment(*committed_flags)
    dest=path.pop(0)
    chosen=next(n for n in p.get_available_destinations() if n.node_id==dest)
@@ -116,7 +119,7 @@ def tick(_):
    assert after.elapsed_time_units-before.elapsed_time_units==quote.time_cost
    assert record.food_spent==quote.food_cost and record.authored_base_time==quote.authored_base_time_cost
    assert record.equipment_reduction==quote.equipment_reduction and record.base_time==quote.base_time_cost
-   assert flags(record.equipment_snapshot)==committed_flags==flags(after.debug_travel_equipment)
+   assert flags(record.equipment_snapshot)==committed_flags==state_flags(after)
    assert list(after.daily_weather)==list(before.daily_weather)
    assert record.destination==chosen.node_id and len(after.movement_history)==len(before.movement_history)+1
    assert after.resources.food==before.resources.food-quote.food_cost+(chosen.food_gain if chosen.node_type==u.BoardNodeType.TRAVEL and not chosen.is_finish else 0)

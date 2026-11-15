@@ -11,6 +11,7 @@ class UAnimSequence;
 class UBoardRumorWidget;
 class UBoardDecisionWidget;
 class UBoardTurnResolutionWidget;
+class UBoardInventoryWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardNodeEvent, FBoardNavigationNode, Node);
@@ -170,6 +171,9 @@ private:
     void TickTurnResolution(float DeltaSeconds);
     void CancelTurnResolution();
     void DrawConnections() const;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UBoardInventoryWidget> InventoryWidget;
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardRumorWidget> RumorWidget;

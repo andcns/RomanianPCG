@@ -9,7 +9,7 @@
 
 namespace
 {
-constexpr auto Flags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter;
+constexpr auto BoardTravelEquipmentTestsFlags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter;
 FBoardNavigationGraph Fixture()
 {
     FBoardNavigationGraph G; G.Start=0; G.Finish=3; G.Links.SetNum(4);
@@ -22,7 +22,7 @@ FBoardNavigationGraph Fixture()
 }
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEquipmentMatrix,"RomanianPCG.Run.TravelEquipment.Matrix",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEquipmentMatrix,"RomanianPCG.Run.TravelEquipment.Matrix",BoardTravelEquipmentTestsFlags)
 bool FBoardEquipmentMatrix::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>();
@@ -31,6 +31,7 @@ bool FBoardEquipmentMatrix::RunTest(const FString&)
     for(int32 T=0;T<6;++T) for(int32 W=0;W<3;++W)
     for(int32 P=0;P<4;++P) for(int32 Mask=0;Mask<8;++Mask)
     {
+        if (Mask==7) continue; // Seven legal travel loadouts in two equipment slots.
         const auto Terrain=static_cast<EBoardTerrain>(T);
         const bool Boots=(Mask&1)!=0,Staff=(Mask&2)!=0,Lantern=(Mask&4)!=0;
         const auto& Row=*S->TerrainCosts.FindByPredicate([&](const auto& R){return R.Terrain==Terrain;});
@@ -44,20 +45,26 @@ bool FBoardEquipmentMatrix::RunTest(const FString&)
         {
             FBoardRunState R; FBoardRunRules::Initialize(R,*S,7,0);
             R.ElapsedTimeUnits=P*3; R.DailyWeather[0]=static_cast<EBoardWeather>(W);
-            R.Resources.Food=Food; R.DebugTravelEquipment={Boots,Staff,Lantern};
+            R.Resources.Food=Food;
+            TArray<EBoardItem> Items;
+            if(Boots) Items.Add(EBoardItem::Boots);
+            if(Staff) Items.Add(EBoardItem::Staff);
+            if(Lantern) Items.Add(EBoardItem::Lantern);
+            R.EquippedItems.Slot1=Items.Num()>0 ? Items[0] : EBoardItem::None;
+            R.EquippedItems.Slot2=Items.Num()>1 ? Items[1] : EBoardItem::None;
             const auto Q=FBoardRunRules::QuoteMove(R,*S,Terrain);
             TestEqual(TEXT("Authored condition price is preserved"),Q.AuthoredBaseTimeCost,Authored);
             TestEqual(TEXT("Requested reduction matches eligibility and synergy"),Q.EquipmentReduction,Reduction);
             TestEqual(TEXT("Base is adjusted before hunger"),Q.BaseTimeCost,Adjusted);
             TestEqual(TEXT("Time uses adjusted full-food threshold"),Q.TimeCost,T==0 ? 1 : Adjusted*(Food>=3*Adjusted ? 1 : 2));
             TestEqual(TEXT("Insufficient positive food spends zero"),Q.FoodCost,T==0 || Food<3*Adjusted ? 0 : 3*Adjusted);
-            TestTrue(TEXT("Quote does not change equipment"),R.DebugTravelEquipment.bBoots==Boots && R.DebugTravelEquipment.bStaff==Staff && R.DebugTravelEquipment.bLantern==Lantern);
+            TestTrue(TEXT("Quote does not change equipment"),R.GetTravelEquipment().bBoots==Boots && R.GetTravelEquipment().bStaff==Staff && R.GetTravelEquipment().bLantern==Lantern);
         }
     }
     // Exercise the clamp even when authoring changes make a reduction exceed base.
     S->TerrainCosts[4].Rain.Morning=2;
     FBoardRunState R; FBoardRunRules::Initialize(R,*S,7,0);
-    R.DailyWeather[0]=EBoardWeather::Rain; R.DebugTravelEquipment={true,true,false}; R.Resources.Food=3;
+    R.DailyWeather[0]=EBoardWeather::Rain; R.EquippedItems={EBoardItem::Boots,EBoardItem::Staff}; R.Resources.Food=3;
     const auto Clamped=FBoardRunRules::QuoteMove(R,*S,EBoardTerrain::Marshland);
     TestEqual(TEXT("Three requested reductions clamp at one"),Clamped.BaseTimeCost,1);
     TestEqual(TEXT("Clamp affects food requirement"),Clamped.FoodCost,3);
@@ -76,13 +83,13 @@ bool FBoardEquipmentMatrix::RunTest(const FString&)
     TArray<int32> Route; FString Error; int32 Cost;
     TestTrue(TEXT("No-equipment certification uses existing rules"),FBoardRunRules::FindCheapestRoute(G,*S,R,Route,Cost,Error));
     TestEqual(TEXT("No-equipment fields/hills/rest cost six"),Cost,6);
-    R.DebugTravelEquipment.bStaff=true;
+    R.EquippedItems.Slot1=EBoardItem::Staff;
     TestTrue(TEXT("Active equipment assessment uses shared quote path"),FBoardRunRules::FindCheapestRoute(G,*S,R,Route,Cost,Error));
     TestEqual(TEXT("Staff fields/hills/rest cost four"),Cost,4);
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEnvironmentMetadata,"RomanianPCG.Run.TravelEquipment.EnvironmentMetadata",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEnvironmentMetadata,"RomanianPCG.Run.TravelEquipment.EnvironmentMetadata",BoardTravelEquipmentTestsFlags)
 bool FBoardEnvironmentMetadata::RunTest(const FString&)
 {
     FBoardNavigationGraph G; G.Start=0; G.Finish=7; G.Links.SetNum(8);
@@ -122,7 +129,7 @@ bool FBoardEnvironmentMetadata::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEquipmentCommit,"RomanianPCG.Run.TravelEquipment.CommitSnapshot",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEquipmentCommit,"RomanianPCG.Run.TravelEquipment.CommitSnapshot",BoardTravelEquipmentTestsFlags)
 bool FBoardEquipmentCommit::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>(); S->MinimumJourneyDays=1;
@@ -130,26 +137,42 @@ bool FBoardEquipmentCommit::RunTest(const FString&)
     auto G=Fixture();
     if(!TestTrue(TEXT("No-equipment certificate prepares run"),Run->BeginRun(11,G,*S))) return false;
     const int32 CertifiedCost=Run->GetState().OptimalRouteCost;
+    const int32 FoodBefore=Run->GetState().Resources.Food;
+    TestFalse(TEXT("Legacy bridge rejects a third slot"),Run->DebugSetTravelEquipment(true,true,true));
+    TestFalse(TEXT("Invalid slot rejected"),Run->EquipItem(2,EBoardItem::Boots));
+    TestFalse(TEXT("Invalid item rejected"),Run->EquipItem(0,static_cast<EBoardItem>(255)));
+    for (int32 I=1;I<=7;++I) TestTrue(TEXT("Every debug item available"),Run->EquipItem(0,static_cast<EBoardItem>(I)));
+    TestTrue(TEXT("Equip Boots into first slot"),Run->EquipItem(0,EBoardItem::Boots));
+    TestTrue(TEXT("Move same item into other slot"),Run->EquipItem(1,EBoardItem::Boots));
+    TestTrue(TEXT("Duplicates cannot occupy two slots"),Run->GetEquippedItem(0)==EBoardItem::None && Run->GetEquippedItem(1)==EBoardItem::Boots);
+    Run->EquipItem(0,EBoardItem::Garlic); Run->EquipItem(1,EBoardItem::Martisor);
+    const auto PendingOnly=Run->GetMoveQuote(EBoardTerrain::Marshland);
+    TestEqual(TEXT("Pending effects give no travel reduction"),PendingOnly.EquipmentReduction,0);
+    TestEqual(TEXT("Free swaps do not spend Food"),Run->GetState().Resources.Food,FoodBefore);
+    TestEqual(TEXT("Free swaps do not advance time"),Run->GetState().ElapsedTimeUnits,0);
     const auto Forecast=Run->GetState().DailyWeather;
-    TestTrue(TEXT("Idle debug equipment change accepted"),Run->DebugSetTravelEquipment(true,true,true));
+    TestTrue(TEXT("Idle debug equipment change accepted"),Run->DebugSetTravelEquipment(true,true,false));
     TestEqual(TEXT("Debug flags do not reprice initial certificate"),Run->GetState().OptimalRouteCost,CertifiedCost);
     const auto Q=Run->CommitMove(G.Nodes[1]);
     if(!TestTrue(TEXT("Move committed"),Q.TimeCost>0)) return false;
     const auto Presented=*Run->GetCommittedArrival();
     TestFalse(TEXT("Equipment cannot change under committed snapshot"),Run->DebugSetTravelEquipment(false,false,false));
-    TestTrue(TEXT("Preview contains frozen equipment"),Presented.DebugTravelEquipment.bBoots);
+    TestTrue(TEXT("Preview contains frozen equipment"),Presented.GetTravelEquipment().bBoots);
+    TestFalse(TEXT("UI equipment writes blocked under commitment"),Run->EquipItem(0,EBoardItem::Garlic));
+    TestTrue(TEXT("Quote snapshots both exact item slots"),Q.EquippedItemsSnapshot.Slot1==EBoardItem::Boots && Q.EquippedItemsSnapshot.Slot2==EBoardItem::Staff);
     TestTrue(TEXT("Deterministic weather untouched"),Run->GetState().DailyWeather==Forecast);
     Run->Arrive(G.Nodes[1],999,999);
     const auto& M=Run->GetState().MovementHistory.Last();
     TestEqual(TEXT("Arrival uses committed adjusted cost"),M.TimeCharged,Q.TimeCost);
     TestEqual(TEXT("History records authored cost"),M.AuthoredBaseTime,Q.AuthoredBaseTimeCost);
     TestEqual(TEXT("History records reduction"),M.EquipmentReduction,Q.EquipmentReduction);
-    TestTrue(TEXT("History records equipment snapshot"),M.EquipmentSnapshot.bBoots && M.EquipmentSnapshot.bStaff && M.EquipmentSnapshot.bLantern);
+    TestTrue(TEXT("History records exact slots"),M.EquippedItemsSnapshot.Slot1==EBoardItem::Boots && M.EquippedItemsSnapshot.Slot2==EBoardItem::Staff);
+    TestTrue(TEXT("History records equipment snapshot"),M.EquipmentSnapshot.bBoots && M.EquipmentSnapshot.bStaff && !M.EquipmentSnapshot.bLantern);
     Run->Arrive(G.Nodes[1],999,999);
     TestEqual(TEXT("Arrival remains exactly once"),Run->GetState().MovementHistory.Num(),1);
     Run->CancelCommittedMove();
     TestTrue(TEXT("New run resets flags"),Run->BeginRun(11,G,*S));
-    TestFalse(TEXT("No equipment leaks into replay"),Run->GetState().DebugTravelEquipment.bBoots);
+    TestFalse(TEXT("No equipment leaks into replay"),Run->GetState().GetTravelEquipment().bBoots);
     return true;
 }
 #endif

@@ -1,0 +1,50 @@
+#pragma once
+#include "Blueprint/UserWidget.h"
+#include "BoardNavigationTypes.h"
+#include "Styling/SlateBrush.h"
+#include "BoardInventoryWidget.generated.h"
+
+class UBoardRunSubsystem;
+class UTexture2D;
+class SWidget;
+
+// Native Slate presentation follows the existing board decision widgets.
+UCLASS()
+class UBoardInventoryWidget : public UUserWidget
+{
+    GENERATED_BODY()
+public:
+    UBoardInventoryWidget(const FObjectInitializer& Initializer);
+    bool BlocksBoardPointer() const;
+    UFUNCTION(BlueprintCallable, Category="Board UI|Inventory")
+    void ToggleInventory();
+    UFUNCTION(BlueprintCallable, Category="Board UI|Inventory")
+    void SelectItem(EBoardItem Item);
+    UFUNCTION(BlueprintCallable, Category="Board UI|Inventory")
+    bool EquipSelected(int32 SlotIndex);
+    UFUNCTION(BlueprintCallable, Category="Board UI|Inventory")
+    bool ClearSlot(int32 SlotIndex);
+    UFUNCTION(BlueprintPure, Category="Board UI|Inventory")
+    bool IsInventoryOpen() const { return bOpen; }
+    UFUNCTION(BlueprintPure, Category="Board UI|Inventory")
+    EBoardItem GetSelectedItem() const { return Selected; }
+    UFUNCTION(BlueprintPure, Category="Board UI|Inventory")
+    FString GetInventoryFeedback() const { return Feedback; }
+protected:
+    virtual TSharedRef<SWidget> RebuildWidget() override;
+    virtual void ReleaseSlateResources(bool bReleaseChildren) override;
+private:
+    UBoardRunSubsystem* Run() const;
+    bool CanEdit() const;
+    const FSlateBrush* Icon(EBoardItem Item) const;
+    FText ItemLabel(EBoardItem Item) const;
+    TSharedRef<SWidget> MakeSlot(int32 SlotIndex);
+    UPROPERTY()
+    TArray<TObjectPtr<UTexture2D>> Textures;
+    TArray<FSlateBrush> Brushes;
+    TSharedPtr<SWidget> Dock;
+    TSharedPtr<SWidget> Panel;
+    bool bOpen=false;
+    EBoardItem Selected=EBoardItem::None;
+    FString Feedback=TEXT("All 7 items available. Select an item, then choose slot 1 or 2.");
+};

@@ -40,7 +40,13 @@ public:
     int32 GetMoveCost(EBoardTerrain Terrain) const;
     UFUNCTION(BlueprintPure, Category="Board Run")
     FBoardMoveQuote GetMoveQuote(EBoardTerrain Terrain) const;
-    // Temporary development flags. Rejected during a committed move or pending decision.
+    UFUNCTION(BlueprintPure, Category="Board Run|Equipment")
+    bool CanEditEquipment() const;
+    UFUNCTION(BlueprintCallable, Category="Board Run|Equipment")
+    bool EquipItem(int32 Slot, EBoardItem Item);
+    UFUNCTION(BlueprintPure, Category="Board Run|Equipment")
+    EBoardItem GetEquippedItem(int32 Slot) const;
+    // Legacy debug command bridges to the same two slots. Three items are refused.
     UFUNCTION(BlueprintCallable, Category="Board Run|Debug Equipment")
     bool DebugSetTravelEquipment(bool bBoots, bool bStaff, bool bLantern);
     // Atomic payment helper for future authored offerings/travellers. It assigns no conditions.

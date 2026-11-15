@@ -8,7 +8,7 @@
 
 namespace
 {
-constexpr auto Flags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter;
+constexpr auto BoardRecoveryTestsFlags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter;
 FBoardNavigationGraph Routes()
 {
     FBoardNavigationGraph G; G.Start=0; G.Finish=5; G.Links.SetNum(6);
@@ -23,7 +23,7 @@ FBoardNavigationGraph Routes()
 }
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardDeadlineTests,"RomanianPCG.Run.ExtendableDeadline",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardDeadlineTests,"RomanianPCG.Run.ExtendableDeadline",BoardRecoveryTestsFlags)
 bool FBoardDeadlineTests::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>();
@@ -64,7 +64,7 @@ bool FBoardDeadlineTests::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardViabilityTests,"RomanianPCG.Run.RemainingRouteViability",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardViabilityTests,"RomanianPCG.Run.RemainingRouteViability",BoardRecoveryTestsFlags)
 bool FBoardViabilityTests::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>(); auto G=Routes();

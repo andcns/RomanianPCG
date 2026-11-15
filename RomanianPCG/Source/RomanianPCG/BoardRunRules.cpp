@@ -447,7 +447,8 @@ int32 FBoardRunRules::TravelEquipmentReduction(EBoardTerrain Terrain, EBoardWeat
 FBoardMoveQuote FBoardRunRules::QuoteMove(const FBoardRunState& State, const UBoardNavigationSettings& S, EBoardTerrain Terrain)
 {
     FBoardMoveQuote Result;
-    Result.EquipmentSnapshot = State.DebugTravelEquipment;
+    Result.EquipmentSnapshot = State.GetTravelEquipment();
+    Result.EquippedItemsSnapshot = State.EquippedItems;
     if(Terrain==EBoardTerrain::Rest)
     { Result.AuthoredBaseTimeCost=1; Result.BaseTimeCost=1; Result.TimeCost=1; return Result; }
     const auto* Row = S.TerrainCosts.FindByPredicate([Terrain](const auto& R) { return R.Terrain == Terrain; });

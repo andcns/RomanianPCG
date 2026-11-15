@@ -16,7 +16,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogBoardRun,Log,All);
 #if !UE_BUILD_SHIPPING
 static FAutoConsoleCommandWithWorldAndArgs BoardTravelEquipmentCommand(
     TEXT("Board.TravelEquipment"),
-    TEXT("Debug flags: Board.TravelEquipment <Boots 0|1> <Staff 0|1> <Lantern 0|1>. New runs reset all flags."),
+    TEXT("Two-slot bridge: Board.TravelEquipment <Boots 0|1> <Staff 0|1> <Lantern 0|1>. Maximum two items; new runs clear slots."),
     FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
     {
         if (Args.Num() != 3 || Args.ContainsByPredicate([](const FString& A) { return A != TEXT("0") && A != TEXT("1"); }))
@@ -28,15 +28,49 @@ static FAutoConsoleCommandWithWorldAndArgs BoardTravelEquipmentCommand(
     }));
 #endif
 
+bool UBoardRunSubsystem::CanEditEquipment() const
+{
+    return Rules && !PendingMovement.IsSet() && State.Status == EBoardRunStatus::InProgress
+        && State.PendingRumorNodeID == INDEX_NONE && State.RecoveryOffer.Status != EBoardRecoveryOfferStatus::Pending;
+}
+
+EBoardItem UBoardRunSubsystem::GetEquippedItem(int32 Slot) const
+{
+    return Slot == 0 ? State.EquippedItems.Slot1 : Slot == 1 ? State.EquippedItems.Slot2 : EBoardItem::None;
+}
+
+bool UBoardRunSubsystem::EquipItem(int32 Slot, EBoardItem Item)
+{
+    if (!CanEditEquipment() || Slot < 0 || Slot > 1 || static_cast<uint8>(Item) > static_cast<uint8>(EBoardItem::Martisor))
+    {
+        UE_LOG(LogBoardRun,Display,TEXT("Inventory rejected: slot=%d item=%d initialized=%d committed=%d status=%d pendingRumor=%d recovery=%d"),
+            Slot,static_cast<int32>(Item),IsInitialized(),IsMovementCommitted(),static_cast<int32>(State.Status),State.PendingRumorNodeID,static_cast<int32>(State.RecoveryOffer.Status));
+        return false;
+    }
+    // Moving an already equipped item between slots empties its previous slot.
+    EBoardItem& Target = Slot == 0 ? State.EquippedItems.Slot1 : State.EquippedItems.Slot2;
+    EBoardItem& Other = Slot == 0 ? State.EquippedItems.Slot2 : State.EquippedItems.Slot1;
+    Target = Item;
+    if (Item != EBoardItem::None && Other == Item) Other = EBoardItem::None;
+    const auto Flags = State.GetTravelEquipment();
+    UE_LOG(LogBoardRun,Display,TEXT("Inventory changed: slots=[%s,%s] Boots=%d Staff=%d Lantern=%d node=%d elapsed=%d Food=%d; no swap cost."),
+        *UEnum::GetValueAsString(State.EquippedItems.Slot1),*UEnum::GetValueAsString(State.EquippedItems.Slot2),
+        Flags.bBoots,Flags.bStaff,Flags.bLantern,State.NodeID,State.ElapsedTimeUnits,State.Resources.Food);
+    return true;
+}
+
 bool UBoardRunSubsystem::DebugSetTravelEquipment(bool bBoots, bool bStaff, bool bLantern)
 {
 #if UE_BUILD_SHIPPING
     return false;
 #else
-    if (!Rules || PendingMovement.IsSet() || State.Status != EBoardRunStatus::InProgress
-        || State.PendingRumorNodeID != INDEX_NONE || State.RecoveryOffer.Status == EBoardRecoveryOfferStatus::Pending) return false;
-    State.DebugTravelEquipment = {bBoots,bStaff,bLantern};
-    UE_LOG(LogBoardRun,Display,TEXT("Debug travel equipment: Boots=%d Staff=%d Lantern=%d. Rest remains 1 time/0 Food."),bBoots,bStaff,bLantern);
+    if (!CanEditEquipment() || int32(bBoots)+int32(bStaff)+int32(bLantern)>2) return false;
+    TArray<EBoardItem> Items;
+    if (bBoots) Items.Add(EBoardItem::Boots);
+    if (bStaff) Items.Add(EBoardItem::Staff);
+    if (bLantern) Items.Add(EBoardItem::Lantern);
+    EquipItem(0,EBoardItem::None); EquipItem(1,EBoardItem::None);
+    for (int32 I=0;I<Items.Num();++I) EquipItem(I,Items[I]);
     return true;
 #endif
 }
@@ -236,12 +270,16 @@ FBoardMoveQuote UBoardRunSubsystem::CommitMove(const FBoardNavigationNode& Node)
     Record.Weather=Turn.Weather; Record.Phase=Turn.Phase; Record.DepartureDay=Turn.TravelDay;
     Record.ElapsedBefore=State.ElapsedTimeUnits; Record.BaseTime=Quote.BaseTimeCost;
     Record.AuthoredBaseTime=Quote.AuthoredBaseTimeCost; Record.EquipmentReduction=Quote.EquipmentReduction;
-    Record.EquipmentSnapshot=Quote.EquipmentSnapshot; Record.EquipmentExplanation=Quote.EquipmentExplanation;
+    Record.EquipmentSnapshot=Quote.EquipmentSnapshot; Record.EquippedItemsSnapshot=Quote.EquippedItemsSnapshot; Record.EquipmentExplanation=Quote.EquipmentExplanation;
     Record.QuotedTime=Quote.TimeCost; Record.HungerPenalty=Quote.TimeCost-Quote.BaseTimeCost; Record.FoodSpent=Quote.FoodCost;
     PendingArrival=State;
     FBoardRunRules::Arrive(PendingArrival.GetValue(),*Rules,Node,Quote.TimeCost,Quote.FoodCost);
     if (PendingArrival->MovesCompleted == State.MovesCompleted) { PendingArrival.Reset(); return {}; }
     PendingMovement=Record;
+    UE_LOG(LogBoardRun,Display,TEXT("Inventory commit: %d -> %d slots=[%s,%s] terrain=%d weather=%d phase=%d authored=%d reduction=%d adjusted=%d time=%d Food=%d. %s"),
+        Record.Origin,Record.Destination,*UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot1),*UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot2),
+        static_cast<int32>(Node.Terrain),static_cast<int32>(Turn.Weather),static_cast<int32>(Turn.Phase),
+        Quote.AuthoredBaseTimeCost,Quote.EquipmentReduction,Quote.BaseTimeCost,Quote.TimeCost,Quote.FoodCost,*Quote.EquipmentExplanation);
     UE_LOG(LogBoardRun,Verbose,TEXT("Move %d -> %d: authored=%d reduction=%d adjusted=max(1,authored-reduction)=%d; required Food=%d; time=%d Food=%d. %s"),
         Record.Origin,Record.Destination,Quote.AuthoredBaseTimeCost,Quote.EquipmentReduction,Quote.BaseTimeCost,
         Node.Terrain==EBoardTerrain::Rest ? 0 : 3*Quote.BaseTimeCost,Quote.TimeCost,Quote.FoodCost,*Quote.EquipmentExplanation);

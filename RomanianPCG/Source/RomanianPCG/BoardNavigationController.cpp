@@ -12,6 +12,7 @@
 #include "BoardRunRules.h"
 #include "BoardVisualTransition.h"
 #include "BoardTurnResolutionWidget.h"
+#include "BoardInventoryWidget.h"
 #include "CanvasItem.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
@@ -141,6 +142,11 @@ void ABoardNavigationController::BeginPlay()
 {
     Super::BeginPlay();
     SetBoardInputMode();
+    if (IsLocalController() && GetLocalPlayer())
+    {
+        InventoryWidget = CreateWidget<UBoardInventoryWidget>(this);
+        InventoryWidget->AddToPlayerScreen(5);
+    }
 
     bDebug = GetDefault<UBoardNavigationSettings>()->bDrawConnections;
     AActor* Generator = FindBoardGenerator(*GetWorld());
@@ -161,6 +167,7 @@ void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReaso
 {
     CancelTurnResolution();
     RemoveDecision();
+    if (InventoryWidget) { InventoryWidget->RemoveFromParent(); InventoryWidget=nullptr; }
     if (RumorWidget)
     {
         RumorWidget->RemoveFromParent();
@@ -717,6 +724,9 @@ void ABoardNavigationController::DismissRumor()
 
 void ABoardNavigationController::ClickArrow()
 {
+    // Slate handles inventory clicks. Keep route hit-testing out of its visible geometry,
+    // including disabled controls during commitment and when a button has keyboard focus.
+    if (InventoryWidget && InventoryWidget->BlocksBoardPointer()) return;
     if (IsTurnResolving()) { FastForwardTurnResolution(); return; }
     SelectDestination(GetHoveredNode());
 }

@@ -5,7 +5,7 @@
 
 namespace
 {
-constexpr auto Flags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter;
+constexpr auto BoardFoodEconomyTestsFlags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter;
 FBoardRunState Fresh(const UBoardNavigationSettings& S)
 {
     FBoardRunState State; FBoardRunRules::Initialize(State,S,7,0);
@@ -14,7 +14,7 @@ FBoardRunState Fresh(const UBoardNavigationSettings& S)
 }
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardTravelFoodTests,"RomanianPCG.Run.FoodTravelCosts",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardTravelFoodTests,"RomanianPCG.Run.FoodTravelCosts",BoardFoodEconomyTestsFlags)
 bool FBoardTravelFoodTests::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>();
@@ -59,7 +59,7 @@ bool FBoardTravelFoodTests::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardRumorFoodTests,"RomanianPCG.Run.FoodRumorTransactions",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardRumorFoodTests,"RomanianPCG.Run.FoodRumorTransactions",BoardFoodEconomyTestsFlags)
 bool FBoardRumorFoodTests::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>();
@@ -116,7 +116,7 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardFoodGainTests,"RomanianPCG.Run.FoodGainsAndIdempotence",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardFoodGainTests,"RomanianPCG.Run.FoodGainsAndIdempotence",BoardFoodEconomyTestsFlags)
 bool FBoardFoodGainTests::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>();
