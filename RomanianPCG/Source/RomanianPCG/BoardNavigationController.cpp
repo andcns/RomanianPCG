@@ -1046,7 +1046,7 @@ void ABoardNavigationHUD::DrawHUD()
 FString ABoardNavigationController::GetDestinationDescription(int32 NodeID) const
 {
     if(!Graph.Nodes.IsValidIndex(NodeID)) return {};
-    return FBoardRunPresentation::NodeDebugCard(Graph.Nodes[NodeID],GetDestinationMoveQuote(NodeID),GetRunState());
+    return FBoardRunPresentation::NodeDebugCard(Graph.Nodes[NodeID],GetDestinationMoveQuote(NodeID),GetRunState(),bDebug);
 }
 void ABoardNavigationController::SetFeedback(const FString& Text)
 { FeedbackText=Text; FeedbackUntil=GetWorld()->GetTimeSeconds()+8; }

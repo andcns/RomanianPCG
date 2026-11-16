@@ -1,0 +1,84 @@
+LogInit: Command Line: -unattended -nullrhi -nosound -ExecCmds="Automation RunTests RomanianPCG.Run" -TestExit="Automation Test Queue Empty" -ReportExportPath=D:\RomanianPCG\Repo\RomanianPCG\Saved\BoardValidation\MartisorBaseline -abslog=D:\RomanianPCG\Repo\RomanianPCG\Saved\BoardValidation\martisor-baseline.log
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=3 authored=2 reduction=0 adjusted=2 time=4 Food=6. 
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Inventory rejected: slot=0 item=5 initialized=1 committed=1 status=0 pendingRumor=-1 recovery=0
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=3 authored=2 reduction=0 adjusted=2 time=4 Food=6. 
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Muma delay consumed once: move 0 -> 1, hunger +0 then folklore +2 time; Food cost unchanged at 6.
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Folklore node=1 present[S=0 I=1 M=0] active[S=0 I=1 M=0] departure phase=3 weather=0 slots=[EBoardItem::None,EBoardItem::None]: Iele active: at Crossroads + departure Evening; no Pelin: retreat to previous Gameplay NodeID, 0 extra time, 0 Food; no reactivation.
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Inventory commit: 1 -> 2 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=1 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Garlic,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=11 Food=0; no swap cost.
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Garlic,EBoardItem::Pelin] Boots=0 Staff=0 Lantern=0 node=0 elapsed=11 Food=0; no swap cost.
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::Garlic,EBoardItem::Pelin] terrain=1 weather=0 phase=3 authored=2 reduction=0 adjusted=2 time=4 Food=0. 
+[2026.11.16-18.04.07:591][399]LogBoardRun: Display: Folklore node=1 present[S=1 I=1 M=1] active[S=1 I=1 M=0] departure phase=3 weather=0 slots=[EBoardItem::Garlic,EBoardItem::Pelin]: Strigoi + Iele active: BurialGround + Crossroads + departure Evening; Garlic + Pelin: +1 Food, +1 deadline day once; clock unchanged.
+[2026.11.16-18.04.07:599][400]LogAutomationController: Display: Test Completed. Result={Success} Name={CommittedArrivalAndRetreat} Path={RomanianPCG.Run.Folklore.CommittedArrivalAndRetreat}
+[2026.11.16-18.04.07:615][402]LogAutomationController: Display: Test Completed. Result={Success} Name={CrossroadsNodeRoles} Path={RomanianPCG.Run.Folklore.CrossroadsNodeRoles}
+[2026.11.16-18.04.07:624][403]LogBoardRun: Display: Inventory commit: 1 -> 2 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=3 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:624][403]LogBoardRun: Display: Folklore node=2 present[S=0 I=1 M=0] active[S=0 I=1 M=0] departure phase=3 weather=0 slots=[EBoardItem::None,EBoardItem::None]: Iele active: at Crossroads + departure Evening; no Pelin: retreat to previous Gameplay NodeID, 0 extra time, 0 Food; no reactivation.
+[2026.11.16-18.04.07:624][403]LogBoardRun: Display: Inventory commit: 1 -> 2 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=3 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:624][403]LogBoardRun: Display: Inventory commit: 1 -> 2 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=3 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:624][403]LogBoardRun: Display: Folklore node=2 present[S=0 I=1 M=0] active[S=0 I=1 M=0] departure phase=3 weather=0 slots=[EBoardItem::None,EBoardItem::None]: Iele active: at Crossroads + departure Evening; no Pelin: retreat to previous Gameplay NodeID, 0 extra time, 0 Food; no reactivation.
+[2026.11.16-18.04.07:624][403]LogBoardRun: Display: Inventory commit: 1 -> 2 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=3 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:632][404]LogAutomationController: Display: Test Completed. Result={Success} Name={CrossroadsSameEveningReturn} Path={RomanianPCG.Run.Folklore.CrossroadsSameEveningReturn}
+[2026.11.16-18.04.07:649][406]LogAutomationController: Display: Test Completed. Result={Success} Name={Generation} Path={RomanianPCG.Run.Folklore.Generation}
+[2026.11.16-18.04.07:665][408]LogAutomationController: Display: Test Completed. Result={Success} Name={PostHungerDelay} Path={RomanianPCG.Run.Folklore.PostHungerDelay}
+[2026.11.16-18.04.07:682][410]LogAutomationController: Display: Test Completed. Result={Success} Name={ResolverMatrix} Path={RomanianPCG.Run.Folklore.ResolverMatrix}
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory rejected: slot=2 item=1 initialized=1 committed=0 status=0 pendingRumor=-1 recovery=0
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory rejected: slot=0 item=255 initialized=1 committed=0 status=0 pendingRumor=-1 recovery=0
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::None] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Staff,EBoardItem::None] Boots=0 Staff=1 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Lantern,EBoardItem::None] Boots=0 Staff=0 Lantern=1 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Garlic,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Pelin,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::IronCross,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Martisor,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::None] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::Boots] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Garlic,EBoardItem::Boots] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][411]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Garlic,EBoardItem::Martisor] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][412]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::Martisor] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][412]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][412]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::None] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][412]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::Staff] Boots=1 Staff=1 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.04.07:690][412]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::Boots,EBoardItem::Staff] terrain=1 weather=0 phase=0 authored=2 reduction=1 adjusted=1 time=1 Food=3. Farm/Hills/Marshland + Staff: -1 base time. 
+[2026.11.16-18.04.07:690][412]LogBoardRun: Display: Inventory rejected: slot=0 item=4 initialized=1 committed=1 status=0 pendingRumor=-1 recovery=0
+[2026.11.16-18.04.07:690][412]LogBoardRun: Display: Folklore node=1 present[S=0 I=0 M=0] active[S=0 I=0 M=0] departure phase=0 weather=0 slots=[EBoardItem::Boots,EBoardItem::Staff]: No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + at Crossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged.
+[2026.11.16-18.04.07:699][412]LogAutomationController: Display: Test Completed. Result={Success} Name={CommitSnapshot} Path={RomanianPCG.Run.TravelEquipment.CommitSnapshot}
+[2026.11.16-18.04.07:723][415]LogAutomationController: Display: Test Completed. Result={Success} Name={EnvironmentMetadata} Path={RomanianPCG.Run.TravelEquipment.EnvironmentMetadata}
+[2026.11.16-18.04.07:732][416]LogAutomationController: Display: Test Completed. Result={Success} Name={Matrix} Path={RomanianPCG.Run.TravelEquipment.Matrix}
+[2026.11.16-18.04.07:748][418]LogAutomationController: Display: Test Completed. Result={Success} Name={ForecastAndHorizon} Path={RomanianPCG.Run.VillagerAdvice.ForecastAndHorizon}
+[2026.11.16-18.04.07:756][419]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Paid villager seed=11 origin=1 elapsed=2 FoodAfterPayment=99 target=7 moves=6 day=2 phase=0 weather=1 time=3 Food=9 complete=1: One of the stops ahead is Farm Fields. Equip a Shepherd's Staff to shorten that journey.
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Inventory commit: 1 -> 2 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Inventory commit: 2 -> 3 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=1 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Paid villager seed=11 origin=1 elapsed=2 FoodAfterPayment=99 target=7 moves=6 day=2 phase=0 weather=1 time=3 Food=9 complete=1: One of the stops ahead is Farm Fields. Equip a Shepherd's Staff to shorten that journey.
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Inventory commit: 1 -> 2 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Inventory commit: 2 -> 3 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=1 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:757][419]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:765][420]LogAutomationController: Display: Test Completed. Result={Success} Name={PurchaseAndFreeLessons} Path={RomanianPCG.Run.VillagerAdvice.PurchaseAndFreeLessons}
+[2026.11.16-18.04.07:790][423]LogAutomationController: Display: Test Completed. Result={Success} Name={ClockAndFinish} Path={RomanianPCG.Run.ClockAndFinish}
+[2026.11.16-18.04.07:799][424]LogBoardRun: Display: Inventory commit: 0 -> 1 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=2 Food=6. 
+[2026.11.16-18.04.07:799][424]LogBoardRun: Display: Folklore node=1 present[S=0 I=0 M=0] active[S=0 I=0 M=0] departure phase=0 weather=0 slots=[EBoardItem::None,EBoardItem::None]: No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + at Crossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged.
+[2026.11.16-18.04.07:806][425]LogAutomationController: Display: Test Completed. Result={Success} Name={CommittedJourneyRecords} Path={RomanianPCG.Run.CommittedJourneyRecords}
+[2026.11.16-18.04.07:832][428]LogAutomationController: Display: Test Completed. Result={Success} Name={CostMatrix} Path={RomanianPCG.Run.CostMatrix}
+[2026.11.16-18.04.07:848][430]LogAutomationController: Display: Test Completed. Result={Success} Name={DebugNodeCard} Path={RomanianPCG.Run.DebugNodeCard}
+[2026.11.16-18.04.07:856][431]LogAutomationController: Display: Test Completed. Result={Success} Name={ExtendableDeadline} Path={RomanianPCG.Run.ExtendableDeadline}
+[2026.11.16-18.04.07:873][433]LogAutomationController: Display: Test Completed. Result={Success} Name={FoodGainsAndIdempotence} Path={RomanianPCG.Run.FoodGainsAndIdempotence}
+[2026.11.16-18.04.07:890][435]LogAutomationController: Display: Test Completed. Result={Success} Name={FoodRumorTransactions} Path={RomanianPCG.Run.FoodRumorTransactions}
+[2026.11.16-18.04.07:915][438]LogAutomationController: Display: Test Completed. Result={Success} Name={FoodTravelCosts} Path={RomanianPCG.Run.FoodTravelCosts}
+[2026.11.16-18.04.15:716][440]LogAutomationController: Display: Test Completed. Result={Success} Name={GeneratedRouteBudget} Path={RomanianPCG.Run.GeneratedRouteBudget}
+[2026.11.16-18.04.15:738][443]LogAutomationController: Display: Test Completed. Result={Success} Name={NodeFloaters} Path={RomanianPCG.Run.NodeFloaters}
+[2026.11.16-18.04.15:746][444]LogAutomationController: Display: Test Completed. Result={Success} Name={ProgressWeights} Path={RomanianPCG.Run.ProgressWeights}
+[2026.11.16-18.04.15:763][446]LogAutomationController: Display: Test Completed. Result={Success} Name={QualitativePreviews} Path={RomanianPCG.Run.QualitativePreviews}
+[2026.11.16-18.04.15:779][448]LogAutomationController: Display: Test Completed. Result={Success} Name={RecoveryAtomicChoices} Path={RomanianPCG.Run.RecoveryAtomicChoices}
+[2026.11.16-18.04.15:829][450]LogAutomationController: Display: Test Completed. Result={Success} Name={RecoveryDecisionRolls} Path={RomanianPCG.Run.RecoveryDecisionRolls}
+[2026.11.16-18.04.15:845][452]LogAutomationController: Display: Test Completed. Result={Success} Name={RemainingRouteViability} Path={RomanianPCG.Run.RemainingRouteViability}
+[2026.11.16-18.04.15:854][453]LogBoardRun: Display: Inventory commit: 0 -> 4 slots=[EBoardItem::None,EBoardItem::None] terrain=1 weather=0 phase=0 authored=2 reduction=0 adjusted=2 time=4 Food=0. 
+[2026.11.16-18.04.15:854][453]LogBoardRun: Display: Folklore node=4 present[S=0 I=0 M=0] active[S=0 I=0 M=0] departure phase=0 weather=0 slots=[EBoardItem::None,EBoardItem::None]: No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + at Crossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged.
+[2026.11.16-18.04.15:862][454]LogAutomationController: Display: Test Completed. Result={Success} Name={ResourcesAndReplay} Path={RomanianPCG.Run.ResourcesAndReplay}
+[2026.11.16-18.04.15:887][457]LogAutomationController: Display: Test Completed. Result={Success} Name={SeedsAndWeather} Path={RomanianPCG.Run.SeedsAndWeather}
+[2026.11.16-18.04.15:904][459]LogAutomationController: Display: Test Completed. Result={Success} Name={SolverAndBoundedRepair} Path={RomanianPCG.Run.SolverAndBoundedRepair}
+[2026.11.16-18.04.15:910][459]LogAutomationController: Display: Successfully wrote json results file!
+[2026.11.16-18.04.15:910][460]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 29 tests performed.

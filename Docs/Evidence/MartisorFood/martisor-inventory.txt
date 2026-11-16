@@ -1,0 +1,24 @@
+LogInit: Command Line: /Game/TopDown/Lvl_TopDown -unattended -nullrhi -nosound -ExecutePythonScript=D:\RomanianPCG\Repo\Tools\validate_inventory.py -abslog=D:\RomanianPCG\Repo\RomanianPCG\Saved\BoardValidation\martisor-inventory.log
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::None] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Staff,EBoardItem::None] Boots=0 Staff=1 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Lantern,EBoardItem::None] Boots=0 Staff=0 Lantern=1 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Garlic,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Pelin,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::IronCross,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Martisor,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::None] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::Staff] Boots=1 Staff=1 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::Boots] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:721][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::None] Boots=1 Staff=0 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:722][  3]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Boots,EBoardItem::Staff] Boots=1 Staff=1 Lantern=0 node=0 elapsed=0 Food=60; no swap cost.
+[2026.11.16-18.28.47:722][  3]LogBoardRun: Display: Inventory commit: 0 -> 6 slots=[EBoardItem::Boots,EBoardItem::Staff] terrain=1 weather=1 phase=0 authored=3 reduction=1 adjusted=2 time=2 Food=6. Farm/Hills/Marshland + Staff: -1 base time. 
+[2026.11.16-18.28.47:723][  3]LogBoardRun: Display: Inventory rejected: slot=1 item=4 initialized=1 committed=1 status=0 pendingRumor=-1 recovery=0
+[2026.11.16-18.28.48:029][ 30]LogBoardRun: Display: Arrival Food node=6 departure phase=0 travel Food=6 arrival delta=-1 final Food=993: Farm + Morning, no Martisor: No reward, lost 1 Food.
+[2026.11.16-18.28.48:029][ 30]LogBoardRun: Display: Folklore node=6 present[S=1 I=0 M=0] active[S=0 I=0 M=0] departure phase=0 weather=1 slots=[EBoardItem::Boots,EBoardItem::Staff]: No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + at Crossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged.
+[2026.11.16-18.29.01:101][963]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Lantern,EBoardItem::Staff] Boots=0 Staff=1 Lantern=1 node=6 elapsed=2 Food=993; no swap cost.
+[2026.11.16-18.29.01:101][963]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::Staff] Boots=0 Staff=1 Lantern=0 node=6 elapsed=2 Food=993; no swap cost.
+[2026.11.16-18.29.01:101][963]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=6 elapsed=2 Food=993; no swap cost.
+[2026.11.16-18.29.01:101][963]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::Lantern,EBoardItem::None] Boots=0 Staff=0 Lantern=1 node=6 elapsed=2 Food=993; no swap cost.
+[2026.11.16-18.29.01:101][963]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=6 elapsed=2 Food=993; no swap cost.
+[2026.11.16-18.29.01:101][963]LogBoardRun: Display: Inventory changed: slots=[EBoardItem::None,EBoardItem::None] Boots=0 Staff=0 Lantern=0 node=6 elapsed=2 Food=993; no swap cost.

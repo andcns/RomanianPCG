@@ -26,7 +26,7 @@ const TCHAR* Effects[]={TEXT(""),
     TEXT("Evening + seeded Strigoi + BurialGround: prevents -1 Food. With Pelin + active Iele: +1 Food, +1 deadline day once."),
     TEXT("Evening + seeded Iele + Crossroads: prevents retreat. Iele resolve once per node, including after returning. With Garlic + active Strigoi: blessing once."),
     TEXT("Forest + Heavy Fog + Afternoon/Evening + seeded Muma: prevents +2 time on next non-Rest move, after hunger."),
-    TEXT("Effect pending - no folklore or food effect yet.")};
+    TEXT("Farm + departure Morning: positive Food reward +1; protects reward from being blocked. With no reward, prevents -1 Food. Equip in either slot.")};
 FText Text(const FString& S) { return FText::FromString(S); }
 const FLinearColor Gold(1.f,.74f,.36f);
 }
@@ -64,8 +64,8 @@ bool UBoardInventoryWidget::EquipSelected(int32 SlotIndex)
     const bool OK=CanEdit() && Selected!=EBoardItem::None && Run()->EquipItem(SlotIndex,Selected);
     Feedback=OK ? FString::Printf(TEXT("%s equipped in slot %d. Travel quotes updated immediately."),Names[int32(Selected)],SlotIndex+1)
         : TEXT("Equipment unchanged. Wait for the current movement or decision to finish.");
-    if (OK && Selected==EBoardItem::Martisor) Feedback+=TEXT(" Effect pending.");
-    else if (OK && Selected>=EBoardItem::Garlic) Feedback+=FString(TEXT(" "))+Effects[int32(Selected)];
+
+    if (OK && Selected>=EBoardItem::Garlic) Feedback+=FString(TEXT(" "))+Effects[int32(Selected)];
     return OK;
 }
 bool UBoardInventoryWidget::ClearSlot(int32 SlotIndex)

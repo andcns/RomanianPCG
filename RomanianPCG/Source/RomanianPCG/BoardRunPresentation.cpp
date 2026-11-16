@@ -39,7 +39,8 @@ FString FBoardRunPresentation::MovementFeedback(const FBoardMovementRecord& Move
     else if(Move.HungerPenalty>0) Text=TEXT("Insufficient supplies. Travelling hungry took longer.");
     else Text=TEXT("Journey completed.");
     if(Move.FolkloreTimeCost>0) Text+=FString::Printf(TEXT(" Muma delay: +%d time units after hunger."),Move.FolkloreTimeCost);
-    if(Move.FoodReward>0) Text+=FString::Printf(TEXT(" Found supplies: +%d Food."),Move.FoodReward);
+    if(!Move.ArrivalFood.Reason.IsEmpty()) Text+=TEXT(" ")+Move.ArrivalFood.Reason;
+    else if(Move.FoodReward>0) Text+=FString::Printf(TEXT(" Found supplies: +%d Food."),Move.FoodReward);
     return Text;
 }
 FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
@@ -64,6 +65,7 @@ FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
                     M.Origin,M.Destination,Terrains[static_cast<int32>(M.Terrain)],M.DepartureDay,
                     Phases[static_cast<int32>(M.Phase)],Weathers[static_cast<int32>(M.Weather)],M.BaseTime,
                     M.HungerPenalty,M.QuotedTime,M.TimeCharged,M.FoodSpent,M.FoodReward);
+                if(!M.ArrivalFood.Reason.IsEmpty()) Text+=M.ArrivalFood.Reason+TEXT("\n");
                 if(M.FolkloreTimeCost>0) Text+=FString::Printf(TEXT("Post-hunger folklore delay +%d time units.\n"),M.FolkloreTimeCost);
                 if(S.KnownRumorNodeIDs.Contains(M.Destination) && !S.EventHistory.ContainsByPredicate([&](const auto& Other){return Other.Type==EBoardRunEventType::RumorPaid && Other.NodeID==M.Destination;}))
                     Text+=TEXT("Free villager advice learned; no exchange Food or conversation time spent.\n");

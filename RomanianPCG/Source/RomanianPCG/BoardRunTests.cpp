@@ -183,7 +183,7 @@ bool FBoardResourceTests::RunTest(const FString&)
     auto N=Graph.Nodes[4]; // First actual adjacent gameplay node.
     const auto Move=Run->CommitMove(N);
     Run->Arrive(N,Move.TimeCost,Move.FoodCost);
-    TestEqual(TEXT("Authored food-granting travel node restores food"),Run->GetState().Resources.Food,6);
+    TestEqual(TEXT("Morning Farm reward is blocked without equipped Martisor"),Run->GetState().Resources.Food,0);
     TestEqual(TEXT("Hungry fields use four time units"),Run->GetState().ElapsedTimeUnits,4);
     const auto Weather=Run->GetState().DailyWeather;
     S->HardMaximumDays=15;

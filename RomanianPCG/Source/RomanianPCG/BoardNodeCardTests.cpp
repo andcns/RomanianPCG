@@ -8,11 +8,11 @@ bool FBoardNodeCardTests::RunTest(const FString&)
 {
     FBoardNavigationNode N; N.NodeID=7; N.Terrain=EBoardTerrain::FarmFields; N.FoodGain=6;
     N.EnvironmentalTags.AddTag(BoardEnvironmentTags::Farm);
-    FBoardRunState S; S.ElapsedTimeUnits=0; S.DailyWeather={EBoardWeather::Clear};
+    FBoardRunState S; S.ElapsedTimeUnits=0; S.CurrentDeadline=1000; S.Resources.Food=100; S.DailyWeather={EBoardWeather::Clear};
     FBoardMoveQuote Q; Q.BaseTimeCost=Q.TimeCost=2; Q.FoodCost=6;
     auto Text=FBoardRunPresentation::NodeDebugCard(N,Q,S);
     TestEqual(TEXT("Ordinary farm card contains only destination, cost, reward and folklore presence"),Text,
-        FString(TEXT("Farm Fields\nTravel: 4 hours | 6 Food\nOn arrival: +6 Food\nFolklore: None")));
+        FString(TEXT("Farm Fields\nTravel: 4 hours | 6 Food\nFood reward: +6\nMartisor missing: reward blocked\nTotal Food gain: 0\nFolklore: None")));
     N.Terrain=EBoardTerrain::Marshland; N.FoodGain=0; N.EnvironmentalTags.Reset();
     N.EnvironmentalTags.AddTag(BoardEnvironmentTags::Forest); N.EnvironmentalTags.AddTag(BoardEnvironmentTags::BurialGround);
     N.bAtCrossroads=true; N.FolklorePresence.NodeID=7; N.FolklorePresence.bStrigoi=N.FolklorePresence.bIele=N.FolklorePresence.bMuma=true;

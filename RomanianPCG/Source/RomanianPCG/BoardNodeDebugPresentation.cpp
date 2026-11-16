@@ -48,7 +48,7 @@ TArray<FBoardNodeFloater> FBoardRunPresentation::UpcomingNodeFloaters(const FBoa
     return Floaters;
 }
 
-FString FBoardRunPresentation::NodeDebugCard(const FBoardNavigationNode& N,const FBoardMoveQuote& Q,const FBoardRunState& S)
+FString FBoardRunPresentation::NodeDebugCard(const FBoardNavigationNode& N,const FBoardMoveQuote& Q,const FBoardRunState& S,bool bRevealUnresolvedFolklore)
 {
     FString Text=BoardCardNodeName(N);
     const bool Eligible=FBoardRunRules::IsFolkloreEligible(N);
@@ -64,8 +64,21 @@ FString FBoardRunPresentation::NodeDebugCard(const FBoardNavigationNode& N,const
     const int32 Hunger=FMath::Max(0,Q.TimeCost-Q.FolkloreTimeCost-Q.BaseTimeCost);
     if(Hunger>0) Text+=FString::Printf(TEXT("\nHungry: +%d hours included; no Food spent"),Hunger*HoursPerUnit);
     if(Q.FolkloreTimeCost>0) Text+=FString::Printf(TEXT("\nIncludes Muma delay: +%d hours"),Q.FolkloreTimeCost*HoursPerUnit);
-    if(N.NodeType==EBoardNodeType::Travel && !N.bIsFinish && N.FoodGain>0 && !S.ArrivedNodeIDs.Contains(N.NodeID))
-        Text+=FString::Printf(TEXT("\nOn arrival: +%d Food"),N.FoodGain);
+    const auto Food=FBoardRunRules::QuoteArrivalFood(S,N,Q.TimeCost,Q.FoodCost);
+    if(Food.bSkipped)
+    {
+        if(Food.OriginalReward>0 || (Food.bFarm && Food.bMorning))
+            Text+=S.ArrivedNodeIDs.Contains(N.NodeID) ? TEXT("\nFood already resolved: no repeat") : TEXT("\nNo arrival Food: run ends on arrival");
+    }
+    else if(Food.bFarm && Food.bMorning)
+    {
+        Text+=FString::Printf(TEXT("\nFood reward: %s%d"),Food.OriginalReward>0 ? TEXT("+") : TEXT(""),Food.OriginalReward);
+        if(Food.bMartisorEquipped)
+            Text+=Food.OriginalReward>0 ? TEXT("\nMartisor bonus: +1") : TEXT("\nMartisor: prevents -1 Food");
+        else Text+=Food.bRewardBlocked ? TEXT("\nMartisor missing: reward blocked") : TEXT("\nMartisor missing: -1 Food (floor 0)");
+        Text+=Food.FoodDelta>=0 ? FString::Printf(TEXT("\nTotal Food gain: %s%d"),Food.FoodDelta>0 ? TEXT("+") : TEXT(""),Food.FoodDelta) : FString::Printf(TEXT("\nFood change: %d"),Food.FoodDelta);
+    }
+    else if(Food.OriginalReward>0) Text+=FString::Printf(TEXT("\nFood reward: +%d"),Food.FoodDelta);
     if(N.NodeType==EBoardNodeType::Rumor)
     {
         if(S.ArrivedNodeIDs.Contains(N.NodeID)) Text+=TEXT("\nVillager already visited");
@@ -73,11 +86,13 @@ FString FBoardRunPresentation::NodeDebugCard(const FBoardNavigationNode& N,const
             : TEXT("\nAdvice: free folklore tutorial");
     }
 
+    const auto* Known=S.FolkloreHistory.FindByPredicate([&](const auto& R){return R.NodeID==N.NodeID;});
+    if(!bRevealUnresolvedFolklore && (!Known || !(Known->bStrigoiActive || Known->bIeleActive || Known->bMumaActive))) return Text;
     const auto* Stored=S.FolkloreAssignments.FindByPredicate([&](const auto& P){return P.NodeID==N.NodeID;});
     const auto& P=Stored ? *Stored : N.FolklorePresence;
-    const bool Strigoi=Eligible && P.bStrigoi && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround);
-    const bool Iele=Eligible && P.bIele && N.bAtCrossroads;
-    const bool Muma=Eligible && P.bMuma && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Forest);
+    const bool Strigoi=Eligible && (bRevealUnresolvedFolklore ? P.bStrigoi : Known->bStrigoiActive) && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround);
+    const bool Iele=Eligible && (bRevealUnresolvedFolklore ? P.bIele : Known->bIeleActive) && N.bAtCrossroads;
+    const bool Muma=Eligible && (bRevealUnresolvedFolklore ? P.bMuma : Known->bMumaActive) && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Forest);
     TArray<FString> Entities;
     if(Strigoi) Entities.Add(TEXT("Strigoi"));
     if(Iele) Entities.Add(TEXT("Iele"));

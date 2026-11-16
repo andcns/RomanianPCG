@@ -123,7 +123,11 @@ def tick(_):
    assert flags(record.equipment_snapshot)==committed_flags==state_flags(after)
    assert list(after.daily_weather)==list(before.daily_weather)
    assert record.destination==chosen.node_id and len(after.movement_history)==len(before.movement_history)+1
-   assert after.resources.food==before.resources.food-quote.food_cost+(chosen.food_gain if chosen.node_type==u.BoardNodeType.TRAVEL and not chosen.is_finish else 0)
+   reward=chosen.food_gain if not chosen.is_finish else 0
+   farm=chosen.terrain==u.BoardTerrain.FARM_FIELDS or 'Environment.Farm' in chosen.environmental_tags.export_text()
+   delta=(0 if reward>0 else -min(1,before.resources.food-quote.food_cost)) if farm and before.elapsed_time_units%12<3 and not chosen.is_finish else reward
+   assert record.arrival_food.food_delta==delta
+   assert after.resources.food==before.resources.food-quote.food_cost+delta
    if after.elapsed_time_units//12!=before.elapsed_time_units//12:report['midnight_moves']+=1
    report['moves'].append(record.export_text());stage='choose'
  except:finish(traceback.format_exc())

@@ -1,0 +1,568 @@
+﻿{
+	"devices": [
+		{
+			"deviceName": "SS-NUCLEAR",
+			"instance": "6169964E4D8E9B848780AC8ADB60A8CD",
+			"instanceName": "SS-NUCLEAR-2044",
+			"platform": "WindowsEditor",
+			"oSVersion": "Windows 11 (26H2) [10.0.26300.9974] ",
+			"model": "Default",
+			"gPU": "NVIDIA GeForce RTX 4060",
+			"cPUModel": "Intel(R) Core(TM) i7-14700F",
+			"rAMInGB": 32,
+			"renderMode": "SM6",
+			"rHI": "",
+			"appInstanceLog": ""
+		}
+	],
+	"reportCreatedOn": "2026.11.16-18.21.32",
+	"succeeded": 31,
+	"succeededWithWarnings": 0,
+	"failed": 0,
+	"notRun": 0,
+	"inProcess": 0,
+	"totalDuration": 7.6310338973999023,
+	"comparisonExported": false,
+	"comparisonExportDirectory": "",
+	"tests": [
+		{
+			"testDisplayName": "CommittedArrivalAndRetreat",
+			"fullTestPath": "RomanianPCG.Run.Folklore.CommittedArrivalAndRetreat",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0015067979693412781,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CrossroadsNodeRoles",
+			"fullTestPath": "RomanianPCG.Run.Folklore.CrossroadsNodeRoles",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0079893991351127625,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CrossroadsSameEveningReturn",
+			"fullTestPath": "RomanianPCG.Run.Folklore.CrossroadsSameEveningReturn",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0082920007407665253,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "Generation",
+			"fullTestPath": "RomanianPCG.Run.Folklore.Generation",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0082668997347354889,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "PostHungerDelay",
+			"fullTestPath": "RomanianPCG.Run.Folklore.PostHungerDelay",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0082214996218681335,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ResolverMatrix",
+			"fullTestPath": "RomanianPCG.Run.Folklore.ResolverMatrix",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0085026994347572327,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "AllNodeTypesAndPhases",
+			"fullTestPath": "RomanianPCG.Run.Martisor.AllNodeTypesAndPhases",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0081937015056610107,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CommittedArrivalAndCards",
+			"fullTestPath": "RomanianPCG.Run.Martisor.CommittedArrivalAndCards",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.007971201092004776,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CommitSnapshot",
+			"fullTestPath": "RomanianPCG.Run.TravelEquipment.CommitSnapshot",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0081529989838600159,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "EnvironmentMetadata",
+			"fullTestPath": "RomanianPCG.Run.TravelEquipment.EnvironmentMetadata",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0082908011972904205,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "Matrix",
+			"fullTestPath": "RomanianPCG.Run.TravelEquipment.Matrix",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0081000998616218567,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ForecastAndHorizon",
+			"fullTestPath": "RomanianPCG.Run.VillagerAdvice.ForecastAndHorizon",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0079010017216205597,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "PurchaseAndFreeLessons",
+			"fullTestPath": "RomanianPCG.Run.VillagerAdvice.PurchaseAndFreeLessons",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0083681978285312653,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ClockAndFinish",
+			"fullTestPath": "RomanianPCG.Run.ClockAndFinish",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.008185800164937973,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CommittedJourneyRecords",
+			"fullTestPath": "RomanianPCG.Run.CommittedJourneyRecords",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0080880969762802124,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CostMatrix",
+			"fullTestPath": "RomanianPCG.Run.CostMatrix",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0082849003374576569,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "DebugNodeCard",
+			"fullTestPath": "RomanianPCG.Run.DebugNodeCard",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0085142999887466431,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ExtendableDeadline",
+			"fullTestPath": "RomanianPCG.Run.ExtendableDeadline",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0082593001425266266,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "FoodGainsAndIdempotence",
+			"fullTestPath": "RomanianPCG.Run.FoodGainsAndIdempotence",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.008371599018573761,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "FoodRumorTransactions",
+			"fullTestPath": "RomanianPCG.Run.FoodRumorTransactions",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0081351995468139648,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "FoodTravelCosts",
+			"fullTestPath": "RomanianPCG.Run.FoodTravelCosts",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0082607977092266083,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "GeneratedRouteBudget",
+			"fullTestPath": "RomanianPCG.Run.GeneratedRouteBudget",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 7.3625078201293945,
+			"dateTime": "2026.11.16-18.21.24",
+			"entries": [
+				{
+					"event":
+					{
+						"type": "Info",
+						"message": "Difficulty example: band 2, seed 0, budget 107 units, optimal 93, moves 15.",
+						"context": "",
+						"artifact": "00000000000000000000000000000000"
+					},
+					"filename": "",
+					"lineNumber": -1,
+					"timestamp": "2026.11.16-18.21.24"
+				},
+				{
+					"event":
+					{
+						"type": "Info",
+						"message": "Difficulty example: band 1, seed 2, budget 83 units, optimal 71, moves 12.",
+						"context": "",
+						"artifact": "00000000000000000000000000000000"
+					},
+					"filename": "",
+					"lineNumber": -1,
+					"timestamp": "2026.11.16-18.21.24"
+				},
+				{
+					"event":
+					{
+						"type": "Info",
+						"message": "Difficulty example: band 0, seed 6, budget 50 units, optimal 42, moves 12.",
+						"context": "",
+						"artifact": "00000000000000000000000000000000"
+					},
+					"filename": "",
+					"lineNumber": -1,
+					"timestamp": "2026.11.16-18.21.24"
+				},
+				{
+					"event":
+					{
+						"type": "Info",
+						"message": "Adjusted example: seed 11, attempt 1, budget 59 units.",
+						"context": "",
+						"artifact": "00000000000000000000000000000000"
+					},
+					"filename": "",
+					"lineNumber": -1,
+					"timestamp": "2026.11.16-18.21.24"
+				},
+				{
+					"event":
+					{
+						"type": "Info",
+						"message": "Certified 518 seeds. Easy 86, Medium 346, Hard 86. Budgets 3.00..11.67 days. Adjusted terrain 7, fallback 0. Losing alternatives 1157/1942.",
+						"context": "",
+						"artifact": "00000000000000000000000000000000"
+					},
+					"filename": "",
+					"lineNumber": -1,
+					"timestamp": "2026.11.16-18.21.32"
+				}
+			],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "NodeFloaters",
+			"fullTestPath": "RomanianPCG.Run.NodeFloaters",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0030672997236251831,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ProgressWeights",
+			"fullTestPath": "RomanianPCG.Run.ProgressWeights",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0079989992082118988,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "QualitativePreviews",
+			"fullTestPath": "RomanianPCG.Run.QualitativePreviews",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0081586018204689026,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "RecoveryAtomicChoices",
+			"fullTestPath": "RomanianPCG.Run.RecoveryAtomicChoices",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0081719011068344116,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "RecoveryDecisionRolls",
+			"fullTestPath": "RomanianPCG.Run.RecoveryDecisionRolls",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.041773699223995209,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [
+				{
+					"event":
+					{
+						"type": "Info",
+						"message": "512 seeds: low-slack offers 95, needs-recovery offers 291.",
+						"context": "",
+						"artifact": "00000000000000000000000000000000"
+					},
+					"filename": "",
+					"lineNumber": -1,
+					"timestamp": "2026.11.16-18.21.32"
+				}
+			],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "RemainingRouteViability",
+			"fullTestPath": "RomanianPCG.Run.RemainingRouteViability",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0081447996199131012,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ResourcesAndReplay",
+			"fullTestPath": "RomanianPCG.Run.ResourcesAndReplay",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0082524009048938751,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "SeedsAndWeather",
+			"fullTestPath": "RomanianPCG.Run.SeedsAndWeather",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0081216990947723389,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "SolverAndBoundedRepair",
+			"fullTestPath": "RomanianPCG.Run.SolverAndBoundedRepair",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"6169964E4D8E9B848780AC8ADB60A8CD"
+			],
+			"duration": 0.0089786984026432037,
+			"dateTime": "2026.11.16-18.21.32",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		}
+	]
+}

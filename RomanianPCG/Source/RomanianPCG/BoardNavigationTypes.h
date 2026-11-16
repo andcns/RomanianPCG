@@ -371,6 +371,33 @@ struct FBoardFolkloreResult
     FString Reason;
 };
 
+// Original reward and its one-time arrival adjustment, separate from travel spending/lore.
+USTRUCT(BlueprintType)
+struct FBoardArrivalFoodOutcome
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    int32 OriginalReward = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    int32 Bonus = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    int32 Penalty = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    int32 FoodDelta = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    bool bFarm = false;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    bool bMorning = false;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    bool bMartisorEquipped = false;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    bool bRewardBlocked = false;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    bool bSkipped = false;
+    UPROPERTY(BlueprintReadOnly, Category="Arrival Food")
+    FString Reason;
+};
+
 // Captured at commitment, completed from actual arrival deltas. Never reconstructed.
 USTRUCT(BlueprintType)
 struct FBoardMovementRecord
@@ -418,6 +445,8 @@ struct FBoardMovementRecord
     int32 TimeCharged = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     int32 FoodReward = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    FBoardArrivalFoodOutcome ArrivalFood;
 };
 
 // In-session state. This is deliberately not a disk SaveGame schema.

@@ -137,7 +137,9 @@ void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost, in
     // A visited node has no new folklore result. It also has no repeat supplies.
     const bool bFirstArrival=!State.MovementHistory.ContainsByPredicate([&](const auto& M){return M.Destination==Record.Destination;});
     Record.FolkloreFoodDelta=bFirstArrival && Lore ? Lore->FoodDelta : 0;
-    Record.FoodReward=FMath::Max(0,State.Resources.Food-(BeforeFood-Record.FoodSpent)-Record.FolkloreFoodDelta);
+    Record.FoodReward=FMath::Max(0,Record.ArrivalFood.FoodDelta);
+    if(!Record.ArrivalFood.Reason.IsEmpty()) UE_LOG(LogBoardRun,Display,TEXT("Arrival Food node=%d departure phase=%d travel Food=%d arrival delta=%d final Food=%d: %s"),
+        Record.Destination,static_cast<int32>(Record.Phase),Record.FoodSpent,Record.ArrivalFood.FoodDelta,State.Resources.Food,*Record.ArrivalFood.Reason);
     if(bFirstArrival && Lore) UE_LOG(LogBoardRun,Display,TEXT("Folklore node=%d present[S=%d I=%d M=%d] active[S=%d I=%d M=%d] departure phase=%d weather=%d slots=[%s,%s]: %s"),
         Node.NodeID,Lore->Presence.bStrigoi,Lore->Presence.bIele,Lore->Presence.bMuma,
         Lore->bStrigoiActive,Lore->bIeleActive,Lore->bMumaActive,static_cast<int32>(Record.Phase),static_cast<int32>(Record.Weather),
@@ -305,6 +307,7 @@ FBoardMoveQuote UBoardRunSubsystem::CommitMove(const FBoardNavigationNode& Node)
     Record.AuthoredBaseTime=Quote.AuthoredBaseTimeCost; Record.EquipmentReduction=Quote.EquipmentReduction;
     Record.EquipmentSnapshot=Quote.EquipmentSnapshot; Record.EquippedItemsSnapshot=Quote.EquippedItemsSnapshot; Record.EquipmentExplanation=Quote.EquipmentExplanation;
     Record.QuotedTime=Quote.TimeCost; Record.HungerPenalty=Quote.TimeCost-Quote.FolkloreTimeCost-Quote.BaseTimeCost; Record.FolkloreTimeCost=Quote.FolkloreTimeCost; Record.FoodSpent=Quote.FoodCost;
+    Record.ArrivalFood=FBoardRunRules::QuoteArrivalFood(State,Destination,Quote.TimeCost,Quote.FoodCost);
     PendingArrival=State;
     FBoardRunRules::Arrive(PendingArrival.GetValue(),*Rules,Destination,Quote.TimeCost,Quote.FoodCost,true);
     if (PendingArrival->MovesCompleted == State.MovesCompleted) { PendingArrival.Reset(); return {}; }

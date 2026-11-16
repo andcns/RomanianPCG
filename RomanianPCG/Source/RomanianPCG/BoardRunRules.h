@@ -94,6 +94,8 @@ struct FBoardRunRules
     static int32 TravelEquipmentReduction(EBoardTerrain Terrain, EBoardWeather Weather,
         const FBoardTravelEquipment& Equipment, FString& Explanation);
     static FBoardMoveQuote QuoteMove(const FBoardRunState& State, const UBoardNavigationSettings& Settings, EBoardTerrain Terrain);
+    static FBoardArrivalFoodOutcome QuoteArrivalFood(const FBoardRunState& Departure,
+        const FBoardNavigationNode& Node, int32 CommittedTime, int32 CommittedFood);
     static void Arrive(FBoardRunState& State, const UBoardNavigationSettings& Settings,
         const FBoardNavigationNode& Node, int32 CommittedCost, int32 CommittedFoodCost = INDEX_NONE, bool bAllowRevisit = false);
 };

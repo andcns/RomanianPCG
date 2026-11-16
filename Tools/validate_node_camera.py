@@ -42,8 +42,9 @@ def tick(_):
    boom=pawn.get_component_by_class(u.SpringArmComponent);home_length=boom.get_editor_property('TargetArmLength');home_offset=boom.get_editor_property('TargetOffset');home_rotation=boom.get_world_rotation()
    choices=p.get_available_destinations();check('Existing destinations available',bool(choices));dest=choices[0];quote=p.get_destination_move_quote(dest.node_id)
    text=p.get_destination_description(dest.node_id);report['card']=text
-   for fact in ['Travel:','Folklore:']:
+   for fact in ['Travel:']:
     check('Card includes '+fact,fact in text)
+   check('Normal card hides unresolved folklore assignments',not any(x in text for x in ['Strigoi','Iele','Muma Padurii','Folklore:']))
    check('Card omits repeated and internal details',not any(label in text for label in ['NODE ','Terrain:','Environment:','Time units:','Resolves:','Departure:','Supplies sufficient']))
    check('Card destination heading is explicit',bool(text.splitlines()[0]) and not text.startswith('Travel'))
    check('Detailed card contains only its own destination',not any(line.startswith(('Next:','Next routes:')) for line in text.splitlines()))

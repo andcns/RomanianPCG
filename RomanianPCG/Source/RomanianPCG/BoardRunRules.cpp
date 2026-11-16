@@ -486,6 +486,7 @@ void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSetting
     if (State.Status != EBoardRunStatus::InProgress || Cost <= 0 || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending || State.PendingRumorNodeID!=INDEX_NONE || (!bAllowRevisit && State.ArrivedNodeIDs.Contains(Node.NodeID))) return;
     const bool bRevisit=State.ArrivedNodeIDs.Contains(Node.NodeID);
     const int32 FoodCost=CommittedFoodCost>=0 ? CommittedFoodCost : QuoteMove(State,S,Node.Terrain).FoodCost;
+    const auto ArrivalFood=QuoteArrivalFood(State,Node,Cost,FoodCost);
     const int32 Remaining = FMath::Max(0, State.CurrentDeadline - State.ElapsedTimeUnits);
     State.ElapsedTimeUnits += FMath::Min(Cost,Remaining);
     State.NodeID = Node.NodeID;
@@ -496,9 +497,8 @@ void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSetting
     if (Cost > Remaining || (!Node.bIsFinish && Cost == Remaining)) State.Status = EBoardRunStatus::Expired;
     else if (Node.bIsFinish) State.Status = EBoardRunStatus::Succeeded;
     if(State.Status!=EBoardRunStatus::InProgress || bRevisit) return;
-    if(Node.NodeType==EBoardNodeType::Travel)
-        State.Resources.Food=static_cast<int32>(FMath::Min<int64>(MAX_int32,static_cast<int64>(State.Resources.Food)+FMath::Max(0,Node.FoodGain)));
-    else if(Node.NodeType==EBoardNodeType::Rumor)
+    State.Resources.Food=static_cast<int32>(FMath::Clamp<int64>(int64(State.Resources.Food)+ArrivalFood.FoodDelta,0,MAX_int32));
+    if(Node.NodeType==EBoardNodeType::Rumor)
     {
         State.LastRumorResult={}; State.LastRumorResult.NodeID=Node.NodeID;
         if(Node.RumorFoodPrice==0)

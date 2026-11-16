@@ -35,6 +35,10 @@ def finish(error=None):
  path=Path(u.Paths.project_saved_dir())/'BoardValidation/inventory-debug.json'
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(report,indent=2))
  u.unregister_slate_post_tick_callback(handle);levels.editor_request_end_play()
+ def stopped(_):
+  if levels.is_in_play_in_editor():return
+  u.unregister_slate_post_tick_callback(shutdown);u.SystemLibrary.quit_editor()
+ shutdown=u.register_slate_post_tick_callback(stopped)
 def tick(_):
  global stage,before,quote,dest,graph,identity,wait_at
  try:
@@ -62,8 +66,8 @@ def tick(_):
     w.select_item(item);check('Select '+str(item),w.get_selected_item()==item)
     check('Equip available '+str(item),w.equip_selected(0) and run.get_equipped_item(0)==item)
     if item in items[3:]:
-     check('Pending effect has no travel modifier '+str(item),run.get_move_quote(u.BoardTerrain.MARSHLAND).equipment_reduction==0)
-     check('Literal effect labelled '+str(item),('pending' if item==u.BoardItem.MARTISOR else {u.BoardItem.GARLIC:'Strigoi',u.BoardItem.PELIN:'Iele',u.BoardItem.IRON_CROSS:'Muma'}[item]).lower() in w.get_inventory_feedback().lower())
+     check('Arrival/folklore item has no travel modifier '+str(item),run.get_move_quote(u.BoardTerrain.MARSHLAND).equipment_reduction==0)
+     check('Literal effect labelled '+str(item),('Farm + departure Morning' if item==u.BoardItem.MARTISOR else {u.BoardItem.GARLIC:'Strigoi',u.BoardItem.PELIN:'Iele',u.BoardItem.IRON_CROSS:'Muma'}[item]).lower() in w.get_inventory_feedback().lower())
    w.select_item(u.BoardItem.BOOTS);check('UI equip Boots slot 1',w.equip_selected(0))
    w.select_item(u.BoardItem.STAFF);check('UI equip Staff slot 2',w.equip_selected(1))
    check('Two distinct authoritative slots',slots(run.get_run_state())==(u.BoardItem.BOOTS,u.BoardItem.STAFF))

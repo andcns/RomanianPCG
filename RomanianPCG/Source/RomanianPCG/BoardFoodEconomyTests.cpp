@@ -9,7 +9,7 @@ constexpr auto BoardFoodEconomyTestsFlags=EAutomationTestFlags::EditorContext|EA
 FBoardRunState Fresh(const UBoardNavigationSettings& S)
 {
     FBoardRunState State; FBoardRunRules::Initialize(State,S,7,0);
-    State.DailyWeather[0]=EBoardWeather::Clear;
+    State.DailyWeather[0]=EBoardWeather::Clear; State.ElapsedTimeUnits=3; // Noon: ordinary economy baseline.
     return State;
 }
 }
@@ -41,7 +41,7 @@ bool FBoardTravelFoodTests::RunTest(const FString&)
         TestEqual(TEXT("Full requirement or zero food charged"),Quote.FoodCost,Fed ? 6 : 0);
         FBoardRunRules::Arrive(State,*S,N,Quote.TimeCost,Quote.FoodCost);
         TestEqual(TEXT("Insufficient positive food is retained"),State.Resources.Food,Fed ? Food-6 : Food);
-        TestEqual(TEXT("Committed time is charged"),State.ElapsedTimeUnits,Quote.TimeCost);
+        TestEqual(TEXT("Committed time is charged"),State.ElapsedTimeUnits,3+Quote.TimeCost);
         TestTrue(TEXT("Food cannot become negative"),State.Resources.Food>=0);
         TestTrue(TEXT("Hunger alone is nonfatal"),State.Status==EBoardRunStatus::InProgress);
     }
@@ -77,7 +77,7 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     TestTrue(TEXT("Explicit pay succeeds"),FBoardRunRules::ResolveRumor(State,true));
     TestEqual(TEXT("Travel six plus rumour three"),State.Resources.Food,0);
     TestTrue(TEXT("Information learned once"),State.KnownRumorNodeIDs==TArray<int32>{1});
-    TestEqual(TEXT("Payment adds no time"),State.ElapsedTimeUnits,2);
+    TestEqual(TEXT("Payment adds no time"),State.ElapsedTimeUnits,5);
     TestFalse(TEXT("Duplicate payment rejected"),FBoardRunRules::ResolveRumor(State,true));
     TestFalse(TEXT("Duplicate decline rejected"),FBoardRunRules::ResolveRumor(State,false));
     FBoardRunRules::Arrive(State,*S,N,2,6);
@@ -105,7 +105,7 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     State=Fresh(*S); State.Resources.Food=0; N.RumorFoodPrice=0;
     FBoardRunRules::Arrive(State,*S,N,4);
     TestTrue(TEXT("Free rumour resolves at zero food"),State.LastRumorResult.bResolved && State.LastRumorResult.bInformationGained);
-    TestEqual(TEXT("Free rumour adds no time"),State.ElapsedTimeUnits,4);
+    TestEqual(TEXT("Free rumour adds no time"),State.ElapsedTimeUnits,7);
     TestEqual(TEXT("Free rumour no pending choice"),State.PendingRumorNodeID,INDEX_NONE);
     N.RumorFoodPrice=3; State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=State.CurrentDeadline-5;
     FBoardRunRules::Arrive(State,*S,N,4);

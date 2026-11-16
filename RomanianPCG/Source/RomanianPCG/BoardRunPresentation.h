@@ -12,7 +12,8 @@ struct FBoardRunPresentation
     static FString VillagerTutorialText(const FBoardRunState& State, int32 NodeID);
     static FString PaidVillagerText(const FBoardRunState& State, int32 NodeID);
     // Debug facts only; never resolves lore or changes resources/presence.
-    static FString NodeDebugCard(const FBoardNavigationNode& Node, const FBoardMoveQuote& Quote, const FBoardRunState& State);
+    static FString NodeDebugCard(const FBoardNavigationNode& Node, const FBoardMoveQuote& Quote, const FBoardRunState& State,
+        bool bRevealUnresolvedFolklore = true);
     // Two following stops beyond detailed destinations, attached to their own gameplay nodes.
     static TArray<FBoardNodeFloater> UpcomingNodeFloaters(const FBoardNavigationGraph& Graph, int32 CurrentNodeID);
     static FString WeatherStatus(EBoardWeather Weather);

@@ -17,8 +17,6 @@ settings.set_editor_property('RecoveryWeights',[u.BoardRecoveryWeight(pressure=x
 free_facts=['Equipped Garlic','Equip Pelin','Equip an Iron Cross','Equip Garlic and Pelin together','Only equipped items help','Travel stops may hold folklore']
 titles=['Garlic and burial grounds','Pelin and crossroads','Iron Cross and foggy forests','Garlic and Pelin together','Prepare before you leave','Places and conditions']
 report={'passed':False,'checks':[],'messages':[],'reports':[]};stage='between';case=0;index=0;started=time.monotonic();replay_reports=[]
-board=next(a for a in u.GameplayStatics.get_all_actors_of_class(editor.get_editor_world(),u.Actor) if a.get_class().get_name()=='BP_BoardGenerator_C')
-original_seed=board.get_editor_property('GenerationSeed')
 u.EditorPythonScripting.set_keep_python_script_alive(True)
 
 def check(label,ok):
@@ -30,7 +28,6 @@ def finish(error=None):
  if error:report['error']=error;u.log_error(error)
  target=Path(u.Paths.project_saved_dir())/'BoardValidation/villager-tutorials.json';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(report,indent=2))
  for k,v in original.items():settings.set_editor_property(k,v)
- board.set_editor_property('GenerationSeed',original_seed)
  u.unregister_slate_post_tick_callback(handle);levels.editor_request_end_play()
  def stopped(_):
   if levels.is_in_play_in_editor():return
@@ -44,12 +41,12 @@ def tick(_):
   if stage=='between':
    if levels.is_in_play_in_editor():return
    settings.set_editor_property('PaidRumorChance',0 if case==1 else 100)
-   board.set_editor_property('GenerationSeed',7)
    levels.editor_request_begin_play();stage='start';index=0;return
   world=editor.get_game_world();p=world and u.GameplayStatics.get_player_controller(world,0)
   if not isinstance(p,u.BoardNavigationController) or not p.is_navigation_ready() or p.is_time_transition_paused():return
   run=u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary').call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
   if stage=='start':
+   if p.get_board_seed()!=7:p.replay_run(7);return
    nodes=p.get_navigation_nodes()
    check('Villager fixture contains a crossroads',any(n.node_type==u.BoardNodeType.RUMOR and n.get_editor_property('bAtCrossroads') for n in nodes))
    for n in nodes:
@@ -87,7 +84,7 @@ def tick(_):
    w=next(x for x in widgets if x.get_owning_player()==p and x.is_in_viewport())
    s=run.get_run_state();known_before=list(before.get_editor_property('KnownRumorNodeIDs'));known=list(s.get_editor_property('KnownRumorNodeIDs'))
    check('Villager arrival has no folklore effect or retreat',not s.folklore_history and s.node_id==dest.node_id)
-   check('Ordinary travel debit unchanged',s.elapsed_time_units==before.elapsed_time_units+quote.time_cost and s.resources.food==before.resources.food-quote.food_cost)
+   check('Ordinary travel debit unchanged',s.elapsed_time_units==before.elapsed_time_units+quote.time_cost and s.resources.food==before.resources.food-quote.food_cost-(min(1,before.resources.food-quote.food_cost) if (dest.terrain==u.BoardTerrain.FARM_FIELDS or 'Environment.Farm' in dest.environmental_tags.export_text()) and before.elapsed_time_units%12<3 else 0))
    if case!=1:
     prompt=str(w.get_rumor_message())
     check('Paid offer is local information and hides the actual report','travel tip about a stop ahead' in prompt and 'Share' in prompt and 'Departure forecast:' not in prompt)

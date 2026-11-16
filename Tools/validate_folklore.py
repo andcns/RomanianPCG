@@ -181,17 +181,21 @@ def tick(_):
    S,I,M=active(chosen,before);garlic=u.BoardItem.GARLIC in slots;pelin=u.BoardItem.PELIN in slots;cross=u.BoardItem.IRON_CROSS in slots
    terminal=after.status!=u.BoardRunStatus.IN_PROGRESS
    effects=not recorded and not terminal and not chosen.is_finish
+   reward=chosen.food_gain if effects else 0
+   farm=chosen.terrain==u.BoardTerrain.FARM_FIELDS or 'Environment.Farm' in chosen.environmental_tags.export_text()
+   if effects and farm and before.elapsed_time_units%12<3:
+    reward=(reward+1 if reward>0 else 0) if u.BoardItem.MARTISOR in slots else (0 if reward>0 else -min(1,max(0,before.resources.food-quote.food_cost)))
+   assert m.arrival_food.food_delta==reward
    delta=0;days=0;retreat=False;pending=before.pending_folklore_time if chosen.terrain==u.BoardTerrain.REST else 0
    if effects and S:
     report['coverage']['strigoi']+=1
     if I and garlic and pelin:delta=1;days=12;report['coverage']['blessing']+=1
-    elif not garlic:delta=-min(1,max(0,before.resources.food-quote.food_cost)+chosen.food_gain)
+    elif not garlic:delta=-min(1,max(0,before.resources.food-quote.food_cost)+reward)
    elif effects and I:
     retreat=not pelin;report['coverage']['retreat' if retreat else 'pelin']+=1
    elif effects and M:
     if not cross:pending=2;report['coverage']['muma_delay']+=1
     else:report['coverage']['cross']+=1
-   reward=chosen.food_gain if not recorded and not terminal and not chosen.is_finish else 0
    assert after.resources.food==max(0,before.resources.food-quote.food_cost)+reward+delta,(case,chosen.node_id,after.resources.food,delta)
    assert after.earned_time_extension==before.earned_time_extension+days
    assert after.pending_folklore_time==pending
