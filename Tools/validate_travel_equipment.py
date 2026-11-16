@@ -11,7 +11,7 @@ levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 assert 'Lvl_TopDown' in editor.get_editor_world().get_name() and not levels.is_in_play_in_editor()
 settings=u.load_object(None,'/Script/RomanianPCG.Default__BoardNavigationSettings')
 changes={'TravelSpeed':100000.,'TurnResolutionDuration':.15,'bRandomizeSeedOnNewRun':False,
- 'bEnableGraveyardEncounter':False,'TravelNodeWeight':100,'LateTravelNodeWeight':100,
+ 'bEnableGraveyardEncounter':False,'TravelFolkloreChancePercent':0,'TravelNodeWeight':100,'LateTravelNodeWeight':100,
  'RumorNodeWeight':0,'LateRumorNodeWeight':0,'EncounterNodeWeight':0,'LateEncounterNodeWeight':0}
 original={k:settings.get_editor_property(k) for k in [*changes,'WeatherClusters','RecoveryWeights']}
 for k,v in changes.items():settings.set_editor_property(k,v)
@@ -47,11 +47,11 @@ def metadata(p):
  nodes={n.node_id:n for n in p.get_navigation_nodes()}
  for n in nodes.values():
   out=list(p.call_method('GetOutgoingNodeIDs',args=(n.node_id,)))
-  cross=n.node_type==u.BoardNodeType.GRAVEYARD and len(out)==1 and len(set(p.call_method('GetOutgoingNodeIDs',args=(out[0],)))) in [2,3]
+  cross=n.node_type in [u.BoardNodeType.TRAVEL,u.BoardNodeType.GRAVEYARD] and not n.is_finish and n.node_id!=p.get_run_state().get_editor_property('ArrivedNodeIDs')[0] and len(out)==1 and len(set(p.call_method('GetOutgoingNodeIDs',args=(out[0],)))) in [2,3]
   assert n.get_editor_property('bBeforeCrossroads')==cross
   text=n.environmental_tags.export_text()
   assert tags[terrains.index(n.terrain)] in text,(n.node_id,text,n.terrain)
-  assert ('Environment.BurialGround' in text)==(n.node_type==u.BoardNodeType.GRAVEYARD)
+  assert n.node_type!=u.BoardNodeType.GRAVEYARD or 'Environment.BurialGround' in text
   report['metadata_nodes']+=1
 
 def finish(error=None):

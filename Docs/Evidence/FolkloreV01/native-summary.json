@@ -1,0 +1,214 @@
+{
+  "notRun": 0,
+  "reportCreatedOn": "2026.11.16-01.14.10",
+  "succeeded": 23,
+  "tests": [
+    {
+      "fullTestPath": "RomanianPCG.Run.Folklore.CommittedArrivalAndRetreat",
+      "state": "Success",
+      "duration": 0.00810600072145462,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.Folklore.Generation",
+      "state": "Success",
+      "duration": 0.008186202496290207,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.Folklore.PostHungerDelay",
+      "state": "Success",
+      "duration": 0.008390597999095917,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.Folklore.ResolverMatrix",
+      "state": "Success",
+      "duration": 0.00790340080857277,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.TravelEquipment.CommitSnapshot",
+      "state": "Success",
+      "duration": 0.007991701364517212,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.TravelEquipment.EnvironmentMetadata",
+      "state": "Success",
+      "duration": 0.008302699774503708,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.TravelEquipment.Matrix",
+      "state": "Success",
+      "duration": 0.007895100861787796,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.ClockAndFinish",
+      "state": "Success",
+      "duration": 0.008349496871232986,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.CommittedJourneyRecords",
+      "state": "Success",
+      "duration": 0.007777702063322067,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.CostMatrix",
+      "state": "Success",
+      "duration": 0.008232999593019485,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.ExtendableDeadline",
+      "state": "Success",
+      "duration": 0.008284498006105423,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.FoodGainsAndIdempotence",
+      "state": "Success",
+      "duration": 0.008206099271774292,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.FoodRumorTransactions",
+      "state": "Success",
+      "duration": 0.008240703493356705,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.FoodTravelCosts",
+      "state": "Success",
+      "duration": 0.007789500057697296,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.GeneratedRouteBudget",
+      "state": "Success",
+      "duration": 7.173501491546631,
+      "entries": [
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 2, seed 0, budget 107 units, optimal 93, moves 15.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.16-01.14.02"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 1, seed 2, budget 82 units, optimal 70, moves 12.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.16-01.14.02"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Difficulty example: band 0, seed 6, budget 41 units, optimal 35, moves 12.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.16-01.14.02"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Adjusted example: seed 11, attempt 1, budget 53 units.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.16-01.14.02"
+        },
+        {
+          "event": {
+            "type": "Info",
+            "message": "Certified 518 seeds. Easy 91, Medium 350, Hard 77. Budgets 3.00..11.67 days. Adjusted terrain 8, fallback 0. Losing alternatives 1165/1942.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.16-01.14.09"
+        }
+      ]
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.ProgressWeights",
+      "state": "Success",
+      "duration": 0.005866501480340958,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.QualitativePreviews",
+      "state": "Success",
+      "duration": 0.00794309750199318,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.RecoveryAtomicChoices",
+      "state": "Success",
+      "duration": 0.008148301392793655,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.RecoveryDecisionRolls",
+      "state": "Success",
+      "duration": 0.03901290148496628,
+      "entries": [
+        {
+          "event": {
+            "type": "Info",
+            "message": "512 seeds: low-slack offers 117, needs-recovery offers 318.",
+            "context": "",
+            "artifact": "00000000000000000000000000000000"
+          },
+          "filename": "",
+          "lineNumber": -1,
+          "timestamp": "2026.11.16-01.14.09"
+        }
+      ]
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.RemainingRouteViability",
+      "state": "Success",
+      "duration": 0.007944200187921524,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.ResourcesAndReplay",
+      "state": "Success",
+      "duration": 0.008774001151323318,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.SeedsAndWeather",
+      "state": "Success",
+      "duration": 0.008336801081895828,
+      "entries": []
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.SolverAndBoundedRepair",
+      "state": "Success",
+      "duration": 0.00815490260720253,
+      "entries": []
+    }
+  ],
+  "failed": 0
+}

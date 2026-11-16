@@ -25,6 +25,9 @@ struct FBoardNodeTypeOverride
     int32 FoodGain = -1;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Food", meta=(ClampMin="-1"))
     int32 RumorFoodPrice = -1;
+    // Authored location features, merged with final terrain tags. No geometry changes.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Environment")
+    FGameplayTagContainer EnvironmentalTags;
 };
 
 USTRUCT(BlueprintType)
@@ -44,6 +47,11 @@ class UBoardNavigationSettings final : public UDeveloperSettings
 
 public:
     UBoardNavigationSettings();
+    UPROPERTY(Config, EditAnywhere, Category="Folklore", meta=(ClampMin="0", ClampMax="100"))
+    int32 TravelFolkloreChancePercent = 25;
+    // Only non-Rest Forest/Marshland Travel nodes receive generated burial features.
+    UPROPERTY(Config, EditAnywhere, Category="Folklore", meta=(ClampMin="0", ClampMax="100"))
+    int32 TravelBurialGroundChancePercent = 25;
     // Use the placed generator's seed when this is off so a board can be reproduced in Play.
     UPROPERTY(Config, EditAnywhere, Category="Board Generation")
     bool bRandomizeSeedOnNewRun = true;

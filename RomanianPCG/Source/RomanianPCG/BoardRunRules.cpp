@@ -33,6 +33,9 @@ int32 FBoardRunRules::EncounterSeed(int32 Seed, int32 NodeID)
 bool FBoardRunRules::Validate(const UBoardNavigationSettings& S, FString& Error)
 {
     const auto Fail = [&Error](const TCHAR* Text) { Error = Text; return false; };
+    if (S.TravelFolkloreChancePercent < 0 || S.TravelFolkloreChancePercent > 100
+        || S.TravelBurialGroundChancePercent < 0 || S.TravelBurialGroundChancePercent > 100)
+        return Fail(TEXT("Folklore and burial-feature chances must be 0..100."));
     if (S.TurnsPerDay != PhasesPerDay || S.MinimumJourneyDays < 1
         || S.EasyMaximumDays < S.MinimumJourneyDays || S.MediumMaximumDays <= S.EasyMaximumDays
         || S.HardMaximumDays <= S.MediumMaximumDays || S.HardMaximumDays > 30
@@ -126,8 +129,9 @@ void FBoardRunRules::AssignEnvironmentalMetadata(FBoardNavigationGraph& Graph)
         case EBoardTerrain::Marshland: Node.EnvironmentalTags.AddTag(Marshland); break;
         case EBoardTerrain::Forest: Node.EnvironmentalTags.AddTag(Forest); break;
         }
-        if (Node.NodeType != EBoardNodeType::Graveyard) continue;
-        Node.EnvironmentalTags.AddTag(BurialGround);
+        if (Node.NodeType == EBoardNodeType::Graveyard) Node.EnvironmentalTags.AddTag(BurialGround);
+        if (Node.NodeType != EBoardNodeType::Travel && Node.NodeType != EBoardNodeType::Graveyard) continue;
+        if (Node.NodeID == Graph.Start || Node.bIsFinish) continue;
         // Links are indexed by Gameplay NodeID, including intermediate road stops.
         // Do not follow chains, count tile neighbours or mark the junction itself.
         if (!Graph.Links.IsValidIndex(Node.NodeID) || Graph.Links[Node.NodeID].Num() != 1) continue;
@@ -144,7 +148,7 @@ void FBoardRunRules::AssignEnvironmentalMetadata(FBoardNavigationGraph& Graph)
     }
 }
 
-bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& S, int32 Seed, int32 TerrainAttempt)
+bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& S, int32 Seed, int32 TerrainAttempt, bool bGenerateFolklore)
 {
     const int32 Count = Graph.Nodes.Num();
     if (!Graph.Nodes.IsValidIndex(Graph.Start) || !Graph.Nodes.IsValidIndex(Graph.Finish) || Graph.Links.Num() != Count)
@@ -274,6 +278,7 @@ bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavig
             }
     }
     AssignEnvironmentalMetadata(Graph);
+    if (bGenerateFolklore) AssignFolklore(Graph,S,Seed);
     return true;
 }
 
@@ -346,11 +351,15 @@ bool FBoardRunRules::FindCheapestRoute(const FBoardNavigationGraph& Graph, const
         for(int32 NextID:NextIDs)
         {
             if(!Graph.Nodes.IsValidIndex(NextID)) { Exceeded=true; return; }
-            if(Current.ArrivedNodeIDs.Contains(NextID)) continue;
+            const bool bRevisit=Current.ArrivedNodeIDs.Contains(NextID);
+            // A forced retreat preserves visited history. The paid re-entry is legal,
+            // gives no rewards and must remain visible to the existing route assessor.
+            if(bRevisit && !Current.FolkloreHistory.ContainsByPredicate([&](const auto& R)
+                {return R.NodeID==NextID && R.RetreatNodeID==ID;})) continue;
             const auto& Node=Graph.Nodes[NextID];
             auto Next=Current;
             const auto Move=QuoteMove(Current,S,Node.Terrain);
-            Arrive(Next,S,Node,Move.TimeCost,Move.FoodCost);
+            Arrive(Next,S,Node,Move.TimeCost,Move.FoodCost,bRevisit);
             Path.Add(NextID); Visit(NextID,Next); Path.Pop(EAllowShrinking::No);
         }
     };
@@ -386,6 +395,7 @@ bool FBoardRunRules::PrepareBoard(FBoardNavigationGraph& Graph, const UBoardNavi
         State.OptimalRouteCost=Cost;
         State.LeewayTimeUnits=Budget-Cost;
         State.TerrainAssignmentAttempt=Attempt;
+        for (const auto& Node : Graph.Nodes) State.FolkloreAssignments.Add(Node.FolklorePresence);
         State.CertifiedRoute=MoveTemp(Route);
         State.CertifiedRumorPayNodeIDs=MoveTemp(PaidRumors);
         State.Difficulty=Budget<=S.EasyMaximumDays*TimeUnitsPerDay ? EBoardDifficulty::Easy :
@@ -462,23 +472,27 @@ FBoardMoveQuote FBoardRunRules::QuoteMove(const FBoardRunState& State, const UBo
     const bool Hungry=State.Resources.Food<RequiredFood;
     Result.TimeCost=Result.BaseTimeCost*(Hungry ? 2 : 1);
     Result.FoodCost=Hungry ? 0 : RequiredFood;
+    Result.FolkloreTimeCost=FMath::Max(0,State.PendingFolkloreTime);
+    Result.TimeCost+=Result.FolkloreTimeCost;
     return Result;
 }
 
 void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSettings& S,
-    const FBoardNavigationNode& Node, int32 Cost, int32 CommittedFoodCost)
+    const FBoardNavigationNode& Node, int32 Cost, int32 CommittedFoodCost, bool bAllowRevisit)
 {
-    if (State.Status != EBoardRunStatus::InProgress || Cost <= 0 || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending || State.PendingRumorNodeID!=INDEX_NONE || State.ArrivedNodeIDs.Contains(Node.NodeID)) return;
+    if (State.Status != EBoardRunStatus::InProgress || Cost <= 0 || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending || State.PendingRumorNodeID!=INDEX_NONE || (!bAllowRevisit && State.ArrivedNodeIDs.Contains(Node.NodeID))) return;
+    const bool bRevisit=State.ArrivedNodeIDs.Contains(Node.NodeID);
     const int32 FoodCost=CommittedFoodCost>=0 ? CommittedFoodCost : QuoteMove(State,S,Node.Terrain).FoodCost;
     const int32 Remaining = FMath::Max(0, State.CurrentDeadline - State.ElapsedTimeUnits);
     State.ElapsedTimeUnits += FMath::Min(Cost,Remaining);
     State.NodeID = Node.NodeID;
     ++State.MovesCompleted;
-    State.ArrivedNodeIDs.Add(Node.NodeID);
+    State.ArrivedNodeIDs.AddUnique(Node.NodeID);
+    if (Node.Terrain != EBoardTerrain::Rest) State.PendingFolkloreTime=0;
     State.Resources.Food = FMath::Max(0,State.Resources.Food-FoodCost);
     if (Cost > Remaining || (!Node.bIsFinish && Cost == Remaining)) State.Status = EBoardRunStatus::Expired;
     else if (Node.bIsFinish) State.Status = EBoardRunStatus::Succeeded;
-    if(State.Status!=EBoardRunStatus::InProgress) return;
+    if(State.Status!=EBoardRunStatus::InProgress || bRevisit) return;
     if(Node.NodeType==EBoardNodeType::Travel)
         State.Resources.Food=static_cast<int32>(FMath::Min<int64>(MAX_int32,static_cast<int64>(State.Resources.Food)+FMath::Max(0,Node.FoodGain)));
     else if(Node.NodeType==EBoardNodeType::Rumor)

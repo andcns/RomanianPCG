@@ -32,6 +32,10 @@ FText UBoardTurnResolutionWidget::RowText(int32 Row) const
         const int32 Before=FMath::Max(0,From.CurrentDeadline-From.ElapsedTimeUnits)*HoursPerUnit;
         const int32 After=FMath::Max(0,To.CurrentDeadline-To.ElapsedTimeUnits)*HoursPerUnit;
         if (A==0.f) return FText::FromString(FString::Printf(TEXT("Time   %d hours left"),Before));
+        if(To.CurrentDeadline>From.CurrentDeadline)
+            return FText::FromString(FString::Printf(TEXT("Time   %d - %d + %d %s %d hours left"),Before,
+                (To.ElapsedTimeUnits-From.ElapsedTimeUnits)*HoursPerUnit,(To.CurrentDeadline-From.CurrentDeadline)*HoursPerUnit,
+                A<1.f ? TEXT("->") : TEXT("="),FMath::RoundToInt(FMath::Lerp(float(Before),float(After),A))));
         return FText::FromString(FString::Printf(TEXT("Time   %d - %d %s %d hours left"),Before,Before-After,A<1.f ? TEXT("->") : TEXT("="),FMath::RoundToInt(FMath::Lerp(float(Before),float(After),A))));
     }
     if (Row==1)
@@ -39,8 +43,8 @@ FText UBoardTurnResolutionWidget::RowText(int32 Row) const
         if (A==0.f) return FText::FromString(FString::Printf(TEXT("Food   %d"),From.Resources.Food));
         const int32 Reward=To.Resources.Food-(From.Resources.Food-SpentFood);
         const int32 Display=FMath::RoundToInt(FMath::Lerp(float(From.Resources.Food),float(To.Resources.Food),A));
-        return FText::FromString(Reward>0
-            ? FString::Printf(TEXT("Food   %d - %d + %d %s %d"),From.Resources.Food,SpentFood,Reward,A<1.f ? TEXT("->") : TEXT("="),Display)
+        return FText::FromString(Reward!=0
+            ? FString::Printf(TEXT("Food   %d - %d %s %d %s %d"),From.Resources.Food,SpentFood,Reward>0 ? TEXT("+") : TEXT("-"),FMath::Abs(Reward),A<1.f ? TEXT("->") : TEXT("="),Display)
             : FString::Printf(TEXT("Food   %d - %d %s %d"),From.Resources.Food,SpentFood,A<1.f ? TEXT("->") : TEXT("="),Display));
     }
     if (A==0.f) return FText::FromString(FString::Printf(TEXT("Bani   %d"),From.Resources.Bani));

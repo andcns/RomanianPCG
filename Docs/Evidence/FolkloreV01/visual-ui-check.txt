@@ -1,0 +1,10 @@
+Rendered manual UI check — 16 November 2026
+UE 5.8, RomanianPCG Preview, PC D3D SM6, 1920-pixel-wide game window.
+Opened the backpack with an actual mouse click.
+Verified readable wrapped Garlic, Pelin and Iron Cross descriptions.
+Selected Garlic and clicked Equip into slot 1: icon/label and Slot 1 marker updated.
+Selected Pelin and clicked Equip into slot 2: icon/label and Slot 2 marker updated.
+Both items were visibly equipped together; selection/equipment feedback remained readable.
+Food stayed 60; Bani stayed 10; Day 1 Morning / 6 days 16 hours left stayed unchanged.
+No board movement was selected during these UI checks.
+Stopped PIE and left Lvl_TopDown open in the editor. No asset save performed.

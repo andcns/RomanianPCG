@@ -47,7 +47,9 @@ def tick(_):
   if travel.is_travel_transition_active():return
   on_board=isinstance(p,u.BoardNavigationController)
   if stage=='start' and on_board and p.is_navigation_ready() and not p.is_time_transition_paused():
-   if p.get_board_seed()!=11:p.replay_run(11);return
+   if p.get_board_seed()!=7:
+    board=next(a for a in u.GameplayStatics.get_all_actors_of_class(world,u.Actor) if a.get_class().get_name()=='BP_BoardGenerator_C')
+    board.set_editor_property('GenerationSeed',7);board.call_method('RegenerateBoard');return
    widgets=u.load_object(None,'/Script/UMG.Default__WidgetBlueprintLibrary').call_method('GetAllWidgetsOfClass',args=(world,u.BoardInventoryWidget,False))
    check('One functional native inventory widget',len(widgets)==1)
    w=widgets[0]
@@ -61,7 +63,7 @@ def tick(_):
     check('Equip available '+str(item),w.equip_selected(0) and run.get_equipped_item(0)==item)
     if item in items[3:]:
      check('Pending effect has no travel modifier '+str(item),run.get_move_quote(u.BoardTerrain.MARSHLAND).equipment_reduction==0)
-     check('Pending effect labelled '+str(item),'pending' in w.get_inventory_feedback().lower())
+     check('Literal effect labelled '+str(item),('pending' if item==u.BoardItem.MARTISOR else {u.BoardItem.GARLIC:'Strigoi',u.BoardItem.PELIN:'Iele',u.BoardItem.IRON_CROSS:'Muma'}[item]).lower() in w.get_inventory_feedback().lower())
    w.select_item(u.BoardItem.BOOTS);check('UI equip Boots slot 1',w.equip_selected(0))
    w.select_item(u.BoardItem.STAFF);check('UI equip Staff slot 2',w.equip_selected(1))
    check('Two distinct authoritative slots',slots(run.get_run_state())==(u.BoardItem.BOOTS,u.BoardItem.STAFF))
@@ -112,7 +114,7 @@ def tick(_):
    check('Legacy bridge uses same authoritative slots',run.debug_set_travel_equipment(False,False,True) and slots(run.get_run_state())==(u.BoardItem.LANTERN,NONE))
    check('Clear both slots after return',w.clear_slot(0) and w.clear_slot(1))
    check('No-equipment reduction after return',all(run.get_move_quote(t).equipment_reduction==0 for t in (u.BoardTerrain.REST,u.BoardTerrain.MARSHLAND,u.BoardTerrain.FOREST)))
-   check('New run reset requested',True);p.replay_run(11);stage='reset'
+   check('New run reset requested',True);p.replay_run(7);stage='reset'
   elif stage=='reset' and on_board and p.is_navigation_ready() and not p.is_time_transition_paused():
    check('Replay clears equipment',slots(run.get_run_state())==(NONE,NONE))
    finish()

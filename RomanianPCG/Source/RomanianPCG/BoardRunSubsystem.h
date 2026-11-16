@@ -23,6 +23,8 @@ public:
     // Prepared once at commitment; presentation reads it, physical arrival applies it.
     const FBoardRunState* GetCommittedArrival() const { return PendingArrival.IsSet() ? &PendingArrival.GetValue() : nullptr; }
     void CancelCommittedMove() { PendingMovement.Reset(); PendingArrival.Reset(); }
+    // Restore generated metadata from the authoritative run; never reroll on map return.
+    void RestoreFolklore(FBoardNavigationGraph& Graph) const;
     void RecordEncounterEntry();
     UFUNCTION(BlueprintCallable, Category="Board Run|Recovery")
     bool EvaluateRecovery();

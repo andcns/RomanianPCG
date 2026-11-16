@@ -300,7 +300,7 @@ void ABoardNavigationController::RefreshBoard()
 
     const bool bPrepared = bReturning
         ? Run->IsInitialized() && Run->GetState().Seed == Snapshot.Seed
-            && FBoardRunRules::AssignNodes(Graph, Settings, Snapshot.Seed, Run->GetState().TerrainAssignmentAttempt)
+            && FBoardRunRules::AssignNodes(Graph, Settings, Snapshot.Seed, Run->GetState().TerrainAssignmentAttempt,false)
         : Run->BeginRun(Snapshot.Seed, Graph, Settings);
     if (!bPrepared)
     {
@@ -308,6 +308,7 @@ void ABoardNavigationController::RefreshBoard()
         Graph = {};
         return;
     }
+    if (bReturning) Run->RestoreFolklore(Graph);
     if (!bReturning) bReportPresented = false;
     BoardSeed = Snapshot.Seed;
     UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: %d nodes, routes %d–%d moves (mean %.1f)."),
@@ -453,7 +454,7 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     const auto Before=Run->GetState();
     const auto Quote=Run->CommitMove(Graph.Nodes[NodeID]);
-    if(Quote.TimeCost>Quote.BaseTimeCost)
+    if(Quote.TimeCost-Quote.FolkloreTimeCost>Quote.BaseTimeCost)
         SetFeedback(TEXT("[!] Insufficient Food - this journey will take longer. Travel is still possible."));
     CommittedMoveCost=Quote.TimeCost;
     CommittedFoodCost=Quote.FoodCost;
@@ -528,9 +529,20 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         const FBoardNavigationNode Arrived = Graph.Nodes[CurrentNode];
         UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
         const FBoardResources Before = Run->GetState().Resources;
+        const bool bRevisit=Run->GetState().ArrivedNodeIDs.Contains(Arrived.NodeID);
         Run->Arrive(Arrived, CommittedMoveCost, CommittedFoodCost);
+        const bool bRetreated=Run->GetState().NodeID!=Arrived.NodeID;
+        if (bRetreated)
+        {
+            // A zero-cost relocation, never another arrival/quote/encounter callback.
+            CurrentNode=Run->GetState().NodeID;
+            BoardPawn->SetActorLocation(Graph.Nodes[CurrentNode].WorldPosition+FVector(0,0,PawnHeight),false,nullptr,ETeleportType::TeleportPhysics);
+        }
         if(!Run->GetState().MovementHistory.IsEmpty())
             SetFeedback(FBoardRunPresentation::MovementFeedback(Run->GetState().MovementHistory.Last()));
+        if (!bRevisit && !Run->GetState().FolkloreHistory.IsEmpty()
+            && Run->GetState().FolkloreHistory.Last().NodeID==Arrived.NodeID)
+            SetFeedback(Run->GetState().FolkloreHistory.Last().Reason);
         ApplyRunConditions();
         const FBoardTravelTurn Turn = GetTravelTurn();
         const bool bExpired = Run->GetState().Status == EBoardRunStatus::Expired;
@@ -549,7 +561,8 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         }
         else if (!bRefreshPending && IsValid(BoardPawn) && GetPawn() == BoardPawn)
         {
-            if (Arrived.NodeType == EBoardNodeType::Graveyard)
+            if (bRetreated || bRevisit) PresentRecoveryDecision();
+            else if (Arrived.NodeType == EBoardNodeType::Graveyard)
             {
                 UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
                 bBiomeTravelPending = Travel->EnterGraveyard(*GetWorld(),

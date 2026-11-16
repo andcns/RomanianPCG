@@ -89,6 +89,10 @@ bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, cons
     RunGraph = Graph;
     PendingMovement.Reset();
     PendingArrival.Reset();
+    for (const auto& N : Graph.Nodes)
+        UE_LOG(LogBoardRun,Verbose,TEXT("Folklore generated seed=%d node=%d assignment=%d type=%d tags=%s BeforeCrossroads=%d present[S=%d I=%d M=%d]; activation evaluated only on committed arrival."),
+            Seed,N.NodeID,N.FolklorePresence.AssignmentSeed,static_cast<int32>(N.NodeType),*N.EnvironmentalTags.ToStringSimple(),
+            N.bBeforeCrossroads,N.FolklorePresence.bStrigoi,N.FolklorePresence.bIele,N.FolklorePresence.bMuma);
     return true;
 }
 
@@ -108,7 +112,8 @@ FBoardMoveQuote UBoardRunSubsystem::GetMoveQuote(EBoardTerrain Terrain) const
 }
 void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost, int32 FoodCost)
 {
-    if(!Rules) return;
+    // Runtime arrivals require a valid commitment. Replays/callback duplicates do nothing.
+    if(!Rules || !PendingMovement.IsSet()) return;
     const int32 BeforeMoves=State.MovesCompleted,BeforeFood=State.Resources.Food;
     if(PendingMovement.IsSet())
     {
@@ -125,7 +130,18 @@ void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost, in
     auto Record=PendingMovement.GetValue(); PendingMovement.Reset();
     Record.TimeCharged=State.ElapsedTimeUnits-Record.ElapsedBefore;
     Record.FoodSpent=FMath::Min(BeforeFood,Record.FoodSpent);
-    Record.FoodReward=FMath::Max(0,State.Resources.Food-(BeforeFood-Record.FoodSpent));
+    Record.ResolvedNodeID=State.NodeID;
+    if(Record.FolkloreTimeCost>0) UE_LOG(LogBoardRun,Display,TEXT("Muma delay consumed once: move %d -> %d, hunger +%d then folklore +%d time; Food cost unchanged at %d."),
+        Record.Origin,Record.Destination,Record.HungerPenalty,Record.FolkloreTimeCost,Record.FoodSpent);
+    const auto* Lore=State.FolkloreHistory.FindByPredicate([&](const auto& R){return R.NodeID==Record.Destination;});
+    // A visited node has no new folklore result. It also has no repeat supplies.
+    const bool bFirstArrival=!State.MovementHistory.ContainsByPredicate([&](const auto& M){return M.Destination==Record.Destination;});
+    Record.FolkloreFoodDelta=bFirstArrival && Lore ? Lore->FoodDelta : 0;
+    Record.FoodReward=FMath::Max(0,State.Resources.Food-(BeforeFood-Record.FoodSpent)-Record.FolkloreFoodDelta);
+    if(bFirstArrival && Lore) UE_LOG(LogBoardRun,Display,TEXT("Folklore node=%d present[S=%d I=%d M=%d] active[S=%d I=%d M=%d] departure phase=%d weather=%d slots=[%s,%s]: %s"),
+        Node.NodeID,Lore->Presence.bStrigoi,Lore->Presence.bIele,Lore->Presence.bMuma,
+        Lore->bStrigoiActive,Lore->bIeleActive,Lore->bMumaActive,static_cast<int32>(Record.Phase),static_cast<int32>(Record.Weather),
+        *UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot1),*UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot2),*Lore->Reason);
     FBoardRunEvent Event; Event.Type=EBoardRunEventType::Movement; Event.NodeID=Node.NodeID;
     Event.SourceEventID=FString::Printf(TEXT("move/%d"),State.MovesCompleted);
     Event.Amount=State.MovementHistory.Num(); Event.ElapsedTimeUnits=State.ElapsedTimeUnits;
@@ -264,17 +280,20 @@ FBoardMoveQuote UBoardRunSubsystem::CommitMove(const FBoardNavigationNode& Node)
         || State.PendingRumorNodeID!=INDEX_NONE || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
         || !RunGraph.Links.IsValidIndex(State.NodeID) || !RunGraph.Links[State.NodeID].ContainsByPredicate(
             [&](const auto& L){return L.Destination==Node.NodeID;})) return {};
-    const auto Quote=GetMoveQuote(Node.Terrain); if(Quote.TimeCost<=0) return {};
+    if (!RunGraph.Nodes.IsValidIndex(Node.NodeID)) return {};
+    const auto& Destination=RunGraph.Nodes[Node.NodeID]; // Ignore caller-supplied mutable metadata.
+    const auto Quote=GetMoveQuote(Destination.Terrain); if(Quote.TimeCost<=0) return {};
     FBoardMovementRecord Record; const auto Turn=GetConditions();
-    Record.Origin=State.NodeID; Record.Destination=Node.NodeID; Record.Terrain=Node.Terrain;
+    Record.Origin=State.NodeID; Record.Destination=Node.NodeID; Record.Terrain=Destination.Terrain;
     Record.Weather=Turn.Weather; Record.Phase=Turn.Phase; Record.DepartureDay=Turn.TravelDay;
     Record.ElapsedBefore=State.ElapsedTimeUnits; Record.BaseTime=Quote.BaseTimeCost;
     Record.AuthoredBaseTime=Quote.AuthoredBaseTimeCost; Record.EquipmentReduction=Quote.EquipmentReduction;
     Record.EquipmentSnapshot=Quote.EquipmentSnapshot; Record.EquippedItemsSnapshot=Quote.EquippedItemsSnapshot; Record.EquipmentExplanation=Quote.EquipmentExplanation;
-    Record.QuotedTime=Quote.TimeCost; Record.HungerPenalty=Quote.TimeCost-Quote.BaseTimeCost; Record.FoodSpent=Quote.FoodCost;
+    Record.QuotedTime=Quote.TimeCost; Record.HungerPenalty=Quote.TimeCost-Quote.FolkloreTimeCost-Quote.BaseTimeCost; Record.FolkloreTimeCost=Quote.FolkloreTimeCost; Record.FoodSpent=Quote.FoodCost;
     PendingArrival=State;
-    FBoardRunRules::Arrive(PendingArrival.GetValue(),*Rules,Node,Quote.TimeCost,Quote.FoodCost);
+    FBoardRunRules::Arrive(PendingArrival.GetValue(),*Rules,Destination,Quote.TimeCost,Quote.FoodCost,true);
     if (PendingArrival->MovesCompleted == State.MovesCompleted) { PendingArrival.Reset(); return {}; }
+    FBoardRunRules::ResolveFolklore(PendingArrival.GetValue(),*Rules,Destination,Record);
     PendingMovement=Record;
     UE_LOG(LogBoardRun,Display,TEXT("Inventory commit: %d -> %d slots=[%s,%s] terrain=%d weather=%d phase=%d authored=%d reduction=%d adjusted=%d time=%d Food=%d. %s"),
         Record.Origin,Record.Destination,*UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot1),*UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot2),
@@ -298,6 +317,20 @@ bool UBoardRunSubsystem::ResolveRecovery(bool bAccept)
     return Rules && !PendingMovement.IsSet() && GetWorld() && GetWorld()->GetAuthGameMode<ABoardNavigationGameMode>()
         && FBoardRunRules::ResolveRecovery(State,*Rules,bAccept);
 }
+void UBoardRunSubsystem::RestoreFolklore(FBoardNavigationGraph& Graph) const
+{
+    for (auto& N : Graph.Nodes)
+    {
+        if (RunGraph.Nodes.IsValidIndex(N.NodeID))
+        {
+            N.EnvironmentalTags=RunGraph.Nodes[N.NodeID].EnvironmentalTags;
+            N.bBeforeCrossroads=RunGraph.Nodes[N.NodeID].bBeforeCrossroads;
+        }
+        if (const auto* P=State.FolkloreAssignments.FindByPredicate([&](const auto& F){return F.NodeID==N.NodeID;}))
+            N.FolklorePresence=*P;
+    }
+}
+
 void UBoardRunSubsystem::RecordEncounterEntry()
 {
     if(!Rules || !GetWorld() || !GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>()

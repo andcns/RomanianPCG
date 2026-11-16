@@ -56,7 +56,7 @@ struct FBoardRunRules
     // Each cost unit is two hours: three units/phase and twelve units/day.
     static constexpr int32 TimeUnitsPerPhase = 3;
     static constexpr int32 TimeUnitsPerDay = PhasesPerDay * TimeUnitsPerPhase;
-    static constexpr int32 Version = 4;
+    static constexpr int32 Version = 5;
     static constexpr int32 FoodPerBaseTimeUnit = 3;
     static constexpr int32 BudgetAssignmentAttempts = 8;
     // Fixed uint32 avalanche, domain-separated; no GUIDs, process hashes or shared streams.
@@ -64,7 +64,10 @@ struct FBoardRunRules
     static int32 EncounterSeed(int32 Seed, int32 NodeID);
     static bool Validate(const UBoardNavigationSettings& Settings, FString& Error);
     static void AssignEnvironmentalMetadata(FBoardNavigationGraph& Graph);
-    static bool AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings, int32 Seed, int32 TerrainAttempt = 0);
+    static void AssignFolklore(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings, int32 Seed);
+    static void ResolveFolklore(FBoardRunState& State, const UBoardNavigationSettings& Settings,
+        const FBoardNavigationNode& Node, const FBoardMovementRecord& Departure);
+    static bool AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings, int32 Seed, int32 TerrainAttempt = 0, bool bGenerateFolklore = true);
     static bool PrepareBoard(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings,
         int32 Seed, FBoardRunState& State, FString& Error);
     static bool FindCheapestRoute(const FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings,
@@ -87,5 +90,5 @@ struct FBoardRunRules
         const FBoardTravelEquipment& Equipment, FString& Explanation);
     static FBoardMoveQuote QuoteMove(const FBoardRunState& State, const UBoardNavigationSettings& Settings, EBoardTerrain Terrain);
     static void Arrive(FBoardRunState& State, const UBoardNavigationSettings& Settings,
-        const FBoardNavigationNode& Node, int32 CommittedCost, int32 CommittedFoodCost = INDEX_NONE);
+        const FBoardNavigationNode& Node, int32 CommittedCost, int32 CommittedFoodCost = INDEX_NONE, bool bAllowRevisit = false);
 };

@@ -1,0 +1,4289 @@
+{
+  "passed": true,
+  "fixture": "Transient mixed-terrain Travel-only board; forced 100% presence, per-case burial features and weather; free test horizon; real two-slot widget callbacks; no asset saves",
+  "moves": [
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=0,Destination=1,Terrain=Rest,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=1,Destination=8,Terrain=Marshland,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=1,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=8,Destination=3,Terrain=FarmFields,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=6,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=3,Destination=28,Terrain=Marshland,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=8,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=28,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=28,Destination=5,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=13,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=5,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=5,Destination=31,Terrain=Hills,Weather=Clear,Phase=Afternoon,DepartureDay=2,ElapsedBefore=19,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=31,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=31,Destination=32,Terrain=FarmFields,Weather=Clear,Phase=Evening,DepartureDay=2,ElapsedBefore=22,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=32,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=32,Destination=33,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=24,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=33,FoodSpent=6,TimeCharged=2,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=33,Destination=6,Terrain=Rest,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=26,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=6,Destination=7,Terrain=Rest,Weather=Clear,Phase=Noon,DepartureDay=3,ElapsedBefore=27,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=0,Destination=6,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=6,Destination=7,Terrain=Hills,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=2,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=7,Destination=8,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=1,ElapsedBefore=5,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=8,Destination=1,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=1,ElapsedBefore=11,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=Garlic,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "Strigoi active: BurialGround + departure Evening; Garlic protects: 0 Food penalty."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=1,Destination=18,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=2,ElapsedBefore=17,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=18,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=18,Destination=2,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=2,ElapsedBefore=23,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=Garlic,Slot2=Pelin),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=1,ResolvedNodeID=2,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "Strigoi + Iele active: BurialGround + BeforeCrossroads + departure Evening; Garlic + Pelin: +1 Food, +1 deadline day once; clock unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=2,Destination=3,Terrain=Marshland,Weather=Clear,Phase=Noon,DepartureDay=3,ElapsedBefore=29,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=3,Destination=22,Terrain=Marshland,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=34,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=Garlic,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=22,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "Strigoi active: BurialGround + departure Evening; Garlic protects: 0 Food penalty."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=22,Destination=23,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=4,ElapsedBefore=39,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=23,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=23,Destination=24,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=4,ElapsedBefore=45,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=Garlic,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=24,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "Strigoi active: BurialGround + departure Evening; Garlic protects: 0 Food penalty."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=24,Destination=25,Terrain=Hills,Weather=Clear,Phase=Noon,DepartureDay=5,ElapsedBefore=51,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=25,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "movement": "(Origin=25,Destination=4,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=5,ElapsedBefore=54,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=4,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=0,Destination=7,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=6,TimeCharged=2,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=7,Destination=8,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=2,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=8,Destination=1,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=8,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=1,Destination=2,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=14,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=2,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=2,Destination=11,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=2,ElapsedBefore=20,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=11,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=11,Destination=12,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=26,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=12,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=12,Destination=13,Terrain=Rest,Weather=Clear,Phase=Afternoon,DepartureDay=3,ElapsedBefore=32,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=13,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=13,Destination=3,Terrain=FarmFields,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=33,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=6,TimeCharged=2,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=3,Destination=28,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=35,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=-1,ResolvedNodeID=28,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "Strigoi active: BurialGround + departure Evening; no Garlic: -1 Food, floor zero, after travel debit."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=28,Destination=29,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=4,ElapsedBefore=41,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=29,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=29,Destination=30,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=4,ElapsedBefore=47,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=-1,ResolvedNodeID=30,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "Strigoi active: BurialGround + departure Evening; no Garlic: -1 Food, floor zero, after travel debit."
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "movement": "(Origin=30,Destination=31,Terrain=Marshland,Weather=Clear,Phase=Noon,DepartureDay=5,ElapsedBefore=53,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=31,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=0,Destination=6,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=6,Destination=1,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=6,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=1,Destination=7,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=12,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=7,Destination=8,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=14,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=8,Destination=9,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=2,ElapsedBefore=20,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=9,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=9,Destination=10,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=26,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=10,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=10,Destination=11,Terrain=Rest,Weather=Clear,Phase=Afternoon,DepartureDay=3,ElapsedBefore=32,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=11,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=11,Destination=2,Terrain=Rest,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=33,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=2,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=2,Destination=20,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=34,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=-1,ResolvedNodeID=20,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "Strigoi active: BurialGround + departure Evening; no Garlic: -1 Food, floor zero, after travel debit."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=20,Destination=21,Terrain=Marshland,Weather=Clear,Phase=Noon,DepartureDay=4,ElapsedBefore=40,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=21,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=21,Destination=4,Terrain=Marshland,Weather=Clear,Phase=Evening,DepartureDay=4,ElapsedBefore=45,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=-1,ResolvedNodeID=4,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "Strigoi active: BurialGround + departure Evening; no Garlic: -1 Food, floor zero, after travel debit."
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "movement": "(Origin=4,Destination=25,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=5,ElapsedBefore=50,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=25,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=0,Destination=1,Terrain=Rest,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=1,Destination=8,Terrain=Marshland,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=1,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=8,Destination=3,Terrain=FarmFields,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=6,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=3,Destination=28,Terrain=Marshland,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=8,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=28,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=28,Destination=5,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=13,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=5,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=5,Destination=31,Terrain=Hills,Weather=Clear,Phase=Afternoon,DepartureDay=2,ElapsedBefore=19,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=31,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=31,Destination=32,Terrain=FarmFields,Weather=Clear,Phase=Evening,DepartureDay=2,ElapsedBefore=22,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=32,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=32,Destination=33,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=24,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=33,FoodSpent=6,TimeCharged=2,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=33,Destination=6,Terrain=Rest,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=26,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "movement": "(Origin=6,Destination=7,Terrain=Rest,Weather=Clear,Phase=Noon,DepartureDay=3,ElapsedBefore=27,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=0,Destination=6,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=6,Destination=7,Terrain=Hills,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=2,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=7,Destination=8,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=1,ElapsedBefore=5,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=8,Destination=1,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=1,ElapsedBefore=11,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=1,Destination=18,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=2,ElapsedBefore=17,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=18,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=18,Destination=2,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=2,ElapsedBefore=23,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=18,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "Iele active: directly BeforeCrossroads + departure Evening; no Pelin: retreat to previous Gameplay NodeID, 0 extra time, 0 Food; no reactivation."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=18,Destination=2,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=3,ElapsedBefore=29,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=2,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "Iele active: directly BeforeCrossroads + departure Evening; no Pelin: retreat to previous Gameplay NodeID, 0 extra time, 0 Food; no reactivation."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=2,Destination=3,Terrain=Marshland,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=35,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=3,Destination=22,Terrain=Marshland,Weather=Clear,Phase=Noon,DepartureDay=4,ElapsedBefore=40,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=22,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=22,Destination=23,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=4,ElapsedBefore=45,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=23,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=23,Destination=24,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=5,ElapsedBefore=51,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=24,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "movement": "(Origin=24,Destination=25,Terrain=Hills,Weather=Clear,Phase=Evening,DepartureDay=5,ElapsedBefore=57,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=25,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=0,Destination=7,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=6,TimeCharged=2,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=7,Destination=8,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=2,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=8,Destination=1,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=8,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=1,Destination=2,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=14,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=2,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=2,Destination=11,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=2,ElapsedBefore=20,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=11,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=11,Destination=12,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=26,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=12,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=12,Destination=13,Terrain=Rest,Weather=Clear,Phase=Afternoon,DepartureDay=3,ElapsedBefore=32,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=13,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=13,Destination=3,Terrain=FarmFields,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=33,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=6,TimeCharged=2,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=3,Destination=28,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=35,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=28,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=28,Destination=29,Terrain=Forest,Weather=Clear,Phase=Noon,DepartureDay=4,ElapsedBefore=41,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=29,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=29,Destination=30,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=4,ElapsedBefore=47,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=30,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "movement": "(Origin=30,Destination=31,Terrain=Marshland,Weather=Clear,Phase=Noon,DepartureDay=5,ElapsedBefore=53,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=31,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=0,Destination=6,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=6,Destination=1,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=6,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=1,Destination=7,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=12,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=7,Destination=8,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=14,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=8,Destination=9,Terrain=Forest,Weather=Clear,Phase=Afternoon,DepartureDay=2,ElapsedBefore=20,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=9,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=9,Destination=10,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=26,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=10,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=10,Destination=11,Terrain=Rest,Weather=Clear,Phase=Afternoon,DepartureDay=3,ElapsedBefore=32,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=11,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=11,Destination=2,Terrain=Rest,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=33,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=2,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=2,Destination=20,Terrain=Forest,Weather=Clear,Phase=Evening,DepartureDay=3,ElapsedBefore=34,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=20,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=20,Destination=21,Terrain=Marshland,Weather=Clear,Phase=Noon,DepartureDay=4,ElapsedBefore=40,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=21,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=21,Destination=4,Terrain=Marshland,Weather=Clear,Phase=Evening,DepartureDay=4,ElapsedBefore=45,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=4,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "movement": "(Origin=4,Destination=25,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=5,ElapsedBefore=50,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=25,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=0,Destination=1,Terrain=Rest,Weather=HeavyFog,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=1,Destination=9,Terrain=Marshland,Weather=HeavyFog,Phase=Morning,DepartureDay=1,ElapsedBefore=1,BaseTime=8,AuthoredBaseTime=8,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=8,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=9,FoodSpent=24,TimeCharged=8,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=9,Destination=10,Terrain=Rest,Weather=HeavyFog,Phase=Evening,DepartureDay=1,ElapsedBefore=9,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=Pelin),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=10,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "Iele active: directly BeforeCrossroads + departure Evening; Pelin protects: no retreat."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=10,Destination=2,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=1,ElapsedBefore=10,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=2,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=2,Destination=11,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=2,ElapsedBefore=22,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=14,HungerPenalty=0,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=11,FoodSpent=36,TimeCharged=14,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=11,Destination=12,Terrain=Rest,Weather=HeavyFog,Phase=Morning,DepartureDay=4,ElapsedBefore=36,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=12,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=12,Destination=13,Terrain=Forest,Weather=HeavyFog,Phase=Morning,DepartureDay=4,ElapsedBefore=37,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=10,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=13,FoodSpent=30,TimeCharged=10,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=13,Destination=4,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=4,ElapsedBefore=47,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=4,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=4,Destination=30,Terrain=Rest,Weather=HeavyFog,Phase=Evening,DepartureDay=5,ElapsedBefore=59,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=30,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=30,Destination=5,Terrain=Forest,Weather=HeavyFog,Phase=Morning,DepartureDay=6,ElapsedBefore=60,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=22,HungerPenalty=10,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=5,FoodSpent=0,TimeCharged=22,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=5,Destination=31,Terrain=Hills,Weather=HeavyFog,Phase=Evening,DepartureDay=7,ElapsedBefore=82,BaseTime=7,AuthoredBaseTime=7,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=14,HungerPenalty=7,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=31,FoodSpent=0,TimeCharged=14,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "movement": "(Origin=31,Destination=32,Terrain=FarmFields,Weather=HeavyFog,Phase=Morning,DepartureDay=9,ElapsedBefore=96,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=3,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=32,FoodSpent=0,TimeCharged=6,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=0,Destination=6,Terrain=FarmFields,Weather=HeavyFog,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=9,TimeCharged=3,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=6,Destination=7,Terrain=Hills,Weather=HeavyFog,Phase=Noon,DepartureDay=1,ElapsedBefore=3,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=7,Destination=8,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=1,ElapsedBefore=8,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=8,Destination=1,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=2,ElapsedBefore=20,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=1,Destination=18,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=3,ElapsedBefore=32,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=14,HungerPenalty=0,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=18,FoodSpent=36,TimeCharged=14,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=18,Destination=2,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=4,ElapsedBefore=46,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=Pelin),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=2,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Iele active: directly BeforeCrossroads + departure Evening; Pelin protects: no retreat. Muma suppressed by higher-priority Strigoi/Iele; one rule per arrival."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=2,Destination=3,Terrain=Marshland,Weather=HeavyFog,Phase=Evening,DepartureDay=5,ElapsedBefore=58,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=10,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=30,TimeCharged=10,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=3,Destination=22,Terrain=Marshland,Weather=HeavyFog,Phase=Afternoon,DepartureDay=6,ElapsedBefore=68,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=10,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=22,FoodSpent=30,TimeCharged=10,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=22,Destination=23,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=7,ElapsedBefore=78,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=23,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=23,Destination=24,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=8,ElapsedBefore=90,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=26,HungerPenalty=12,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=24,FoodSpent=0,TimeCharged=26,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=24,Destination=25,Terrain=Hills,Weather=HeavyFog,Phase=Afternoon,DepartureDay=10,ElapsedBefore=116,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=6,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=25,FoodSpent=0,TimeCharged=12,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "movement": "(Origin=25,Destination=4,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=11,ElapsedBefore=128,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=24,HungerPenalty=12,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=4,FoodSpent=0,TimeCharged=24,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=0,Destination=7,Terrain=FarmFields,Weather=HeavyFog,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=7,Destination=8,Terrain=Forest,Weather=HeavyFog,Phase=Noon,DepartureDay=1,ElapsedBefore=3,BaseTime=11,AuthoredBaseTime=11,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=11,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=33,TimeCharged=11,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=8,Destination=1,Terrain=Forest,Weather=HeavyFog,Phase=Morning,DepartureDay=2,ElapsedBefore=14,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=10,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=30,TimeCharged=10,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=1,Destination=2,Terrain=Forest,Weather=HeavyFog,Phase=Morning,DepartureDay=3,ElapsedBefore=24,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=10,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=2,FoodSpent=30,TimeCharged=10,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=2,Destination=11,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=3,ElapsedBefore=34,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=11,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=11,Destination=12,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=4,ElapsedBefore=46,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=12,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=12,Destination=13,Terrain=Rest,Weather=HeavyFog,Phase=Evening,DepartureDay=5,ElapsedBefore=58,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=Pelin),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=13,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "Iele active: directly BeforeCrossroads + departure Evening; Pelin protects: no retreat."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=13,Destination=3,Terrain=FarmFields,Weather=HeavyFog,Phase=Evening,DepartureDay=5,ElapsedBefore=59,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=8,HungerPenalty=3,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=0,TimeCharged=8,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=3,Destination=28,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=6,ElapsedBefore=67,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=24,HungerPenalty=12,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=28,FoodSpent=0,TimeCharged=24,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=28,Destination=29,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=8,ElapsedBefore=91,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=24,HungerPenalty=12,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=29,FoodSpent=0,TimeCharged=24,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=29,Destination=30,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=10,ElapsedBefore=115,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=14,HungerPenalty=0,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=30,FoodSpent=36,TimeCharged=14,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "movement": "(Origin=30,Destination=31,Terrain=Marshland,Weather=HeavyFog,Phase=Evening,DepartureDay=11,ElapsedBefore=129,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=10,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=31,FoodSpent=30,TimeCharged=10,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=0,Destination=6,Terrain=Forest,Weather=HeavyFog,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=10,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=30,TimeCharged=10,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=6,Destination=1,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=1,ElapsedBefore=10,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=1,Destination=12,Terrain=Marshland,Weather=HeavyFog,Phase=Evening,DepartureDay=2,ElapsedBefore=22,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=12,FoodSpent=30,TimeCharged=12,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=12,Destination=13,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=3,ElapsedBefore=34,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=13,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=13,Destination=14,Terrain=Rest,Weather=HeavyFog,Phase=Evening,DepartureDay=4,ElapsedBefore=46,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=14,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=14,Destination=15,Terrain=Forest,Weather=HeavyFog,Phase=Evening,DepartureDay=4,ElapsedBefore=47,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=15,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=15,Destination=16,Terrain=FarmFields,Weather=HeavyFog,Phase=Evening,DepartureDay=5,ElapsedBefore=59,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=16,FoodSpent=9,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=16,Destination=17,Terrain=FarmFields,Weather=HeavyFog,Phase=Noon,DepartureDay=6,ElapsedBefore=64,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=17,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=17,Destination=18,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=6,ElapsedBefore=67,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=IronCross,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=18,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; Iron Cross prevents pending delay."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=18,Destination=19,Terrain=Forest,Weather=HeavyFog,Phase=Afternoon,DepartureDay=7,ElapsedBefore=79,BaseTime=12,AuthoredBaseTime=12,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=19,FoodSpent=36,TimeCharged=12,FoodReward=0)",
+      "reason": "Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=19,Destination=3,Terrain=Marshland,Weather=HeavyFog,Phase=Afternoon,DepartureDay=8,ElapsedBefore=91,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=12,HungerPenalty=0,FolkloreTimeCost=2,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=30,TimeCharged=12,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "movement": "(Origin=3,Destination=22,Terrain=Marshland,Weather=HeavyFog,Phase=Afternoon,DepartureDay=9,ElapsedBefore=103,BaseTime=10,AuthoredBaseTime=10,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=10,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=22,FoodSpent=30,TimeCharged=10,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=0,Destination=1,Terrain=Rest,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=0,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=1,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=1,Destination=8,Terrain=Marshland,Weather=Clear,Phase=Morning,DepartureDay=1,ElapsedBefore=1,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=8,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=8,Destination=3,Terrain=FarmFields,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=6,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=3,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=3,Destination=28,Terrain=Marshland,Weather=Clear,Phase=Afternoon,DepartureDay=1,ElapsedBefore=8,BaseTime=5,AuthoredBaseTime=5,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=5,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=28,FoodSpent=15,TimeCharged=5,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=28,Destination=5,Terrain=Forest,Weather=Clear,Phase=Morning,DepartureDay=2,ElapsedBefore=13,BaseTime=6,AuthoredBaseTime=6,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=6,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=5,FoodSpent=18,TimeCharged=6,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=5,Destination=31,Terrain=Hills,Weather=Clear,Phase=Afternoon,DepartureDay=2,ElapsedBefore=19,BaseTime=3,AuthoredBaseTime=3,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=3,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=31,FoodSpent=9,TimeCharged=3,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=31,Destination=32,Terrain=FarmFields,Weather=Clear,Phase=Evening,DepartureDay=2,ElapsedBefore=22,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=32,FoodSpent=6,TimeCharged=2,FoodReward=6)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=32,Destination=33,Terrain=FarmFields,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=24,BaseTime=2,AuthoredBaseTime=2,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=2,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=33,FoodSpent=6,TimeCharged=2,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=33,Destination=6,Terrain=Rest,Weather=Clear,Phase=Morning,DepartureDay=3,ElapsedBefore=26,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=6,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "movement": "(Origin=6,Destination=7,Terrain=Rest,Weather=Clear,Phase=Noon,DepartureDay=3,ElapsedBefore=27,BaseTime=1,AuthoredBaseTime=1,EquipmentReduction=0,EquipmentSnapshot=(bBoots=False,bStaff=False,bLantern=False),EquippedItemsSnapshot=(Slot1=None,Slot2=None),EquipmentExplanation=\"\",QuotedTime=1,HungerPenalty=0,FolkloreTimeCost=0,FolkloreFoodDelta=0,ResolvedNodeID=7,FoodSpent=0,TimeCharged=1,FoodReward=0)",
+      "reason": "No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged."
+    }
+  ],
+  "runs": [
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "presence": [
+        [
+          0,
+          1581904605,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          1039103373,
+          false,
+          false,
+          false
+        ],
+        [
+          2,
+          973938434,
+          true,
+          false,
+          true
+        ],
+        [
+          3,
+          1776891651,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          524663116,
+          true,
+          false,
+          true
+        ],
+        [
+          5,
+          1019871787,
+          true,
+          false,
+          true
+        ],
+        [
+          6,
+          809124774,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          211000818,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1517024241,
+          true,
+          true,
+          false
+        ],
+        [
+          9,
+          166080310,
+          true,
+          false,
+          false
+        ],
+        [
+          10,
+          749450262,
+          false,
+          true,
+          false
+        ],
+        [
+          11,
+          855751241,
+          true,
+          false,
+          true
+        ],
+        [
+          12,
+          1458588118,
+          false,
+          false,
+          false
+        ],
+        [
+          13,
+          798880975,
+          true,
+          false,
+          true
+        ],
+        [
+          14,
+          1901699766,
+          false,
+          false,
+          false
+        ],
+        [
+          15,
+          1686747243,
+          true,
+          false,
+          false
+        ],
+        [
+          16,
+          493151138,
+          true,
+          false,
+          false
+        ],
+        [
+          17,
+          665446299,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          2030886946,
+          false,
+          false,
+          false
+        ],
+        [
+          19,
+          1215538529,
+          true,
+          false,
+          true
+        ],
+        [
+          20,
+          1949830458,
+          false,
+          false,
+          false
+        ],
+        [
+          21,
+          506883312,
+          true,
+          false,
+          true
+        ],
+        [
+          22,
+          1582374474,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          1472041814,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          415342981,
+          true,
+          false,
+          false
+        ],
+        [
+          25,
+          402914717,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          1135422541,
+          true,
+          false,
+          true
+        ],
+        [
+          27,
+          1699178368,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          1459462618,
+          true,
+          false,
+          false
+        ],
+        [
+          29,
+          665351676,
+          true,
+          false,
+          false
+        ],
+        [
+          30,
+          159508313,
+          false,
+          false,
+          false
+        ],
+        [
+          31,
+          1551221298,
+          false,
+          false,
+          false
+        ],
+        [
+          32,
+          1524698498,
+          false,
+          false,
+          false
+        ],
+        [
+          33,
+          1133421198,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "overlap",
+        7
+      ],
+      "presence": [
+        [
+          0,
+          1440818630,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          1429467744,
+          true,
+          false,
+          true
+        ],
+        [
+          2,
+          1655974040,
+          true,
+          true,
+          true
+        ],
+        [
+          3,
+          459618983,
+          true,
+          false,
+          false
+        ],
+        [
+          4,
+          819960931,
+          true,
+          false,
+          true
+        ],
+        [
+          5,
+          2028896697,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          779572945,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          443651954,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          242216200,
+          true,
+          true,
+          true
+        ],
+        [
+          9,
+          957670015,
+          false,
+          false,
+          false
+        ],
+        [
+          10,
+          795915224,
+          true,
+          false,
+          true
+        ],
+        [
+          11,
+          195458815,
+          true,
+          false,
+          false
+        ],
+        [
+          12,
+          1433118851,
+          true,
+          false,
+          false
+        ],
+        [
+          13,
+          179605256,
+          false,
+          false,
+          false
+        ],
+        [
+          14,
+          544430457,
+          true,
+          false,
+          true
+        ],
+        [
+          15,
+          141486278,
+          true,
+          false,
+          true
+        ],
+        [
+          16,
+          958976844,
+          true,
+          false,
+          true
+        ],
+        [
+          17,
+          1544855717,
+          true,
+          false,
+          false
+        ],
+        [
+          18,
+          2046735150,
+          true,
+          false,
+          true
+        ],
+        [
+          19,
+          418527422,
+          false,
+          false,
+          false
+        ],
+        [
+          20,
+          1644139428,
+          true,
+          false,
+          true
+        ],
+        [
+          21,
+          980751298,
+          true,
+          false,
+          false
+        ],
+        [
+          22,
+          1396149357,
+          true,
+          false,
+          false
+        ],
+        [
+          23,
+          142786063,
+          true,
+          false,
+          true
+        ],
+        [
+          24,
+          1036879339,
+          true,
+          false,
+          true
+        ],
+        [
+          25,
+          1378001890,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          117501982,
+          true,
+          false,
+          false
+        ],
+        [
+          27,
+          989637165,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          980375129,
+          true,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "overlap",
+        1111
+      ],
+      "presence": [
+        [
+          0,
+          919488833,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          54185302,
+          true,
+          false,
+          true
+        ],
+        [
+          2,
+          418287413,
+          true,
+          false,
+          true
+        ],
+        [
+          3,
+          230340290,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          789052326,
+          false,
+          false,
+          false
+        ],
+        [
+          5,
+          44913861,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          1742971087,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          1786613167,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1287968043,
+          true,
+          true,
+          true
+        ],
+        [
+          9,
+          624924561,
+          true,
+          false,
+          false
+        ],
+        [
+          10,
+          246986583,
+          false,
+          true,
+          false
+        ],
+        [
+          11,
+          2063603987,
+          true,
+          false,
+          true
+        ],
+        [
+          12,
+          1993405717,
+          true,
+          false,
+          true
+        ],
+        [
+          13,
+          1395464102,
+          false,
+          true,
+          false
+        ],
+        [
+          14,
+          889298233,
+          true,
+          false,
+          true
+        ],
+        [
+          15,
+          1194859713,
+          true,
+          false,
+          true
+        ],
+        [
+          16,
+          1629898741,
+          true,
+          false,
+          false
+        ],
+        [
+          17,
+          1478731236,
+          true,
+          false,
+          false
+        ],
+        [
+          18,
+          1064455652,
+          true,
+          false,
+          true
+        ],
+        [
+          19,
+          436426793,
+          false,
+          false,
+          false
+        ],
+        [
+          20,
+          1319850274,
+          false,
+          false,
+          false
+        ],
+        [
+          21,
+          491051777,
+          false,
+          false,
+          false
+        ],
+        [
+          22,
+          2023638665,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          483675991,
+          true,
+          false,
+          false
+        ],
+        [
+          24,
+          1271585526,
+          true,
+          false,
+          true
+        ],
+        [
+          25,
+          1045914558,
+          true,
+          false,
+          false
+        ],
+        [
+          26,
+          992318277,
+          true,
+          false,
+          false
+        ],
+        [
+          27,
+          555977100,
+          true,
+          false,
+          false
+        ],
+        [
+          28,
+          254201963,
+          true,
+          false,
+          true
+        ],
+        [
+          29,
+          218702465,
+          true,
+          false,
+          true
+        ],
+        [
+          30,
+          893316223,
+          true,
+          false,
+          true
+        ],
+        [
+          31,
+          1855977117,
+          true,
+          false,
+          false
+        ],
+        [
+          32,
+          374911968,
+          false,
+          false,
+          false
+        ],
+        [
+          33,
+          1350419294,
+          true,
+          false,
+          true
+        ],
+        [
+          34,
+          1424032006,
+          true,
+          false,
+          false
+        ],
+        [
+          35,
+          1317594524,
+          false,
+          false,
+          false
+        ],
+        [
+          36,
+          710146018,
+          true,
+          false,
+          true
+        ],
+        [
+          37,
+          1831261515,
+          true,
+          false,
+          true
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "overlap",
+        42
+      ],
+      "presence": [
+        [
+          0,
+          1448289340,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          102350084,
+          true,
+          false,
+          true
+        ],
+        [
+          2,
+          177665417,
+          false,
+          false,
+          false
+        ],
+        [
+          3,
+          164707095,
+          true,
+          false,
+          false
+        ],
+        [
+          4,
+          543881116,
+          true,
+          false,
+          false
+        ],
+        [
+          5,
+          2103294819,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          739775711,
+          true,
+          true,
+          true
+        ],
+        [
+          7,
+          826944385,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1073896150,
+          true,
+          false,
+          true
+        ],
+        [
+          9,
+          404135626,
+          true,
+          false,
+          true
+        ],
+        [
+          10,
+          1589142250,
+          true,
+          false,
+          true
+        ],
+        [
+          11,
+          1722717450,
+          false,
+          true,
+          false
+        ],
+        [
+          12,
+          897773451,
+          true,
+          false,
+          false
+        ],
+        [
+          13,
+          1522502129,
+          true,
+          false,
+          true
+        ],
+        [
+          14,
+          773780097,
+          false,
+          false,
+          false
+        ],
+        [
+          15,
+          1535805716,
+          true,
+          false,
+          true
+        ],
+        [
+          16,
+          1546568854,
+          false,
+          false,
+          false
+        ],
+        [
+          17,
+          1746221419,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          326366193,
+          true,
+          false,
+          true
+        ],
+        [
+          19,
+          1333052697,
+          true,
+          false,
+          true
+        ],
+        [
+          20,
+          1709276812,
+          true,
+          false,
+          true
+        ],
+        [
+          21,
+          819659218,
+          true,
+          false,
+          false
+        ],
+        [
+          22,
+          255615661,
+          true,
+          false,
+          false
+        ],
+        [
+          23,
+          289879314,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          381492802,
+          false,
+          false,
+          false
+        ],
+        [
+          25,
+          331176588,
+          true,
+          false,
+          true
+        ],
+        [
+          26,
+          750595121,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "iele",
+        11
+      ],
+      "presence": [
+        [
+          0,
+          1581904605,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          1039103373,
+          false,
+          false,
+          false
+        ],
+        [
+          2,
+          973938434,
+          false,
+          false,
+          true
+        ],
+        [
+          3,
+          1776891651,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          524663116,
+          false,
+          false,
+          true
+        ],
+        [
+          5,
+          1019871787,
+          false,
+          false,
+          true
+        ],
+        [
+          6,
+          809124774,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          211000818,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1517024241,
+          false,
+          true,
+          false
+        ],
+        [
+          9,
+          166080310,
+          false,
+          false,
+          false
+        ],
+        [
+          10,
+          749450262,
+          false,
+          true,
+          false
+        ],
+        [
+          11,
+          855751241,
+          false,
+          false,
+          true
+        ],
+        [
+          12,
+          1458588118,
+          false,
+          false,
+          false
+        ],
+        [
+          13,
+          798880975,
+          false,
+          false,
+          true
+        ],
+        [
+          14,
+          1901699766,
+          false,
+          false,
+          false
+        ],
+        [
+          15,
+          1686747243,
+          false,
+          false,
+          false
+        ],
+        [
+          16,
+          493151138,
+          false,
+          false,
+          false
+        ],
+        [
+          17,
+          665446299,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          2030886946,
+          false,
+          false,
+          false
+        ],
+        [
+          19,
+          1215538529,
+          false,
+          false,
+          true
+        ],
+        [
+          20,
+          1949830458,
+          false,
+          false,
+          false
+        ],
+        [
+          21,
+          506883312,
+          false,
+          false,
+          true
+        ],
+        [
+          22,
+          1582374474,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          1472041814,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          415342981,
+          false,
+          false,
+          false
+        ],
+        [
+          25,
+          402914717,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          1135422541,
+          false,
+          false,
+          true
+        ],
+        [
+          27,
+          1699178368,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          1459462618,
+          false,
+          false,
+          false
+        ],
+        [
+          29,
+          665351676,
+          false,
+          false,
+          false
+        ],
+        [
+          30,
+          159508313,
+          false,
+          false,
+          false
+        ],
+        [
+          31,
+          1551221298,
+          false,
+          false,
+          false
+        ],
+        [
+          32,
+          1524698498,
+          false,
+          false,
+          false
+        ],
+        [
+          33,
+          1133421198,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "iele",
+        7
+      ],
+      "presence": [
+        [
+          0,
+          1440818630,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          1429467744,
+          false,
+          false,
+          true
+        ],
+        [
+          2,
+          1655974040,
+          false,
+          true,
+          true
+        ],
+        [
+          3,
+          459618983,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          819960931,
+          false,
+          false,
+          true
+        ],
+        [
+          5,
+          2028896697,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          779572945,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          443651954,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          242216200,
+          false,
+          true,
+          true
+        ],
+        [
+          9,
+          957670015,
+          false,
+          false,
+          false
+        ],
+        [
+          10,
+          795915224,
+          false,
+          false,
+          true
+        ],
+        [
+          11,
+          195458815,
+          false,
+          false,
+          false
+        ],
+        [
+          12,
+          1433118851,
+          false,
+          false,
+          false
+        ],
+        [
+          13,
+          179605256,
+          false,
+          false,
+          false
+        ],
+        [
+          14,
+          544430457,
+          false,
+          false,
+          true
+        ],
+        [
+          15,
+          141486278,
+          false,
+          false,
+          true
+        ],
+        [
+          16,
+          958976844,
+          false,
+          false,
+          true
+        ],
+        [
+          17,
+          1544855717,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          2046735150,
+          false,
+          false,
+          true
+        ],
+        [
+          19,
+          418527422,
+          false,
+          false,
+          false
+        ],
+        [
+          20,
+          1644139428,
+          false,
+          false,
+          true
+        ],
+        [
+          21,
+          980751298,
+          false,
+          false,
+          false
+        ],
+        [
+          22,
+          1396149357,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          142786063,
+          false,
+          false,
+          true
+        ],
+        [
+          24,
+          1036879339,
+          false,
+          false,
+          true
+        ],
+        [
+          25,
+          1378001890,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          117501982,
+          false,
+          false,
+          false
+        ],
+        [
+          27,
+          989637165,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          980375129,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "iele",
+        1111
+      ],
+      "presence": [
+        [
+          0,
+          919488833,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          54185302,
+          false,
+          false,
+          true
+        ],
+        [
+          2,
+          418287413,
+          false,
+          false,
+          true
+        ],
+        [
+          3,
+          230340290,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          789052326,
+          false,
+          false,
+          false
+        ],
+        [
+          5,
+          44913861,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          1742971087,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          1786613167,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1287968043,
+          false,
+          true,
+          true
+        ],
+        [
+          9,
+          624924561,
+          false,
+          false,
+          false
+        ],
+        [
+          10,
+          246986583,
+          false,
+          true,
+          false
+        ],
+        [
+          11,
+          2063603987,
+          false,
+          false,
+          true
+        ],
+        [
+          12,
+          1993405717,
+          false,
+          false,
+          true
+        ],
+        [
+          13,
+          1395464102,
+          false,
+          true,
+          false
+        ],
+        [
+          14,
+          889298233,
+          false,
+          false,
+          true
+        ],
+        [
+          15,
+          1194859713,
+          false,
+          false,
+          true
+        ],
+        [
+          16,
+          1629898741,
+          false,
+          false,
+          false
+        ],
+        [
+          17,
+          1478731236,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          1064455652,
+          false,
+          false,
+          true
+        ],
+        [
+          19,
+          436426793,
+          false,
+          false,
+          false
+        ],
+        [
+          20,
+          1319850274,
+          false,
+          false,
+          false
+        ],
+        [
+          21,
+          491051777,
+          false,
+          false,
+          false
+        ],
+        [
+          22,
+          2023638665,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          483675991,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          1271585526,
+          false,
+          false,
+          true
+        ],
+        [
+          25,
+          1045914558,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          992318277,
+          false,
+          false,
+          false
+        ],
+        [
+          27,
+          555977100,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          254201963,
+          false,
+          false,
+          true
+        ],
+        [
+          29,
+          218702465,
+          false,
+          false,
+          true
+        ],
+        [
+          30,
+          893316223,
+          false,
+          false,
+          true
+        ],
+        [
+          31,
+          1855977117,
+          false,
+          false,
+          false
+        ],
+        [
+          32,
+          374911968,
+          false,
+          false,
+          false
+        ],
+        [
+          33,
+          1350419294,
+          false,
+          false,
+          true
+        ],
+        [
+          34,
+          1424032006,
+          false,
+          false,
+          false
+        ],
+        [
+          35,
+          1317594524,
+          false,
+          false,
+          false
+        ],
+        [
+          36,
+          710146018,
+          false,
+          false,
+          true
+        ],
+        [
+          37,
+          1831261515,
+          false,
+          false,
+          true
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "iele",
+        42
+      ],
+      "presence": [
+        [
+          0,
+          1448289340,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          102350084,
+          false,
+          false,
+          true
+        ],
+        [
+          2,
+          177665417,
+          false,
+          false,
+          false
+        ],
+        [
+          3,
+          164707095,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          543881116,
+          false,
+          false,
+          false
+        ],
+        [
+          5,
+          2103294819,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          739775711,
+          false,
+          true,
+          true
+        ],
+        [
+          7,
+          826944385,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1073896150,
+          false,
+          false,
+          true
+        ],
+        [
+          9,
+          404135626,
+          false,
+          false,
+          true
+        ],
+        [
+          10,
+          1589142250,
+          false,
+          false,
+          true
+        ],
+        [
+          11,
+          1722717450,
+          false,
+          true,
+          false
+        ],
+        [
+          12,
+          897773451,
+          false,
+          false,
+          false
+        ],
+        [
+          13,
+          1522502129,
+          false,
+          false,
+          true
+        ],
+        [
+          14,
+          773780097,
+          false,
+          false,
+          false
+        ],
+        [
+          15,
+          1535805716,
+          false,
+          false,
+          true
+        ],
+        [
+          16,
+          1546568854,
+          false,
+          false,
+          false
+        ],
+        [
+          17,
+          1746221419,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          326366193,
+          false,
+          false,
+          true
+        ],
+        [
+          19,
+          1333052697,
+          false,
+          false,
+          true
+        ],
+        [
+          20,
+          1709276812,
+          false,
+          false,
+          true
+        ],
+        [
+          21,
+          819659218,
+          false,
+          false,
+          false
+        ],
+        [
+          22,
+          255615661,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          289879314,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          381492802,
+          false,
+          false,
+          false
+        ],
+        [
+          25,
+          331176588,
+          false,
+          false,
+          true
+        ],
+        [
+          26,
+          750595121,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "muma",
+        11
+      ],
+      "presence": [
+        [
+          0,
+          1581904605,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          1039103373,
+          false,
+          false,
+          false
+        ],
+        [
+          2,
+          973938434,
+          false,
+          false,
+          true
+        ],
+        [
+          3,
+          1776891651,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          524663116,
+          false,
+          false,
+          true
+        ],
+        [
+          5,
+          1019871787,
+          false,
+          false,
+          true
+        ],
+        [
+          6,
+          809124774,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          211000818,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1517024241,
+          false,
+          true,
+          false
+        ],
+        [
+          9,
+          166080310,
+          false,
+          false,
+          false
+        ],
+        [
+          10,
+          749450262,
+          false,
+          true,
+          false
+        ],
+        [
+          11,
+          855751241,
+          false,
+          false,
+          true
+        ],
+        [
+          12,
+          1458588118,
+          false,
+          false,
+          false
+        ],
+        [
+          13,
+          798880975,
+          false,
+          false,
+          true
+        ],
+        [
+          14,
+          1901699766,
+          false,
+          false,
+          false
+        ],
+        [
+          15,
+          1686747243,
+          false,
+          false,
+          false
+        ],
+        [
+          16,
+          493151138,
+          false,
+          false,
+          false
+        ],
+        [
+          17,
+          665446299,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          2030886946,
+          false,
+          false,
+          false
+        ],
+        [
+          19,
+          1215538529,
+          false,
+          false,
+          true
+        ],
+        [
+          20,
+          1949830458,
+          false,
+          false,
+          false
+        ],
+        [
+          21,
+          506883312,
+          false,
+          false,
+          true
+        ],
+        [
+          22,
+          1582374474,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          1472041814,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          415342981,
+          false,
+          false,
+          false
+        ],
+        [
+          25,
+          402914717,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          1135422541,
+          false,
+          false,
+          true
+        ],
+        [
+          27,
+          1699178368,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          1459462618,
+          false,
+          false,
+          false
+        ],
+        [
+          29,
+          665351676,
+          false,
+          false,
+          false
+        ],
+        [
+          30,
+          159508313,
+          false,
+          false,
+          false
+        ],
+        [
+          31,
+          1551221298,
+          false,
+          false,
+          false
+        ],
+        [
+          32,
+          1524698498,
+          false,
+          false,
+          false
+        ],
+        [
+          33,
+          1133421198,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.HEAVY_FOG: 2>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "muma",
+        7
+      ],
+      "presence": [
+        [
+          0,
+          1440818630,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          1429467744,
+          false,
+          false,
+          true
+        ],
+        [
+          2,
+          1655974040,
+          false,
+          true,
+          true
+        ],
+        [
+          3,
+          459618983,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          819960931,
+          false,
+          false,
+          true
+        ],
+        [
+          5,
+          2028896697,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          779572945,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          443651954,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          242216200,
+          false,
+          true,
+          true
+        ],
+        [
+          9,
+          957670015,
+          false,
+          false,
+          false
+        ],
+        [
+          10,
+          795915224,
+          false,
+          false,
+          true
+        ],
+        [
+          11,
+          195458815,
+          false,
+          false,
+          false
+        ],
+        [
+          12,
+          1433118851,
+          false,
+          false,
+          false
+        ],
+        [
+          13,
+          179605256,
+          false,
+          false,
+          false
+        ],
+        [
+          14,
+          544430457,
+          false,
+          false,
+          true
+        ],
+        [
+          15,
+          141486278,
+          false,
+          false,
+          true
+        ],
+        [
+          16,
+          958976844,
+          false,
+          false,
+          true
+        ],
+        [
+          17,
+          1544855717,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          2046735150,
+          false,
+          false,
+          true
+        ],
+        [
+          19,
+          418527422,
+          false,
+          false,
+          false
+        ],
+        [
+          20,
+          1644139428,
+          false,
+          false,
+          true
+        ],
+        [
+          21,
+          980751298,
+          false,
+          false,
+          false
+        ],
+        [
+          22,
+          1396149357,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          142786063,
+          false,
+          false,
+          true
+        ],
+        [
+          24,
+          1036879339,
+          false,
+          false,
+          true
+        ],
+        [
+          25,
+          1378001890,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          117501982,
+          false,
+          false,
+          false
+        ],
+        [
+          27,
+          989637165,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          980375129,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.HEAVY_FOG: 2>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "muma",
+        1111
+      ],
+      "presence": [
+        [
+          0,
+          919488833,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          54185302,
+          false,
+          false,
+          true
+        ],
+        [
+          2,
+          418287413,
+          false,
+          false,
+          true
+        ],
+        [
+          3,
+          230340290,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          789052326,
+          false,
+          false,
+          false
+        ],
+        [
+          5,
+          44913861,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          1742971087,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          1786613167,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1287968043,
+          false,
+          true,
+          true
+        ],
+        [
+          9,
+          624924561,
+          false,
+          false,
+          false
+        ],
+        [
+          10,
+          246986583,
+          false,
+          true,
+          false
+        ],
+        [
+          11,
+          2063603987,
+          false,
+          false,
+          true
+        ],
+        [
+          12,
+          1993405717,
+          false,
+          false,
+          true
+        ],
+        [
+          13,
+          1395464102,
+          false,
+          true,
+          false
+        ],
+        [
+          14,
+          889298233,
+          false,
+          false,
+          true
+        ],
+        [
+          15,
+          1194859713,
+          false,
+          false,
+          true
+        ],
+        [
+          16,
+          1629898741,
+          false,
+          false,
+          false
+        ],
+        [
+          17,
+          1478731236,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          1064455652,
+          false,
+          false,
+          true
+        ],
+        [
+          19,
+          436426793,
+          false,
+          false,
+          false
+        ],
+        [
+          20,
+          1319850274,
+          false,
+          false,
+          false
+        ],
+        [
+          21,
+          491051777,
+          false,
+          false,
+          false
+        ],
+        [
+          22,
+          2023638665,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          483675991,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          1271585526,
+          false,
+          false,
+          true
+        ],
+        [
+          25,
+          1045914558,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          992318277,
+          false,
+          false,
+          false
+        ],
+        [
+          27,
+          555977100,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          254201963,
+          false,
+          false,
+          true
+        ],
+        [
+          29,
+          218702465,
+          false,
+          false,
+          true
+        ],
+        [
+          30,
+          893316223,
+          false,
+          false,
+          true
+        ],
+        [
+          31,
+          1855977117,
+          false,
+          false,
+          false
+        ],
+        [
+          32,
+          374911968,
+          false,
+          false,
+          false
+        ],
+        [
+          33,
+          1350419294,
+          false,
+          false,
+          true
+        ],
+        [
+          34,
+          1424032006,
+          false,
+          false,
+          false
+        ],
+        [
+          35,
+          1317594524,
+          false,
+          false,
+          false
+        ],
+        [
+          36,
+          710146018,
+          false,
+          false,
+          true
+        ],
+        [
+          37,
+          1831261515,
+          false,
+          false,
+          true
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.HEAVY_FOG: 2>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "muma",
+        42
+      ],
+      "presence": [
+        [
+          0,
+          1448289340,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          102350084,
+          false,
+          false,
+          true
+        ],
+        [
+          2,
+          177665417,
+          false,
+          false,
+          false
+        ],
+        [
+          3,
+          164707095,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          543881116,
+          false,
+          false,
+          false
+        ],
+        [
+          5,
+          2103294819,
+          false,
+          false,
+          false
+        ],
+        [
+          6,
+          739775711,
+          false,
+          true,
+          true
+        ],
+        [
+          7,
+          826944385,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1073896150,
+          false,
+          false,
+          true
+        ],
+        [
+          9,
+          404135626,
+          false,
+          false,
+          true
+        ],
+        [
+          10,
+          1589142250,
+          false,
+          false,
+          true
+        ],
+        [
+          11,
+          1722717450,
+          false,
+          true,
+          false
+        ],
+        [
+          12,
+          897773451,
+          false,
+          false,
+          false
+        ],
+        [
+          13,
+          1522502129,
+          false,
+          false,
+          true
+        ],
+        [
+          14,
+          773780097,
+          false,
+          false,
+          false
+        ],
+        [
+          15,
+          1535805716,
+          false,
+          false,
+          true
+        ],
+        [
+          16,
+          1546568854,
+          false,
+          false,
+          false
+        ],
+        [
+          17,
+          1746221419,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          326366193,
+          false,
+          false,
+          true
+        ],
+        [
+          19,
+          1333052697,
+          false,
+          false,
+          true
+        ],
+        [
+          20,
+          1709276812,
+          false,
+          false,
+          true
+        ],
+        [
+          21,
+          819659218,
+          false,
+          false,
+          false
+        ],
+        [
+          22,
+          255615661,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          289879314,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          381492802,
+          false,
+          false,
+          false
+        ],
+        [
+          25,
+          331176588,
+          false,
+          false,
+          true
+        ],
+        [
+          26,
+          750595121,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.HEAVY_FOG: 2>",
+      "food": 10000
+    },
+    {
+      "case": [
+        "overlap",
+        11
+      ],
+      "presence": [
+        [
+          0,
+          1581904605,
+          false,
+          false,
+          false
+        ],
+        [
+          1,
+          1039103373,
+          false,
+          false,
+          false
+        ],
+        [
+          2,
+          973938434,
+          true,
+          false,
+          true
+        ],
+        [
+          3,
+          1776891651,
+          false,
+          false,
+          false
+        ],
+        [
+          4,
+          524663116,
+          true,
+          false,
+          true
+        ],
+        [
+          5,
+          1019871787,
+          true,
+          false,
+          true
+        ],
+        [
+          6,
+          809124774,
+          false,
+          false,
+          false
+        ],
+        [
+          7,
+          211000818,
+          false,
+          false,
+          false
+        ],
+        [
+          8,
+          1517024241,
+          true,
+          true,
+          false
+        ],
+        [
+          9,
+          166080310,
+          true,
+          false,
+          false
+        ],
+        [
+          10,
+          749450262,
+          false,
+          true,
+          false
+        ],
+        [
+          11,
+          855751241,
+          true,
+          false,
+          true
+        ],
+        [
+          12,
+          1458588118,
+          false,
+          false,
+          false
+        ],
+        [
+          13,
+          798880975,
+          true,
+          false,
+          true
+        ],
+        [
+          14,
+          1901699766,
+          false,
+          false,
+          false
+        ],
+        [
+          15,
+          1686747243,
+          true,
+          false,
+          false
+        ],
+        [
+          16,
+          493151138,
+          true,
+          false,
+          false
+        ],
+        [
+          17,
+          665446299,
+          false,
+          false,
+          false
+        ],
+        [
+          18,
+          2030886946,
+          false,
+          false,
+          false
+        ],
+        [
+          19,
+          1215538529,
+          true,
+          false,
+          true
+        ],
+        [
+          20,
+          1949830458,
+          false,
+          false,
+          false
+        ],
+        [
+          21,
+          506883312,
+          true,
+          false,
+          true
+        ],
+        [
+          22,
+          1582374474,
+          false,
+          false,
+          false
+        ],
+        [
+          23,
+          1472041814,
+          false,
+          false,
+          false
+        ],
+        [
+          24,
+          415342981,
+          true,
+          false,
+          false
+        ],
+        [
+          25,
+          402914717,
+          false,
+          false,
+          false
+        ],
+        [
+          26,
+          1135422541,
+          true,
+          false,
+          true
+        ],
+        [
+          27,
+          1699178368,
+          false,
+          false,
+          false
+        ],
+        [
+          28,
+          1459462618,
+          true,
+          false,
+          false
+        ],
+        [
+          29,
+          665351676,
+          true,
+          false,
+          false
+        ],
+        [
+          30,
+          159508313,
+          false,
+          false,
+          false
+        ],
+        [
+          31,
+          1551221298,
+          false,
+          false,
+          false
+        ],
+        [
+          32,
+          1524698498,
+          false,
+          false,
+          false
+        ],
+        [
+          33,
+          1133421198,
+          false,
+          false,
+          false
+        ]
+      ],
+      "terrain_attempt": 0,
+      "weather": "<BoardWeather.CLEAR: 0>",
+      "food": 10000
+    }
+  ],
+  "coverage": {
+    "strigoi": 8,
+    "blessing": 1,
+    "retreat": 1,
+    "pelin": 3,
+    "muma_delay": 10,
+    "cross": 9,
+    "delay_consumed": 9,
+    "paid_reentry": 1,
+    "evening_departure": 43,
+    "noon_departure": 22
+  }
+}

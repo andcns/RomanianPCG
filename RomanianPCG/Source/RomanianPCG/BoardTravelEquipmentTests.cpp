@@ -105,6 +105,9 @@ bool FBoardEnvironmentMetadata::RunTest(const FString&)
     TestFalse(TEXT("Junction encounter is not its own predecessor"),G.Nodes[2].bBeforeCrossroads);
     TestTrue(TEXT("Terrain and encounter tags coexist"),G.Nodes[1].EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Forest) && G.Nodes[1].EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround));
     TestFalse(TEXT("Does not skip intermediate navigation stops"),G.Nodes[0].bBeforeCrossroads);
+    G.Nodes[1].NodeType=EBoardNodeType::Travel;
+    FBoardRunRules::AssignEnvironmentalMetadata(G);
+    TestTrue(TEXT("Travel directly before junction is eligible"),G.Nodes[1].bBeforeCrossroads);
     G.Nodes[1].NodeType=EBoardNodeType::Rumor;
     FBoardRunRules::AssignEnvironmentalMetadata(G);
     TestFalse(TEXT("Rumour is not the current playable Encounter type"),G.Nodes[1].bBeforeCrossroads);

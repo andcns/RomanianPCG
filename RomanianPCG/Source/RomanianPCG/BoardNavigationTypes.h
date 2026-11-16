@@ -28,6 +28,22 @@ enum class EBoardNodeType : uint8
 };
 
 USTRUCT(BlueprintType)
+struct FBoardFolklorePresence
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    int32 NodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    int32 AssignmentSeed = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    bool bStrigoi = false;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    bool bIele = false;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    bool bMuma = false;
+};
+
+USTRUCT(BlueprintType)
 struct FBoardNavigationNode
 {
     GENERATED_BODY()
@@ -51,9 +67,12 @@ struct FBoardNavigationNode
     // Derived after final terrain assignment. Never inferred from decorative tiles.
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Environment")
     FGameplayTagContainer EnvironmentalTags;
-    // Encounter -> one direct gameplay link -> junction with 2 or 3 distinct choices.
+    // Travel/Encounter -> one direct gameplay link -> junction with 2 or 3 distinct choices.
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Environment")
     bool bBeforeCrossroads = false;
+
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Folklore")
+    FBoardFolklorePresence FolklorePresence;
 
     // Longest forward hops from Start / (hops from Start + hops to Finish).
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
@@ -117,6 +136,9 @@ struct FBoardMoveQuote
     int32 TimeCost = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     int32 FoodCost = 0;
+    // Added after hunger. Previews report it but never consume it.
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    int32 FolkloreTimeCost = 0;
 };
 
 USTRUCT(BlueprintType)
@@ -189,7 +211,7 @@ struct FBoardTravelTurn
 };
 
 UENUM(BlueprintType)
-enum class EBoardRunEventType : uint8 { RumorPaid, RumorDeclined, AdditionalDays, RecoveryOffered, RecoveryAccepted, RecoveryDeclined, Movement, EncounterEntered, ResourceAdjustment };
+enum class EBoardRunEventType : uint8 { RumorPaid, RumorDeclined, AdditionalDays, RecoveryOffered, RecoveryAccepted, RecoveryDeclined, Movement, EncounterEntered, ResourceAdjustment, FolkloreResolved, ForcedRetreat };
 
 USTRUCT(BlueprintType)
 struct FBoardRunEvent
@@ -267,6 +289,28 @@ struct FBoardRecoveryOffer
     int32 Roll = -1;
 };
 
+USTRUCT(BlueprintType)
+struct FBoardFolkloreResult
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    int32 NodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    FBoardFolklorePresence Presence;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    bool bStrigoiActive = false;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    bool bIeleActive = false;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    bool bMumaActive = false;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    int32 RetreatNodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    int32 FoodDelta = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    FString Reason;
+};
+
 // Captured at commitment, completed from actual arrival deltas. Never reconstructed.
 USTRUCT(BlueprintType)
 struct FBoardMovementRecord
@@ -303,6 +347,12 @@ struct FBoardMovementRecord
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     int32 HungerPenalty = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 FolkloreTimeCost = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 FolkloreFoodDelta = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    int32 ResolvedNodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     int32 FoodSpent = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     int32 TimeCharged = 0;
@@ -317,7 +367,7 @@ struct FBoardRunState
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
-    int32 RulesVersion = 4;
+    int32 RulesVersion = 5;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 Seed = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
@@ -367,6 +417,13 @@ struct FBoardRunState
     int32 PendingRumorNodeID = INDEX_NONE;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
     int32 PendingRumorFoodPrice = 0;
+    // Generated once, restored from this run rather than rolled at arrival/map return.
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    TArray<FBoardFolklorePresence> FolkloreAssignments;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    TArray<FBoardFolkloreResult> FolkloreHistory;
+    UPROPERTY(BlueprintReadOnly, Category="Folklore")
+    int32 PendingFolkloreTime = 0;
     // Array order is transaction order; stable IDs and integer snapshots support replay.
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")
     TArray<FBoardRunEvent> EventHistory;

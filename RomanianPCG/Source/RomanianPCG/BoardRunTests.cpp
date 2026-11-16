@@ -166,6 +166,12 @@ bool FBoardResourceTests::RunTest(const FString&)
 {
     auto* S=TestSettings();
     S->MinimumJourneyDays=1; // This deliberately tiny four-hop fixture is not a production board.
+    S->BudgetLeewayMoves=3; // Keep the all-Fields fixture above the one-day minimum.
+    S->EarlyTerrainWeights=S->LateTerrainWeights={0,100,0,0,0,0};
+    S->TravelNodeWeight=S->LateTravelNodeWeight=100;
+    S->RumorNodeWeight=S->LateRumorNodeWeight=S->EncounterNodeWeight=S->LateEncounterNodeWeight=0;
+    S->TravelFoodGainChance=100; S->TravelFoodGain=6;
+    S->TravelFolkloreChancePercent=0;
     auto* Instance=NewObject<UGameInstance>();
     auto* Run=NewObject<UBoardRunSubsystem>(Instance);
     auto Graph=TestGraph();
@@ -174,8 +180,9 @@ bool FBoardResourceTests::RunTest(const FString&)
     TestTrue(TEXT("Resources can be spent explicitly"),Run->AdjustResources(-100,-100));
     TestEqual(TEXT("Food clamps to zero"),Run->GetState().Resources.Food,0);
     TestEqual(TEXT("Bani clamps to zero"),Run->GetState().Resources.Bani,0);
-    FBoardNavigationNode N; N.NodeID=1; N.Terrain=EBoardTerrain::FarmFields; N.FoodGain=6;
-    Run->Arrive(N,Run->GetMoveCost(N.Terrain));
+    auto N=Graph.Nodes[4]; // First actual adjacent gameplay node.
+    const auto Move=Run->CommitMove(N);
+    Run->Arrive(N,Move.TimeCost,Move.FoodCost);
     TestEqual(TEXT("Authored food-granting travel node restores food"),Run->GetState().Resources.Food,6);
     TestEqual(TEXT("Hungry fields use four time units"),Run->GetState().ElapsedTimeUnits,4);
     const auto Weather=Run->GetState().DailyWeather;

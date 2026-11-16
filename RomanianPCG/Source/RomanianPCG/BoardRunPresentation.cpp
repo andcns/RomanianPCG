@@ -28,7 +28,7 @@ FString FBoardRunPresentation::TravelCost(const FBoardMoveQuote& Quote)
 FString FBoardRunPresentation::RouteStatus(EBoardTerrain Terrain, const FBoardMoveQuote& Quote)
 {
     if(Terrain==EBoardTerrain::Rest) return TEXT("[Rest] Rest - short journey, no Food required.");
-    return Quote.TimeCost>Quote.BaseTimeCost
+    return Quote.TimeCost-Quote.FolkloreTimeCost>Quote.BaseTimeCost
         ? TEXT("[!] Insufficient Food - travel will take longer.\nTravel is still possible.")
         : TEXT("[Supplies] Supplies sufficient");
 }
@@ -38,6 +38,7 @@ FString FBoardRunPresentation::MovementFeedback(const FBoardMovementRecord& Move
     if(Move.Terrain==EBoardTerrain::Rest) Text=TEXT("Reached a resting place. No Food spent travelling.");
     else if(Move.HungerPenalty>0) Text=TEXT("Insufficient supplies. Travelling hungry took longer.");
     else Text=TEXT("Journey completed.");
+    if(Move.FolkloreTimeCost>0) Text+=FString::Printf(TEXT(" Muma delay: +%d time units after hunger."),Move.FolkloreTimeCost);
     if(Move.FoodReward>0) Text+=FString::Printf(TEXT(" Found supplies: +%d Food."),Move.FoodReward);
     return Text;
 }
@@ -63,10 +64,17 @@ FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
                     M.Origin,M.Destination,Terrains[static_cast<int32>(M.Terrain)],M.DepartureDay,
                     Phases[static_cast<int32>(M.Phase)],Weathers[static_cast<int32>(M.Weather)],M.BaseTime,
                     M.HungerPenalty,M.QuotedTime,M.TimeCharged,M.FoodSpent,M.FoodReward);
+                if(M.FolkloreTimeCost>0) Text+=FString::Printf(TEXT("Post-hunger folklore delay +%d time units.\n"),M.FolkloreTimeCost);
                 if(S.KnownRumorNodeIDs.Contains(M.Destination) && !S.EventHistory.ContainsByPredicate([&](const auto& Other){return Other.Type==EBoardRunEventType::RumorPaid && Other.NodeID==M.Destination;}))
                     Text+=TEXT("Free rumour learned; no exchange Food or conversation time spent.\n");
             }
             break;
+        case EBoardRunEventType::FolkloreResolved:
+            if (const auto* R=S.FolkloreHistory.FindByPredicate([&](const auto& F){return F.NodeID==E.NodeID;}))
+                Text+=FString::Printf(TEXT("Folklore at %d: %s\n"),E.NodeID,*R->Reason);
+            break;
+        case EBoardRunEventType::ForcedRetreat:
+            Text+=FString::Printf(TEXT("Iele retreat from %d to %d: 0 time, 0 Food; no arrival reactivation.\n"),E.NodeID,E.Amount); break;
         case EBoardRunEventType::RumorPaid:
             ++Paid; Text+=FString::Printf(TEXT("Rumour at %d: exchanged %d Food; learned information; no additional conversation time.\n"),E.NodeID,E.Amount); break;
         case EBoardRunEventType::RumorDeclined:
