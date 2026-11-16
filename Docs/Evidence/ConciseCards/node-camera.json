@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "checks": [
+    "Existing destinations available",
+    "Card includes Travel:",
+    "Card includes Folklore:",
+    "Card omits repeated and internal details",
+    "Card destination heading is explicit",
+    "Pan is useful and bounded",
+    "Orbit yaw bounded",
+    "Orbit pitch bounded",
+    "Zoom-in target clamped",
+    "Zoom-in visibly changes arm length",
+    "Zoom-out target clamped",
+    "Zoom-out visibly changes arm length",
+    "Camera never moves or rotates pawn",
+    "Camera/card inspection leaves entire run unchanged",
+    "Camera leaves graph unchanged",
+    "Camera leaves quote unchanged",
+    "Reset clears pan and zoom",
+    "Reset restores authored camera",
+    "Original arrow selection still commits",
+    "Resolution blocks camera input",
+    "Movement still charged once at the original quote",
+    "Controller and run arrive together"
+  ],
+  "card": "Mountain Path\nCrossroads\nTravel: 8 hours | 12 Food\nFolklore: None"
+}

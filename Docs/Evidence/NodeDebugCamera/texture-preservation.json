@@ -1,0 +1,37 @@
+[
+  {
+    "SHA256": "9BBB23D47CCEB31245E186CDECA99A94987D22527E7AD815F31757E9A62E7613",
+    "Name": "ICON_boots_temp.uasset",
+    "Unchanged": true
+  },
+  {
+    "SHA256": "6DD3C51D302CA06327FC220313C60CEE2C5073BD2CDA0610A4805F808EAB3D8A",
+    "Name": "ICON_garlic_temp.uasset",
+    "Unchanged": true
+  },
+  {
+    "SHA256": "FA7D8BFFCD011DD743518ADA102F4259C44DF18FF35AE18D938395FE8877902B",
+    "Name": "ICON_ironCross_temp.uasset",
+    "Unchanged": true
+  },
+  {
+    "SHA256": "9865CC83A875E7FC9400681E2FFE09DE1BBD25CB901FAB815015344C63D8B7CA",
+    "Name": "ICON_lantern_temp.uasset",
+    "Unchanged": true
+  },
+  {
+    "SHA256": "196C34B53B84421F8374F46ADC55C1C0B1FD0E4D674CF11E7726B282305CD60D",
+    "Name": "ICON_martisor_temp.uasset",
+    "Unchanged": true
+  },
+  {
+    "SHA256": "19A74C1C95A45CC3B114BB3A8E863A3527802BF1945171EED19CF3A2C2E1733F",
+    "Name": "ICON_sheperdsStaff_temp.uasset",
+    "Unchanged": true
+  },
+  {
+    "SHA256": "1F940C792EDA3A07896CDC5E31A0BCF795C7BC7E38F49F32008264104456B347",
+    "Name": "ICON_wormwood_temp.uasset",
+    "Unchanged": true
+  }
+]

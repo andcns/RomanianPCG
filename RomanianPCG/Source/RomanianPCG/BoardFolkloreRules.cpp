@@ -4,6 +4,12 @@
 #include "BoardEnvironmentTags.h"
 #include "Math/RandomStream.h"
 
+bool FBoardRunRules::IsFolkloreEligible(const FBoardNavigationNode& N)
+{
+    return !N.bIsFinish && N.Terrain!=EBoardTerrain::Rest
+        && (N.NodeType==EBoardNodeType::Travel || N.NodeType==EBoardNodeType::Graveyard);
+}
+
 void FBoardRunRules::AssignFolklore(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& S, int32 Seed)
 {
     using namespace BoardEnvironmentTags;
@@ -19,8 +25,7 @@ void FBoardRunRules::AssignFolklore(FBoardNavigationGraph& Graph, const UBoardNa
             N.EnvironmentalTags.AddTag(BurialGround);
         for (const auto& O : S.NodeTypeOverrides)
             if (O.BoardSeed==Seed && O.NodeID==N.NodeID) N.EnvironmentalTags.AppendTags(O.EnvironmentalTags);
-        if (N.NodeID==Graph.Start || N.bIsFinish
-            || (N.NodeType!=EBoardNodeType::Travel && N.NodeType!=EBoardNodeType::Graveyard)) continue;
+        if (N.NodeID==Graph.Start || !IsFolkloreEligible(N)) continue;
         // One isolated stream per entity AND Gameplay NodeID; adding a rule cannot shift another roll.
         const auto Present=[&](uint32 Domain)
         {
@@ -28,7 +33,7 @@ void FBoardRunRules::AssignFolklore(FBoardNavigationGraph& Graph, const UBoardNa
             return N.NodeType==EBoardNodeType::Graveyard || Random.RandHelper(100)<S.TravelFolkloreChancePercent;
         };
         P.bStrigoi=N.EnvironmentalTags.HasTagExact(BurialGround) && Present(0x53545249u);
-        P.bIele=N.bBeforeCrossroads && Present(0x49454c45u);
+        P.bIele=N.bAtCrossroads && Present(0x49454c45u);
         P.bMuma=N.EnvironmentalTags.HasTagExact(Forest) && Present(0x4d554d41u);
     }
 }
@@ -42,12 +47,11 @@ void FBoardRunRules::ResolveFolklore(FBoardRunState& State, const UBoardNavigati
         || !State.ArrivedNodeIDs.Contains(N.NodeID)
         || State.FolkloreHistory.ContainsByPredicate([&](const auto& R){return R.NodeID==N.NodeID;})) return;
     const auto* P=State.FolkloreAssignments.FindByPredicate([&](const auto& A){return A.NodeID==N.NodeID;});
-    if (!P || N.bIsFinish
-        || (N.NodeType!=EBoardNodeType::Travel && N.NodeType!=EBoardNodeType::Graveyard)) return;
+    if (!P || !IsFolkloreEligible(N)) return;
     FBoardFolkloreResult R; R.NodeID=N.NodeID; R.Presence=*P;
     const bool Evening=D.Phase==EBoardTimePhase::Evening;
     R.bStrigoiActive=P->bStrigoi && Evening && N.EnvironmentalTags.HasTagExact(BurialGround);
-    R.bIeleActive=P->bIele && Evening && N.bBeforeCrossroads;
+    R.bIeleActive=P->bIele && Evening && N.bAtCrossroads;
     R.bMumaActive=P->bMuma && N.EnvironmentalTags.HasTagExact(Forest) && D.Weather==EBoardWeather::HeavyFog
         && (D.Phase==EBoardTimePhase::Afternoon || Evening);
     const bool Garlic=D.EquippedItemsSnapshot.Contains(EBoardItem::Garlic);
@@ -61,7 +65,7 @@ void FBoardRunRules::ResolveFolklore(FBoardRunState& State, const UBoardNavigati
         if (TryGrantAdditionalDays(State,S,1,ID))
         {
             State.Resources.Food=static_cast<int32>(FMath::Min<int64>(MAX_int32,static_cast<int64>(State.Resources.Food)+1));
-            R.Reason=TEXT("Strigoi + Iele active: BurialGround + BeforeCrossroads + departure Evening; Garlic + Pelin: +1 Food, +1 deadline day once; clock unchanged.");
+            R.Reason=TEXT("Strigoi + Iele active: BurialGround + Crossroads + departure Evening; Garlic + Pelin: +1 Food, +1 deadline day once; clock unchanged.");
         }
         else R.Reason=TEXT("Strigoi + Iele: Garlic + Pelin protected; deadline extension rejected (duplicate ID or calendar ceiling); no partial reward.");
     }
@@ -74,11 +78,11 @@ void FBoardRunRules::ResolveFolklore(FBoardRunState& State, const UBoardNavigati
     }
     else if (R.bIeleActive)
     {
-        if (Pelin) R.Reason=TEXT("Iele active: directly BeforeCrossroads + departure Evening; Pelin protects: no retreat.");
+        if (Pelin) R.Reason=TEXT("Iele active: at Crossroads + departure Evening; Pelin protects: no retreat.");
         else if (D.Origin!=INDEX_NONE && State.ArrivedNodeIDs.Contains(D.Origin))
         {
             State.NodeID=D.Origin; R.RetreatNodeID=D.Origin;
-            R.Reason=TEXT("Iele active: directly BeforeCrossroads + departure Evening; no Pelin: retreat to previous Gameplay NodeID, 0 extra time, 0 Food; no reactivation.");
+            R.Reason=TEXT("Iele active: at Crossroads + departure Evening; no Pelin: retreat to previous Gameplay NodeID, 0 extra time, 0 Food; no reactivation.");
         }
         else R.Reason=TEXT("Iele retreat refused: missing valid committed previous Gameplay NodeID.");
     }
@@ -92,7 +96,7 @@ void FBoardRunRules::ResolveFolklore(FBoardRunState& State, const UBoardNavigati
             R.Reason=TEXT("Muma Padurii active: Forest + Heavy Fog + departure Afternoon/Evening; no Iron Cross: pending +2 folklore time on next valid non-Rest move AFTER hunger; nonstacking.");
         }
     }
-    else R.Reason=TEXT("No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + directly BeforeCrossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged.");
+    else R.Reason=TEXT("No active folklore. Strigoi needs seeded presence + BurialGround + departure Evening; Iele needs presence + at Crossroads + Evening; Muma needs presence + Forest + Heavy Fog + Afternoon/Evening. Presence unchanged.");
     if (R.bMumaActive && (R.bStrigoiActive || R.bIeleActive))
         R.Reason+=TEXT(" Muma suppressed by higher-priority Strigoi/Iele; one rule per arrival.");
     R.FoodDelta=State.Resources.Food-FoodBefore;

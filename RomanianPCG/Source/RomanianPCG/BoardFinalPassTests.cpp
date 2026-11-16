@@ -9,7 +9,7 @@
 
 namespace
 {
-constexpr auto Flags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter;
+constexpr auto FinalPassTestsFlags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter;
 FBoardNavigationGraph RecoveryGraph()
 {
     FBoardNavigationGraph G; G.Start=0; G.Finish=3; G.Links.SetNum(4);
@@ -26,7 +26,7 @@ FString Snapshot(const FBoardRunState& S)
 void Chance(UBoardNavigationSettings& S,int32 Percent)
 { for(auto& W:S.RecoveryWeights) if(W.Pressure==EBoardRecoveryPressure::LowSlack || W.Pressure==EBoardRecoveryPressure::NeedsRecovery) W.ChancePercent=Percent; }
 }
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardQualitativeTests,"RomanianPCG.Run.QualitativePreviews",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardQualitativeTests,"RomanianPCG.Run.QualitativePreviews",FinalPassTestsFlags)
 bool FBoardQualitativeTests::RunTest(const FString&)
 {
     TestEqual(TEXT("Fractional days display as whole days and hours"),FBoardRunPresentation::RemainingTime(75),FString(TEXT("6 days 6 hours left")));
@@ -55,7 +55,7 @@ bool FBoardQualitativeTests::RunTest(const FString&)
     TestTrue(TEXT("Conditions before commitment update the preview"),Before!=FBoardRunPresentation::RouteStatus(EBoardTerrain::FarmFields,FBoardRunRules::QuoteMove(R,*S,EBoardTerrain::FarmFields)));
     return true;
 }
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardOfferRollTests,"RomanianPCG.Run.RecoveryDecisionRolls",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardOfferRollTests,"RomanianPCG.Run.RecoveryDecisionRolls",FinalPassTestsFlags)
 bool FBoardOfferRollTests::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>(); auto G=RecoveryGraph(); FString Error;
@@ -96,7 +96,7 @@ bool FBoardOfferRollTests::RunTest(const FString&)
     AddInfo(FString::Printf(TEXT("512 seeds: low-slack offers %d, needs-recovery offers %d."),Low,Needs));
     return true;
 }
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardOfferTransactionTests,"RomanianPCG.Run.RecoveryAtomicChoices",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardOfferTransactionTests,"RomanianPCG.Run.RecoveryAtomicChoices",FinalPassTestsFlags)
 bool FBoardOfferTransactionTests::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>(); Chance(*S,100); auto G=RecoveryGraph();
@@ -130,7 +130,7 @@ bool FBoardOfferTransactionTests::RunTest(const FString&)
     TestFalse(TEXT("Expired run cannot be rescued"),FBoardRunRules::ResolveRecovery(R,*S,true));
     return true;
 }
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardJourneyTests,"RomanianPCG.Run.CommittedJourneyRecords",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardJourneyTests,"RomanianPCG.Run.CommittedJourneyRecords",FinalPassTestsFlags)
 bool FBoardJourneyTests::RunTest(const FString&)
 {
     auto* S=NewObject<UBoardNavigationSettings>(); S->MinimumJourneyDays=1;

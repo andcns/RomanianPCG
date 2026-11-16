@@ -9,7 +9,7 @@
 
 namespace
 {
-constexpr auto Flags=EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+constexpr auto FolkloreTestsFlags=EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 FBoardNavigationGraph GraphFixture()
 {
     FBoardNavigationGraph G; G.Start=0; G.Finish=8; G.Links.SetNum(9);
@@ -33,7 +33,7 @@ UBoardNavigationSettings* SettingsFixture()
     O.EnvironmentalTags.AddTag(BoardEnvironmentTags::Forest); S->NodeTypeOverrides={O};
     return S;
 }
-FBoardRunState Fresh(const UBoardNavigationSettings& S)
+FBoardRunState FreshFolkloreState(const UBoardNavigationSettings& S)
 {
     FBoardRunState R; FBoardRunRules::Initialize(R,S,11,0);
     R.CurrentDeadline=R.InitialDeadline=1000; R.ElapsedTimeUnits=9;
@@ -46,7 +46,7 @@ FBoardNavigationNode LoreNode()
 {
     FBoardNavigationNode N; N.NodeID=1; N.Terrain=EBoardTerrain::Forest;
     N.EnvironmentalTags.AddTag(BoardEnvironmentTags::Forest);
-    N.EnvironmentalTags.AddTag(BoardEnvironmentTags::BurialGround); N.bBeforeCrossroads=true;
+    N.EnvironmentalTags.AddTag(BoardEnvironmentTags::BurialGround); N.bAtCrossroads=true;
     return N;
 }
 FBoardMovementRecord Departure()
@@ -56,7 +56,7 @@ FBoardMovementRecord Departure()
 }
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFolkloreGeneration,"RomanianPCG.Run.Folklore.Generation",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFolkloreGeneration,"RomanianPCG.Run.Folklore.Generation",FolkloreTestsFlags)
 bool FFolkloreGeneration::RunTest(const FString&)
 {
     auto* S=SettingsFixture(); S->TravelFolkloreChancePercent=25;
@@ -77,9 +77,11 @@ bool FFolkloreGeneration::RunTest(const FString&)
             TestFalse(TEXT("Strigoi requires burial metadata"),P.bStrigoi && !A.Nodes[I].EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround));
             if(I>0 && I<8) { Present+=P.bMuma; Absent+=!P.bMuma; }
         }
-        A.Nodes[1].NodeType=EBoardNodeType::Graveyard;
+        TestFalse(TEXT("Iele never seeded on the predecessor"),A.Nodes[1].FolklorePresence.bIele);
+        TestTrue(TEXT("Iele geometry is the junction itself"),A.Nodes[2].bAtCrossroads);
+        A.Nodes[2].NodeType=EBoardNodeType::Graveyard;
         FBoardRunRules::AssignEnvironmentalMetadata(A); FBoardRunRules::AssignFolklore(A,*S,Seed);
-        TestTrue(TEXT("Eligible Encounter guarantees every eligible presence"),A.Nodes[1].FolklorePresence.bStrigoi && A.Nodes[1].FolklorePresence.bIele && A.Nodes[1].FolklorePresence.bMuma);
+        TestTrue(TEXT("Eligible Encounter guarantees every eligible presence"),A.Nodes[2].FolklorePresence.bStrigoi && A.Nodes[2].FolklorePresence.bIele && A.Nodes[2].FolklorePresence.bMuma);
         for(auto& N:A.Nodes) N.Terrain=EBoardTerrain::Hills;
         FBoardRunRules::AssignEnvironmentalMetadata(A); FBoardRunRules::AssignFolklore(A,*S,Seed);
         TestFalse(TEXT("Hills Travel never gets generated burial tag"),A.Nodes[3].EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround));
@@ -102,14 +104,14 @@ bool FFolkloreGeneration::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFolkloreResolver,"RomanianPCG.Run.Folklore.ResolverMatrix",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFolkloreResolver,"RomanianPCG.Run.Folklore.ResolverMatrix",FolkloreTestsFlags)
 bool FFolkloreResolver::RunTest(const FString&)
 {
     auto* S=SettingsFixture(); const auto N=LoreNode();
     for(auto Type:{EBoardNodeType::Travel,EBoardNodeType::Graveyard})
     for(int32 Mask=0;Mask<4;++Mask)
     {
-        auto R=Fresh(*S); auto D=Departure(); auto Node=N; Node.NodeType=Type;
+        auto R=FreshFolkloreState(*S); auto D=Departure(); auto Node=N; Node.NodeType=Type;
         D.EquippedItemsSnapshot.Slot1=(Mask&1)?EBoardItem::Garlic:EBoardItem::None;
         D.EquippedItemsSnapshot.Slot2=(Mask&2)?EBoardItem::Pelin:EBoardItem::None;
         FBoardRunRules::ResolveFolklore(R,*S,Node,D);
@@ -125,7 +127,7 @@ bool FFolkloreResolver::RunTest(const FString&)
     for(auto Weather:{EBoardWeather::Clear,EBoardWeather::Rain,EBoardWeather::HeavyFog})
     for(bool Cross:{false,true})
     {
-        auto R=Fresh(*S); auto D=Departure();
+        auto R=FreshFolkloreState(*S); auto D=Departure();
         R.FolkloreAssignments[0].bStrigoi=R.FolkloreAssignments[0].bIele=false;
         D.Phase=static_cast<EBoardTimePhase>(Phase); D.Weather=Weather;
         if(Cross) D.EquippedItemsSnapshot.Slot1=EBoardItem::IronCross;
@@ -136,7 +138,7 @@ bool FFolkloreResolver::RunTest(const FString&)
     }
     for(bool Pelin:{false,true})
     {
-        auto R=Fresh(*S); auto D=Departure(); R.FolkloreAssignments[0].bStrigoi=false;
+        auto R=FreshFolkloreState(*S); auto D=Departure(); R.FolkloreAssignments[0].bStrigoi=false;
         if(Pelin) D.EquippedItemsSnapshot.Slot2=EBoardItem::Pelin;
         FBoardRunRules::ResolveFolklore(R,*S,N,D);
         TestEqual(TEXT("Unprotected Iele retreats only to committed origin"),R.NodeID,Pelin?1:0);
@@ -144,26 +146,27 @@ bool FFolkloreResolver::RunTest(const FString&)
         TestEqual(TEXT("Retreat spends zero Food"),R.Resources.Food,10);
         TestEqual(TEXT("Iele suppresses Muma"),R.PendingFolkloreTime,0);
     }
-    auto R=Fresh(*S); auto D=Departure(); D.Phase=EBoardTimePhase::Noon;
+    auto R=FreshFolkloreState(*S); auto D=Departure(); D.Phase=EBoardTimePhase::Noon;
     FBoardRunRules::ResolveFolklore(R,*S,N,D);
     TestFalse(TEXT("Noon departure cannot trigger Evening on late arrival"),R.FolkloreHistory[0].bStrigoiActive || R.FolkloreHistory[0].bIeleActive);
-    R=Fresh(*S); R.Resources.Food=0; FBoardRunRules::ResolveFolklore(R,*S,N,Departure());
+    R=FreshFolkloreState(*S); R.Resources.Food=0; FBoardRunRules::ResolveFolklore(R,*S,N,Departure());
     TestEqual(TEXT("Strigoi Food floor zero"),R.Resources.Food,0);
-    R=Fresh(*S); R.FolkloreAssignments[0].bStrigoi=R.FolkloreAssignments[0].bIele=false; R.PendingFolkloreTime=2;
+    R=FreshFolkloreState(*S); R.FolkloreAssignments[0].bStrigoi=R.FolkloreAssignments[0].bIele=false; R.PendingFolkloreTime=2;
     FBoardRunRules::ResolveFolklore(R,*S,N,Departure());
     TestEqual(TEXT("Pending Muma never stacks"),R.PendingFolkloreTime,2);
     TestTrue(TEXT("Nonstacking reason explicit"),R.FolkloreHistory[0].Reason.Contains(TEXT("nonstacking")));
-    R=Fresh(*S); auto NoForest=N; NoForest.EnvironmentalTags.RemoveTag(BoardEnvironmentTags::Forest);
+    R=FreshFolkloreState(*S); auto NoForest=N; NoForest.EnvironmentalTags.RemoveTag(BoardEnvironmentTags::Forest);
     R.FolkloreAssignments[0].bStrigoi=R.FolkloreAssignments[0].bIele=false;
     FBoardRunRules::ResolveFolklore(R,*S,NoForest,Departure());
     TestEqual(TEXT("Muma requires Forest environmental tag"),R.PendingFolkloreTime,0);
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFolkloreCommit,"RomanianPCG.Run.Folklore.CommittedArrivalAndRetreat",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFolkloreCommit,"RomanianPCG.Run.Folklore.CommittedArrivalAndRetreat",FolkloreTestsFlags)
 bool FFolkloreCommit::RunTest(const FString&)
 {
     auto* S=SettingsFixture(); auto G=GraphFixture();
+    G.Links[1].Add({4,{}}); // First destination is now an actual crossroads.
     auto* GI=NewObject<UGameInstance>(); auto* Run=NewObject<UBoardRunSubsystem>(GI);
     if(!TestTrue(TEXT("Certified test run"),Run->BeginRun(11,G,*S))) return false;
     // Native-only fixture positioning. Production exposes no mutable clock/presence API.
@@ -215,13 +218,13 @@ bool FFolkloreCommit::RunTest(const FString&)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFolkloreDelay,"RomanianPCG.Run.Folklore.PostHungerDelay",Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFolkloreDelay,"RomanianPCG.Run.Folklore.PostHungerDelay",FolkloreTestsFlags)
 bool FFolkloreDelay::RunTest(const FString&)
 {
     auto* S=SettingsFixture();
     for(int32 Food:{0,1,100})
     {
-        auto R=Fresh(*S); R.NodeID=0; R.ArrivedNodeIDs={0}; R.Resources.Food=Food;
+        auto R=FreshFolkloreState(*S); R.NodeID=0; R.ArrivedNodeIDs={0}; R.Resources.Food=Food;
         const auto Baseline=FBoardRunRules::QuoteMove(R,*S,EBoardTerrain::Marshland);
         R.PendingFolkloreTime=2;
         for(int32 I=0;I<3;++I)

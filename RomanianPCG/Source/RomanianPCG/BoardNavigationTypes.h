@@ -24,7 +24,7 @@ enum class EBoardNodeType : uint8
 {
     Travel,
     Graveyard UMETA(DisplayName="Encounter", ToolTip="Starts the current Graveyard encounter."),
-    Rumor UMETA(ToolTip="Available to Blueprint arrival events for rumor logic.")
+    Rumor UMETA(DisplayName="Villager interaction", ToolTip="A villager teaches practical folklore and preparation advice.")
 };
 
 USTRUCT(BlueprintType)
@@ -67,7 +67,10 @@ struct FBoardNavigationNode
     // Derived after final terrain assignment. Never inferred from decorative tiles.
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Environment")
     FGameplayTagContainer EnvironmentalTags;
-    // Travel/Encounter -> one direct gameplay link -> junction with 2 or 3 distinct choices.
+    // Geometric junction, independent of node type: 2 or 3 distinct forward choices.
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Environment")
+    bool bAtCrossroads = false;
+    // Legacy predecessor metadata for authoring only. Iele uses bAtCrossroads.
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Environment")
     bool bBeforeCrossroads = false;
 
@@ -85,6 +88,24 @@ struct FBoardNavigationNode
     int32 FoodGain = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Food")
     int32 RumorFoodPrice = 0;
+};
+
+// Read-only board UI plan. These labels have no hit target and cannot commit travel.
+USTRUCT(BlueprintType)
+struct FBoardNodeFloater
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Board UI")
+    int32 NodeID = INDEX_NONE;
+    // Distance from the pawn: 1 is the detailed destination, 2/3 are type-only floaters.
+    UPROPERTY(BlueprintReadOnly, Category="Board UI")
+    int32 Depth = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board UI")
+    FVector WorldPosition = FVector::ZeroVector;
+    UPROPERTY(BlueprintReadOnly, Category="Board UI")
+    FString TypeLabel;
+    UPROPERTY(BlueprintReadOnly, Category="Board UI")
+    float Opacity = 0.f;
 };
 
 // Two authoritative run-owned slots; all seven debug items are available.
@@ -139,6 +160,45 @@ struct FBoardMoveQuote
     // Added after hunger. Previews report it but never consume it.
     UPROPERTY(BlueprintReadOnly, Category="Folklore")
     int32 FolkloreTimeCost = 0;
+};
+
+// Purchased local report. Generated from the real run once, never reconstructed by UI.
+USTRUCT(BlueprintType)
+struct FBoardVillagerAdvice
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    int32 NodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    int32 Seed = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    int32 PurchaseElapsedTime = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    int32 FoodAfterPayment = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    int32 Lookahead = 6;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    TArray<int32> RouteNodeIDs;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    int32 TargetNodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    EBoardTerrain Terrain = EBoardTerrain::Rest;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    EBoardWeather Weather = EBoardWeather::Clear;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    EBoardTimePhase Phase = EBoardTimePhase::Morning;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    int32 DepartureDay = 1;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    FBoardMoveQuote Quote;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    int32 WeatherExtraTime = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    bool bIncludesRetreat = false;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    bool bSearchComplete = true;
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    FString Text;
 };
 
 USTRUCT(BlueprintType)
@@ -367,7 +427,7 @@ struct FBoardRunState
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
-    int32 RulesVersion = 5;
+    int32 RulesVersion = 6;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 Seed = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
@@ -411,6 +471,8 @@ struct FBoardRunState
     TArray<int32> ArrivedNodeIDs;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
     TArray<int32> KnownRumorNodeIDs;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Villager Advice")
+    TArray<FBoardVillagerAdvice> PaidVillagerAdvice;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
     FBoardRumorResult LastRumorResult;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")

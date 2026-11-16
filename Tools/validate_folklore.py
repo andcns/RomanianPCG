@@ -47,9 +47,10 @@ def active(n,before):
  phase=(before.elapsed_time_units//3)%4
  weather=before.daily_weather[before.elapsed_time_units//12]
  tags=n.environmental_tags.export_text()
- return (present.get_editor_property('bStrigoi') and 'Environment.BurialGround' in tags and phase==3,
-  present.get_editor_property('bIele') and n.get_editor_property('bBeforeCrossroads') and phase==3,
-  present.get_editor_property('bMuma') and 'Environment.Forest' in tags and weather==u.BoardWeather.HEAVY_FOG and phase in [2,3])
+ eligible=n.node_type in [u.BoardNodeType.TRAVEL,u.BoardNodeType.GRAVEYARD] and n.terrain!=u.BoardTerrain.REST and not n.is_finish
+ return (eligible and present.get_editor_property('bStrigoi') and 'Environment.BurialGround' in tags and phase==3,
+  eligible and present.get_editor_property('bIele') and n.get_editor_property('bAtCrossroads') and phase==3,
+  eligible and present.get_editor_property('bMuma') and 'Environment.Forest' in tags and weather==u.BoardWeather.HEAVY_FOG and phase in [2,3])
 
 def finish(error=None):
  global stage
@@ -96,7 +97,8 @@ def tick(_):
    nodes={n.node_id:n for n in p.get_navigation_nodes()}
    for n in nodes.values():
     outgoing=list(p.call_method('GetOutgoingNodeIDs',args=(n.node_id,)))
-    expected=(n.node_id!=s.node_id and not n.is_finish and len(outgoing)==1
+    assert n.get_editor_property('bAtCrossroads')==(len(set(outgoing)) in [2,3])
+    expected=(len(set(outgoing))==1
      and len(set(p.call_method('GetOutgoingNodeIDs',args=(outgoing[0],)))) in [2,3])
     assert n.get_editor_property('bBeforeCrossroads')==expected,(n.node_id,expected)
     assert presence(n.folklore_presence)==presence(next(x for x in s.folklore_assignments if x.node_id==n.node_id))

@@ -24,7 +24,7 @@ const TCHAR* Effects[]={TEXT(""),
     TEXT("Farm/Hills/Marsh: -1 base time; Boots + Rain + Marsh: staff -2."),
     TEXT("Heavy Fog: -1 base time on non-Rest travel."),
     TEXT("Evening + seeded Strigoi + BurialGround: prevents -1 Food. With Pelin + active Iele: +1 Food, +1 deadline day once."),
-    TEXT("Evening + seeded Iele + BeforeCrossroads: prevents free retreat. With Garlic + active Strigoi: blessing once."),
+    TEXT("Evening + seeded Iele + Crossroads: prevents retreat. Iele resolve once per node, including after returning. With Garlic + active Strigoi: blessing once."),
     TEXT("Forest + Heavy Fog + Afternoon/Evening + seeded Muma: prevents +2 time on next non-Rest move, after hunger."),
     TEXT("Effect pending - no folklore or food effect yet.")};
 FText Text(const FString& S) { return FText::FromString(S); }

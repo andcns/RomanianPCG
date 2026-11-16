@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "checks": [
+    "Existing destinations available",
+    "Card includes Travel:",
+    "Card includes Folklore:",
+    "Card omits repeated and internal details",
+    "Card destination heading is explicit",
+    "Card previews exactly two actual forward stops at node 0",
+    "Card previews exactly two actual forward stops at node 1",
+    "Card previews exactly two actual forward stops at node 2",
+    "Card previews exactly two actual forward stops at node 3",
+    "Card previews exactly two actual forward stops at node 4",
+    "Card previews exactly two actual forward stops at node 5",
+    "Card previews exactly two actual forward stops at node 6",
+    "Card previews exactly two actual forward stops at node 7",
+    "Card previews exactly two actual forward stops at node 8",
+    "Card previews exactly two actual forward stops at node 9",
+    "Card previews exactly two actual forward stops at node 10",
+    "Card previews exactly two actual forward stops at node 11",
+    "Card previews exactly two actual forward stops at node 12",
+    "Card previews exactly two actual forward stops at node 13",
+    "Card previews exactly two actual forward stops at node 14",
+    "Card previews exactly two actual forward stops at node 15",
+    "Card previews exactly two actual forward stops at node 16",
+    "Card previews exactly two actual forward stops at node 17",
+    "Card previews exactly two actual forward stops at node 18",
+    "Card previews exactly two actual forward stops at node 19",
+    "Card previews exactly two actual forward stops at node 20",
+    "Card previews exactly two actual forward stops at node 21",
+    "Card previews exactly two actual forward stops at node 22",
+    "Card previews exactly two actual forward stops at node 23",
+    "Card previews exactly two actual forward stops at node 24",
+    "Card previews exactly two actual forward stops at node 25",
+    "Card previews exactly two actual forward stops at node 26",
+    "Preview fixture includes fork alternatives",
+    "Reading all future routes preserves run state",
+    "Pan is useful and bounded",
+    "Orbit yaw bounded",
+    "Orbit pitch bounded",
+    "Zoom-in target clamped",
+    "Zoom-in visibly changes arm length",
+    "Zoom-out target clamped",
+    "Zoom-out visibly changes arm length",
+    "Camera never moves or rotates pawn",
+    "Camera/card inspection leaves entire run unchanged",
+    "Camera leaves graph unchanged",
+    "Camera leaves quote unchanged",
+    "Reset clears pan and zoom",
+    "Reset restores authored camera",
+    "Original arrow selection still commits",
+    "Resolution blocks camera input",
+    "Movement still charged once at the original quote",
+    "Controller and run arrive together"
+  ],
+  "route_previews": {
+    "0": [
+      "Mountain Path -> Forest",
+      "Mountain Path -> Rest stop"
+    ],
+    "1": [
+      "Forest -> Mountain Path",
+      "Rest stop -> Marshland"
+    ],
+    "2": [
+      "Farm Fields -> Hills",
+      "Mountain Path -> Marshland"
+    ],
+    "3": [
+      "Hills -> Marshland"
+    ],
+    "4": [
+      "Marshland -> Hills"
+    ],
+    "5": [],
+    "6": [
+      "Mountain Path -> Hills"
+    ],
+    "7": [
+      "Hills -> Marshland"
+    ],
+    "8": [
+      "Marshland -> Hills"
+    ],
+    "9": [
+      "Hills -> Hills"
+    ],
+    "10": [
+      "Hills -> Mountain Path"
+    ],
+    "11": [
+      "Mountain Path -> Marshland"
+    ],
+    "12": [
+      "Marshland -> Hills"
+    ],
+    "13": [
+      "Hills -> Marshland"
+    ],
+    "14": [
+      "Marshland -> Hills"
+    ],
+    "15": [
+      "Hills -> Farm Fields"
+    ],
+    "16": [
+      "Farm Fields -> Farm Fields"
+    ],
+    "17": [
+      "Farm Fields -> Forest"
+    ],
+    "18": [
+      "Forest -> Hills"
+    ],
+    "19": [
+      "Hills -> Farm Fields"
+    ],
+    "20": [
+      "Farm Fields -> Hills"
+    ],
+    "21": [
+      "Marshland -> Farm Fields"
+    ],
+    "22": [
+      "Farm Fields -> Farm Fields",
+      "Farm Fields -> Mountain Path"
+    ],
+    "23": [
+      "Marshland -> Marshland"
+    ],
+    "24": [
+      "Marshland -> Marshland"
+    ],
+    "25": [
+      "Hills -> Finish"
+    ],
+    "26": [
+      "Finish"
+    ]
+  },
+  "card": "Mountain Path\nCrossroads\nTravel: 8 hours | 12 Food\nFolklore: None\nNext routes:\n  Forest -> Mountain Path\n  or: Rest stop -> Marshland"
+}

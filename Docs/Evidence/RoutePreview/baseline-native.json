@@ -1,0 +1,44 @@
+﻿{
+	"devices": [
+		{
+			"deviceName": "SS-NUCLEAR",
+			"instance": "009096CE418D4BDB8A70398584E66ACA",
+			"instanceName": "SS-NUCLEAR-24988",
+			"platform": "WindowsEditor",
+			"oSVersion": "Windows 11 (26H2) [10.0.26300.9974] ",
+			"model": "Default",
+			"gPU": "NVIDIA GeForce RTX 4060",
+			"cPUModel": "Intel(R) Core(TM) i7-14700F",
+			"rAMInGB": 32,
+			"renderMode": "SM6",
+			"rHI": "",
+			"appInstanceLog": ""
+		}
+	],
+	"reportCreatedOn": "2026.11.16-16.17.44",
+	"succeeded": 1,
+	"succeededWithWarnings": 0,
+	"failed": 0,
+	"notRun": 0,
+	"inProcess": 0,
+	"totalDuration": 0.0081093981862068176,
+	"comparisonExported": false,
+	"comparisonExportDirectory": "",
+	"tests": [
+		{
+			"testDisplayName": "DebugNodeCard",
+			"fullTestPath": "RomanianPCG.Run.DebugNodeCard",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"009096CE418D4BDB8A70398584E66ACA"
+			],
+			"duration": 0.0081093981862068176,
+			"dateTime": "2026.11.16-16.17.44",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		}
+	]
+}

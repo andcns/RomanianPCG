@@ -1,0 +1,14 @@
+[11/14] Compile [x64] Module.RomanianPCG.cpp [NoUba]
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
+	                             ^
+[12/14] Link [x64] UnrealEditor-RomanianPCG.lib [NoUba]
+[13/14] Link [x64] UnrealEditor-RomanianPCG.dll [NoUba]
+[14/14] WriteMetadata RomanianPCGEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 34.37 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Total execution time: 36.91 seconds
+Trace written to file C:\Users\Andrei\AppData\Local\UnrealBuildTool\Trace.uba with size 7.7kb

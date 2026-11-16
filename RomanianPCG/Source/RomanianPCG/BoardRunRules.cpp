@@ -116,11 +116,20 @@ bool FBoardRunRules::Validate(const UBoardNavigationSettings& S, FString& Error)
 void FBoardRunRules::AssignEnvironmentalMetadata(FBoardNavigationGraph& Graph)
 {
     using namespace BoardEnvironmentTags;
-    for (auto& Node : Graph.Nodes)
+    const auto ForwardChoices=[&](int32 ID,TSet<int32>& Choices)
     {
-        Node.EnvironmentalTags.Reset();
-        Node.bBeforeCrossroads = false;
-        switch (Node.Terrain)
+        if(!Graph.Links.IsValidIndex(ID)) return false;
+        for(const auto& Link:Graph.Links[ID])
+        {
+            if(!Graph.Nodes.IsValidIndex(Link.Destination) || Link.Destination==ID) return false;
+            Choices.Add(Link.Destination);
+        }
+        return true;
+    };
+    for(auto& Node:Graph.Nodes)
+    {
+        Node.EnvironmentalTags.Reset(); Node.bAtCrossroads=false; Node.bBeforeCrossroads=false;
+        switch(Node.Terrain)
         {
         case EBoardTerrain::Rest: Node.EnvironmentalTags.AddTag(Rest); break;
         case EBoardTerrain::FarmFields: Node.EnvironmentalTags.AddTag(Farm); break;
@@ -129,22 +138,16 @@ void FBoardRunRules::AssignEnvironmentalMetadata(FBoardNavigationGraph& Graph)
         case EBoardTerrain::Marshland: Node.EnvironmentalTags.AddTag(Marshland); break;
         case EBoardTerrain::Forest: Node.EnvironmentalTags.AddTag(Forest); break;
         }
-        if (Node.NodeType == EBoardNodeType::Graveyard) Node.EnvironmentalTags.AddTag(BurialGround);
-        if (Node.NodeType != EBoardNodeType::Travel && Node.NodeType != EBoardNodeType::Graveyard) continue;
-        if (Node.NodeID == Graph.Start || Node.bIsFinish) continue;
-        // Links are indexed by Gameplay NodeID, including intermediate road stops.
-        // Do not follow chains, count tile neighbours or mark the junction itself.
-        if (!Graph.Links.IsValidIndex(Node.NodeID) || Graph.Links[Node.NodeID].Num() != 1) continue;
-        const int32 Junction = Graph.Links[Node.NodeID][0].Destination;
-        if (!Graph.Nodes.IsValidIndex(Junction) || !Graph.Links.IsValidIndex(Junction)) continue;
+        if(Node.NodeType==EBoardNodeType::Graveyard) Node.EnvironmentalTags.AddTag(BurialGround);
         TSet<int32> Choices;
-        bool bValid = true;
-        for (const auto& Link : Graph.Links[Junction])
-        {
-            if (!Graph.Nodes.IsValidIndex(Link.Destination)) { bValid = false; break; }
-            Choices.Add(Link.Destination);
-        }
-        Node.bBeforeCrossroads = bValid && (Choices.Num() == 2 || Choices.Num() == 3);
+        Node.bAtCrossroads=ForwardChoices(Node.NodeID,Choices) && (Choices.Num()==2 || Choices.Num()==3);
+    }
+    // Retain truthful predecessor metadata for existing authoring consumers; it is not lore eligibility.
+    for(auto& Node:Graph.Nodes)
+    {
+        TSet<int32> Choices;
+        if(ForwardChoices(Node.NodeID,Choices) && Choices.Num()==1)
+            for(int32 Next:Choices) Node.bBeforeCrossroads=Graph.Nodes[Next].bAtCrossroads;
     }
 }
 

@@ -47,6 +47,9 @@ class UBoardNavigationSettings final : public UDeveloperSettings
 
 public:
     UBoardNavigationSettings();
+    // Reports inspect at most six direct gameplay moves; no geometry/weather RNG is consumed.
+    UPROPERTY(Config, EditAnywhere, Category="Villager Advice", meta=(ClampMin="1", ClampMax="6"))
+    int32 PaidVillagerLookahead = 6;
     UPROPERTY(Config, EditAnywhere, Category="Folklore", meta=(ClampMin="0", ClampMax="100"))
     int32 TravelFolkloreChancePercent = 25;
     // Only non-Rest Forest/Marshland Travel nodes receive generated burial features.
@@ -124,6 +127,15 @@ public:
 
     UPROPERTY(Config, EditAnywhere, Category="Movement", meta=(ClampMin="0.1"))
     float RotationInterpSpeed = 11;
+
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="0", Units="cm"))
+    float CameraPanRadius = 900.f;
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="1", Units="cm/s"))
+    float CameraPanSpeed = 1000.f;
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="0.4", ClampMax="1"))
+    float CameraMinimumZoom = .65f;
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="1", ClampMax="2.5"))
+    float CameraMaximumZoom = 1.6f;
 
     // Relative to the tile anchor. Accounts for the stone and road surface height.
     UPROPERTY(Config, EditAnywhere, Category="Movement", meta=(Units="cm"))

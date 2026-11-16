@@ -1,6 +1,7 @@
 #include "BoardRumorWidget.h"
 
 #include "BoardNavigationController.h"
+#include "BoardRunPresentation.h"
 #include "Blueprint/WidgetTree.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -14,13 +15,21 @@
 
 FText UBoardRumorWidget::GetRumorMessage() const
 {
-    if(IsChoicePending())
-        return FText::Format(LOCTEXT("Choice","Detailed rumour (placeholder)\nPay {0} Food to learn it, with no additional conversation time. Or decline for 1 additional time unit (2 hours), without spending exchange Food."),FText::AsNumber(RumorNode.RumorFoodPrice));
-    if(!RumorResult.bInformationGained)
-        return LOCTEXT("Declined","Detailed rumour declined. You spent 1 time unit (2 hours). No information learned.");
-    return RumorNode.RumorFoodPrice>0
-        ? FText::Format(LOCTEXT("PaidPlaceholder","Exchanged {0} Food. No additional conversation time.\n\nDetailed rumour learned (placeholder): the old churchyard lies beyond the hills."),FText::AsNumber(RumorResult.FoodSpent))
-        : LOCTEXT("FreePlaceholder","Free rumour (placeholder): a villager mentions an old churchyard.");
+    const auto* Controller=GetOwningPlayer<ABoardNavigationController>();
+    const FBoardRunState State=Controller ? Controller->GetRunState() : FBoardRunState{};
+    if(RumorNode.RumorFoodPrice>0)
+    {
+        if(IsChoicePending())
+            return FText::Format(LOCTEXT("TravelTipChoice","A villager has a travel tip about a stop ahead.\n\nShare {0} Food to hear it, or leave (+2 hours)."),FText::AsNumber(RumorNode.RumorFoodPrice));
+        if(!RumorResult.bInformationGained)
+            return LOCTEXT("TravelTipDeclined","You left without advice. +2 hours, no Food exchanged.");
+        return FText::Format(LOCTEXT("TravelTipBought","Villager: {0}\n\nShared {1} Food."),
+            FText::FromString(FBoardRunPresentation::PaidVillagerText(State,RumorNode.NodeID)),FText::AsNumber(RumorResult.FoodSpent));
+    }
+    if(!RumorResult.bInformationGained) return LOCTEXT("NoFreeAdvice","No advice was learned.");
+    return FText::Format(LOCTEXT("ShortFreeTip","Villager: {0}"),
+        FText::FromString(FBoardRunPresentation::VillagerTutorialText(State,RumorNode.NodeID)));
+
 }
 
 bool UBoardRumorWidget::CanPay() const
@@ -70,7 +79,7 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     .AutoHeight()
                     [
                         SNew(STextBlock)
-                        .Text(LOCTEXT("Title", "Rumor"))
+                        .Text(LOCTEXT("Title", "Villager interaction"))
                         .Font(FCoreStyle::GetDefaultFontStyle("Bold", 22))
                         .ColorAndOpacity(FLinearColor::White)
                     ]
@@ -90,7 +99,7 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                         .ContentPadding(FMargin(14,10))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
                         .IsEnabled_Lambda([this](){return CanPay();})
-                        .Text_Lambda([this](){return FText::Format(LOCTEXT("Pay","Pay {0} Food"),FText::AsNumber(RumorNode.RumorFoodPrice));})
+                        .Text_Lambda([this](){return FText::Format(LOCTEXT("PayForAdvice","Share {0} Food"),FText::AsNumber(RumorNode.RumorFoodPrice));})
                         .OnClicked_Lambda([this](){PayFood(); return FReply::Handled();})
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
@@ -98,7 +107,7 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                         SNew(SButton)
                         .ContentPadding(FMargin(14,10))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
-                        .Text(LOCTEXT("Decline","Decline (+1 time)"))
+                        .Text(LOCTEXT("LeaveConversation","Leave (+2 hours)"))
                         .OnClicked_Lambda([this](){Decline(); return FReply::Handled();})
                     ]
                     + SVerticalBox::Slot()

@@ -62,7 +62,7 @@ FText GetBoardNodeLabel(const FBoardNavigationNode& Node)
     case EBoardNodeType::Graveyard:
         return NSLOCTEXT("BoardNavigation", "Encounter", "Encounter");
     case EBoardNodeType::Rumor:
-        return NSLOCTEXT("BoardNavigation", "Rumor", "Rumor");
+        return NSLOCTEXT("BoardNavigation", "VillagerInteraction", "Villager interaction");
     default:
         return NSLOCTEXT("BoardNavigation", "Travel", "Travel");
     }
@@ -205,12 +205,18 @@ void ABoardNavigationController::OnPossess(APawn* BoardPawn)
         const float MaxSpacing = FMath::Max(Settings.MinimumNodeSpacing, Settings.MaximumNodeSpacing);
         Boom->TargetArmLength = FMath::Max(Boom->TargetArmLength, 2.4f * MaxSpacing);
         Boom->bDoCollisionTest = false;
+        CameraHomeLength=Boom->TargetArmLength;
+        CameraHomeRotation=Boom->GetComponentRotation();
+        CameraHomeOffset=Boom->TargetOffset;
+        CameraPan=CameraOrbit=FVector2D::ZeroVector; CameraZoom=1.f;
+        bCameraInitialized=true;
     }
     StartAtCurrentNode();
 }
 
 void ABoardNavigationController::OnUnPossess()
 {
+    bCameraInitialized=false;
     const bool bInterruptedJourney=IsTravelling();
     CancelTurnResolution();
     if (bInterruptedJourney && GetGameInstance())
@@ -233,6 +239,9 @@ void ABoardNavigationController::SetupInputComponent()
     InputComponent->BindKey(EKeys::R, IE_Pressed, this, &ABoardNavigationController::ReplayCurrentRun);
     InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &ABoardNavigationController::ClickArrow);
     InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &ABoardNavigationController::FastForwardTurnResolution);
+    InputComponent->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &ABoardNavigationController::ZoomCameraIn);
+    InputComponent->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &ABoardNavigationController::ZoomCameraOut);
+    InputComponent->BindKey(EKeys::Home, IE_Pressed, this, &ABoardNavigationController::ResetBoardCamera);
 }
 
 void ABoardNavigationController::RefreshBoard()
@@ -311,7 +320,7 @@ void ABoardNavigationController::RefreshBoard()
     if (bReturning) Run->RestoreFolklore(Graph);
     if (!bReturning) bReportPresented = false;
     BoardSeed = Snapshot.Seed;
-    UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: %d nodes, routes %d–%d moves (mean %.1f)."),
+    UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: %d nodes, routes %dâ€“%d moves (mean %.1f)."),
         BoardSeed, Graph.Nodes.Num(), Graph.Shortest, Graph.Longest, Graph.Mean);
     StartAtCurrentNode();
 }
@@ -480,6 +489,7 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
 void ABoardNavigationController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
+    TickBoardCamera(DeltaSeconds);
     if (bRefreshPending)
     {
         RefreshBoard();
@@ -700,8 +710,8 @@ bool ABoardNavigationController::ResolveRumor(bool bPay)
     auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     if(!Run->ResolveRumor(bPay)) return false;
     RumorWidget->SetRumorResult(Run->GetState().LastRumorResult);
-    SetFeedback(bPay ? FString::Printf(TEXT("Exchanged %d Food for information. No additional conversation time."),Run->GetState().LastRumorResult.FoodSpent)
-        : TEXT("Declined the exchange. Conversation cost 1 time unit. No information learned."));
+    SetFeedback(bPay ? FString::Printf(TEXT("Shared %d Food with a villager and learned their advice. No extra conversation time."),Run->GetState().LastRumorResult.FoodSpent)
+        : TEXT("Left the villager interaction. Conversation cost 2 hours. No advice learned."));
     ApplyRunConditions();
     TGuardValue<bool> Notifying(bNotifying,true);
     OnBoardResourcesChanged.Broadcast(Run->GetState().Resources);
@@ -934,6 +944,12 @@ void ABoardNavigationHUD::DrawHUD()
         DrawRect(FLinearColor(.02f,.03f,.04f,.96f),24,DebugY+4, FMath::Min(820.f,Canvas->SizeX-48.f),54);
         DrawText(Navigation->FeedbackText,FLinearColor::White,34,DebugY+12,GEngine->GetMediumFont());
     }
+    const float HelpScale=FMath::Clamp(BaseScale,.8f,1.1f);
+    const FString CameraHelp=TEXT("WASD / arrows: pan | Right-drag: orbit | Wheel: zoom | Home: reset");
+    float HelpW,HelpH; GetTextSize(CameraHelp,HelpW,HelpH,GEngine->GetMediumFont(),HelpScale);
+    DrawRect(FLinearColor(.022f,.030f,.037f,.94f),Canvas->SizeX-HelpW-30,Canvas->SizeY-HelpH-28,HelpW+20,HelpH+16);
+    DrawText(CameraHelp,FLinearColor(.78f,.88f,1.f),Canvas->SizeX-HelpW-20,Canvas->SizeY-HelpH-20,GEngine->GetMediumFont(),HelpScale);
+    TArray<FBox2D> Cards;
     const int32 Hovered = Navigation->GetHoveredNode();
     for (const FBoardNavigationNode& Node : Navigation->GetAvailableDestinations())
     {
@@ -961,16 +977,48 @@ void ABoardNavigationHUD::DrawHUD()
         DrawRect(Fill, Position.X - 4 * Scale, Position.Y - 15 * Scale, 8 * Scale, 17 * Scale);
         DrawHead(9, 0, 12, Fill);
 
-        const FText DestinationLabel=FText::FromString(Navigation->GetDestinationDescription(Node.NodeID));
-        FCanvasTextItem Label(Position - FVector2D(0, 32 * Scale), DestinationLabel,
-            GEngine->GetMediumFont(), FLinearColor::White);
-        Label.Scale = FVector2D(Scale, Scale);
-        Label.bCentreX = true;
-        Label.bCentreY = true;
-        Label.bOutlined = true;
-        Label.OutlineColor = FLinearColor::Black;
-        Canvas->DrawItem(Label);
+        TArray<FString> Lines; Navigation->GetDestinationDescription(Node.NodeID).ParseIntoArrayLines(Lines,false);
+        const float CardScale=FMath::Clamp(BaseScale,.8f,1.15f);
+        float FontScale=1.15f*CardScale,TextW=0,LineH=0;
+        for(const auto& Line:Lines)
+        {
+            float W,H; GetTextSize(Line,W,H,GEngine->GetMediumFont(),FontScale);
+            TextW=FMath::Max(TextW,W); LineH=FMath::Max(LineH,H);
+        }
+        const float MaxTextW=FMath::Min(440.f*CardScale,Canvas->SizeX-48.f);
+        if(TextW>MaxTextW) { const float Fit=MaxTextW/TextW; FontScale*=Fit; LineH*=Fit; TextW=MaxTextW; }
+        const float Pad=12*CardScale,Gap=3*CardScale;
+        const FVector2D Size(TextW+2*Pad,Lines.Num()*(LineH+Gap)-Gap+2*Pad);
+        FVector2D Top(Position.X-Size.X*.5f,Position.Y-Size.Y-28*Scale);
+        const auto ClampCard=[&]()
+        {
+            Top.X=FMath::Clamp(Top.X,12.0,FMath::Max(12.0,Canvas->SizeX-Size.X-12));
+            Top.Y=FMath::Clamp(Top.Y,12.0,FMath::Max(12.0,Canvas->SizeY-Size.Y-60));
+            // Keep the run-resource panels readable when a node nears the top edge.
+            if(Top.Y<DebugY+8 && (Top.X<420*BaseScale || Top.X+Size.X>Canvas->SizeX-220*BaseScale))
+                Top.Y=FMath::Min<double>(DebugY+8,Canvas->SizeY-Size.Y-60);
+        };
+        ClampCard();
+        for(int32 Attempt=0;Attempt<6;++Attempt)
+        {
+            const auto* Hit=Cards.FindByPredicate([&](const auto& B){return B.Intersect(FBox2D(Top,Top+Size));});
+            if(!Hit) break;
+            if(Hit->Max.X+12+Size.X<Canvas->SizeX-12) Top.X=Hit->Max.X+12;
+            else if(Hit->Min.X-12-Size.X>12) Top.X=Hit->Min.X-12-Size.X;
+            else Top.Y=Hit->Max.Y+12;
+            ClampCard();
+        }
+        Cards.Add(FBox2D(Top,Top+Size));
+        DrawRect(bHovered ? FLinearColor(1.f,.74f,.36f) : FLinearColor(.24f,.43f,.48f),Top.X-1,Top.Y-1,Size.X+2,Size.Y+2);
+        DrawRect(FLinearColor(.022f,.030f,.037f,.97f),Top.X,Top.Y,Size.X,Size.Y);
+        DrawRect(bHovered ? FLinearColor(1.f,.74f,.36f) : FLinearColor(.24f,.43f,.48f),Top.X,Top.Y,Size.X,3*CardScale);
+        DrawLine(Top.X+Size.X*.5f,Top.Y+Size.Y,Position.X,Position.Y-18*Scale,FLinearColor(.8f,.7f,.5f,.8f));
+        for(int32 I=0;I<Lines.Num();++I)
+            DrawText(Lines[I],I==0 ? FLinearColor(1.f,.8f,.45f) : FLinearColor(.93f,.95f,.96f),
+                Top.X+Pad,Top.Y+Pad+I*(LineH+Gap),GEngine->GetMediumFont(),FontScale);
     }
+
+    DrawUpcomingNodeFloaters(*Navigation,BaseScale,DebugY,Cards);
 
     if (Navigation->bDebug && Navigation->IsNavigationReady())
     {
@@ -998,16 +1046,7 @@ void ABoardNavigationHUD::DrawHUD()
 FString ABoardNavigationController::GetDestinationDescription(int32 NodeID) const
 {
     if(!Graph.Nodes.IsValidIndex(NodeID)) return {};
-    const auto& Node=Graph.Nodes[NodeID];
-    const auto Quote=GetDestinationMoveQuote(NodeID); // Current departure conditions, one authoritative formula.
-    FString Text=GetBoardNodeLabel(Node).ToString()+TEXT("\n")+FBoardRunPresentation::TravelCost(Quote)
-        +TEXT("\n")+FBoardRunPresentation::RouteStatus(Node.Terrain,Quote);
-    if(GetDefault<UBoardNavigationSettings>()->bShowTravelTerrainLabels)
-        Text+=TEXT("\nTravel terrain: ")+UEnum::GetValueAsString(Node.Terrain);
-    if(Node.FoodGain>0) Text+=FString::Printf(TEXT("\nKnown supplies: +%d Food"),Node.FoodGain);
-    if(Node.NodeType==EBoardNodeType::Rumor)
-        Text+=Node.RumorFoodPrice>0 ? FString::Printf(TEXT("\nInformation: %d Food, or decline for 2 hours"),Node.RumorFoodPrice) : TEXT("\nFree information");
-    return Text;
+    return FBoardRunPresentation::NodeDebugCard(Graph.Nodes[NodeID],GetDestinationMoveQuote(NodeID),GetRunState());
 }
 void ABoardNavigationController::SetFeedback(const FString& Text)
 { FeedbackText=Text; FeedbackUntil=GetWorld()->GetTimeSeconds()+8; }

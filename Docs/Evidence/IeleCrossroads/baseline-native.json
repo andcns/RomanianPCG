@@ -1,0 +1,89 @@
+﻿{
+	"devices": [
+		{
+			"deviceName": "SS-NUCLEAR",
+			"instance": "9922BAA248BD2507B8FC8B9094C201DB",
+			"instanceName": "SS-NUCLEAR-37496",
+			"platform": "WindowsEditor",
+			"oSVersion": "Windows 11 (26H2) [10.0.26300.9974] ",
+			"model": "Default",
+			"gPU": "NVIDIA GeForce RTX 4060",
+			"cPUModel": "Intel(R) Core(TM) i7-14700F",
+			"rAMInGB": 32,
+			"renderMode": "SM6",
+			"rHI": "",
+			"appInstanceLog": ""
+		}
+	],
+	"reportCreatedOn": "2026.11.16-15.51.41",
+	"succeeded": 4,
+	"succeededWithWarnings": 0,
+	"failed": 0,
+	"notRun": 0,
+	"inProcess": 0,
+	"totalDuration": 0.032255001366138458,
+	"comparisonExported": false,
+	"comparisonExportDirectory": "",
+	"tests": [
+		{
+			"testDisplayName": "CommittedArrivalAndRetreat",
+			"fullTestPath": "RomanianPCG.Run.Folklore.CommittedArrivalAndRetreat",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"9922BAA248BD2507B8FC8B9094C201DB"
+			],
+			"duration": 0.0078334026038646698,
+			"dateTime": "2026.11.16-15.51.41",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "Generation",
+			"fullTestPath": "RomanianPCG.Run.Folklore.Generation",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"9922BAA248BD2507B8FC8B9094C201DB"
+			],
+			"duration": 0.0082403980195522308,
+			"dateTime": "2026.11.16-15.51.41",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "PostHungerDelay",
+			"fullTestPath": "RomanianPCG.Run.Folklore.PostHungerDelay",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"9922BAA248BD2507B8FC8B9094C201DB"
+			],
+			"duration": 0.0079610012471675873,
+			"dateTime": "2026.11.16-15.51.41",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ResolverMatrix",
+			"fullTestPath": "RomanianPCG.Run.Folklore.ResolverMatrix",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"9922BAA248BD2507B8FC8B9094C201DB"
+			],
+			"duration": 0.0082201994955539703,
+			"dateTime": "2026.11.16-15.51.41",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		}
+	]
+}

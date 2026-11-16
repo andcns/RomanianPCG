@@ -56,7 +56,7 @@ struct FBoardRunRules
     // Each cost unit is two hours: three units/phase and twelve units/day.
     static constexpr int32 TimeUnitsPerPhase = 3;
     static constexpr int32 TimeUnitsPerDay = PhasesPerDay * TimeUnitsPerPhase;
-    static constexpr int32 Version = 5;
+    static constexpr int32 Version = 6;
     static constexpr int32 FoodPerBaseTimeUnit = 3;
     static constexpr int32 BudgetAssignmentAttempts = 8;
     // Fixed uint32 avalanche, domain-separated; no GUIDs, process hashes or shared streams.
@@ -64,6 +64,8 @@ struct FBoardRunRules
     static int32 EncounterSeed(int32 Seed, int32 NodeID);
     static bool Validate(const UBoardNavigationSettings& Settings, FString& Error);
     static void AssignEnvironmentalMetadata(FBoardNavigationGraph& Graph);
+    // Explicit allowlist: Travel/Encounter only; Rest and all other node roles are safe.
+    static bool IsFolkloreEligible(const FBoardNavigationNode& Node);
     static void AssignFolklore(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings, int32 Seed);
     static void ResolveFolklore(FBoardRunState& State, const UBoardNavigationSettings& Settings,
         const FBoardNavigationNode& Node, const FBoardMovementRecord& Departure);
@@ -77,6 +79,9 @@ struct FBoardRunRules
     static bool ResolveRecovery(FBoardRunState& State, const UBoardNavigationSettings& Settings, bool bAccept);
     static void RecordEvent(FBoardRunState& State, FBoardRunEvent Event);
     static bool CanPayRumor(const FBoardRunState& State);
+    // Pure projection from the post-payment state; later paid advice is declined.
+    static FBoardVillagerAdvice BuildVillagerAdvice(const FBoardNavigationGraph& Graph,
+        const UBoardNavigationSettings& Settings, const FBoardRunState& State, int32 VillagerNodeID);
     static bool ResolveRumor(FBoardRunState& State, bool bPay);
     static bool TryGrantAdditionalDays(FBoardRunState& State, const UBoardNavigationSettings& Settings,
         int32 Days, const FString& SourceEventID);

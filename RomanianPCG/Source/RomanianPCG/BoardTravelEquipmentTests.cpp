@@ -110,7 +110,9 @@ bool FBoardEnvironmentMetadata::RunTest(const FString&)
     TestTrue(TEXT("Travel directly before junction is eligible"),G.Nodes[1].bBeforeCrossroads);
     G.Nodes[1].NodeType=EBoardNodeType::Rumor;
     FBoardRunRules::AssignEnvironmentalMetadata(G);
-    TestFalse(TEXT("Rumour is not the current playable Encounter type"),G.Nodes[1].bBeforeCrossroads);
+    TestTrue(TEXT("Villager predecessor retains geometric metadata"),G.Nodes[1].bBeforeCrossroads);
+    TestFalse(TEXT("Predecessor is not itself a crossroads"),G.Nodes[1].bAtCrossroads);
+    TestTrue(TEXT("Actual junction is a crossroads"),G.Nodes[2].bAtCrossroads);
     TestFalse(TEXT("Reassignment removes old burial tag"),G.Nodes[1].EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround));
     G.Nodes[1].NodeType=EBoardNodeType::Graveyard;
     G.Links[2].Add({6,{}}); FBoardRunRules::AssignEnvironmentalMetadata(G);

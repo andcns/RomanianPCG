@@ -1,5 +1,7 @@
 # Folklore Encounters v0.1 — review handoff
 
+> Current correction: Iele belong **at** the crossroads, and Rest/Villager/Merchant roles never have folklore. See [IELE_CROSSROADS_FIX.md](IELE_CROSSROADS_FIX.md). This document and its evidence below describe the original v0.1 implementation; its predecessor/Rest eligibility statements are superseded.
+
 Implemented on 16 November 2026 in `D:/RomanianPCG/Repo`, branch
 `dev/lore&travelSystem`. Inspected starting HEAD:
 `399ac20fe3753b109db9d2212743fb7824d07e04` (`visual debugging for items`).

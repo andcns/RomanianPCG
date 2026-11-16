@@ -73,6 +73,20 @@ public:
     UFUNCTION(BlueprintPure, Category="Board Navigation|Food")
     FBoardMoveQuote GetDestinationMoveQuote(int32 NodeID) const;
 
+    // Camera-only controls. They never move the pawn or commit gameplay.
+    UFUNCTION(BlueprintCallable, Category="Board Camera")
+    void PanBoardCamera(FVector2D Direction, float DeltaSeconds);
+    UFUNCTION(BlueprintCallable, Category="Board Camera")
+    void OrbitBoardCamera(FVector2D Degrees);
+    UFUNCTION(BlueprintCallable, Category="Board Camera")
+    void ZoomBoardCamera(float Steps);
+    UFUNCTION(BlueprintCallable, Category="Board Camera")
+    void ResetBoardCamera();
+    UFUNCTION(BlueprintPure, Category="Board Camera")
+    FVector2D GetBoardCameraOffset() const { return CameraPan; }
+    UFUNCTION(BlueprintPure, Category="Board Camera")
+    float GetBoardCameraZoom() const { return CameraZoom; }
+
     UFUNCTION(BlueprintCallable, Category="Board Navigation")
     void ReplayRun(int32 Seed);
 
@@ -118,6 +132,8 @@ public:
     FString GetJourneyReport() const;
     UFUNCTION(BlueprintPure, Category="Board UI")
     FString GetDestinationDescription(int32 NodeID) const;
+    UFUNCTION(BlueprintPure, Category="Board UI")
+    TArray<FBoardNodeFloater> GetUpcomingNodeFloaters() const;
     UFUNCTION(BlueprintPure, Category="Board UI")
     bool IsRecoveryOpen() const;
     UFUNCTION(BlueprintPure, Category="Board UI")
@@ -171,6 +187,17 @@ private:
     void TickTurnResolution(float DeltaSeconds);
     void CancelTurnResolution();
     void DrawConnections() const;
+    bool CanControlBoardCamera() const;
+    void TickBoardCamera(float DeltaSeconds);
+    void ZoomCameraIn() { ZoomBoardCamera(1.f); }
+    void ZoomCameraOut() { ZoomBoardCamera(-1.f); }
+    bool bCameraInitialized = false;
+    FVector2D CameraPan = FVector2D::ZeroVector;
+    FVector2D CameraOrbit = FVector2D::ZeroVector;
+    float CameraZoom = 1.f;
+    float CameraHomeLength = 1.f;
+    FRotator CameraHomeRotation = FRotator::ZeroRotator;
+    FVector CameraHomeOffset = FVector::ZeroVector;
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardInventoryWidget> InventoryWidget;
@@ -224,6 +251,8 @@ class ABoardNavigationHUD : public AHUD
 protected:
     virtual void DrawHUD() override;
     float DrawRunPanels(const FBoardRunState& State, const FBoardTravelTurn& Turn, float Scale);
+    void DrawUpcomingNodeFloaters(const ABoardNavigationController& Navigation, float Scale,
+        float PanelsBottom, const TArray<FBox2D>& DetailedCards);
 };
 
 UCLASS()

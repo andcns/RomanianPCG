@@ -90,9 +90,9 @@ bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, cons
     PendingMovement.Reset();
     PendingArrival.Reset();
     for (const auto& N : Graph.Nodes)
-        UE_LOG(LogBoardRun,Verbose,TEXT("Folklore generated seed=%d node=%d assignment=%d type=%d tags=%s BeforeCrossroads=%d present[S=%d I=%d M=%d]; activation evaluated only on committed arrival."),
+        UE_LOG(LogBoardRun,Verbose,TEXT("Folklore generated seed=%d node=%d assignment=%d type=%d tags=%s Crossroads=%d present[S=%d I=%d M=%d]; activation evaluated only on committed arrival."),
             Seed,N.NodeID,N.FolklorePresence.AssignmentSeed,static_cast<int32>(N.NodeType),*N.EnvironmentalTags.ToStringSimple(),
-            N.bBeforeCrossroads,N.FolklorePresence.bStrigoi,N.FolklorePresence.bIele,N.FolklorePresence.bMuma);
+            N.bAtCrossroads,N.FolklorePresence.bStrigoi,N.FolklorePresence.bIele,N.FolklorePresence.bMuma);
     return true;
 }
 
@@ -178,7 +178,22 @@ bool UBoardRunSubsystem::AdjustResources(int32 BaniDelta, int32 FoodDelta)
 }
 
 bool UBoardRunSubsystem::CanPayRumor() const { return Rules && FBoardRunRules::CanPayRumor(State); }
-bool UBoardRunSubsystem::ResolveRumor(bool bPay) { return Rules && !PendingMovement.IsSet() && FBoardRunRules::ResolveRumor(State,bPay); }
+bool UBoardRunSubsystem::ResolveRumor(bool bPay)
+{
+    if(!Rules || PendingMovement.IsSet()) return false;
+    const int32 NodeID=State.PendingRumorNodeID;
+    if(!FBoardRunRules::ResolveRumor(State,bPay)) return false;
+    if(bPay && !State.PaidVillagerAdvice.ContainsByPredicate([&](const auto& A){return A.NodeID==NodeID;}))
+    {
+        auto Advice=FBoardRunRules::BuildVillagerAdvice(RunGraph,*Rules,State,NodeID);
+        UE_LOG(LogBoardRun,Display,TEXT("Paid villager seed=%d origin=%d elapsed=%d FoodAfterPayment=%d target=%d moves=%d day=%d phase=%d weather=%d time=%d Food=%d complete=%d: %s"),
+            Advice.Seed,NodeID,Advice.PurchaseElapsedTime,Advice.FoodAfterPayment,Advice.TargetNodeID,Advice.RouteNodeIDs.Num(),
+            Advice.DepartureDay,static_cast<int32>(Advice.Phase),static_cast<int32>(Advice.Weather),Advice.Quote.TimeCost,Advice.Quote.FoodCost,
+            Advice.bSearchComplete,*Advice.Text);
+        State.PaidVillagerAdvice.Add(MoveTemp(Advice));
+    }
+    return true;
+}
 bool UBoardRunSubsystem::TryGrantAdditionalDays(int32 Days, const FString& SourceEventID)
 { return Rules && !PendingMovement.IsSet() && FBoardRunRules::TryGrantAdditionalDays(State,*Rules,Days,SourceEventID); }
 FBoardRouteAssessment UBoardRunSubsystem::AssessRemaining() const
@@ -325,6 +340,7 @@ void UBoardRunSubsystem::RestoreFolklore(FBoardNavigationGraph& Graph) const
         {
             N.EnvironmentalTags=RunGraph.Nodes[N.NodeID].EnvironmentalTags;
             N.bBeforeCrossroads=RunGraph.Nodes[N.NodeID].bBeforeCrossroads;
+            N.bAtCrossroads=RunGraph.Nodes[N.NodeID].bAtCrossroads;
         }
         if (const auto* P=State.FolkloreAssignments.FindByPredicate([&](const auto& F){return F.NodeID==N.NodeID;}))
             N.FolklorePresence=*P;

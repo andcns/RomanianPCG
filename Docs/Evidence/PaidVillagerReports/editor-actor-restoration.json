@@ -1,0 +1,11 @@
+{
+  "path": "RomanianPCG\\Content\\__ExternalActors__\\TopDown\\Lvl_TopDown\\3\\YN\\12B0R83ZR87A6IH4GL6QFK.uasset",
+  "clean_at_task_start": true,
+  "source": "Original local Git LFS object for unchanged HEAD",
+  "modified_backup": "artifacts/paid-villagers-backup/external-actor-after-preview.uasset",
+  "before": "4BF6055A02B650AADC9446417B56F55C0E8730DD3B3D660D309998D1AAC2933C",
+  "after": "2DA5AF3A5ABABB81CBC0C980AE26AEB6903E6C5EE2DE6197768564478C3CB634",
+  "expected": "2DA5AF3A5ABABB81CBC0C980AE26AEB6903E6C5EE2DE6197768564478C3CB634",
+  "restored_exactly": true,
+  "comparison": "36 bytes: package metadata and regenerated identifier; all remaining actor data identical"
+}

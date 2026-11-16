@@ -56,12 +56,18 @@ def tick(_):
    settings.set_editor_property('EarlyTerrainWeights',[0,0,0,0,100,0]);settings.set_editor_property('LateTerrainWeights',[0,0,0,0,100,0])
    target=p.call_method('GetOutgoingNodeIDs',args=(approach.node_id,))[0]
    settings.set_editor_property('NodeTypeOverrides',[
-    u.BoardNodeTypeOverride(board_seed=7,node_id=approach.node_id,node_type=u.BoardNodeType.TRAVEL),
+    u.BoardNodeTypeOverride(board_seed=7,node_id=approach.node_id,node_type=u.BoardNodeType.RUMOR,rumor_food_price=3),
     u.BoardNodeTypeOverride(board_seed=7,node_id=target,node_type=u.BoardNodeType.GRAVEYARD,environmental_tags=forest)])
    board.call_method('RegenerateBoard')
    check('Test horizon granted',run.try_grant_additional_days(100,'folklore/transition/horizon'))
-   check('Ordinary approach selected',p.select_destination(approach.node_id));p.fast_forward_turn_resolution();stage='approach'
+   check('Paid villager approach selected',p.select_destination(approach.node_id));p.fast_forward_turn_resolution();stage='approach'
   elif stage=='approach' and on_board and not p.is_travelling() and not p.is_time_transition_paused():
+   if p.is_rumor_open():
+    check('Local report purchased before Graveyard',p.resolve_rumor(True))
+    bought=run.get_run_state().get_editor_property('PaidVillagerAdvice')
+    check('One real local report stored',len(bought)==1)
+    report['paid_report']=str(bought[0].text)
+    p.dismiss_rumor();return
    dest=p.get_available_destinations()[0]
    check('Authored Forest + Encounter metadata',dest.node_type==u.BoardNodeType.GRAVEYARD and 'Environment.Forest' in dest.environmental_tags.export_text())
    check('Guaranteed generated Muma presence',dest.folklore_presence.get_editor_property('bMuma'))
@@ -86,6 +92,9 @@ def tick(_):
    check('Clock, resources and movement history unchanged through return',s.elapsed_time_units==saved.elapsed_time_units and s.resources.export_text()==saved.resources.export_text() and [m.export_text() for m in s.movement_history]==[m.export_text() for m in saved.movement_history])
    check('Presence, outcomes, equipment and forecast unchanged through return',[f.export_text() for f in s.folklore_assignments]==[f.export_text() for f in saved.folklore_assignments] and [f.export_text() for f in s.folklore_history]==[f.export_text() for f in saved.folklore_history] and s.equipped_items.export_text()==saved.equipped_items.export_text() and list(s.daily_weather)==list(saved.daily_weather))
    check('Pending delay survives both map transitions',s.pending_folklore_time==2)
+   bought=s.get_editor_property('PaidVillagerAdvice')
+   check('Purchased local report survives both map transitions unchanged',len(bought)==1 and str(bought[0].text)==report['paid_report'])
+   check('Journey retains purchased report after Graveyard return',report['paid_report'] in p.get_journey_report())
    check('Rest preview excludes delay',run.get_move_quote(u.BoardTerrain.REST).time_cost==1 and run.get_move_quote(u.BoardTerrain.REST).folklore_time_cost==0)
    check('Invalid destination cannot consume pending',not p.select_destination(999999) and run.get_run_state().pending_folklore_time==2)
    choices=[n for n in p.get_available_destinations() if n.terrain!=u.BoardTerrain.REST]

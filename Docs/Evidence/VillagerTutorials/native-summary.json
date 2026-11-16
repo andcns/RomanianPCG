@@ -1,0 +1,102 @@
+{
+  "tests": [
+    {
+      "fullTestPath": "RomanianPCG.Run.Folklore.CommittedArrivalAndRetreat",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.Folklore.Generation",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.Folklore.PostHungerDelay",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.Folklore.ResolverMatrix",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.TravelEquipment.CommitSnapshot",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.TravelEquipment.EnvironmentMetadata",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.TravelEquipment.Matrix",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.ClockAndFinish",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.CommittedJourneyRecords",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.CostMatrix",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.DebugNodeCard",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.ExtendableDeadline",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.FoodGainsAndIdempotence",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.FoodRumorTransactions",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.FoodTravelCosts",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.GeneratedRouteBudget",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.ProgressWeights",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.QualitativePreviews",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.RecoveryAtomicChoices",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.RecoveryDecisionRolls",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.RemainingRouteViability",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.ResourcesAndReplay",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.SeedsAndWeather",
+      "state": "Success"
+    },
+    {
+      "fullTestPath": "RomanianPCG.Run.SolverAndBoundedRepair",
+      "state": "Success"
+    }
+  ],
+  "succeeded": 24,
+  "failed": 0
+}

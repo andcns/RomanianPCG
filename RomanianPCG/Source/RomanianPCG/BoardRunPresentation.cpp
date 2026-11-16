@@ -46,7 +46,7 @@ FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
 {
     const TCHAR* Result=S.Status==EBoardRunStatus::Succeeded ? TEXT("Win - Finish reached") :
         S.Status==EBoardRunStatus::Expired ? TEXT("Loss - the deadline expired") : TEXT("Journey in progress");
-    FString Text=FString::Printf(TEXT("%s\nSeed: %d\nTime used: %d units\nInitial deadline: %d units\nAdditional days earned: %d\nFinal deadline: %d units\nRemaining time: %d units\nFood: %d | Bani: %d\nNodes visited (including Start): %d | Graveyard entries: %d\nRumours learned: %d\n\nJourney record\n"),
+    FString Text=FString::Printf(TEXT("%s\nSeed: %d\nTime used: %d units\nInitial deadline: %d units\nAdditional days earned: %d\nFinal deadline: %d units\nRemaining time: %d units\nFood: %d | Bani: %d\nNodes visited (including Start): %d | Graveyard entries: %d\nVillager advice learned: %d\n\nJourney record\n"),
         Result,S.Seed,S.ElapsedTimeUnits,S.InitialDeadline,S.EarnedTimeExtension/12,S.CurrentDeadline,
         FMath::Max(0,S.CurrentDeadline-S.ElapsedTimeUnits),S.Resources.Food,S.Resources.Bani,
         S.ArrivedNodeIDs.Num(),S.EncounterNodeIDs.Num(),S.KnownRumorNodeIDs.Num());
@@ -66,7 +66,7 @@ FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
                     M.HungerPenalty,M.QuotedTime,M.TimeCharged,M.FoodSpent,M.FoodReward);
                 if(M.FolkloreTimeCost>0) Text+=FString::Printf(TEXT("Post-hunger folklore delay +%d time units.\n"),M.FolkloreTimeCost);
                 if(S.KnownRumorNodeIDs.Contains(M.Destination) && !S.EventHistory.ContainsByPredicate([&](const auto& Other){return Other.Type==EBoardRunEventType::RumorPaid && Other.NodeID==M.Destination;}))
-                    Text+=TEXT("Free rumour learned; no exchange Food or conversation time spent.\n");
+                    Text+=TEXT("Free villager advice learned; no exchange Food or conversation time spent.\n");
             }
             break;
         case EBoardRunEventType::FolkloreResolved:
@@ -76,9 +76,9 @@ FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
         case EBoardRunEventType::ForcedRetreat:
             Text+=FString::Printf(TEXT("Iele retreat from %d to %d: 0 time, 0 Food; no arrival reactivation.\n"),E.NodeID,E.Amount); break;
         case EBoardRunEventType::RumorPaid:
-            ++Paid; Text+=FString::Printf(TEXT("Rumour at %d: exchanged %d Food; learned information; no additional conversation time.\n"),E.NodeID,E.Amount); break;
+            ++Paid; Text+=FString::Printf(TEXT("Villager interaction at %d: shared %d Food; learned local travel advice; no extra conversation time.\n"),E.NodeID,E.Amount); break;
         case EBoardRunEventType::RumorDeclined:
-            ++Declined; Text+=FString::Printf(TEXT("Rumour at %d: declined; conversation cost %d time unit; no information learned.\n"),E.NodeID,E.Amount); break;
+            ++Declined; Text+=FString::Printf(TEXT("Villager interaction at %d: left; conversation cost %d time unit; no advice learned.\n"),E.NodeID,E.Amount); break;
         case EBoardRunEventType::AdditionalDays:
             Text+=FString::Printf(TEXT("Time extension: +%d units.\n"),E.Amount); break;
         case EBoardRunEventType::EncounterEntered:
@@ -94,15 +94,16 @@ FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
         default: break;
         }
     }
-    Text+=FString::Printf(TEXT("\nPaid rumours: %d | Declined rumours: %d\n"),Paid,Declined);
+    Text+=FString::Printf(TEXT("\nPaid villager interactions: %d | Left without advice: %d\n"),Paid,Declined);
     if(!bRecoverySeen) Text+=TEXT("No traveller's offer was encountered.\n");
     if(!S.KnownRumorNodeIDs.IsEmpty())
     {
-        Text+=TEXT("Information learned (placeholder content):\n");
+        Text+=TEXT("Advice learned from villagers:\n");
         for(int32 ID:S.KnownRumorNodeIDs)
         {
-            const bool bPaid=S.EventHistory.ContainsByPredicate([ID](const auto& E){return E.NodeID==ID && E.Type==EBoardRunEventType::RumorPaid;});
-            Text+=FString::Printf(TEXT("Node %d: %s\n"),ID,bPaid ? TEXT("The old churchyard lies beyond the hills.") : TEXT("A villager mentioned an old churchyard."));
+            if(S.EventHistory.ContainsByPredicate([&](const auto& E){return E.NodeID==ID && E.Type==EBoardRunEventType::RumorPaid;}))
+                Text+=FString::Printf(TEXT("Node %d - Travel advice\n%s\n"),ID,*PaidVillagerText(S,ID));
+            else Text+=FString::Printf(TEXT("Node %d - %s\n%s\n"),ID,*VillagerTutorialTitle(S,ID),*VillagerTutorialText(S,ID));
         }
     }
     return Text;
