@@ -6,8 +6,8 @@ namespace
 {
 const TCHAR* VillagerAdviceTerrain(EBoardTerrain Terrain)
 {
-    const TCHAR* Names[]={TEXT("Rest stop"),TEXT("Farm Fields"),TEXT("Hills"),TEXT("Mountain Path"),TEXT("Marshland"),TEXT("Forest")};
-    return Names[FMath::Clamp(static_cast<int32>(Terrain),0,5)];
+    const TCHAR* AdviceTerrainNames[]={TEXT("Rest stop"),TEXT("Farm Fields"),TEXT("Hills"),TEXT("Mountain Path"),TEXT("Marshland"),TEXT("Forest")};
+    return AdviceTerrainNames[FMath::Clamp(static_cast<int32>(Terrain),0,5)];
 }
 
 }
