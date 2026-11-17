@@ -56,12 +56,18 @@ struct FBoardRunRules
     // Each cost unit is two hours: three units/phase and twelve units/day.
     static constexpr int32 TimeUnitsPerPhase = 3;
     static constexpr int32 TimeUnitsPerDay = PhasesPerDay * TimeUnitsPerPhase;
-    static constexpr int32 Version = 7;
+    static constexpr int32 Version = 8;
     static constexpr int32 FoodPerBaseTimeUnit = 3;
     static constexpr int32 BudgetAssignmentAttempts = 8;
     // Fixed uint32 avalanche, domain-separated; no GUIDs, process hashes or shared streams.
     static int32 DeriveSeed(int32 Seed, uint32 Domain, int32 Identity);
     static int32 EncounterSeed(int32 Seed, int32 NodeID);
+    static int32 GraveyardLayoutForSeed(int32 Seed);
+    static int32 ProgressionStage(float Progress);
+    static void ApplyArcadeRoles(FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings, int32 Seed);
+    static void EnsureArcadeForecast(FBoardRunState& State, const UBoardNavigationSettings& Settings, int32 ThroughDay);
+    static void FreezeArcadeDays(FBoardRunState& State);
+    static void AdvanceWeatherStage(FBoardRunState& State, const FBoardNavigationNode& Node);
     static bool Validate(const UBoardNavigationSettings& Settings, FString& Error);
     static void AssignEnvironmentalMetadata(FBoardNavigationGraph& Graph);
     // Explicit allowlist: Travel/Encounter only; Rest and all other node roles are safe.
@@ -77,6 +83,8 @@ struct FBoardRunRules
     static bool TryOfferRecovery(FBoardRunState& State, const FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings);
     static bool CanAcceptRecovery(const FBoardRunState& State);
     static bool ResolveRecovery(FBoardRunState& State, const UBoardNavigationSettings& Settings, bool bAccept);
+    static void RecordMovement(FBoardRunState& State, const FBoardMovementRecord& Record);
+    static void RecordEncounterEntry(FBoardRunState& State);
     static void RecordEvent(FBoardRunState& State, FBoardRunEvent Event);
     static bool CanPayRumor(const FBoardRunState& State);
     // Pure projection from the post-payment state; later paid advice is declined.

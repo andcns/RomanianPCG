@@ -35,7 +35,7 @@ FBoardRunState PaidAdviceTestState(const UBoardNavigationSettings& S)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPaidVillagerForecastTest,"RomanianPCG.Run.VillagerAdvice.ForecastAndHorizon",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FPaidVillagerForecastTest::RunTest(const FString&)
 {
-    auto* Settings=NewObject<UBoardNavigationSettings>(); auto G=PaidAdviceTestGraph();
+    auto* Settings=NewObject<UBoardNavigationSettings>(); Settings->bArcadePacing=Settings->bArcadeWeather=false; auto G=PaidAdviceTestGraph();
     auto R=PaidAdviceTestState(*Settings); const auto Before=R;
     auto A=FBoardRunRules::BuildVillagerAdvice(G,*Settings,R,0);
     TestEqual(TEXT("Specific reachable Marshland warning"),A.TargetNodeID,5);
@@ -108,7 +108,7 @@ bool FPaidVillagerForecastTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPaidVillagerPurchaseTest,"RomanianPCG.Run.VillagerAdvice.PurchaseAndFreeLessons",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FPaidVillagerPurchaseTest::RunTest(const FString&)
 {
-    auto* Settings=NewObject<UBoardNavigationSettings>(); Settings->MinimumJourneyDays=1; Settings->StartingFood=1000;
+    auto* Settings=NewObject<UBoardNavigationSettings>(); Settings->bArcadePacing=Settings->bArcadeWeather=false; Settings->MinimumJourneyDays=1; Settings->StartingFood=1000;
     Settings->EarlyTerrainWeights=Settings->LateTerrainWeights={0,100,0,0,0,0};
     Settings->TravelNodeWeight=Settings->LateTravelNodeWeight=100;
     Settings->RumorNodeWeight=Settings->LateRumorNodeWeight=Settings->EncounterNodeWeight=Settings->LateEncounterNodeWeight=0;

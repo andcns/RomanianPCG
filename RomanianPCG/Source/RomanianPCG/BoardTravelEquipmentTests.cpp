@@ -25,7 +25,7 @@ FBoardNavigationGraph Fixture()
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEquipmentMatrix,"RomanianPCG.Run.TravelEquipment.Matrix",BoardTravelEquipmentTestsFlags)
 bool FBoardEquipmentMatrix::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     // Independent expected values from the authored row, for every condition/flag
     // combination and both sides of the adjusted food threshold.
     for(int32 T=0;T<6;++T) for(int32 W=0;W<3;++W)
@@ -121,7 +121,7 @@ bool FBoardEnvironmentMetadata::RunTest(const FString&)
     TestFalse(TEXT("Four-way split ineligible"),G.Nodes[1].bBeforeCrossroads);
     G.Links[2].Pop(); G.Links[2].Add({99,{}}); FBoardRunRules::AssignEnvironmentalMetadata(G);
     TestFalse(TEXT("Invalid destination fails closed"),G.Nodes[1].bBeforeCrossroads);
-    auto* S=NewObject<UBoardNavigationSettings>(); G=Fixture();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; G=Fixture();
     for(int32 Attempt=0;Attempt<=FBoardRunRules::BudgetAssignmentAttempts+1;++Attempt)
     {
         TestTrue(TEXT("All assignment fallbacks remain valid"),FBoardRunRules::AssignNodes(G,*S,7,Attempt));
@@ -137,7 +137,7 @@ bool FBoardEnvironmentMetadata::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEquipmentCommit,"RomanianPCG.Run.TravelEquipment.CommitSnapshot",BoardTravelEquipmentTestsFlags)
 bool FBoardEquipmentCommit::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>(); S->MinimumJourneyDays=1;
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; S->MinimumJourneyDays=1;
     auto* Instance=NewObject<UGameInstance>(); auto* Run=NewObject<UBoardRunSubsystem>(Instance);
     auto G=Fixture();
     if(!TestTrue(TEXT("No-equipment certificate prepares run"),Run->BeginRun(11,G,*S))) return false;

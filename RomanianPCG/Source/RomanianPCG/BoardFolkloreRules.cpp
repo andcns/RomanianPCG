@@ -30,7 +30,8 @@ void FBoardRunRules::AssignFolklore(FBoardNavigationGraph& Graph, const UBoardNa
         const auto Present=[&](uint32 Domain)
         {
             FRandomStream Random(DeriveSeed(P.AssignmentSeed,Domain,N.NodeID));
-            return N.NodeType==EBoardNodeType::Graveyard || Random.RandHelper(100)<S.TravelFolkloreChancePercent;
+            const float Scale=S.bArcadePacing ? (ProgressionStage(N.RouteProgress)==0 ? .2f : ProgressionStage(N.RouteProgress)==1 ? 1.f : 1.8f) : 1.f;
+            return N.NodeType==EBoardNodeType::Graveyard || Random.RandHelper(100)<FMath::Clamp(FMath::RoundToInt(S.TravelFolkloreChancePercent*Scale),0,100);
         };
         P.bStrigoi=N.EnvironmentalTags.HasTagExact(BurialGround) && Present(0x53545249u);
         P.bIele=N.bAtCrossroads && Present(0x49454c45u);

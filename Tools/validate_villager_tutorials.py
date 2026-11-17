@@ -7,7 +7,7 @@ import unreal as u
 editor=u.get_editor_subsystem(u.UnrealEditorSubsystem);levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 assert not levels.is_in_play_in_editor()
 settings=u.load_object(None,'/Script/RomanianPCG.Default__BoardNavigationSettings')
-changes={'bRandomizeSeedOnNewRun':False,'bEnableGraveyardEncounter':False,'StartingFood':10000,'MinimumJourneyDays':1,
+changes={'bArcadePacing':False,'bArcadeWeather':False,'bRandomizeSeedOnNewRun':False,'bEnableGraveyardEncounter':False,'StartingFood':10000,'MinimumJourneyDays':1,
  'TravelSpeed':100000.,'TurnResolutionDuration':.15,'TravelNodeWeight':0,'LateTravelNodeWeight':0,
  'RumorNodeWeight':100,'LateRumorNodeWeight':100,'EncounterNodeWeight':0,'LateEncounterNodeWeight':0,'NodeTypeOverrides':[],
  'TargetMoves':10,'TypicalMinimumMoves':8,'TypicalMaximumMoves':14,'MaximumNodeSpacing':2000.,'TravelFolkloreChancePercent':100,'PaidVillagerLookahead':6}

@@ -83,6 +83,8 @@ public:
 
 private:
     void PrepareEncounter();
+    bool bEncounterGenerated=false;
+    double EntranceReadyDeadline=0;
 
     UFUNCTION()
     void OnExitEntered(AActor* Trigger, AActor* OtherActor);

@@ -9,6 +9,8 @@
 #include "Engine/GameInstance.h"
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Math/RandomStream.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
 
@@ -114,6 +116,27 @@ bool UBoardRunSubsystem::DebugSetTravelEquipment(bool bBoots, bool bStaff, bool 
 #endif
 }
 
+int32 UBoardRunSubsystem::ChooseNewRunSeed()
+{
+    const auto* S=GetDefault<UBoardNavigationSettings>();
+    bool Started=bTutorialStartedThisSession;
+    // Editor/automated PIE sessions never write a player's first-run preference.
+    if(!GIsEditor && GConfig) GConfig->GetBool(TEXT("RomanianPCG.Tutorial"),TEXT("StartedPresetV1"),Started,GGameUserSettingsIni);
+    if(S->TutorialSeed>=0 && !Started)
+    {
+        bTutorialStartedThisSession=true;
+        if(!GIsEditor && GConfig)
+        {
+            GConfig->SetBool(TEXT("RomanianPCG.Tutorial"),TEXT("StartedPresetV1"),true,GGameUserSettingsIni);
+            GConfig->Flush(false,GGameUserSettingsIni);
+        }
+        return S->TutorialSeed;
+    }
+    FRandomStream Random; Random.GenerateNewSeed();int32 Seed=int32(Random.GetUnsignedInt() & MAX_int32);
+    while(Seed==State.Seed || Seed==S->TutorialSeed) Seed=Seed==MAX_int32 ? 0 : Seed+1;
+    return Seed;
+}
+
 bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings)
 {
     FString Error;
@@ -183,11 +206,7 @@ void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost, in
         Node.NodeID,Lore->Presence.bStrigoi,Lore->Presence.bIele,Lore->Presence.bMuma,
         Lore->bStrigoiActive,Lore->bIeleActive,Lore->bMumaActive,static_cast<int32>(Record.Phase),static_cast<int32>(Record.Weather),
         *UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot1),*UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot2),*Lore->Reason);
-    FBoardRunEvent Event; Event.Type=EBoardRunEventType::Movement; Event.NodeID=Node.NodeID;
-    Event.SourceEventID=FString::Printf(TEXT("move/%d"),State.MovesCompleted);
-    Event.Amount=State.MovementHistory.Num(); Event.ElapsedTimeUnits=State.ElapsedTimeUnits;
-    Event.FoodAfter=State.Resources.Food;
-    State.MovementHistory.Add(Record); FBoardRunRules::RecordEvent(State,MoveTemp(Event));
+    FBoardRunRules::RecordMovement(State,Record);
 }
 bool UBoardRunSubsystem::TrySpendFood(int32 Amount)
 {
@@ -385,9 +404,5 @@ void UBoardRunSubsystem::RecordEncounterEntry()
 {
     if(!Rules || !GetWorld() || !GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>()
         || State.Status!=EBoardRunStatus::InProgress || State.EncounterNodeIDs.Contains(State.NodeID)) return;
-    State.EncounterNodeIDs.Add(State.NodeID);
-    FBoardRunEvent Event; Event.Type=EBoardRunEventType::EncounterEntered; Event.NodeID=State.NodeID;
-    Event.SourceEventID=FString::Printf(TEXT("graveyard/%d"),State.NodeID);
-    Event.ElapsedTimeUnits=State.ElapsedTimeUnits; Event.FoodAfter=State.Resources.Food;
-    FBoardRunRules::RecordEvent(State,MoveTemp(Event));
+    FBoardRunRules::RecordEncounterEntry(State);
 }

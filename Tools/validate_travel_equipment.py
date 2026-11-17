@@ -10,7 +10,7 @@ editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 assert 'Lvl_TopDown' in editor.get_editor_world().get_name() and not levels.is_in_play_in_editor()
 settings=u.load_object(None,'/Script/RomanianPCG.Default__BoardNavigationSettings')
-changes={'TravelSpeed':100000.,'TurnResolutionDuration':.15,'bRandomizeSeedOnNewRun':False,
+changes={'bArcadePacing':False,'bArcadeWeather':False,'TravelSpeed':100000.,'TurnResolutionDuration':.15,'bRandomizeSeedOnNewRun':False,
  'bEnableGraveyardEncounter':False,'TravelFolkloreChancePercent':0,'TravelNodeWeight':100,'LateTravelNodeWeight':100,
  'RumorNodeWeight':0,'LateRumorNodeWeight':0,'EncounterNodeWeight':0,'LateEncounterNodeWeight':0}
 original={k:settings.get_editor_property(k) for k in [*changes,'WeatherClusters','RecoveryWeights']}

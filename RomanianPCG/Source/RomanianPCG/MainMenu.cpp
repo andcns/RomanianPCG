@@ -133,10 +133,8 @@ void AMainMenuController::StartNewRun()
 {
     if (bStartingRun) return;
     bStartingRun=true;
-    FRandomStream Random; Random.GenerateNewSeed();
-    int32 Seed=static_cast<int32>(Random.GetUnsignedInt() & MAX_int32);
-    const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
-    if (Run->IsInitialized() && Seed==Run->GetState().Seed) Seed^=1;
+    auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    const int32 Seed=Run->ChooseNewRunSeed();
     // The board's existing RunSeed option initializes and certifies a fresh run.
     UGameplayStatics::OpenLevel(this,TEXT("/Game/TopDown/Lvl_TopDown"),true,FString::Printf(TEXT("RunSeed=%d"),Seed));
 }

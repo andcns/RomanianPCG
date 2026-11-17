@@ -17,7 +17,7 @@ FBoardRunState Fresh(const UBoardNavigationSettings& S)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardTravelFoodTests,"RomanianPCG.Run.FoodTravelCosts",BoardFoodEconomyTestsFlags)
 bool FBoardTravelFoodTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     for(int32 W=0;W<3;++W) for(int32 Phase=0;Phase<4;++Phase) for(int32 T=0;T<6;++T)
     {
         auto State=Fresh(*S); State.Resources.Food=100;
@@ -62,7 +62,7 @@ bool FBoardTravelFoodTests::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardRumorFoodTests,"RomanianPCG.Run.FoodRumorTransactions",BoardFoodEconomyTestsFlags)
 bool FBoardRumorFoodTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     FBoardNavigationNode N; N.NodeID=1; N.NodeType=EBoardNodeType::Rumor; N.Terrain=EBoardTerrain::FarmFields;
     N.RumorFoodPrice=3;
     auto State=Fresh(*S); State.Resources.Food=9;
@@ -119,7 +119,7 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardFoodGainTests,"RomanianPCG.Run.FoodGainsAndIdempotence",BoardFoodEconomyTestsFlags)
 bool FBoardFoodGainTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     auto State=Fresh(*S); State.Resources.Food=0;
     FBoardNavigationNode N; N.NodeID=1; N.Terrain=EBoardTerrain::FarmFields; N.FoodGain=6;
     FBoardRunRules::Arrive(State,*S,N,4,0);

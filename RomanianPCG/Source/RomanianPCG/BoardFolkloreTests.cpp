@@ -22,7 +22,7 @@ FBoardNavigationGraph GraphFixture()
 }
 UBoardNavigationSettings* SettingsFixture()
 {
-    auto* S=NewObject<UBoardNavigationSettings>(); S->MinimumJourneyDays=1;
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; S->MinimumJourneyDays=1;
     S->EarlyTerrainWeights=S->LateTerrainWeights={0,100,0,0,0,0};
     S->TravelNodeWeight=S->LateTravelNodeWeight=100;
     S->RumorNodeWeight=S->LateRumorNodeWeight=0;

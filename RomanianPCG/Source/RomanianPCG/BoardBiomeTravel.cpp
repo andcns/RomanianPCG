@@ -100,7 +100,9 @@ bool UBoardBiomeTravel::EnterGraveyard(UWorld& World, const FBoardReturnState& S
         || Run->IsMovementCommitted() || Run->GetState().PendingRumorNodeID!=INDEX_NONE
         || Run->GetState().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
         || Run->GetState().Seed != State.Seed || Run->GetState().NodeID != State.NodeID) return false;
-    GraveyardSeed = FBoardRunRules::EncounterSeed(State.Seed, State.NodeID);
+    const auto& EncounterSeeds=Run->GetState().GraveyardNodeSeeds;
+    GraveyardSeed = EncounterSeeds.IsValidIndex(State.NodeID) && EncounterSeeds[State.NodeID]!=INDEX_NONE
+        ? EncounterSeeds[State.NodeID] : FBoardRunRules::EncounterSeed(State.Seed, State.NodeID);
     BoardState = State;
 
     const FString Options = FString::Printf(TEXT("game=%s"), *AGraveyardTravelGameMode::StaticClass()->GetPathName());
@@ -277,11 +279,13 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     }
 
     AActor* Generator = FindGraveyardGenerator(*GetWorld());
-    if (Generator)
+    if (Generator && !bEncounterGenerated)
     {
         const auto* SeedProperty = FindFProperty<FIntProperty>(Generator->GetClass(), TEXT("Seed"));
         SeedProperty->SetPropertyValue_InContainer(Generator, Travel->GetGraveyardSeed());
         Generator->ProcessEvent(Generator->FindFunction(TEXT("RegenerateTerrain")), nullptr);
+        bEncounterGenerated=true;
+        EntranceReadyDeadline=FPlatformTime::Seconds()+8.0;
     }
     const auto* SpawnProperty = Generator
         ? FindFProperty<FObjectPropertyBase>(Generator->GetClass(), TEXT("PreviewPlayerStart")) : nullptr;
@@ -302,6 +306,14 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     FVector SpawnLocation;
     if (!Capsule || !FindEntranceFloor(*GetWorld(), *Entrance, *Capsule, SpawnLocation))
     {
+        // Cold editor/async mesh loads can finish collision after RegenerateTerrain returns.
+        // Keep the existing loading cover and retry the same generated entrance, never reroll it.
+        if(Capsule && FPlatformTime::Seconds()<EntranceReadyDeadline)
+        {
+            FTimerHandle Retry;
+            GetWorldTimerManager().SetTimer(Retry,this,&AGraveyardTravelGameMode::PrepareEncounter,.1f,false);
+            return;
+        }
         UE_LOG(LogBoardBiomeTravel, Error, TEXT("No walkable entrance floor for graveyard seed %d."), Travel->GetGraveyardSeed());
         Travel->ReturnToBoard(*GetWorld());
         return;

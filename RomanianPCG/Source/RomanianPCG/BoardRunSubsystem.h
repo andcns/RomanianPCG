@@ -25,6 +25,9 @@ public:
     // Compiled as a refusal in Shipping; no public-build override.
     UFUNCTION(BlueprintCallable, Category="Board Run|Debug Equipment")
     bool DebugUnlockInventory();
+    // First public run uses the locked preset once. Explicit seed/replay/editor authoring paths bypass selection.
+    UFUNCTION(BlueprintCallable, Category="Board Run")
+    int32 ChooseNewRunSeed();
     bool BeginRun(int32 Seed, FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings);
     const FBoardRunState& GetState() const { return State; }
     const UBoardNavigationSettings& GetRules() const;
@@ -86,6 +89,7 @@ public:
     static FString VisualTimeKey(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions);
 
 private:
+    bool bTutorialStartedThisSession=false;
     FBoardNavigationGraph RunGraph;
     TOptional<FBoardMovementRecord> PendingMovement;
     TOptional<FBoardRunState> PendingArrival;

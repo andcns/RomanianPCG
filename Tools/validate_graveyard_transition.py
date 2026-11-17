@@ -13,7 +13,7 @@ levels = u.get_editor_subsystem(u.LevelEditorSubsystem)
 assert editor.get_editor_world().get_path_name().endswith('Lvl_TopDown.Lvl_TopDown')
 assert not levels.is_in_play_in_editor(), 'Stop the current PIE session before starting the test'
 settings = u.load_object(None, '/Script/RomanianPCG.Default__BoardNavigationSettings')
-test_settings = {
+test_settings = {'bArcadePacing':False,'bArcadeWeather':False,
     'bEnableGraveyardEncounter': True,
     'TurnsPerDay': 4,
     'StartingBani': 10,

@@ -36,7 +36,7 @@ bool FBoardQualitativeTests::RunTest(const FString&)
     for(int32 W=0;W<3;++W) TestTrue(TEXT("All current weather types have HUD labels"),FBoardRunPresentation::WeatherStatus(static_cast<EBoardWeather>(W)).StartsWith(TEXT("Weather: ")));
     FBoardMoveQuote DisplayQuote; DisplayQuote.TimeCost=3; DisplayQuote.FoodCost=2;
     TestEqual(TEXT("Travel price displays six hours for three units"),FBoardRunPresentation::TravelCost(DisplayQuote),FString(TEXT("Travel: 6 hours | 2 Food")));
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     auto R=AtDecision(*S,11,36); R.DailyWeather[0]=EBoardWeather::Clear;
     for(int32 Food:{8,6,4,0})
     {
@@ -58,7 +58,7 @@ bool FBoardQualitativeTests::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardOfferRollTests,"RomanianPCG.Run.RecoveryDecisionRolls",FinalPassTestsFlags)
 bool FBoardOfferRollTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>(); auto G=RecoveryGraph(); FString Error;
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; auto G=RecoveryGraph(); FString Error;
     TestTrue(TEXT("Authored recovery defaults valid"),FBoardRunRules::Validate(*S,Error));
     int32 Low=0,Needs=0;
     for(int32 Seed=0;Seed<512;++Seed)
@@ -99,7 +99,7 @@ bool FBoardOfferRollTests::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardOfferTransactionTests,"RomanianPCG.Run.RecoveryAtomicChoices",FinalPassTestsFlags)
 bool FBoardOfferTransactionTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>(); Chance(*S,100); auto G=RecoveryGraph();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; Chance(*S,100); auto G=RecoveryGraph();
     auto R=AtDecision(*S,11,3); TestTrue(TEXT("Fixture offers"),FBoardRunRules::TryOfferRecovery(R,G,*S));
     const auto Pending=R; const auto Weather=R.DailyWeather;
     TestTrue(TEXT("Affordable offer accepted"),FBoardRunRules::ResolveRecovery(R,*S,true));
@@ -133,7 +133,7 @@ bool FBoardOfferTransactionTests::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardJourneyTests,"RomanianPCG.Run.CommittedJourneyRecords",FinalPassTestsFlags)
 bool FBoardJourneyTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>(); S->MinimumJourneyDays=1;
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; S->MinimumJourneyDays=1;
     auto* Instance=NewObject<UGameInstance>(); auto* Run=NewObject<UBoardRunSubsystem>(Instance); auto G=RecoveryGraph();
     if(!TestTrue(TEXT("Fixture certified"),Run->BeginRun(11,G,*S))) return false;
     const int32 ID=G.Links[0][0].Destination; const auto Conditions=Run->GetConditions();

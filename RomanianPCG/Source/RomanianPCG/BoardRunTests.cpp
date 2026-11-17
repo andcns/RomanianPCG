@@ -15,7 +15,7 @@ namespace
 constexpr auto BoardRunTestsFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 UBoardNavigationSettings* TestSettings()
 {
-    auto* S = NewObject<UBoardNavigationSettings>();
+    auto* S = NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     S->TurnsPerDay = 4;
     return S;
 }

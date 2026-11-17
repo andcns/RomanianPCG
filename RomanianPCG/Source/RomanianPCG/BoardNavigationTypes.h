@@ -80,6 +80,8 @@ struct FBoardNavigationNode
     // Longest forward hops from Start / (hops from Start + hops to Finish).
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     float RouteProgress = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Pacing")
+    bool bFreeKnowledge = false;
 
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation")
     EBoardTerrain Terrain = EBoardTerrain::FarmFields;
@@ -456,7 +458,7 @@ struct FBoardRunState
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
-    int32 RulesVersion = 7;
+    int32 RulesVersion = 8;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 Seed = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
@@ -474,6 +476,7 @@ struct FBoardRunState
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     EBoardDifficulty Difficulty = EBoardDifficulty::Easy;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    // Legacy field name: conservative certificate cost with empty equipment, no purchases or recovery.
     int32 OptimalRouteCost = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 LeewayTimeUnits = 0;
@@ -503,6 +506,18 @@ struct FBoardRunState
     EBoardRunStatus Status = EBoardRunStatus::InProgress;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     TArray<EBoardWeather> DailyWeather;
+    // Only days already reached are committed in DailyWeather in arcade mode.
+    // Future possibilities are immutable seeded tracks; stage transitions apply at a day boundary.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Weather")
+    bool bArcadeWeather = false;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Weather")
+    int32 PendingWeatherStage = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Weather")
+    TArray<EBoardWeather> EarlyWeatherTrack;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Weather")
+    TArray<EBoardWeather> MiddleWeatherTrack;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Weather")
+    TArray<EBoardWeather> LateWeatherTrack;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     TArray<int32> ArrivedNodeIDs;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Rumor")
@@ -529,6 +544,9 @@ struct FBoardRunState
     TArray<FBoardMovementRecord> MovementHistory;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     TArray<int32> EncounterNodeIDs;
+    // Indexed by Gameplay NodeID. Empty in legacy fixtures; stable across map travel.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
+    TArray<int32> GraveyardNodeSeeds;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|History")
     int32 NextTransactionSequence = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Debug")

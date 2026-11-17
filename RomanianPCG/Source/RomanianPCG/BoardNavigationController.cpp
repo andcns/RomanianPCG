@@ -116,9 +116,7 @@ void ABoardNavigationGameMode::StartPlay()
         }
         else if (GetDefault<UBoardNavigationSettings>()->bRandomizeSeedOnNewRun)
         {
-            FRandomStream Random;
-            Random.GenerateNewSeed();
-            int32 Seed = static_cast<int32>(Random.GetUnsignedInt() & MAX_int32);
+            int32 Seed = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->ChooseNewRunSeed();
             const int32 PreviousSeed = UGameplayStatics::GetIntOption(OptionsString, PreviousBoardSeedOption, INDEX_NONE);
             if (Seed == PreviousSeed)
             {

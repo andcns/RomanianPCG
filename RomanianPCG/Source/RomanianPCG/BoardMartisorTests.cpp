@@ -26,7 +26,7 @@ FBoardNavigationGraph MartisorGraph()
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMartisorMatrix,"RomanianPCG.Run.Martisor.AllNodeTypesAndPhases",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FMartisorMatrix::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     for(auto Type:{EBoardNodeType::Travel,EBoardNodeType::Rumor,EBoardNodeType::Graveyard})
     for(int32 Phase=0;Phase<4;++Phase) for(int32 Weather=0;Weather<3;++Weather)
     for(int32 Reward:{0,1,2,6}) for(int32 Food:{0,5,100}) for(bool Equipped:{false,true})
@@ -66,7 +66,7 @@ bool FMartisorMatrix::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMartisorCommit,"RomanianPCG.Run.Martisor.CommittedArrivalAndCards",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FMartisorCommit::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>(); S->MinimumJourneyDays=1; S->StartingFood=100;
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; S->MinimumJourneyDays=1; S->StartingFood=100;
     S->EarlyTerrainWeights=S->LateTerrainWeights={0,100,0,0,0,0}; S->TravelFoodGain=0;
     S->TravelNodeWeight=S->LateTravelNodeWeight=100;
     S->RumorNodeWeight=S->LateRumorNodeWeight=S->EncounterNodeWeight=S->LateEncounterNodeWeight=0;

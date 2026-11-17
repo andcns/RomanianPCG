@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1040" viewBox="0 0 1280 1040">
+<rect width="1280" height="1040" fill="#101d22"/>
+<g font-family="Arial,sans-serif" fill="white">
+<text x="35" y="40" font-size="22">Tutorial seed 175 — actual road graph</text>
+<text x="35" y="70" font-size="16">Gold: verified route | Green: Travel | Blue: Villager | Purple: Graveyard</text>
+<path d="M 200.8 140.0 L 347.0 140.0" stroke="#426071" stroke-width="3"/>
+<path d="M 347.0 140.0 L 493.3 140.0" stroke="#426071" stroke-width="3"/>
+<path d="M 493.3 140.0 L 420.1 266.7" stroke="#426071" stroke-width="3"/>
+<path d="M 493.3 140.0 L 572.7 277.5" stroke="#426071" stroke-width="3"/>
+<path d="M 572.7 277.5 L 652.1 415.0" stroke="#426071" stroke-width="3"/>
+<path d="M 652.1 415.0 L 731.5 552.5" stroke="#426071" stroke-width="3"/>
+<path d="M 420.1 266.7 L 347.0 393.3" stroke="#426071" stroke-width="3"/>
+<path d="M 731.5 552.5 L 690.1 646.7" stroke="#426071" stroke-width="3"/>
+<path d="M 690.1 646.7 L 531.6 642.5" stroke="#426071" stroke-width="3"/>
+<path d="M 531.6 642.5 L 426.4 530.8" stroke="#426071" stroke-width="3"/>
+<path d="M 426.4 530.8 L 347.0 393.3" stroke="#426071" stroke-width="3"/>
+<path d="M 347.0 393.3 L 261.3 541.8" stroke="#426071" stroke-width="3"/>
+<path d="M 261.3 541.8 L 175.6 690.2" stroke="#426071" stroke-width="3"/>
+<path d="M 175.6 690.2 L 90.0 838.8" stroke="#426071" stroke-width="3"/>
+<path d="M 90.0 838.8 L 200.8 900.0" stroke="#426071" stroke-width="3"/>
+<path d="M 200.8 900.0 L 347.0 900.0" stroke="#426071" stroke-width="3"/>
+<path d="M 200.8 900.0 L 316.3 776.7" stroke="#426071" stroke-width="3"/>
+<path d="M 316.3 776.7 L 491.6 773.3" stroke="#426071" stroke-width="3"/>
+<path d="M 347.0 900.0 L 493.3 900.0" stroke="#426071" stroke-width="3"/>
+<path d="M 491.6 773.3 L 493.3 900.0" stroke="#426071" stroke-width="3"/>
+<path d="M 493.3 900.0 L 628.4 885.1" stroke="#426071" stroke-width="3"/>
+<path d="M 628.4 885.1 L 723.8 788.2" stroke="#426071" stroke-width="3"/>
+<path d="M 723.8 788.2 L 858.9 773.3" stroke="#426071" stroke-width="3"/>
+<path d="M 200.8 140.0 L 347.0 140.0" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 347.0 140.0 L 493.3 140.0" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 493.3 140.0 L 420.1 266.7" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 420.1 266.7 L 347.0 393.3" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 347.0 393.3 L 261.3 541.8" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 261.3 541.8 L 175.6 690.2" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 175.6 690.2 L 90.0 838.8" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 90.0 838.8 L 200.8 900.0" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 200.8 900.0 L 316.3 776.7" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 316.3 776.7 L 491.6 773.3" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 491.6 773.3 L 493.3 900.0" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 493.3 900.0 L 628.4 885.1" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 628.4 885.1 L 723.8 788.2" stroke="#f4c65b" stroke-width="6"/>
+<path d="M 723.8 788.2 L 858.9 773.3" stroke="#f4c65b" stroke-width="6"/>
+<circle cx="200.8" cy="140.0" r="12" fill="#9fd29a"/>
+<text x="215.8" y="133.0" font-size="12">0 Rest</text>
+<text x="215.8" y="149.0" font-size="11" fill="#9fd29a"></text>
+<circle cx="347.0" cy="140.0" r="12" fill="#9fd29a"/>
+<text x="362.0" y="133.0" font-size="12">6 Farm</text>
+<text x="362.0" y="149.0" font-size="11" fill="#9fd29a"></text>
+<circle cx="493.3" cy="140.0" r="12" fill="#9fd29a"/>
+<text x="508.3" y="133.0" font-size="12">1 Rest</text>
+<text x="508.3" y="149.0" font-size="11" fill="#9fd29a"></text>
+<circle cx="572.7" cy="277.5" r="12" fill="#69b7ff"/>
+<text x="587.7" y="270.5" font-size="12">8 Farm</text>
+<text x="587.7" y="286.5" font-size="11" fill="#69b7ff">Free knowledge</text>
+<circle cx="652.1" cy="415.0" r="12" fill="#9fd29a"/>
+<text x="667.1" y="408.0" font-size="12">9 Hills</text>
+<text x="667.1" y="424.0" font-size="11" fill="#9fd29a"></text>
+<circle cx="420.1" cy="266.7" r="12" fill="#69b7ff"/>
+<text x="435.1" y="259.7" font-size="12">7 Farm</text>
+<text x="435.1" y="275.7" font-size="11" fill="#69b7ff">Free knowledge</text>
+<circle cx="731.5" cy="552.5" r="12" fill="#9fd29a"/>
+<text x="746.5" y="545.5" font-size="12">10 Rest</text>
+<text x="746.5" y="561.5" font-size="11" fill="#9fd29a"></text>
+<circle cx="690.1" cy="646.7" r="12" fill="#69b7ff"/>
+<text x="705.1" y="639.7" font-size="12">11 Farm</text>
+<text x="705.1" y="655.7" font-size="11" fill="#69b7ff">Free knowledge</text>
+<circle cx="531.6" cy="642.5" r="12" fill="#9fd29a"/>
+<text x="546.6" y="635.5" font-size="12">12 Farm</text>
+<text x="546.6" y="651.5" font-size="11" fill="#9fd29a"></text>
+<circle cx="426.4" cy="530.8" r="12" fill="#9fd29a"/>
+<text x="441.4" y="523.8" font-size="12">13 Hills</text>
+<text x="441.4" y="539.8" font-size="11" fill="#9fd29a"></text>
+<circle cx="347.0" cy="393.3" r="12" fill="#69b7ff"/>
+<text x="362.0" y="386.3" font-size="12">2 Farm</text>
+<text x="362.0" y="402.3" font-size="11" fill="#69b7ff">Paid knowledge</text>
+<circle cx="261.3" cy="541.8" r="12" fill="#69b7ff"/>
+<text x="276.3" y="534.8" font-size="12">14 Farm</text>
+<text x="276.3" y="550.8" font-size="11" fill="#69b7ff">Paid knowledge</text>
+<circle cx="175.6" cy="690.2" r="12" fill="#c58eff"/>
+<text x="190.6" y="683.2" font-size="12">15 Farm</text>
+<text x="190.6" y="699.2" font-size="11" fill="#c58eff">Graveyard</text>
+<circle cx="90.0" cy="838.8" r="12" fill="#69b7ff"/>
+<text x="105.0" y="831.8" font-size="12">16 Farm</text>
+<text x="105.0" y="847.8" font-size="11" fill="#69b7ff">Paid knowledge</text>
+<circle cx="200.8" cy="900.0" r="12" fill="#9fd29a"/>
+<text x="215.8" y="893.0" font-size="12">3 Farm</text>
+<text x="215.8" y="909.0" font-size="11" fill="#9fd29a"></text>
+<circle cx="316.3" cy="776.7" r="12" fill="#9fd29a"/>
+<text x="331.3" y="769.7" font-size="12">18 Mountain</text>
+<text x="331.3" y="785.7" font-size="11" fill="#9fd29a"></text>
+<circle cx="347.0" cy="900.0" r="12" fill="#c58eff"/>
+<text x="362.0" y="893.0" font-size="12">17 Forest</text>
+<text x="362.0" y="909.0" font-size="11" fill="#c58eff">Graveyard</text>
+<circle cx="491.6" cy="773.3" r="12" fill="#9fd29a"/>
+<text x="506.6" y="766.3" font-size="12">19 Rest</text>
+<text x="506.6" y="782.3" font-size="11" fill="#9fd29a"></text>
+<circle cx="493.3" cy="900.0" r="12" fill="#69b7ff"/>
+<text x="508.3" y="893.0" font-size="12">4 Marsh</text>
+<text x="508.3" y="909.0" font-size="11" fill="#69b7ff">Paid knowledge</text>
+<circle cx="628.4" cy="885.1" r="12" fill="#9fd29a"/>
+<text x="643.4" y="878.1" font-size="12">20 Hills</text>
+<text x="643.4" y="894.1" font-size="11" fill="#9fd29a"></text>
+<circle cx="723.8" cy="788.2" r="12" fill="#69b7ff"/>
+<text x="738.8" y="781.2" font-size="12">21 Hills</text>
+<text x="738.8" y="797.2" font-size="11" fill="#69b7ff">Paid knowledge</text>
+<circle cx="858.9" cy="773.3" r="12" fill="#9fd29a"/>
+<text x="873.9" y="766.3" font-size="12">5 Rest</text>
+<text x="873.9" y="782.3" font-size="11" fill="#9fd29a"></text>
+</g></svg>

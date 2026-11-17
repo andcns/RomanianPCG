@@ -11,7 +11,7 @@
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardCrossroadsRolesTests,"RomanianPCG.Run.Folklore.CrossroadsNodeRoles",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FBoardCrossroadsRolesTests::RunTest(const FString&)
 {
-    auto* Settings=NewObject<UBoardNavigationSettings>();
+    auto* Settings=NewObject<UBoardNavigationSettings>(); Settings->bArcadePacing=Settings->bArcadeWeather=false;
     // Unknown roles (including a future Merchant) fail the explicit allowlist.
     for(auto Type:{EBoardNodeType::Travel,EBoardNodeType::Graveyard,EBoardNodeType::Rumor,static_cast<EBoardNodeType>(255)})
     for(auto Terrain:{EBoardTerrain::Forest,EBoardTerrain::Rest})
@@ -57,7 +57,7 @@ bool FBoardCrossroadsRetreatTests::RunTest(const FString&)
 {
     for(auto Type:{EBoardNodeType::Travel,EBoardNodeType::Graveyard})
     {
-        auto* Settings=NewObject<UBoardNavigationSettings>(); Settings->MinimumJourneyDays=1;
+        auto* Settings=NewObject<UBoardNavigationSettings>(); Settings->bArcadePacing=Settings->bArcadeWeather=false; Settings->MinimumJourneyDays=1;
         Settings->EarlyTerrainWeights=Settings->LateTerrainWeights={0,100,0,0,0,0};
         Settings->TravelNodeWeight=Settings->LateTravelNodeWeight=100;
         Settings->RumorNodeWeight=Settings->LateRumorNodeWeight=Settings->EncounterNodeWeight=Settings->LateEncounterNodeWeight=0;
