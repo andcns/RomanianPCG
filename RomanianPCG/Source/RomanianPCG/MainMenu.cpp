@@ -170,13 +170,13 @@ void UMainMenuWidget::CycleFrameLimit()
 }
 FText UMainMenuWidget::DisplayModeText() const
 {
-    const FText Names[]={NSLOCTEXT("MainMenu","Fullscreen","Fullscreen"),NSLOCTEXT("MainMenu","Borderless","Borderless"),NSLOCTEXT("MainMenu","Windowed","Windowed")};
-    return FText::Format(NSLOCTEXT("MainMenu","DisplayValue","Display: {0}"),Names[FMath::Clamp(PendingDisplayMode,0,2)]);
+    const FText DisplayModeNames[]={NSLOCTEXT("MainMenu","Fullscreen","Fullscreen"),NSLOCTEXT("MainMenu","Borderless","Borderless"),NSLOCTEXT("MainMenu","Windowed","Windowed")};
+    return FText::Format(NSLOCTEXT("MainMenu","DisplayValue","Display: {0}"),DisplayModeNames[FMath::Clamp(PendingDisplayMode,0,2)]);
 }
 FText UMainMenuWidget::QualityText() const
 {
-    const FText Names[]={NSLOCTEXT("MainMenu","Low","Low"),NSLOCTEXT("MainMenu","Medium","Medium"),NSLOCTEXT("MainMenu","High","High"),NSLOCTEXT("MainMenu","Epic","Epic"),NSLOCTEXT("MainMenu","Cinematic","Cinematic")};
-    return FText::Format(NSLOCTEXT("MainMenu","QualityValue","Quality: {0}"),PendingQuality<0 ? NSLOCTEXT("MainMenu","Custom","Custom") : Names[FMath::Clamp(PendingQuality,0,4)]);
+    const FText QualityNames[]={NSLOCTEXT("MainMenu","Low","Low"),NSLOCTEXT("MainMenu","Medium","Medium"),NSLOCTEXT("MainMenu","High","High"),NSLOCTEXT("MainMenu","Epic","Epic"),NSLOCTEXT("MainMenu","Cinematic","Cinematic")};
+    return FText::Format(NSLOCTEXT("MainMenu","QualityValue","Quality: {0}"),PendingQuality<0 ? NSLOCTEXT("MainMenu","Custom","Custom") : QualityNames[FMath::Clamp(PendingQuality,0,4)]);
 }
 FText UMainMenuWidget::FrameLimitText() const
 { return FText::Format(NSLOCTEXT("MainMenu","FrameValue","Frame limit: {0}"),PendingFrameLimit<=0 ? NSLOCTEXT("MainMenu","Unlimited","Unlimited") : FText::AsNumber(FMath::RoundToInt(PendingFrameLimit))); }

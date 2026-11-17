@@ -1,0 +1,1723 @@
+{
+  "base_commit": "67748d3",
+  "branch": "feature/menu-performance",
+  "menu": {
+    "checks": 53,
+    "runs": [
+      {
+        "choice": "New Journey",
+        "seed": 819596644,
+        "food": 60,
+        "bani": 10
+      },
+      {
+        "choice": "Tutorial",
+        "seed": 175,
+        "food": 60,
+        "bani": 10
+      },
+      {
+        "choice": "Tutorial",
+        "seed": 175,
+        "food": 60,
+        "bani": 10
+      },
+      {
+        "choice": "New Journey",
+        "seed": 1898516772,
+        "food": 60,
+        "bani": 10
+      }
+    ],
+    "tutorial_seed": 175,
+    "first_run_auto_selection_removed": true
+  },
+  "live_progression": {
+    "checks": 312,
+    "result": {
+      "elapsed_time": 33,
+      "deadline": 69,
+      "food": 1,
+      "bani": 7,
+      "moves": 14,
+      "weather": [
+        "<BoardWeather.CLEAR: 0>",
+        "<BoardWeather.RAIN: 1>",
+        "<BoardWeather.CLEAR: 0>"
+      ]
+    },
+    "optional_result": {
+      "elapsed_time": 33,
+      "deadline": 69,
+      "food": 4,
+      "bani": 7,
+      "moves": 13,
+      "weather": [
+        "<BoardWeather.CLEAR: 0>",
+        "<BoardWeather.RAIN: 1>",
+        "<BoardWeather.CLEAR: 0>"
+      ]
+    },
+    "visits": [
+      {
+        "node": 15,
+        "seed": 324138754,
+        "layout": 2
+      }
+    ],
+    "optional_visits": [
+      {
+        "node": 15,
+        "seed": 324138754,
+        "layout": 2
+      },
+      {
+        "node": 17,
+        "seed": 202313450,
+        "layout": 1
+      }
+    ]
+  },
+  "native": {
+    "succeeded": 40,
+    "succeededWithWarnings": 1,
+    "failed": 0,
+    "notRun": 0
+  },
+  "seed_sweep": {
+    "seeds": 2048,
+    "identical_to_prior_final_rows": true
+  },
+  "cleanup": {
+    "passed": true,
+    "assets": [
+      {
+        "path": "/Game/RomanianPCG/Board/BPs/BP_BoardGenerator",
+        "runtime_signature_sha256": "18829bb508dd706b3b0acfb17d52e1ce48702fd10c74fbf143e2a1750d2dc177",
+        "compile_errors": []
+      },
+      {
+        "path": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "runtime_signature_sha256": "2a871d92189cf4d933ba0d050f8eb982384c42c6e3951d970ba0793b53dae075",
+        "compile_errors": []
+      },
+      {
+        "path": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "runtime_signature_sha256": "5c074edbdb2d9ffcf53ab06dacbe4f9696457fdcb25e1cadd26f9929a3a0c125",
+        "compile_errors": []
+      },
+      {
+        "path": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "runtime_signature_sha256": "ec523c42f2db93f6bda88c4574c548de544e4891dce1f5c6421e457452caba4a",
+        "compile_errors": []
+      },
+      {
+        "path": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "runtime_signature_sha256": "246322601c9b08bb84225ed8f3c23f2e7049dc9fb96010e149af03b10fa4db60",
+        "compile_errors": []
+      }
+    ],
+    "removed_nodes": [
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "RenderRiverBridge",
+        "node": "K2Node_VariableGet_13",
+        "title": "Get HiddenRoadTransform"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "RenderRiverBridge",
+        "node": "K2Node_VariableGet_14",
+        "title": "Get HiddenRoadTransform"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "RenderRiver",
+        "node": "K2Node_VariableGet_4",
+        "title": "Get RiverMaterial"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "GenerateRiver",
+        "node": "K2Node_VariableGet_10",
+        "title": "Get RiverEnabled"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "RenderSurfacePathTile",
+        "node": "K2Node_VariableGet_30",
+        "title": "Get ISM_PathStoneHub"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "RenderSurfacePathTile",
+        "node": "K2Node_CallFunction_25",
+        "title": "AddInstance"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "PlaceSpacedStone",
+        "node": "K2Node_CallFunction_15",
+        "title": "GetInstancesOverlappingSphere"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "PlaceSpacedStone",
+        "node": "K2Node_CallFunction_16",
+        "title": "GetInstanceTransform"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "graph": "GetRiverFencePoint",
+        "node": "K2Node_VariableGet_26",
+        "title": "Get Result"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "graph": "GenerateRiverFences",
+        "node": "K2Node_VariableGet_44",
+        "title": "Get A"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "graph": "GenerateRiverFences",
+        "node": "K2Node_VariableGet_45",
+        "title": "Get B"
+      }
+    ],
+    "removed_variables": [
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "TreeScatterStream_0"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "TreeMeshFootprintRadius_0"
+      }
+    ],
+    "categories": [
+      {
+        "asset": "/Game/RomanianPCG/Board/BPs/BP_BoardGenerator",
+        "name": "OnBoardGenerated",
+        "category": "Board|Events"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "Board Generator ",
+        "category": "Internal|Generator References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "ScatterStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "CachedTiles",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "TileInradius",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "ScatterSeed",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "BoundBoard",
+        "category": "Internal|Generator References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "HiddenRiverTileTransforms",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RiverBendMode",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RiverBendStep",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "WorkingRiverAxis",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "WorkingRiverBendIndex",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RiverBendIndex",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "WorkingRiverDirections",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RiverDirections",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RiverDirectionBits",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "SurfaceReplacementTileIDs",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "GrassTileIDs",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "DirtTileIDs",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RiverCornerMesh",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RiverSharpMesh",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "GrassMesh",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "DirtMesh",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RiverGrassRadius",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "RoadStoneRadius",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "TerrainPatchScale",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "DirtThreshold",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "CropReservedTileIDs",
+        "category": "Internal|Crop State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "StoneTileIDs",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "TreeScatterStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "name": "TreeMeshFootprintRadius",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "EnvironmentGenerator",
+        "category": "Internal|Generator References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "NaturalScatter",
+        "category": "Internal|Generator References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "BoardGenerator",
+        "category": "Internal|Generator References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "CachedTiles",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "TileInradius",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "FenceStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "PostPositions",
+        "category": "Internal|Fence State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverPoints",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverLengths",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverTotalLength",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverFenceLeft",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverGapStart",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverMissingPieces",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverPlannedPanels",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "GeneratedPathFenceCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "GeneratedRiverFenceCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "PathFenceStarts",
+        "category": "Internal|Fence State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "PathFenceEnds",
+        "category": "Internal|Fence State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverFenceStarts",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "RiverFenceEnds",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "PathSideModes",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "Bank0Right",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "Bank0Left",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "Bank1Right",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "Bank1Left",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "Bank2Right",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "Bank2Left",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "GeneratedRiverSectionCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardFences",
+        "name": "PostSpatialCellKeys",
+        "category": "Internal|Fence State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "BoardGenerator",
+        "category": "Internal|Generator References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "GeneratedGrassCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "RebuildCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "TileInradius",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "PhaseX",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "PhaseY",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "GrassStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "CachedTiles",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "RiverTileIDs",
+        "category": "Internal|River State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "EdgeLimits",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "ObstaclePositions",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "ObstacleRadii",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "MediumStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "GeneratedMediumCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "TileObstaclePositions",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "TileObstacleRadii",
+        "category": "Internal|Generation State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "CropTileIDs",
+        "category": "Internal|Crop State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "CropTypes",
+        "category": "Internal|Crop State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "CropYaws",
+        "category": "Internal|Crop State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "CropStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "WildStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "GeneratedFlowerCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "GeneratedMushroomCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "GeneratedCropCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "CropClusterTarget",
+        "category": "Internal|Crop State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "CropPreferEdge",
+        "category": "Internal|Crop State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "VergeStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "GeneratedVergeCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "VergePathEnds",
+        "category": "Internal|Verge State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "VergeWater",
+        "category": "Internal|Verge State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "VergeEdges",
+        "category": "Internal|Verge State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "VergeWater0",
+        "category": "Internal|Verge State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "VergeWater1",
+        "category": "Internal|Verge State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "VergeWater2",
+        "category": "Internal|Verge State"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "StoneStream",
+        "category": "Internal|Random Streams"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "GeneratedStoneCount",
+        "category": "Diagnostics|Counts"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "name": "VergeJoinRadius",
+        "category": "Appearance|Terrain and Placement"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "PreviewBoardWeather",
+        "category": "Board|Presets and Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "PreviewTimePhase",
+        "category": "Environment|Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "DayPreset",
+        "category": "Environment|Presets"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "NightPreset",
+        "category": "Environment|Presets"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "SunLightRef",
+        "category": "Internal|Scene References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "SkyLightRef",
+        "category": "Internal|Scene References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "SkySphereRef",
+        "category": "Internal|Scene References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "FogRef",
+        "category": "Internal|Scene References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "PostProcessRef",
+        "category": "Internal|Scene References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "PreviewIsNight",
+        "category": "Environment|Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "PreviewWeather",
+        "category": "Environment|Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "RainSystemRef",
+        "category": "Internal|Scene References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "CurrentWeather",
+        "category": "Environment|Presets"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "ClearWeatherPreset",
+        "category": "Environment|Presets"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "RainWeatherPreset",
+        "category": "Environment|Presets"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "HeavyFogWeatherPreset",
+        "category": "Environment|Presets"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "RainFXRef",
+        "category": "Internal|Scene References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "NightRainSkyMaterial",
+        "category": "Environment|Presets"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "bUseBackdrop",
+        "category": "Board|Presets and Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "boardBackdropMID",
+        "category": "Internal|Scene References"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "BoardMorningPreset",
+        "category": "Board|Presets and Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "BoardLunchPreset",
+        "category": "Board|Presets and Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "BoardAfternoonPreset",
+        "category": "Board|Presets and Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "BoardEveningPreset",
+        "category": "Board|Presets and Preview"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "BoardMorningBrightness",
+        "category": "Board|Brightness"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "BoardLunchBrightness",
+        "category": "Board|Brightness"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "BoardAfternoonBrightness",
+        "category": "Board|Brightness"
+      },
+      {
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "name": "BoardEveningBrightness",
+        "category": "Board|Brightness"
+      }
+    ],
+    "layouts": [
+      {
+        "nodes": 196,
+        "columns": 26,
+        "width": 14560,
+        "unique_positions": 196,
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "RenderSurfacePathHalf"
+      },
+      {
+        "nodes": 160,
+        "columns": 28,
+        "width": 15680,
+        "unique_positions": 160,
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "PlaceSpacedStone"
+      },
+      {
+        "nodes": 212,
+        "columns": 107,
+        "width": 6720,
+        "unique_positions": 212,
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+        "graph": "PrepareTreePalette"
+      },
+      {
+        "nodes": 125,
+        "columns": 25,
+        "width": 14000,
+        "unique_positions": 125,
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "graph": "TryGrassCandidate"
+      },
+      {
+        "nodes": 201,
+        "columns": 39,
+        "width": 21840,
+        "unique_positions": 201,
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "graph": "TryMediumCandidate"
+      },
+      {
+        "nodes": 229,
+        "columns": 19,
+        "width": 10640,
+        "unique_positions": 229,
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "graph": "ScatterMediumGroup"
+      },
+      {
+        "nodes": 133,
+        "columns": 26,
+        "width": 14560,
+        "unique_positions": 133,
+        "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+        "graph": "TryVergeCandidate"
+      },
+      {
+        "nodes": 45,
+        "columns": 11,
+        "width": 6160,
+        "unique_positions": 45,
+        "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+        "graph": "ApplyEnvironmentVisuals"
+      }
+    ]
+  },
+  "graph_comparison": [
+    {
+      "nodes": 196,
+      "columns": 26,
+      "width": 14560,
+      "unique_positions": 196,
+      "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+      "graph": "RenderSurfacePathHalf",
+      "before": {
+        "nodes": 196,
+        "duplicate_positions": 4,
+        "comments": 0,
+        "backward_wires": 0,
+        "long_wires": 0
+      },
+      "after": {
+        "nodes": 196,
+        "duplicate_positions": 0,
+        "comments": 1,
+        "backward_wires": 0,
+        "long_wires": 25
+      }
+    },
+    {
+      "nodes": 160,
+      "columns": 28,
+      "width": 15680,
+      "unique_positions": 160,
+      "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+      "graph": "PlaceSpacedStone",
+      "before": {
+        "nodes": 162,
+        "duplicate_positions": 67,
+        "comments": 2,
+        "backward_wires": 0,
+        "long_wires": 0
+      },
+      "after": {
+        "nodes": 160,
+        "duplicate_positions": 0,
+        "comments": 1,
+        "backward_wires": 0,
+        "long_wires": 29
+      }
+    },
+    {
+      "nodes": 212,
+      "columns": 107,
+      "width": 6720,
+      "unique_positions": 212,
+      "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardEnvironmentGenerator",
+      "graph": "PrepareTreePalette",
+      "before": {
+        "nodes": 212,
+        "duplicate_positions": 0,
+        "comments": 0,
+        "backward_wires": 0,
+        "long_wires": 0
+      },
+      "after": {
+        "nodes": 212,
+        "duplicate_positions": 0,
+        "comments": 10,
+        "backward_wires": 112,
+        "long_wires": 0
+      }
+    },
+    {
+      "nodes": 125,
+      "columns": 25,
+      "width": 14000,
+      "unique_positions": 125,
+      "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+      "graph": "TryGrassCandidate",
+      "before": {
+        "nodes": 125,
+        "duplicate_positions": 0,
+        "comments": 0,
+        "backward_wires": 0,
+        "long_wires": 0
+      },
+      "after": {
+        "nodes": 125,
+        "duplicate_positions": 0,
+        "comments": 1,
+        "backward_wires": 0,
+        "long_wires": 4
+      }
+    },
+    {
+      "nodes": 201,
+      "columns": 39,
+      "width": 21840,
+      "unique_positions": 201,
+      "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+      "graph": "TryMediumCandidate",
+      "before": {
+        "nodes": 201,
+        "duplicate_positions": 0,
+        "comments": 0,
+        "backward_wires": 0,
+        "long_wires": 0
+      },
+      "after": {
+        "nodes": 201,
+        "duplicate_positions": 0,
+        "comments": 1,
+        "backward_wires": 0,
+        "long_wires": 44
+      }
+    },
+    {
+      "nodes": 229,
+      "columns": 19,
+      "width": 10640,
+      "unique_positions": 229,
+      "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+      "graph": "ScatterMediumGroup",
+      "before": {
+        "nodes": 229,
+        "duplicate_positions": 0,
+        "comments": 0,
+        "backward_wires": 0,
+        "long_wires": 0
+      },
+      "after": {
+        "nodes": 229,
+        "duplicate_positions": 0,
+        "comments": 1,
+        "backward_wires": 0,
+        "long_wires": 67
+      }
+    },
+    {
+      "nodes": 133,
+      "columns": 26,
+      "width": 14560,
+      "unique_positions": 133,
+      "asset": "/Game/RomanianPCG/Board/PCG/BP_BoardNaturalScatter",
+      "graph": "TryVergeCandidate",
+      "before": {
+        "nodes": 133,
+        "duplicate_positions": 0,
+        "comments": 0,
+        "backward_wires": 0,
+        "long_wires": 0
+      },
+      "after": {
+        "nodes": 133,
+        "duplicate_positions": 0,
+        "comments": 1,
+        "backward_wires": 0,
+        "long_wires": 5
+      }
+    },
+    {
+      "nodes": 45,
+      "columns": 11,
+      "width": 6160,
+      "unique_positions": 45,
+      "asset": "/Game/RomanianPCG/Weather/BP_LightingController",
+      "graph": "ApplyEnvironmentVisuals",
+      "before": {
+        "nodes": 45,
+        "duplicate_positions": 0,
+        "comments": 0,
+        "backward_wires": 0,
+        "long_wires": 0
+      },
+      "after": {
+        "nodes": 45,
+        "duplicate_positions": 0,
+        "comments": 1,
+        "backward_wires": 0,
+        "long_wires": 4
+      }
+    }
+  ],
+  "audit": {
+    "registered_assets": 1080,
+    "asset_classes": {
+      "ControlRigBlueprint": 3,
+      "Skeleton": 4,
+      "PhysicsAsset": 4,
+      "AnimSequence": 100,
+      "BlendSpace": 1,
+      "AnimBlueprint": 1,
+      "Texture2D": 64,
+      "Material": 20,
+      "MaterialInstanceConstant": 48,
+      "SkeletalMesh": 5,
+      "Blueprint": 22,
+      "WorldPartitionMiniMap": 1,
+      "PlayerStart": 1,
+      "ExponentialHeightFog": 1,
+      "DirectionalLight": 1,
+      "PostProcessVolume": 1,
+      "SkyLight": 1,
+      "SkyAtmosphere": 1,
+      "PCGWorldActor": 1,
+      "ActorFolder": 1,
+      "WorldDataLayers": 1,
+      "World": 3,
+      "UserDefinedStruct": 4,
+      "StaticMeshActor": 1,
+      "UserDefinedEnum": 1,
+      "StaticMesh": 766,
+      "BP_BoardGenerator_C": 1,
+      "BP_BoardEnvironmentGenerator_C": 1,
+      "BP_BoardNaturalScatter_C": 1,
+      "BP_BoardFences_C": 1,
+      "NiagaraSystem": 6,
+      "BP_Weahter_RainFX_C": 1,
+      "BP_LightingController_C": 1,
+      "AnimMontage": 1,
+      "AimOffsetBlendSpace": 2,
+      "MaterialFunction": 1,
+      "ObjectRedirector": 1,
+      "PCGGraph": 2,
+      "InputMappingContext": 1,
+      "InputAction": 2,
+      "RecastNavMesh": 1
+    },
+    "blueprint_family_assets": 26,
+    "graphs": 365,
+    "k2_nodes": 9254,
+    "errors": [],
+    "unreferenced_candidates_not_deleted": 694,
+    "largest_assets": [
+      {
+        "path": "Content/RomanianPCG/Biomes/Graveyard/BP_GraveyardBiomeGenerator.uasset",
+        "bytes": 100806742
+      },
+      {
+        "path": "Content/Characters/Mannequins/Textures/Manny/T_Manny_02_BN.uasset",
+        "bytes": 20999487
+      },
+      {
+        "path": "Content/Characters/Mannequins/Rigs/CR_Mannequin_Body.uasset",
+        "bytes": 17057558
+      },
+      {
+        "path": "Content/Characters/Mannequins/Meshes/SKM_Quinn_Simple.uasset",
+        "bytes": 16252577
+      },
+      {
+        "path": "Content/Characters/Mannequins/Meshes/SKM_Manny_Simple.uasset",
+        "bytes": 15825101
+      }
+    ]
+  },
+  "cpu": {
+    "scope": "Development editor CPU microbenchmark; no GPU/frame-rate guarantee.",
+    "cases": [
+      {
+        "seed": 175,
+        "generator_ms": 12.984700500965118,
+        "certification_ms": 0.2964027225971222,
+        "nodes": 22,
+        "journey_history": 14
+      },
+      {
+        "seed": 707,
+        "generator_ms": 9.71049815416336,
+        "certification_ms": 0.24009868502616882,
+        "nodes": 34,
+        "journey_history": 15
+      },
+      {
+        "seed": 259,
+        "generator_ms": 13.432800769805908,
+        "certification_ms": 0.16790255904197693,
+        "nodes": 25,
+        "journey_history": 15
+      },
+      {
+        "seed": 851,
+        "generator_ms": 4.126500338315964,
+        "certification_ms": 0.15580281615257263,
+        "nodes": 23,
+        "journey_history": 14
+      },
+      {
+        "seed": 1108,
+        "generator_ms": 11.051099747419357,
+        "certification_ms": 0.20319968461990356,
+        "nodes": 35,
+        "journey_history": 11
+      },
+      {
+        "seed": 1934,
+        "generator_ms": 8.324898779392242,
+        "certification_ms": 0.1158006489276886,
+        "nodes": 30,
+        "journey_history": 12
+      },
+      {
+        "seed": 2147483647,
+        "generator_ms": 18.815796822309494,
+        "certification_ms": 0.27389824390411377,
+        "nodes": 25,
+        "journey_history": 11
+      },
+      {
+        "seed": -2147483648,
+        "generator_ms": 18.189698457717896,
+        "certification_ms": 0.15360116958618164,
+        "nodes": 23,
+        "journey_history": 12
+      }
+    ],
+    "reads": 50000,
+    "full_state_copy_ms": 53.60009893774986,
+    "state_reference_ms": 0.0024996697902679443,
+    "history_entries": 12
+  },
+  "rendered": {
+    "passed": true,
+    "scope": "Disposable rendered-editor profile, UI captures and all existing Graveyard variants.\nStart on LVL_MainMenu with -RenderOffscreen -ResX=1280 -ResY=720, never -nullrhi.\nThis measures the editor+PIE application, not a packaged-game FPS guarantee.\nChanges only transient actors/presentation, never assets or gameplay resource rules.\n",
+    "cases": [
+      {
+        "name": "Main Menu",
+        "frames": 362,
+        "mean_frame_ms": 8.331615193354645,
+        "median_frame_ms": 8.316549996379763,
+        "p95_frame_ms": 8.878299995558336,
+        "max_frame_ms": 9.832200012169778,
+        "actors": 16,
+        "enabled_actor_ticks": 3,
+        "instance_components": 0,
+        "instances": 0
+      },
+      {
+        "name": "Settings",
+        "frames": 362,
+        "mean_frame_ms": 8.333162983457521,
+        "median_frame_ms": 8.344150002812967,
+        "p95_frame_ms": 8.873999991919845,
+        "max_frame_ms": 9.606300009181723,
+        "actors": 16,
+        "enabled_actor_ticks": 3,
+        "instance_components": 0,
+        "instances": 0
+      },
+      {
+        "name": "Board <BoardWeather.CLEAR: 0> <BoardTimePhase.MORNING: 0>",
+        "frames": 361,
+        "mean_frame_ms": 8.333633241045012,
+        "median_frame_ms": 8.342299988726154,
+        "p95_frame_ms": 8.82439999259077,
+        "max_frame_ms": 9.451000019907951,
+        "actors": 34,
+        "enabled_actor_ticks": 5,
+        "instance_components": 168,
+        "instances": 2536
+      },
+      {
+        "name": "Board <BoardWeather.RAIN: 1> <BoardTimePhase.MORNING: 0>",
+        "frames": 362,
+        "mean_frame_ms": 8.333492817650471,
+        "median_frame_ms": 8.32430001173634,
+        "p95_frame_ms": 8.815000008326024,
+        "max_frame_ms": 9.408399986568838,
+        "actors": 34,
+        "enabled_actor_ticks": 5,
+        "instance_components": 168,
+        "instances": 2536
+      },
+      {
+        "name": "Board <BoardWeather.HEAVY_FOG: 2> <BoardTimePhase.MORNING: 0>",
+        "frames": 362,
+        "mean_frame_ms": 8.33351878453823,
+        "median_frame_ms": 8.32954999350477,
+        "p95_frame_ms": 8.834599982947111,
+        "max_frame_ms": 9.325499995611608,
+        "actors": 34,
+        "enabled_actor_ticks": 5,
+        "instance_components": 168,
+        "instances": 2536
+      },
+      {
+        "name": "Board <BoardWeather.CLEAR: 0> <BoardTimePhase.EVENING: 3>",
+        "frames": 362,
+        "mean_frame_ms": 8.333006906126965,
+        "median_frame_ms": 8.339749998413026,
+        "p95_frame_ms": 8.876899984898046,
+        "max_frame_ms": 9.283299994422123,
+        "actors": 34,
+        "enabled_actor_ticks": 5,
+        "instance_components": 168,
+        "instances": 2536
+      },
+      {
+        "name": "Board <BoardWeather.RAIN: 1> <BoardTimePhase.EVENING: 3>",
+        "frames": 362,
+        "mean_frame_ms": 8.333932044218006,
+        "median_frame_ms": 8.337749997735955,
+        "p95_frame_ms": 8.867199998348951,
+        "max_frame_ms": 9.536900004604831,
+        "actors": 34,
+        "enabled_actor_ticks": 5,
+        "instance_components": 168,
+        "instances": 2536
+      },
+      {
+        "name": "Board <BoardWeather.HEAVY_FOG: 2> <BoardTimePhase.EVENING: 3>",
+        "frames": 362,
+        "mean_frame_ms": 8.333261878514605,
+        "median_frame_ms": 8.327900010044686,
+        "p95_frame_ms": 8.935100020607933,
+        "max_frame_ms": 10.358800005633384,
+        "actors": 34,
+        "enabled_actor_ticks": 5,
+        "instance_components": 168,
+        "instances": 2536
+      },
+      {
+        "name": "Graveyard 0 <BoardWeather.CLEAR: 0>",
+        "frames": 242,
+        "mean_frame_ms": 8.332133471142223,
+        "median_frame_ms": 8.314999999129213,
+        "p95_frame_ms": 8.820699993520975,
+        "max_frame_ms": 9.27469998714514,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 8343
+      },
+      {
+        "name": "Graveyard 0 <BoardWeather.RAIN: 1>",
+        "frames": 242,
+        "mean_frame_ms": 8.333425206653697,
+        "median_frame_ms": 8.344550005858764,
+        "p95_frame_ms": 8.907599985832348,
+        "max_frame_ms": 9.760099987033755,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 8343
+      },
+      {
+        "name": "Graveyard 0 <BoardWeather.HEAVY_FOG: 2>",
+        "frames": 242,
+        "mean_frame_ms": 8.335076859495064,
+        "median_frame_ms": 8.31994999316521,
+        "p95_frame_ms": 8.915299986256287,
+        "max_frame_ms": 9.401199989952147,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 8343
+      },
+      {
+        "name": "Graveyard 1 <BoardWeather.CLEAR: 0>",
+        "frames": 242,
+        "mean_frame_ms": 8.33194793386227,
+        "median_frame_ms": 8.332750003319234,
+        "p95_frame_ms": 8.865099982358515,
+        "max_frame_ms": 9.561600018059835,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11284
+      },
+      {
+        "name": "Graveyard 1 <BoardWeather.RAIN: 1>",
+        "frames": 242,
+        "mean_frame_ms": 8.333774793326416,
+        "median_frame_ms": 8.32139998965431,
+        "p95_frame_ms": 8.96510001621209,
+        "max_frame_ms": 9.517600003164262,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11284
+      },
+      {
+        "name": "Graveyard 1 <BoardWeather.HEAVY_FOG: 2>",
+        "frames": 241,
+        "mean_frame_ms": 8.334202489634992,
+        "median_frame_ms": 8.318200008943677,
+        "p95_frame_ms": 8.89560001087375,
+        "max_frame_ms": 9.847400011494756,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11284
+      },
+      {
+        "name": "Graveyard 2 <BoardWeather.CLEAR: 0>",
+        "frames": 242,
+        "mean_frame_ms": 8.334014876115459,
+        "median_frame_ms": 8.352199991350062,
+        "p95_frame_ms": 8.98149999557063,
+        "max_frame_ms": 9.635299997171387,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10344
+      },
+      {
+        "name": "Graveyard 2 <BoardWeather.RAIN: 1>",
+        "frames": 242,
+        "mean_frame_ms": 8.333692148790602,
+        "median_frame_ms": 8.33839998813346,
+        "p95_frame_ms": 8.977399993455037,
+        "max_frame_ms": 9.560499980580062,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10344
+      },
+      {
+        "name": "Graveyard 2 <BoardWeather.HEAVY_FOG: 2>",
+        "frames": 242,
+        "mean_frame_ms": 8.333857437982493,
+        "median_frame_ms": 8.329749995027669,
+        "p95_frame_ms": 8.895100007066503,
+        "max_frame_ms": 9.545100008836016,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10344
+      },
+      {
+        "name": "Graveyard 3 <BoardWeather.CLEAR: 0>",
+        "frames": 242,
+        "mean_frame_ms": 8.333377272644935,
+        "median_frame_ms": 8.348250004928559,
+        "p95_frame_ms": 8.930499985581264,
+        "max_frame_ms": 9.709400008432567,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10951
+      },
+      {
+        "name": "Graveyard 3 <BoardWeather.RAIN: 1>",
+        "frames": 242,
+        "mean_frame_ms": 8.333632644566068,
+        "median_frame_ms": 8.332700002938509,
+        "p95_frame_ms": 8.930699987104163,
+        "max_frame_ms": 9.383700002217665,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10951
+      },
+      {
+        "name": "Graveyard 3 <BoardWeather.HEAVY_FOG: 2>",
+        "frames": 242,
+        "mean_frame_ms": 8.332010743776836,
+        "median_frame_ms": 8.32059999811463,
+        "p95_frame_ms": 8.840199996484444,
+        "max_frame_ms": 9.271299990359694,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10951
+      },
+      {
+        "name": "Graveyard 4 <BoardWeather.CLEAR: 0>",
+        "frames": 242,
+        "mean_frame_ms": 8.332066528964788,
+        "median_frame_ms": 8.346800008439459,
+        "p95_frame_ms": 8.956600009696558,
+        "max_frame_ms": 9.44669998716563,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 9982
+      },
+      {
+        "name": "Graveyard 4 <BoardWeather.RAIN: 1>",
+        "frames": 241,
+        "mean_frame_ms": 8.333219502085464,
+        "median_frame_ms": 8.360899984836578,
+        "p95_frame_ms": 8.927000017138198,
+        "max_frame_ms": 9.488799987593666,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 9982
+      },
+      {
+        "name": "Graveyard 4 <BoardWeather.HEAVY_FOG: 2>",
+        "frames": 238,
+        "mean_frame_ms": 8.485034873910609,
+        "median_frame_ms": 8.32145000458695,
+        "p95_frame_ms": 8.879700006218627,
+        "max_frame_ms": 49.016699980711564,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 9982
+      },
+      {
+        "name": "Graveyard 5 <BoardWeather.CLEAR: 0>",
+        "frames": 242,
+        "mean_frame_ms": 8.333861157019076,
+        "median_frame_ms": 8.33559999591671,
+        "p95_frame_ms": 9.049799991771579,
+        "max_frame_ms": 10.013699997216463,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11380
+      },
+      {
+        "name": "Graveyard 5 <BoardWeather.RAIN: 1>",
+        "frames": 242,
+        "mean_frame_ms": 8.332724380162583,
+        "median_frame_ms": 8.349000010639429,
+        "p95_frame_ms": 8.983599982457235,
+        "max_frame_ms": 9.363099990878254,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11380
+      },
+      {
+        "name": "Graveyard 5 <BoardWeather.HEAVY_FOG: 2>",
+        "frames": 242,
+        "mean_frame_ms": 8.331117355399419,
+        "median_frame_ms": 8.310199991683476,
+        "p95_frame_ms": 8.98740001139231,
+        "max_frame_ms": 9.87199999508448,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11380
+      },
+      {
+        "name": "Graveyard 6 <BoardWeather.CLEAR: 0>",
+        "frames": 242,
+        "mean_frame_ms": 8.332941322279556,
+        "median_frame_ms": 8.301200010464527,
+        "p95_frame_ms": 8.934299985412508,
+        "max_frame_ms": 9.821199986618012,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11804
+      },
+      {
+        "name": "Graveyard 6 <BoardWeather.RAIN: 1>",
+        "frames": 242,
+        "mean_frame_ms": 8.329842561925185,
+        "median_frame_ms": 8.372149983188137,
+        "p95_frame_ms": 8.950799994636327,
+        "max_frame_ms": 9.593000024324283,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11804
+      },
+      {
+        "name": "Graveyard 6 <BoardWeather.HEAVY_FOG: 2>",
+        "frames": 242,
+        "mean_frame_ms": 8.332174380183844,
+        "median_frame_ms": 8.31175000348594,
+        "p95_frame_ms": 9.0230000205338,
+        "max_frame_ms": 9.58610000088811,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 11804
+      },
+      {
+        "name": "Graveyard 7 <BoardWeather.CLEAR: 0>",
+        "frames": 242,
+        "mean_frame_ms": 8.333238429815147,
+        "median_frame_ms": 8.317500003613532,
+        "p95_frame_ms": 8.938300015870482,
+        "max_frame_ms": 9.484400012297556,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10284
+      },
+      {
+        "name": "Graveyard 7 <BoardWeather.RAIN: 1>",
+        "frames": 242,
+        "mean_frame_ms": 8.33359710746618,
+        "median_frame_ms": 8.312699996167794,
+        "p95_frame_ms": 8.84530000621453,
+        "max_frame_ms": 9.450200013816357,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10284
+      },
+      {
+        "name": "Graveyard 7 <BoardWeather.HEAVY_FOG: 2>",
+        "frames": 242,
+        "mean_frame_ms": 8.332959090889632,
+        "median_frame_ms": 8.328249998157844,
+        "p95_frame_ms": 8.895199978724122,
+        "max_frame_ms": 9.500800020759925,
+        "actors": 28,
+        "enabled_actor_ticks": 5,
+        "instance_components": 61,
+        "instances": 10284
+      }
+    ],
+    "viewport": [
+      1245,
+      550
+    ],
+    "csv": "Saved/Profiling/CSV/MenuPerformance.csv"
+  },
+  "csv": {
+    "csv_frames": 17017,
+    "stats": {
+      "FrameTime": {
+        "min": 8.2139,
+        "median": 8.3334,
+        "p95": 8.3363,
+        "max": 3526.782
+      },
+      "GameThreadTime": {
+        "min": 3.0133,
+        "median": 3.9374,
+        "p95": 4.5728,
+        "max": 3523.0808
+      },
+      "RenderThreadTime": {
+        "min": 0.0004,
+        "median": 0.0008,
+        "p95": 0.0011,
+        "max": 2.9623
+      },
+      "GPUTime": {
+        "min": 0.9221,
+        "median": 2.2474,
+        "p95": 3.1323,
+        "max": 44.4758
+      },
+      "RHI/DrawCalls": {
+        "min": 1.0,
+        "median": 115.0,
+        "p95": 148.0,
+        "max": 204.0
+      },
+      "GPUMem/LocalUsedMB": {
+        "min": 0.0,
+        "median": 1778.0234,
+        "p95": 1778.0234,
+        "max": 1778.0234
+      },
+      "PhysicalUsedMB": {
+        "min": 4267.3398,
+        "median": 4602.0156,
+        "p95": 4648.9453,
+        "max": 4934.9336
+      }
+    }
+  },
+  "historical_failures": {
+    "after_cleanup": {
+      "passed": false,
+      "checks": [
+        {
+          "name": "validate_environment_scatter",
+          "passed": false,
+          "error": "Traceback (most recent call last):\n  File \"D:/RomanianPCG/Repo/RomanianPCG/Saved/BoardValidation/check_environment_after_cleanup.py\", line 6, in <module>\n    try:runpy.run_path(str(root/'Tools'/(name+'.py')));entry={'name':name,'passed':True}\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 291, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_environment_scatter.py\", line 4, in <module>\n    tree = runpy.run_path(str(Path(unreal.Paths.project_dir()).parent / 'Tools' / 'validate_tree_scatter.py'))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 291, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_tree_scatter.py\", line 54, in <module>\n    result = verify()\n             ^^^^^^^^\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_tree_scatter.py\", line 16, in verify\n    assert c.static_mesh and c.get_collision_profile_name() == 'NoCollision'\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+          "seconds": 2.695743799995398
+        },
+        {
+          "name": "validate_terrain_river",
+          "passed": false,
+          "error": "Traceback (most recent call last):\n  File \"D:/RomanianPCG/Repo/RomanianPCG/Saved/BoardValidation/check_environment_after_cleanup.py\", line 6, in <module>\n    try:runpy.run_path(str(root/'Tools'/(name+'.py')));entry={'name':name,'passed':True}\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 291, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_terrain_river.py\", line 65, in <module>\n    result=verify();before=snapshot(scatter);boardbefore=snapshot(board)\n           ^^^^^^^^\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_terrain_river.py\", line 15, in verify\n    assert not grass&dirt and not (grass|dirt)&(set(ids)|roads)\nAssertionError\n",
+          "seconds": 2.5167685999767855
+        }
+      ]
+    },
+    "original_asset_backups": {
+      "passed": false,
+      "checks": [
+        {
+          "name": "validate_environment_scatter",
+          "passed": false,
+          "error": "Traceback (most recent call last):\n  File \"D:/RomanianPCG/Repo/RomanianPCG/Saved/BoardValidation/check_environment_original_assets.py\", line 6, in <module>\n    try:runpy.run_path(str(root/'Tools'/(name+'.py')));entry={'name':name,'passed':True}\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 291, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_environment_scatter.py\", line 4, in <module>\n    tree = runpy.run_path(str(Path(unreal.Paths.project_dir()).parent / 'Tools' / 'validate_tree_scatter.py'))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 291, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_tree_scatter.py\", line 54, in <module>\n    result = verify()\n             ^^^^^^^^\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_tree_scatter.py\", line 16, in verify\n    assert c.static_mesh and c.get_collision_profile_name() == 'NoCollision'\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+          "seconds": 2.542399799975101
+        },
+        {
+          "name": "validate_terrain_river",
+          "passed": false,
+          "error": "Traceback (most recent call last):\n  File \"D:/RomanianPCG/Repo/RomanianPCG/Saved/BoardValidation/check_environment_original_assets.py\", line 6, in <module>\n    try:runpy.run_path(str(root/'Tools'/(name+'.py')));entry={'name':name,'passed':True}\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 291, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_terrain_river.py\", line 65, in <module>\n    result=verify();before=snapshot(scatter);boardbefore=snapshot(board)\n           ^^^^^^^^\n  File \"D:\\RomanianPCG\\Repo\\Tools\\validate_terrain_river.py\", line 15, in verify\n    assert not grass&dirt and not (grass|dirt)&(set(ids)|roads)\nAssertionError\n",
+          "seconds": 2.5579679000074975
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Rendered editor+PIE profile on RTX 4060, actual viewport 1245x550; 1280x720 UI captures. Editor pacing is visible; no packaged-game FPS claim.",
+    "K2 graph and asset metadata audit does not rewrite template RigVM graphs or third-party plugin internals.",
+    "Existing comment-node GUID warnings and newer-than-preferred compiler warnings remain.",
+    "Legacy environment/terrain validators fail identically before cleanup; not passing release gates.",
+    "No new cook/package, another-PC test, or physical-input run in this task."
+  ],
+  "evidence_sha256": {
+    "MenuPerformanceNative/index.json": "e4af1e4d6c5a3578d743c03a55821f60084c731fc3b39cad1d1b0c7de3102b84",
+    "main-menu.json": "ed6dbb35fcf7bb76f47d5a10c0c11442f1b2a0b2e281b9e28cb40cfcd9602efd",
+    "arcade-playthrough.json": "4206645a48028291bdea1819b3e6731cdf14ea41d9aba7575a94fc352f13a582",
+    "arcade-menu-performance.json": "f089972f0b2931eb9260045c3d6b409e4dfcaa37878356f5fe3d3beff21304bf",
+    "blueprint-cleanup.json": "8db375c8db26df35d8a40f66d49842ed9964b01a28223b43afa3ad3bbd786dfe",
+    "performance-native.json": "515ab98d03ac1d58f65b844b4e319d416a81e6939e9d02f7733369e224f8b76f",
+    "performance-rendered.json": "218adb1f9aa5e5b633872a3f5fc275986169ff6f1603a957d3b28a66a8e5a21f",
+    "performance-csv-summary.json": "e9d3a0f9b4e88606ac75fab5a7921207adc110bf67d193b6e9d243b3fae601f1",
+    "environment-after-cleanup.json": "2b3b580f1a342f85db78e2db7a7aa829143eefb64f61c755026fd5597d9496d2",
+    "environment-original-assets.json": "7b1e33f10f526516af4a6c48506f7cdcd78c4ed87f1fb5e007ac35c1052a287c",
+    "menu-final-build.log": "1b769245c42dfd164a20bf1b2ffd018d6052af1146bdc09bdf4a08d800b6e8e6",
+    "menu-shipping-build.log": "48b4e3f907b85b83e7895cc1ac33390c2d5816b9d7714f1d1b3b26311723ef35",
+    "menu-committed-editor.log": "7b9436ebb650d2a8569217a40d1e306701446fce3670d5271658c5be45797e32",
+    "menu-committed-shipping.log": "0b91d0ccb7410775fd59a562e21a065d926f0f9b9091840afbf299aaee5b6365",
+    "MenuCommittedNative/index.json": "4284c1fbcfdc3f92ef79a96ae2a24bd649ee67764a7d99fecf3d60f22d42703b"
+  },
+  "committed_source_verification": {
+    "source_commit": "af1354c298bcf43ce216c17d9e20a879534567da",
+    "editor_combined_source_build": "Succeeded",
+    "shipping_combined_source_build": "Succeeded",
+    "native_smoke_seed_count": 16,
+    "native": {
+      "succeeded": 40,
+      "succeededWithWarnings": 1,
+      "failed": 0,
+      "notRun": 0
+    },
+    "source_label_names": "DisplayModeNames and QualityNames avoid the inventory anonymous-namespace symbol during combined compilation."
+  }
+}

@@ -67,6 +67,8 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     FBoardRunState GetRunState() const;
+    // Native presentation reads without copying histories, assignments and weather arrays.
+    const FBoardRunState& GetRunStateView() const;
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     int32 GetDestinationCost(int32 NodeID) const;
@@ -254,6 +256,8 @@ class ABoardNavigationHUD : public AHUD
 
 protected:
     virtual void DrawHUD() override;
+    // A HUD belongs to one world; the weak marker cannot retain a travelled-out map.
+    TWeakObjectPtr<class ATriggerBox> GraveyardExit;
     float DrawRunPanels(const FBoardRunState& State, const FBoardTravelTurn& Turn, float Scale);
     void DrawUpcomingNodeFloaters(const ABoardNavigationController& Navigation, float Scale,
         float PanelsBottom, const TArray<FBox2D>& DetailedCards);
