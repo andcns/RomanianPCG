@@ -43,7 +43,8 @@ def check(a,seed):
    for j in range(n):
     a1=tuple(x+(y-x)*j/n for x,y in zip(a0,b0));b1=tuple(x+(y-x)*(j+1)/n for x,y in zip(a0,b0))
     za=ground(*a1);zb=ground(*b1)
-    hit=u.SystemLibrary.capsule_trace_single_by_profile(world,point(*a1,za+100),point(*b1,zb+100),42,88,'Pawn',False,[],u.DrawDebugTrace.NONE,True)
+    # Character capsule remains full-sized: clearance is in world cm, not scaled biome units.
+    hit=u.SystemLibrary.capsule_trace_single_by_profile(world,point(*a1,za)+u.Vector(0,0,100),point(*b1,zb)+u.Vector(0,0,100),42,88,'Pawn',False,[],u.DrawDebugTrace.NONE,True)
     component=hit_component(hit)
     # Adjacent convex floor hulls can report an internal side normal while
     # stepping uphill. The separate real CharacterMovement walk verifies these.

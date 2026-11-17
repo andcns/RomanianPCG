@@ -347,6 +347,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     ATriggerBox* ExitTrigger = GetWorld()->SpawnActor<ATriggerBox>(ExitCenter, Exit->GetComponentRotation());
     if (ExitTrigger)
     {
+        // Keep the interaction volume proportional to the authored biome footprint.
+        ExitTrigger->SetActorScale3D(Generator->GetActorScale3D().GetAbs());
         UBoxComponent* Box = CastChecked<UBoxComponent>(ExitTrigger->GetCollisionComponent());
         Box->SetCollisionProfileName(TEXT("OverlapOnlyPawn"));
         Box->SetBoxExtent(FVector(170, 170, 45));
