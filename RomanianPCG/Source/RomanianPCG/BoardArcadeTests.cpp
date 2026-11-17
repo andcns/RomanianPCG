@@ -85,8 +85,8 @@ bool FTutorialPreset::RunTest(const FString&)
     TestTrue(TEXT("Production preset validates"),FBoardRunRules::Validate(*S,Error));
     TestEqual(TEXT("Locked tutorial candidate"),S->TutorialSeed,175);
     auto* GI=NewObject<UGameInstance>();auto* Run=NewObject<UBoardRunSubsystem>(GI);
-    TestEqual(TEXT("First automatic selection uses preset"),Run->ChooseNewRunSeed(),175);
-    TestNotEqual(TEXT("Second automatic selection remains procedural"),Run->ChooseNewRunSeed(),175);
+    for(int32 Choice=0;Choice<64;++Choice)
+        TestNotEqual(TEXT("Every automatic selection is procedural, including the first"),Run->ChooseNewRunSeed(),175);
     FBoardRunState R;FBoardRunRules::Initialize(R,*S,175,0);FBoardRunRules::EnsureForecast(R,*S,30);
     TestTrue(TEXT("Locked early forecast imported exactly"),R.EarlyWeatherTrack==S->TutorialWeatherTracks[0].Days);
     TestTrue(TEXT("Locked middle forecast imported exactly"),R.MiddleWeatherTrack==S->TutorialWeatherTracks[1].Days);

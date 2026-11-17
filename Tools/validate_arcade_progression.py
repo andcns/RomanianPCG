@@ -1,4 +1,4 @@
-"""Actual first-run tutorial -> complete beginner-policy run -> replay -> normal New Run.
+"""Explicit tutorial menu choice -> complete beginner-policy run -> replay -> normal New Run.
 Uses production costs, weather, resources, rules and inventory. No resource/time grants.
 Only movement presentation speed is accelerated. No assets or player preferences saved in PIE.
 """
@@ -41,13 +41,13 @@ def tick(_):
   if travel.is_travel_transition_active():return
   on_board=isinstance(p,u.BoardNavigationController)
   if stage=='menu' and isinstance(p,u.MainMenuController):
-   p.start_new_run();stage='start';return
+   p.start_tutorial();stage='start';return
   if stage=='normal_menu' and isinstance(p,u.MainMenuController):
    p.start_new_run();stage='normal';return
   if on_board and (not p.is_navigation_ready() or p.is_time_transition_paused()):return
   s=run.get_run_state()
   if stage=='start' and on_board:
-   check('First run selects locked tutorial seed',s.seed==seed)
+   check('Tutorial menu selects locked seed',s.seed==seed)
    check('Production starting resources, no grants',s.resources.food==settings.get_editor_property('StartingFood') and s.resources.bani==settings.get_editor_property('StartingBani'))
    check('Normal capacity and seeded three items',len(s.owned_items)==3 and run.get_owned_item_capacity()==4 and not s.get_editor_property('bDebugInventoryActive'))
    check('Only day zero committed initially',len(s.daily_weather)==1 and s.daily_weather[0]==u.BoardWeather.CLEAR)

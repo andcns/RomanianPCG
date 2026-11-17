@@ -9,7 +9,6 @@
 #include "Engine/GameInstance.h"
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
-#include "Misc/ConfigCacheIni.h"
 #include "Math/RandomStream.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
@@ -119,19 +118,6 @@ bool UBoardRunSubsystem::DebugSetTravelEquipment(bool bBoots, bool bStaff, bool 
 int32 UBoardRunSubsystem::ChooseNewRunSeed()
 {
     const auto* S=GetDefault<UBoardNavigationSettings>();
-    bool Started=bTutorialStartedThisSession;
-    // Editor/automated PIE sessions never write a player's first-run preference.
-    if(!GIsEditor && GConfig) GConfig->GetBool(TEXT("RomanianPCG.Tutorial"),TEXT("StartedPresetV1"),Started,GGameUserSettingsIni);
-    if(S->TutorialSeed>=0 && !Started)
-    {
-        bTutorialStartedThisSession=true;
-        if(!GIsEditor && GConfig)
-        {
-            GConfig->SetBool(TEXT("RomanianPCG.Tutorial"),TEXT("StartedPresetV1"),true,GGameUserSettingsIni);
-            GConfig->Flush(false,GGameUserSettingsIni);
-        }
-        return S->TutorialSeed;
-    }
     FRandomStream Random; Random.GenerateNewSeed();int32 Seed=int32(Random.GetUnsignedInt() & MAX_int32);
     while(Seed==State.Seed || Seed==S->TutorialSeed) Seed=Seed==MAX_int32 ? 0 : Seed+1;
     return Seed;

@@ -5,7 +5,10 @@
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
-#include "Math/RandomStream.h"
+#include "BoardNavigationSettings.h"
+#include "GameFramework/GameUserSettings.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Styling/CoreStyle.h"
 #include "Brushes/SlateColorBrush.h"
 #include "UObject/ConstructorHelpers.h"
@@ -48,6 +51,25 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
     PatternBrush.ImageSize=FVector2D(1024,1024);
     PatternBrush.DrawAs=ESlateBrushDrawType::Image;
 
+    const auto Button=[this](TAttribute<FText> Label, FSimpleDelegate Action, bool bPrimary=false,
+        TAttribute<bool> Enabled=true) -> TSharedRef<SButton>
+    {
+        return SNew(SButton).ButtonStyle(bPrimary ? &PrimaryStyle : &SecondaryStyle)
+            .HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .IsEnabled_Lambda([this,Enabled](){return CanChoose() && Enabled.Get();})
+            .OnClicked_Lambda([Action](){Action.ExecuteIfBound();return FReply::Handled();})
+            [SNew(STextBlock).Text(Label).Font(FCoreStyle::GetDefaultFontStyle("Regular",25))
+             .ColorAndOpacity(FSlateColor::UseForeground())];
+    };
+    const auto Row=[](TSharedRef<SWidget> Content) -> TSharedRef<SWidget>
+    { return SNew(SBox).WidthOverride(440).HeightOverride(64)[Content]; };
+    const auto NewJourney=Button(NSLOCTEXT("MainMenu","NewJourney","New Journey"),FSimpleDelegate::CreateWeakLambda(this,[this]()
+        {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartNewRun();}),true);
+    FirstAction=NewJourney;
+    const auto Display=Button(TAttribute<FText>::CreateLambda([this](){return DisplayModeText();}),
+        FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::CycleDisplayMode));
+    FirstSettingsAction=Display;
+
     return SNew(SOverlay)
         +SOverlay::Slot()[SNew(SBorder).BorderImage(White).BorderBackgroundColor(Ink)]
         +SOverlay::Slot()
@@ -66,43 +88,114 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,24)
              [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Title","Romanian PCG"))
               .Font(FCoreStyle::GetDefaultFontStyle("Bold",76)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]
-             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,46)
-             [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Subtitle","A journey through the Romanian countryside."))
+             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,36)
+             [SNew(STextBlock).Text_Lambda([this](){return bSettingsOpen ? NSLOCTEXT("MainMenu","SettingsHeading","Settings") :
+                NSLOCTEXT("MainMenu","Subtitle","A journey through the Romanian countryside.");})
               .Font(FCoreStyle::GetDefaultFontStyle("Regular",23)).ColorAndOpacity(FLinearColor(.69f,.74f,.65f))]
-             +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,16)
-             [SNew(SBox).WidthOverride(400).HeightOverride(70)
-              [SAssignNew(FirstAction,SButton).ButtonStyle(&PrimaryStyle).HAlign(HAlign_Center).VAlign(VAlign_Center)
-               .IsEnabled_Lambda([this](){return CanChoose();})
-               .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartNewRun();return FReply::Handled();})
-               [SNew(STextBlock).Text_Lambda([this](){return CanChoose() ? NSLOCTEXT("MainMenu","NewRun","New Run") : NSLOCTEXT("MainMenu","Starting","Starting...");})
-                .Font(FCoreStyle::GetDefaultFontStyle("Bold",25)).ColorAndOpacity(FSlateColor::UseForeground())]]]
-             +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
-             [SNew(SBox).WidthOverride(400).HeightOverride(70)
-              [SNew(SButton).ButtonStyle(&SecondaryStyle).HAlign(HAlign_Center).VAlign(VAlign_Center)
-               .IsEnabled_Lambda([this](){return CanChoose();})
-               .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<AMainMenuController>()) C->QuitToDesktop();return FReply::Handled();})
-               [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Quit","Quit"))
-                .Font(FCoreStyle::GetDefaultFontStyle("Regular",25)).ColorAndOpacity(FSlateColor::UseForeground())]]]
+             +SVerticalBox::Slot().AutoHeight()
+             [SNew(SWidgetSwitcher).WidgetIndex_Lambda([this](){return bSettingsOpen ? 1 : 0;})
+              +SWidgetSwitcher::Slot()
+              [SNew(SVerticalBox)
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)[Row(NewJourney)]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
+               [Row(Button(NSLOCTEXT("MainMenu","Tutorial","Tutorial"),FSimpleDelegate::CreateWeakLambda(this,[this]()
+                   {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartTutorial();}),false,
+                   TAttribute<bool>::CreateLambda([this](){const auto* C=GetOwningPlayer<AMainMenuController>();return C && C->IsTutorialAvailable();})))]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
+               [Row(Button(NSLOCTEXT("MainMenu","Settings","Settings"),FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::OpenSettings)))]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
+               [Row(Button(NSLOCTEXT("MainMenu","Quit","Quit"),FSimpleDelegate::CreateWeakLambda(this,[this]()
+                   {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->QuitToDesktop();})))]
+              ]
+              +SWidgetSwitcher::Slot()
+              [SNew(SVerticalBox)
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)[Row(Display)]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
+               [Row(Button(TAttribute<FText>::CreateLambda([this](){return QualityText();}),FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::CycleQuality)))]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,18)
+               [Row(Button(TAttribute<FText>::CreateLambda([this](){return FrameLimitText();}),FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::CycleFrameLimit)))]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
+               [Row(Button(NSLOCTEXT("MainMenu","Apply","Apply"),FSimpleDelegate::CreateWeakLambda(this,[this](){CloseSettings(true);}),true))]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
+               [Row(Button(NSLOCTEXT("MainMenu","Back","Back"),FSimpleDelegate::CreateWeakLambda(this,[this](){CloseSettings(false);}))) ]
+              ]
+             ]
             ]]
-           +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(160,0,0,54)
-           [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Keys","Enter: New Run     Esc: Quit"))
+           +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(160,0,0,40)
+           [SNew(STextBlock).Text_Lambda([this](){return bSettingsOpen ? NSLOCTEXT("MainMenu","SettingsKeys","Select an option to change it.  Esc: Back") :
+                NSLOCTEXT("MainMenu","Keys","Tab / Arrow keys: Choose     Enter: Select     Esc: Quit");})
             .Font(FCoreStyle::GetDefaultFontStyle("Regular",16)).ColorAndOpacity(FLinearColor(.48f,.56f,.47f))]
           ]]];
 }
+
+void UMainMenuWidget::OpenSettings()
+{
+    if(!CanChoose()) return;
+    const auto* Settings=UGameUserSettings::GetGameUserSettings();
+    if(!Settings) return;
+    PendingDisplayMode=int32(Settings->GetFullscreenMode());
+    PendingQuality=Settings->GetOverallScalabilityLevel();
+    PendingFrameLimit=Settings->GetFrameRateLimit();
+    bSettingsOpen=true;
+    if(FirstSettingsAction) FSlateApplication::Get().SetKeyboardFocus(FirstSettingsAction);
+}
+
+void UMainMenuWidget::CloseSettings(bool bApply)
+{
+    if(!bSettingsOpen || !CanChoose()) return;
+    if(bApply)
+    {
+        if(auto* Settings=UGameUserSettings::GetGameUserSettings())
+        {
+            Settings->SetFullscreenMode(EWindowMode::ConvertIntToWindowMode(PendingDisplayMode));
+            if(PendingQuality>=0) Settings->SetOverallScalabilityLevel(PendingQuality);
+            Settings->SetFrameRateLimit(PendingFrameLimit);
+            Settings->ApplySettings(false);
+            Settings->ConfirmVideoMode();
+            Settings->SaveSettings();
+        }
+    }
+    bSettingsOpen=false;
+    if(FirstAction) FSlateApplication::Get().SetKeyboardFocus(FirstAction);
+}
+
+void UMainMenuWidget::CycleDisplayMode()
+{ if(bSettingsOpen && CanChoose()) PendingDisplayMode=(PendingDisplayMode+1)%3; }
+void UMainMenuWidget::CycleQuality()
+{ if(bSettingsOpen && CanChoose()) PendingQuality=(PendingQuality+1)%5; }
+void UMainMenuWidget::CycleFrameLimit()
+{
+    if(!bSettingsOpen || !CanChoose()) return;
+    PendingFrameLimit=PendingFrameLimit<=0 ? 30 : PendingFrameLimit<60 ? 60 : PendingFrameLimit<120 ? 120 : 0;
+}
+FText UMainMenuWidget::DisplayModeText() const
+{
+    const FText Names[]={NSLOCTEXT("MainMenu","Fullscreen","Fullscreen"),NSLOCTEXT("MainMenu","Borderless","Borderless"),NSLOCTEXT("MainMenu","Windowed","Windowed")};
+    return FText::Format(NSLOCTEXT("MainMenu","DisplayValue","Display: {0}"),Names[FMath::Clamp(PendingDisplayMode,0,2)]);
+}
+FText UMainMenuWidget::QualityText() const
+{
+    const FText Names[]={NSLOCTEXT("MainMenu","Low","Low"),NSLOCTEXT("MainMenu","Medium","Medium"),NSLOCTEXT("MainMenu","High","High"),NSLOCTEXT("MainMenu","Epic","Epic"),NSLOCTEXT("MainMenu","Cinematic","Cinematic")};
+    return FText::Format(NSLOCTEXT("MainMenu","QualityValue","Quality: {0}"),PendingQuality<0 ? NSLOCTEXT("MainMenu","Custom","Custom") : Names[FMath::Clamp(PendingQuality,0,4)]);
+}
+FText UMainMenuWidget::FrameLimitText() const
+{ return FText::Format(NSLOCTEXT("MainMenu","FrameValue","Frame limit: {0}"),PendingFrameLimit<=0 ? NSLOCTEXT("MainMenu","Unlimited","Unlimited") : FText::AsNumber(FMath::RoundToInt(PendingFrameLimit))); }
+FText UMainMenuWidget::GetSettingsSummary() const
+{ return FText::Format(NSLOCTEXT("MainMenu","SettingsSummary","{0}; {1}; {2}"),DisplayModeText(),QualityText(),FrameLimitText()); }
 
 FReply UMainMenuWidget::NativeOnKeyDown(const FGeometry& Geometry,const FKeyEvent& Event)
 {
     if (auto* Controller=GetOwningPlayer<AMainMenuController>())
     {
-        if (Event.GetKey()==EKeys::Escape) { Controller->QuitToDesktop();return FReply::Handled(); }
-        if (Event.GetKey()==EKeys::Enter) { Controller->StartNewRun();return FReply::Handled(); }
+        if (Event.GetKey()==EKeys::Escape) { if(bSettingsOpen) CloseSettings(false);else Controller->QuitToDesktop();return FReply::Handled(); }
+        if (!bSettingsOpen && Event.GetKey()==EKeys::Enter) { Controller->StartNewRun();return FReply::Handled(); }
     }
     return Super::NativeOnKeyDown(Geometry,Event);
 }
 
 void UMainMenuWidget::ReleaseSlateResources(bool bReleaseChildren)
 {
-    Super::ReleaseSlateResources(bReleaseChildren); FirstAction.Reset();
+    Super::ReleaseSlateResources(bReleaseChildren); FirstAction.Reset();FirstSettingsAction.Reset();
 }
 
 AMainMenuController::AMainMenuController()
@@ -131,11 +224,24 @@ void AMainMenuController::EndPlay(const EEndPlayReason::Type Reason)
 
 void AMainMenuController::StartNewRun()
 {
-    if (bStartingRun) return;
-    bStartingRun=true;
+    if(bStartingRun) return;
     auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
-    const int32 Seed=Run->ChooseNewRunSeed();
-    // The board's existing RunSeed option initializes and certifies a fresh run.
+    StartJourney(Run->ChooseNewRunSeed());
+}
+
+bool AMainMenuController::IsTutorialAvailable() const
+{ return GetDefault<UBoardNavigationSettings>()->TutorialSeed>=0; }
+
+void AMainMenuController::StartTutorial()
+{
+    if(IsTutorialAvailable()) StartJourney(GetDefault<UBoardNavigationSettings>()->TutorialSeed);
+}
+
+void AMainMenuController::StartJourney(int32 Seed)
+{
+    if(bStartingRun) return;
+    bStartingRun=true;
+    // Both choices initialize the same certified board through the existing RunSeed option.
     UGameplayStatics::OpenLevel(this,TEXT("/Game/TopDown/Lvl_TopDown"),true,FString::Printf(TEXT("RunSeed=%d"),Seed));
 }
 
