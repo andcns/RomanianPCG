@@ -17,9 +17,9 @@ public:
     UFUNCTION(BlueprintPure, Category="Board Run|Inventory")
     int32 GetOwnedItemCapacity() const;
     UFUNCTION(BlueprintPure, Category="Board Run|Inventory")
-    FString GetPurchaseBlockReason(EBoardItem Item) const;
+    FString GetPurchaseBlockReason(EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None) const;
     UFUNCTION(BlueprintCallable, Category="Board Run|Inventory")
-    bool PurchaseItem(EBoardItem Item);
+    bool PurchaseItem(EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None);
     UFUNCTION(BlueprintCallable, Category="Board Run|Inventory")
     void CloseVillagerShop();
     // Compiled as a refusal in Shipping; no public-build override.

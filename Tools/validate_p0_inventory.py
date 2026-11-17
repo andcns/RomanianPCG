@@ -1,4 +1,4 @@
-"""Disposable PIE: normal capacity, three shop outcomes, three weather round trips, F7 action and reset.
+"""Disposable PIE: normal capacity, atomic shop replacements, three shop outcomes, three weather round trips, F7 action and reset.
 Only transient defaults and test-world actors are changed. No assets, puzzle or generator saved.
 Run UnrealEditor-Cmd with board map, -nullrhi -nosound -unattended -ExecutePythonScript=<this file>.
 """
@@ -87,6 +87,41 @@ def tick(_):
    check('No charge on duplicate or full',run.get_run_state().export_text()==full)
    check('Invalid item refused',not w.buy_item(u.BoardItem.NONE))
    check('Capacity shown including equipped','4 / 4' in w.get_shop_summary() and 'includes equipped' in w.get_shop_summary())
+   check('Full backpack explains explicit replacement','choose an owned item' in w.get_replacement_selection_label().lower())
+   check('Cannot select an unowned surrender',not w.select_item_to_replace(fifth))
+   check('Equip first owned item for replacement test',run.equip_item(0,owned[0]))
+   check('Equip second owned item unchanged',run.equip_item(1,owned[1]))
+   replaced=owned[0];other_slot=owned[1]
+   check('Choose equipped item to replace',w.select_item_to_replace(replaced))
+   check('Replacement label identifies equipped slot','slot 1' in w.get_replacement_selection_label())
+   check('Offer explains replacement and price','Replace' in w.get_offer_label(fifth) and 'Bani' in w.get_offer_label(fifth))
+   p.adjust_board_resources(-bank,0);poor=run.get_run_state().export_text()
+   check('Unaffordable exchange rejected',not w.buy_item(fifth))
+   check('Failed exchange keeps money ownership slots and history',run.get_run_state().export_text()==poor)
+   p.adjust_board_resources(bank,0);before_exchange=run.get_run_state()
+   check('Explicit exchange succeeds at full capacity',w.buy_item(fifth));s=run.get_run_state()
+   price=3 if fifth in items[:3] else 2
+   check('Exchange charges full price with no resale refund',s.resources.bani==bank-price)
+   check('Exchange removes only selected owned item',len(s.owned_items)==4 and replaced not in s.owned_items and fifth in s.owned_items)
+   check('Equipped replacement inherits only its slot',slots(s)==(fifth,other_slot))
+   check('Exchange does not consume Food or time',s.resources.food==before_exchange.resources.food and s.elapsed_time_units==before_exchange.elapsed_time_units)
+   check('One auditable exchange transaction',len(s.event_history)==len(before_exchange.event_history)+1 and s.event_history[-1].replaced_item==replaced)
+   check('Selection clears after success',w.get_item_to_replace()==u.BoardItem.NONE)
+   exchange_snapshot=s.export_text()
+   check('Stale replacement request rejected',not run.purchase_item(next(i for i in items if i not in s.owned_items),replaced))
+   check('Stale request leaves all state unchanged',run.get_run_state().export_text()==exchange_snapshot)
+   # Trade an unequipped item for the item surrendered above, with the same normal pricing.
+   spare=s.owned_items[3];bank=s.resources.bani
+   check('Select unequipped backpack item',w.select_item_to_replace(spare))
+   check('Previously surrendered stock can be bought again',w.buy_item(replaced));s=run.get_run_state()
+   check('Repurchase charges once and preserves two slots',s.resources.bani==bank-(3 if replaced in items[:3] else 2) and slots(s)==(fifth,other_slot))
+   check('Replacement cannot expand owned capacity',len(s.owned_items)==4 and len(set(s.owned_items))==4)
+   owned=list(s.owned_items);bank=s.resources.bani
+   check('Selection can be cancelled',w.select_item_to_replace(owned[2]) and w.select_item_to_replace(u.BoardItem.NONE) and w.get_item_to_replace()==u.BoardItem.NONE)
+   check('Select before closing shop',w.select_item_to_replace(owned[2]))
+   w.toggle_shop();check('Closing shop clears selection',w.get_item_to_replace()==u.BoardItem.NONE)
+   w.toggle_shop()
+   fifth=next(i for i in items if i not in owned)
    p.dismiss_rumor();check('Shop closed on Continue',run.get_run_state().villager_shop_node_id==-1)
    inv=widgets(world,u.BoardInventoryWidget)[0]
    for slot in range(2):inv.select_item(owned[slot]);check('Owned item equips',inv.equip_selected(slot))

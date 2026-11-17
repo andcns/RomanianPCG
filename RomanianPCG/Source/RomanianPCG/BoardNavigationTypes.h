@@ -295,6 +295,9 @@ struct FBoardRunEvent
     int32 Sequence = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 BaniDelta = 0;
+    // Optional for ItemPurchased: the surrendered owned item. Older events default to None.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run")
+    EBoardItem ReplacedItem = EBoardItem::None;
 };
 
 // Internal planning facts. Never displayed by the player HUD.

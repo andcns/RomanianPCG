@@ -104,8 +104,8 @@ struct FBoardRunRules
     static void GenerateStartingInventory(FBoardRunState& State);
     static int32 ItemPrice(EBoardItem Item);
     static int32 OwnedItemCapacity(const FBoardRunState& State);
-    static FString PurchaseBlockReason(const FBoardRunState& State, EBoardItem Item);
-    static bool TryPurchaseItem(FBoardRunState& State, EBoardItem Item);
+    static FString PurchaseBlockReason(const FBoardRunState& State, EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None);
+    static bool TryPurchaseItem(FBoardRunState& State, EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None);
     static void Initialize(FBoardRunState& State, const UBoardNavigationSettings& Settings, int32 Seed, int32 Start);
     static FBoardTravelTurn GetTurn(const FBoardRunState& State);
     static int32 TravelEquipmentReduction(EBoardTerrain Terrain, EBoardWeather Weather,

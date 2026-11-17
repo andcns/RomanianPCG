@@ -727,11 +727,11 @@ bool ABoardNavigationController::ResolveRumor(bool bPay)
     return true;
 }
 
-bool ABoardNavigationController::PurchaseVillagerItem(EBoardItem Item)
+bool ABoardNavigationController::PurchaseVillagerItem(EBoardItem Item,EBoardItem ItemToReplace)
 {
     if(!IsRumorOpen() || bNotifying || IsTravelling() || bTimeTransitionPaused || bBiomeTravelPending) return false;
     auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
-    if(!Run->PurchaseItem(Item)) return false;
+    if(!Run->PurchaseItem(Item,ItemToReplace)) return false;
     TGuardValue<bool> Notifying(bNotifying,true);
     OnBoardResourcesChanged.Broadcast(Run->GetState().Resources);
     return true;

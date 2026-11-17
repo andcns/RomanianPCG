@@ -39,16 +39,16 @@ void UBoardRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 }
 
 int32 UBoardRunSubsystem::GetOwnedItemCapacity() const { return FBoardRunRules::OwnedItemCapacity(State); }
-FString UBoardRunSubsystem::GetPurchaseBlockReason(EBoardItem Item) const
+FString UBoardRunSubsystem::GetPurchaseBlockReason(EBoardItem Item,EBoardItem ItemToReplace) const
 {
     if(!Rules || PendingMovement.IsSet()) return TEXT("Wait for travel to finish.");
     const auto* Travel=GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
     if(Travel && (Travel->IsInGraveyard() || Travel->IsTravelTransitionActive())) return TEXT("Shop is available on the board.");
-    return FBoardRunRules::PurchaseBlockReason(State,Item);
+    return FBoardRunRules::PurchaseBlockReason(State,Item,ItemToReplace);
 }
-bool UBoardRunSubsystem::PurchaseItem(EBoardItem Item)
+bool UBoardRunSubsystem::PurchaseItem(EBoardItem Item,EBoardItem ItemToReplace)
 {
-    return GetPurchaseBlockReason(Item).IsEmpty() && FBoardRunRules::TryPurchaseItem(State,Item);
+    return GetPurchaseBlockReason(Item,ItemToReplace).IsEmpty() && FBoardRunRules::TryPurchaseItem(State,Item,ItemToReplace);
 }
 void UBoardRunSubsystem::CloseVillagerShop() { State.VillagerShopNodeID=INDEX_NONE; }
 bool UBoardRunSubsystem::DebugUnlockInventory()

@@ -147,7 +147,7 @@ public:
     UFUNCTION(Exec)
     void BoardNavDebug();
     UFUNCTION(BlueprintCallable, Category="Board Navigation|Shop")
-    bool PurchaseVillagerItem(EBoardItem Item);
+    bool PurchaseVillagerItem(EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None);
     UFUNCTION(BlueprintCallable, Category="Board Navigation|Debug")
     void DebugUnlockInventory();
 

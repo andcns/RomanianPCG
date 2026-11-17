@@ -21,7 +21,13 @@ public:
     UFUNCTION(BlueprintPure, Category="Rumor|Shop")
     bool IsShopAvailable() const;
     UFUNCTION(BlueprintCallable, Category="Rumor|Shop")
-    void ToggleShop() { bShopOpen=!bShopOpen; }
+    void ToggleShop();
+    UFUNCTION(BlueprintCallable, Category="Rumor|Shop")
+    bool SelectItemToReplace(EBoardItem Item);
+    UFUNCTION(BlueprintPure, Category="Rumor|Shop")
+    EBoardItem GetItemToReplace() const { return ItemToReplace; }
+    UFUNCTION(BlueprintPure, Category="Rumor|Shop")
+    FString GetReplacementSelectionLabel() const;
     UFUNCTION(BlueprintCallable, Category="Rumor|Shop")
     bool BuyItem(EBoardItem Item);
     UFUNCTION(BlueprintPure, Category="Rumor|Shop")
@@ -48,4 +54,10 @@ protected:
     void Decline();
 
     virtual TSharedRef<SWidget> RebuildWidget() override;
+    virtual void ReleaseSlateResources(bool bReleaseChildren) override;
+private:
+    FString ReplacementItemLabel(EBoardItem Item) const;
+    TSharedRef<SWidget> MakeReplacementMenu();
+    EBoardItem ItemToReplace=EBoardItem::None;
+    TSharedPtr<class SComboButton> ReplacementSelector;
 };

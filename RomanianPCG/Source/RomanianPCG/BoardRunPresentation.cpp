@@ -115,7 +115,12 @@ FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
         case EBoardRunEventType::RecoveryDeclined:
             Text+=TEXT("Declined the traveller's offer; no Food or time spent.\n"); break;
         case EBoardRunEventType::ItemPurchased:
-            Text+=FString::Printf(TEXT("Bought %s for %d Bani at a villager.\n"),*UEnum::GetDisplayValueAsText(static_cast<EBoardItem>(E.Amount)).ToString(),-E.BaniDelta); break;
+            if(E.ReplacedItem==EBoardItem::None)
+                Text+=FString::Printf(TEXT("Bought %s for %d Bani at a villager.\n"),*UEnum::GetDisplayValueAsText(static_cast<EBoardItem>(E.Amount)).ToString(),-E.BaniDelta);
+            else
+                Text+=FString::Printf(TEXT("Replaced %s with %s for %d Bani at a villager; no resale refund.\n"),
+                    *UEnum::GetDisplayValueAsText(E.ReplacedItem).ToString(),*UEnum::GetDisplayValueAsText(static_cast<EBoardItem>(E.Amount)).ToString(),-E.BaniDelta);
+            break;
         case EBoardRunEventType::ResourceAdjustment:
             Text+=FString::Printf(TEXT("Supplies changed: Food %+d; Bani %+d.\n"),E.Amount,E.BaniDelta); break;
         default: break;
