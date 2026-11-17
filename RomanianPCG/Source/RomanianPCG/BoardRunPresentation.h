@@ -20,6 +20,7 @@ struct FBoardRunPresentation
     static FString RemainingTime(int32 TimeUnits);
     static FString TravelCost(const FBoardMoveQuote& Quote);
     static FString RouteStatus(EBoardTerrain Terrain, const FBoardMoveQuote& Quote);
+    static FString ArrivalFeedback(const FBoardRunState& State);
     static FString MovementFeedback(const FBoardMovementRecord& Move);
     static FString JourneyReport(const FBoardRunState& State);
 };

@@ -28,7 +28,10 @@ def forecast(w):
 forecast(weathers[0])
 
 def subsystem(world):
- return u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary').call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
+ run = u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary').call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
+ if run.can_edit_equipment() and not run.get_run_state().get_editor_property('bDebugInventoryActive'):
+  assert run.debug_unlock_inventory(), 'Explicit development equipment fixture'
+ return run
 
 def flags(e):return (e.get_editor_property('bBoots'),e.get_editor_property('bStaff'),e.get_editor_property('bLantern'))
 def state_flags(s):

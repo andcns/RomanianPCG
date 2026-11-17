@@ -148,7 +148,9 @@ void ABoardNavigationController::BeginPlay()
         InventoryWidget->AddToPlayerScreen(5);
     }
 
+#if !UE_BUILD_SHIPPING
     bDebug = GetDefault<UBoardNavigationSettings>()->bDrawConnections;
+#endif
     AActor* Generator = FindBoardGenerator(*GetWorld());
     if (!Generator)
     {
@@ -242,6 +244,9 @@ void ABoardNavigationController::SetupInputComponent()
     InputComponent->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &ABoardNavigationController::ZoomCameraIn);
     InputComponent->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &ABoardNavigationController::ZoomCameraOut);
     InputComponent->BindKey(EKeys::Home, IE_Pressed, this, &ABoardNavigationController::ResetBoardCamera);
+#if !UE_BUILD_SHIPPING
+    InputComponent->BindKey(EKeys::F7, IE_Pressed, this, &ABoardNavigationController::DebugUnlockInventory);
+#endif
 }
 
 void ABoardNavigationController::RefreshBoard()
@@ -494,7 +499,7 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
     {
         RefreshBoard();
     }
-    if(IsNavigationReady() && !IsTravelling() && GetRunState().PendingRumorNodeID!=INDEX_NONE
+    if(IsNavigationReady() && !IsTravelling() && (GetRunState().PendingRumorNodeID!=INDEX_NONE || GetRunState().VillagerShopNodeID!=INDEX_NONE)
         && (!RumorWidget || !RumorWidget->IsInViewport()))
     { RumorWidget=nullptr; ShowRumor(Graph.Nodes[CurrentNode]); }
     if(IsNavigationReady() && GetRunState().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
@@ -548,11 +553,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
             CurrentNode=Run->GetState().NodeID;
             BoardPawn->SetActorLocation(Graph.Nodes[CurrentNode].WorldPosition+FVector(0,0,PawnHeight),false,nullptr,ETeleportType::TeleportPhysics);
         }
-        if(!Run->GetState().MovementHistory.IsEmpty())
-            SetFeedback(FBoardRunPresentation::MovementFeedback(Run->GetState().MovementHistory.Last()));
-        if (!bRevisit && !Run->GetState().FolkloreHistory.IsEmpty()
-            && Run->GetState().FolkloreHistory.Last().NodeID==Arrived.NodeID)
-            SetFeedback(Run->GetState().FolkloreHistory.Last().Reason);
+        SetFeedback(FBoardRunPresentation::ArrivalFeedback(Run->GetState()));
         ApplyRunConditions();
         const FBoardTravelTurn Turn = GetTravelTurn();
         const bool bExpired = Run->GetState().Status == EBoardRunStatus::Expired;
@@ -724,6 +725,24 @@ bool ABoardNavigationController::ResolveRumor(bool bPay)
     return true;
 }
 
+bool ABoardNavigationController::PurchaseVillagerItem(EBoardItem Item)
+{
+    if(!IsRumorOpen() || bNotifying || IsTravelling() || bTimeTransitionPaused || bBiomeTravelPending) return false;
+    auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if(!Run->PurchaseItem(Item)) return false;
+    TGuardValue<bool> Notifying(bNotifying,true);
+    OnBoardResourcesChanged.Broadcast(Run->GetState().Resources);
+    return true;
+}
+void ABoardNavigationController::DebugUnlockInventory()
+{
+#if !UE_BUILD_SHIPPING
+    if(!IsNavigationReady() || IsTravelling() || IsRumorOpen() || DecisionWidget || bNotifying || bBiomeTravelPending || bTimeTransitionPaused) return;
+    if(GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->DebugUnlockInventory())
+        SetFeedback(TEXT("DEBUG INVENTORY ACTIVE: 7 owned items, 7 capacity; two equipment slots."));
+#endif
+}
+
 void ABoardNavigationController::BoardGrantDay()
 {
 #if !UE_BUILD_SHIPPING
@@ -739,6 +758,7 @@ void ABoardNavigationController::DismissRumor()
     if (UBoardRumorWidget* Widget = RumorWidget)
     {
         RumorWidget = nullptr;
+        GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->CloseVillagerShop();
         Widget->RemoveFromParent();
         SetBoardInputMode();
         if(!bRefreshing) PresentRecoveryDecision();
@@ -834,7 +854,9 @@ int32 ABoardNavigationController::GetHoveredNode() const
 
 void ABoardNavigationController::BoardNavDebug()
 {
+#if !UE_BUILD_SHIPPING
     bDebug = !bDebug;
+#endif
 }
 
 void ABoardNavigationController::DrawConnections() const
@@ -891,7 +913,9 @@ float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoa
     DrawRect(Panel, RightX, Margin, RightW, FoodH + BaniH + Gap + 2 * Padding);
     DrawText(Food, FLinearColor(1.f,.91f,.73f), RightX + Padding, Margin + Padding, Font, TextScale);
     DrawText(Bani, FLinearColor(1.f,.91f,.73f), RightX + Padding, Margin + Padding + FoodH + Gap, Font, TextScale);
-    return Margin + LeftH + Padding;
+    if(State.bDebugInventoryActive)
+        DrawText(TEXT("DEBUG INVENTORY ACTIVE"),FLinearColor(1,.3f,.1f),Margin,Margin+LeftH+Padding,GEngine->GetMediumFont());
+    return Margin + LeftH + Padding + (State.bDebugInventoryActive ? 24.f : 0.f);
 }
 
 void ABoardNavigationHUD::DrawHUD()
@@ -941,8 +965,24 @@ void ABoardNavigationHUD::DrawHUD()
 
     if(!Navigation->FeedbackText.IsEmpty() && GetWorld()->GetTimeSeconds()<Navigation->FeedbackUntil)
     {
-        DrawRect(FLinearColor(.02f,.03f,.04f,.96f),24,DebugY+4, FMath::Min(820.f,Canvas->SizeX-48.f),54);
-        DrawText(Navigation->FeedbackText,FLinearColor::White,34,DebugY+12,GEngine->GetMediumFont());
+        const float Width=FMath::Min(820.f,Canvas->SizeX-48.f);
+        TArray<FString> Paragraphs,Lines; Navigation->FeedbackText.ParseIntoArrayLines(Paragraphs);
+        for(const auto& Paragraph:Paragraphs)
+        {
+            TArray<FString> Words; Paragraph.ParseIntoArrayWS(Words); FString Line;
+            for(const auto& Word:Words)
+            {
+                const FString Candidate=Line.IsEmpty() ? Word : Line+TEXT(" ")+Word;
+                float W,H; GetTextSize(Candidate,W,H,GEngine->GetMediumFont());
+                if(W>Width-20 && !Line.IsEmpty()) { Lines.Add(Line); Line=Word; }
+                else Line=Candidate;
+            }
+            if(!Line.IsEmpty()) Lines.Add(Line);
+        }
+        const float Height=Lines.Num()*20.f+16;
+        DrawRect(FLinearColor(.02f,.03f,.04f,.96f),24,DebugY+4,Width,Height);
+        for(int32 I=0;I<Lines.Num();++I) DrawText(Lines[I],FLinearColor::White,34,DebugY+12+I*20,GEngine->GetMediumFont());
+        DebugY+=Height+8;
     }
     const float HelpScale=FMath::Clamp(BaseScale,.8f,1.1f);
     const FString CameraHelp=TEXT("WASD / arrows: pan | Right-drag: orbit | Wheel: zoom | Home: reset");
@@ -1049,7 +1089,7 @@ FString ABoardNavigationController::GetDestinationDescription(int32 NodeID) cons
     return FBoardRunPresentation::NodeDebugCard(Graph.Nodes[NodeID],GetDestinationMoveQuote(NodeID),GetRunState(),bDebug);
 }
 void ABoardNavigationController::SetFeedback(const FString& Text)
-{ FeedbackText=Text; FeedbackUntil=GetWorld()->GetTimeSeconds()+8; }
+{ FeedbackText=Text; FeedbackUntil=GetWorld()->GetTimeSeconds()+14; }
 FString ABoardNavigationController::GetJourneyReport() const
 { return FBoardRunPresentation::JourneyReport(GetRunState()); }
 bool ABoardNavigationController::IsRecoveryOpen() const

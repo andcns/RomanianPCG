@@ -146,10 +146,12 @@ bool FPaidVillagerPurchaseTest::RunTest(const FString&)
         TestTrue(TEXT("Paid advice is a short local tip rather than a generic folklore lesson"),!Bought.Text.Contains(TEXT("Garlic")) && Bought.Text.Contains(TEXT("ahead")) && !Bought.Text.Contains(TEXT(" -> ")));
         if(Trial==0) FirstReport=Bought.Text;
         else TestEqual(TEXT("Same seed and purchase state replay the same advice"),Bought.Text,FirstReport);
+        Run->CloseVillagerShop(); // Skip optional trade before continuing.
         Run->CommitMove(G.Nodes[2]); Run->Arrive(G.Nodes[2],999,999);
         TestEqual(TEXT("Paid report does not advance first free lesson"),FBoardRunPresentation::VillagerTutorialTitle(R,2),FString(TEXT("Garlic and burial grounds")));
         const auto GarlicTip=FBoardRunPresentation::VillagerTutorialText(R,2);
         TestTrue(TEXT("Free Garlic tip is short and names the actual Strigoi Food penalty"),GarlicTip.Len()<130 && GarlicTip.Contains(TEXT("Equipped Garlic")) && GarlicTip.Contains(TEXT("Strigoi taking 1 Food")) && GarlicTip.Contains(TEXT("Evening")));
+        Run->CloseVillagerShop();
         Run->CommitMove(G.Nodes[3]); Run->Arrive(G.Nodes[3],999,999);
         TestEqual(TEXT("Second free lesson stays Pelin"),FBoardRunPresentation::VillagerTutorialTitle(R,3),FString(TEXT("Pelin and crossroads")));
         TestEqual(TEXT("Report does not change with later board progress"),FBoardRunPresentation::PaidVillagerText(R,1),Bought.Text);

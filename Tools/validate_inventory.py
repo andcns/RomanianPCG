@@ -58,6 +58,8 @@ def tick(_):
    check('One functional native inventory widget',len(widgets)==1)
    w=widgets[0]
    check('New run starts with exactly two empty slots',slots(run.get_run_state())==(NONE,NONE))
+   check('Normal seeded start has three owned items',len(run.get_run_state().owned_items)==3 and run.get_owned_item_capacity()==4)
+   check('Explicit debug fixture unlock',run.debug_unlock_inventory())
    baseline=run.get_move_quote(u.BoardTerrain.MARSHLAND)
    check('No-equipment baseline has zero reduction',baseline.equipment_reduction==0)
    w.toggle_inventory();check('Backpack opens',w.is_inventory_open())
@@ -121,6 +123,7 @@ def tick(_):
    check('New run reset requested',True);p.replay_run(7);stage='reset'
   elif stage=='reset' and on_board and p.is_navigation_ready() and not p.is_time_transition_paused():
    check('Replay clears equipment',slots(run.get_run_state())==(NONE,NONE))
+   check('Replay restores normal ownership and capacity',len(run.get_run_state().owned_items)==3 and run.get_owned_item_capacity()==4 and not run.get_run_state().get_editor_property('bDebugInventoryActive'))
    finish()
  except:finish(traceback.format_exc())
 handle=u.register_slate_post_tick_callback(tick)

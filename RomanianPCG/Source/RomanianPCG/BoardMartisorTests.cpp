@@ -78,6 +78,7 @@ bool FMartisorCommit::RunTest(const FString&)
     const auto Q=Run->GetMoveQuote(G.Nodes[1].Terrain);
     auto Card=FBoardRunPresentation::NodeDebugCard(G.Nodes[1],Q,R,false);
     TestTrue(TEXT("Missing item card shows original, blocked and zero gain separately from travel cost"),Card.Contains(TEXT("Food reward: +2")) && Card.Contains(TEXT("reward blocked")) && Card.Contains(TEXT("Total Food gain: 0")) && Card.Contains(TEXT("Travel: 4 hours | 6 Food")));
+    TestTrue(TEXT("Development fixture owns Martisor"),Run->DebugUnlockInventory());
     TestTrue(TEXT("Actual second slot equips Martisor"),Run->EquipItem(1,EBoardItem::Martisor));
     Card=FBoardRunPresentation::NodeDebugCard(G.Nodes[1],Run->GetMoveQuote(G.Nodes[1].Terrain),R,false);
     TestTrue(TEXT("Idle equipment refresh changes only the arrival preview"),Card.Contains(TEXT("Martisor bonus: +1")) && Card.Contains(TEXT("Total Food gain: +3")) && Card.Contains(TEXT("Travel: 4 hours | 6 Food")));

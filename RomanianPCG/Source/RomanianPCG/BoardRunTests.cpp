@@ -270,10 +270,10 @@ bool FBoardBudgetTests::RunTest(const FString&)
         {
             TestTrue(TEXT("Certificate follows actual connections"),G.Links[Previous].ContainsByPredicate([ID](const auto& L){return L.Destination==ID;}));
             const auto& N=G.Nodes[ID];
-            FBoardRunRules::Arrive(Play,*S,N,FBoardRunRules::QuoteMove(Play,*S,N.Terrain).TimeCost);
+            FBoardRunRules::ProjectMove(Play,*S,N,true);
             if(Play.PendingRumorNodeID!=INDEX_NONE)
                 TestTrue(TEXT("Certificate includes legal explicit rumour choice"),FBoardRunRules::ResolveRumor(Play,Initial.CertifiedRumorPayNodeIDs.Contains(ID)));
-            Previous=ID;
+            Previous=Play.NodeID;
         }
         TestTrue(TEXT("Certified route really finishes"),Play.Status==EBoardRunStatus::Succeeded);
         TestEqual(TEXT("Certified cost reproduced"),Play.ElapsedTimeUnits,Initial.OptimalRouteCost);
@@ -282,12 +282,14 @@ bool FBoardBudgetTests::RunTest(const FString&)
         Walk=[&](int32 ID,FBoardRunState Current)
         {
             if(ID==G.Finish) { ++TotalRoutes; LosingRoutes+=Current.Status!=EBoardRunStatus::Succeeded; return; }
+            if(Current.Status==EBoardRunStatus::Expired) { ++TotalRoutes; ++LosingRoutes; return; }
+            if(Current.Status!=EBoardRunStatus::InProgress || Current.MovesCompleted>2*G.Nodes.Num()) return;
             for(const auto& Link:G.Links[ID])
             {
                 auto Next=Current; const auto& N=G.Nodes[Link.Destination];
-                FBoardRunRules::Arrive(Next,*S,N,FBoardRunRules::QuoteMove(Next,*S,N.Terrain).TimeCost);
+                FBoardRunRules::ProjectMove(Next,*S,N,true);
                 if(Next.PendingRumorNodeID!=INDEX_NONE) FBoardRunRules::ResolveRumor(Next,FBoardRunRules::CanPayRumor(Next));
-                Walk(Link.Destination,Next);
+                Walk(Next.NodeID,Next);
             }
         };
         Walk(G.Start,Initial);

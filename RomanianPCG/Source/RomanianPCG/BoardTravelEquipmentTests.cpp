@@ -146,6 +146,7 @@ bool FBoardEquipmentCommit::RunTest(const FString&)
     TestFalse(TEXT("Legacy bridge rejects a third slot"),Run->DebugSetTravelEquipment(true,true,true));
     TestFalse(TEXT("Invalid slot rejected"),Run->EquipItem(2,EBoardItem::Boots));
     TestFalse(TEXT("Invalid item rejected"),Run->EquipItem(0,static_cast<EBoardItem>(255)));
+    TestTrue(TEXT("Explicit development unlock supplies test items"),Run->DebugUnlockInventory());
     for (int32 I=1;I<=7;++I) TestTrue(TEXT("Every debug item available"),Run->EquipItem(0,static_cast<EBoardItem>(I)));
     TestTrue(TEXT("Equip Boots into first slot"),Run->EquipItem(0,EBoardItem::Boots));
     TestTrue(TEXT("Move same item into other slot"),Run->EquipItem(1,EBoardItem::Boots));

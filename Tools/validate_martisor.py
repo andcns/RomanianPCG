@@ -86,6 +86,7 @@ def tick(_):
    dest=next(n for n in p.get_available_destinations() if n.node_id==target)
    check('Authored target role, Farm and original reward preserved',dest.node_type==typ and dest.terrain==u.BoardTerrain.FARM_FIELDS and dest.food_gain==reward)
    w=u.load_object(None,'/Script/UMG.Default__WidgetBlueprintLibrary').call_method('GetAllWidgetsOfClass',args=(world,u.BoardInventoryWidget,False))[0]
+   check('Explicit development fixture owns Martisor',run.debug_unlock_inventory())
    w.select_item(u.BoardItem.MARTISOR)
    selected=p.get_destination_description(target)
    check('Selecting or carrying Martisor leaves missing-item preview',('reward blocked' if reward else 'Martisor missing: -1 Food') in selected)

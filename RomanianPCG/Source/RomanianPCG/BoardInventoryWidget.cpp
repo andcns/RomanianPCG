@@ -55,7 +55,7 @@ bool UBoardInventoryWidget::CanEdit() const
 void UBoardInventoryWidget::ToggleInventory() { bOpen=!bOpen; }
 void UBoardInventoryWidget::SelectItem(EBoardItem Item)
 {
-    if (Item<=EBoardItem::None || Item>EBoardItem::Martisor) return;
+    if (Item<=EBoardItem::None || Item>EBoardItem::Martisor || !Run() || !Run()->GetState().OwnedItems.Contains(Item)) return;
     Selected=Item;
     Feedback=FString::Printf(TEXT("Selected %s. Choose slot 1 or 2. %s"),Names[int32(Item)],Effects[int32(Item)]);
 }
@@ -129,6 +129,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         const auto Item=static_cast<EBoardItem>(I);
         Rows->AddSlot().AutoHeight().Padding(0,2)
         [SNew(SButton).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(FMargin(8,4))
+         .Visibility_Lambda([this,Item](){return Run() && Run()->GetState().OwnedItems.Contains(Item) ? EVisibility::Visible : EVisibility::Collapsed;})
          .ButtonColorAndOpacity_Lambda([this,Item](){return Selected==Item ? FLinearColor(.36f,.24f,.09f) : FLinearColor(.065f,.085f,.1f);})
          .OnClicked_Lambda([this,Item](){SelectItem(Item);return FReply::Handled();})
          [SNew(SHorizontalBox)
@@ -147,7 +148,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         Actions->AddSlot().FillWidth(1).Padding(0,0,6,0)
         [SNew(SVerticalBox)
          +SVerticalBox::Slot().AutoHeight()[SNew(SButton).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(8)
-          .IsEnabled_Lambda([this](){return CanEdit() && Selected!=EBoardItem::None;})
+          .IsEnabled_Lambda([this](){return CanEdit() && Selected!=EBoardItem::None && Run()->GetState().OwnedItems.Contains(Selected);})
           .Text(Text(FString::Printf(TEXT("Equip into slot %d"),SlotIndex+1)))
           .OnClicked_Lambda([this,SlotIndex](){EquipSelected(SlotIndex);return FReply::Handled();})]
          +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[SNew(SButton).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown)
@@ -163,10 +164,11 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
       .Visibility_Lambda([this](){return bOpen ? EVisibility::Visible : EVisibility::Collapsed;})
       [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.022f,.030f,.037f,.98f)).Padding(12)
        [SNew(SVerticalBox)
-        +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(Text(TEXT("Backpack / Equipment Debug")))
+        +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(Text(TEXT("Backpack / Equipment")))
          .Font(FCoreStyle::GetDefaultFontStyle("Bold",20)).ColorAndOpacity(Gold)]
         +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,6)[SNew(STextBlock)
-         .Text(Text(TEXT("7 available items | 2 slots | Free swaps before travel | Rest unchanged"))).ColorAndOpacity(FLinearColor::White)]
+         .Text_Lambda([this](){return Text(Run() ? FString::Printf(TEXT("%s%d / %d owned (includes equipped) | 2 slots | Free idle swaps"),
+             Run()->GetState().bDebugInventoryActive ? TEXT("DEBUG INVENTORY ACTIVE | ") : TEXT(""),Run()->GetState().OwnedItems.Num(),Run()->GetOwnedItemCapacity()) : TEXT(""));}).ColorAndOpacity(FLinearColor::White)]
         +SVerticalBox::Slot().FillHeight(1).MaxHeight(440)[SNew(SScrollBox)+SScrollBox::Slot()[Rows]]
         +SVerticalBox::Slot().AutoHeight().Padding(0,6)[Actions]
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this](){return Text(CanEdit() ? Feedback : TEXT("Read only during travel, transitions or pending decisions."));})

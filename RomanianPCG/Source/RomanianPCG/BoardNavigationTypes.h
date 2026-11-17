@@ -108,7 +108,7 @@ struct FBoardNodeFloater
     float Opacity = 0.f;
 };
 
-// Two authoritative run-owned slots; all seven debug items are available.
+// Two equipment slots draw from the run-owned backpack.
 UENUM(BlueprintType)
 enum class EBoardItem : uint8 { None, Boots, Staff, Lantern, Garlic, Pelin, IronCross, Martisor };
 
@@ -271,7 +271,7 @@ struct FBoardTravelTurn
 };
 
 UENUM(BlueprintType)
-enum class EBoardRunEventType : uint8 { RumorPaid, RumorDeclined, AdditionalDays, RecoveryOffered, RecoveryAccepted, RecoveryDeclined, Movement, EncounterEntered, ResourceAdjustment, FolkloreResolved, ForcedRetreat };
+enum class EBoardRunEventType : uint8 { RumorPaid, RumorDeclined, AdditionalDays, RecoveryOffered, RecoveryAccepted, RecoveryDeclined, Movement, EncounterEntered, ResourceAdjustment, FolkloreResolved, ForcedRetreat, ItemPurchased };
 
 USTRUCT(BlueprintType)
 struct FBoardRunEvent
@@ -456,7 +456,7 @@ struct FBoardRunState
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
-    int32 RulesVersion = 6;
+    int32 RulesVersion = 7;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
     int32 Seed = 0;
     UPROPERTY(BlueprintReadOnly, Category="Board Run")
@@ -488,6 +488,13 @@ struct FBoardRunState
     FBoardResources Resources;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Equipment")
     FBoardEquippedItems EquippedItems;
+    // Equipped items remain owned; moving them never frees backpack capacity.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Inventory")
+    TArray<EBoardItem> OwnedItems;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Inventory")
+    bool bDebugInventoryActive = false;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Inventory")
+    int32 VillagerShopNodeID = INDEX_NONE;
     FBoardTravelEquipment GetTravelEquipment() const
     {
         return {EquippedItems.Contains(EBoardItem::Boots), EquippedItems.Contains(EBoardItem::Staff), EquippedItems.Contains(EBoardItem::Lantern)};

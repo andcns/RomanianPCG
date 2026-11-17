@@ -56,7 +56,7 @@ struct FBoardRunRules
     // Each cost unit is two hours: three units/phase and twelve units/day.
     static constexpr int32 TimeUnitsPerPhase = 3;
     static constexpr int32 TimeUnitsPerDay = PhasesPerDay * TimeUnitsPerPhase;
-    static constexpr int32 Version = 6;
+    static constexpr int32 Version = 7;
     static constexpr int32 FoodPerBaseTimeUnit = 3;
     static constexpr int32 BudgetAssignmentAttempts = 8;
     // Fixed uint32 avalanche, domain-separated; no GUIDs, process hashes or shared streams.
@@ -89,6 +89,15 @@ struct FBoardRunRules
     static FBoardRouteAssessment AssessRemaining(const FBoardNavigationGraph& Graph,
         const UBoardNavigationSettings& Settings, const FBoardRunState& State);
     static FBoardRecoveryAssessment AssessRecovery(const FBoardRunState& State, const FBoardRouteAssessment& Route);
+    // One departure snapshot and arrival resolver for runtime and bounded projections.
+    static FBoardMovementRecord ProjectMove(FBoardRunState& State, const UBoardNavigationSettings& Settings,
+        const FBoardNavigationNode& Node, bool bAllowRevisit = false);
+    static constexpr int32 BackpackCapacity = 4;
+    static void GenerateStartingInventory(FBoardRunState& State);
+    static int32 ItemPrice(EBoardItem Item);
+    static int32 OwnedItemCapacity(const FBoardRunState& State);
+    static FString PurchaseBlockReason(const FBoardRunState& State, EBoardItem Item);
+    static bool TryPurchaseItem(FBoardRunState& State, EBoardItem Item);
     static void Initialize(FBoardRunState& State, const UBoardNavigationSettings& Settings, int32 Seed, int32 Start);
     static FBoardTravelTurn GetTurn(const FBoardRunState& State);
     static int32 TravelEquipmentReduction(EBoardTerrain Terrain, EBoardWeather Weather,

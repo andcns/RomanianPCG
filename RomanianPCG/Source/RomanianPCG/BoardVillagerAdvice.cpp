@@ -62,10 +62,7 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                 }
             }
             auto Next=Current;
-            FBoardMovementRecord D; D.Origin=Current.NodeID; D.Destination=ID; D.Terrain=N.Terrain;
-            D.Weather=Turn.Weather; D.Phase=Turn.Phase; D.EquippedItemsSnapshot=Q.EquippedItemsSnapshot;
-            Arrive(Next,S,N,Q.TimeCost,Q.FoodCost,true);
-            ResolveFolklore(Next,S,N,D);
+            ProjectMove(Next,S,N,true);
             const bool Retreated=Next.NodeID!=ID;
             if(Next.PendingRumorNodeID!=INDEX_NONE) ResolveRumor(Next,false);
             Search(Next,IncludesRetreat || Retreated);

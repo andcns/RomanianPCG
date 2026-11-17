@@ -7,6 +7,7 @@
 #include "BoardVisualTransition.h"
 #include "EngineUtils.h"
 #include "Engine/GameInstance.h"
+#include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
@@ -28,9 +29,45 @@ static FAutoConsoleCommandWithWorldAndArgs BoardTravelEquipmentCommand(
     }));
 #endif
 
+void UBoardRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+    Super::Initialize(Collection);
+#if UE_BUILD_SHIPPING
+    if(GEngine) GEngine->bEnableOnScreenDebugMessages=false;
+#endif
+}
+
+int32 UBoardRunSubsystem::GetOwnedItemCapacity() const { return FBoardRunRules::OwnedItemCapacity(State); }
+FString UBoardRunSubsystem::GetPurchaseBlockReason(EBoardItem Item) const
+{
+    if(!Rules || PendingMovement.IsSet()) return TEXT("Wait for travel to finish.");
+    const auto* Travel=GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+    if(Travel && (Travel->IsInGraveyard() || Travel->IsTravelTransitionActive())) return TEXT("Shop is available on the board.");
+    return FBoardRunRules::PurchaseBlockReason(State,Item);
+}
+bool UBoardRunSubsystem::PurchaseItem(EBoardItem Item)
+{
+    return GetPurchaseBlockReason(Item).IsEmpty() && FBoardRunRules::TryPurchaseItem(State,Item);
+}
+void UBoardRunSubsystem::CloseVillagerShop() { State.VillagerShopNodeID=INDEX_NONE; }
+bool UBoardRunSubsystem::DebugUnlockInventory()
+{
+#if UE_BUILD_SHIPPING
+    return false;
+#else
+    const auto* Travel=GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+    if(!CanEditEquipment() || (Travel && Travel->IsTravelTransitionActive())) return false;
+    State.OwnedItems.Reset();
+    for(int32 I=1;I<=7;++I) State.OwnedItems.Add(static_cast<EBoardItem>(I));
+    State.bDebugInventoryActive=true;
+    return true;
+#endif
+}
+
 bool UBoardRunSubsystem::CanEditEquipment() const
 {
-    return Rules && !PendingMovement.IsSet() && State.Status == EBoardRunStatus::InProgress
+    const auto* Travel=GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+    return (!Travel || !Travel->IsTravelTransitionActive()) && Rules && !PendingMovement.IsSet() && State.Status == EBoardRunStatus::InProgress
         && State.PendingRumorNodeID == INDEX_NONE && State.RecoveryOffer.Status != EBoardRecoveryOfferStatus::Pending;
 }
 
@@ -41,7 +78,8 @@ EBoardItem UBoardRunSubsystem::GetEquippedItem(int32 Slot) const
 
 bool UBoardRunSubsystem::EquipItem(int32 Slot, EBoardItem Item)
 {
-    if (!CanEditEquipment() || Slot < 0 || Slot > 1 || static_cast<uint8>(Item) > static_cast<uint8>(EBoardItem::Martisor))
+    if (!CanEditEquipment() || Slot < 0 || Slot > 1 || static_cast<uint8>(Item) > static_cast<uint8>(EBoardItem::Martisor)
+        || (Item!=EBoardItem::None && !State.OwnedItems.Contains(Item)))
     {
         UE_LOG(LogBoardRun,Display,TEXT("Inventory rejected: slot=%d item=%d initialized=%d committed=%d status=%d pendingRumor=%d recovery=%d"),
             Slot,static_cast<int32>(Item),IsInitialized(),IsMovementCommitted(),static_cast<int32>(State.Status),State.PendingRumorNodeID,static_cast<int32>(State.RecoveryOffer.Status));
@@ -69,6 +107,7 @@ bool UBoardRunSubsystem::DebugSetTravelEquipment(bool bBoots, bool bStaff, bool 
     if (bBoots) Items.Add(EBoardItem::Boots);
     if (bStaff) Items.Add(EBoardItem::Staff);
     if (bLantern) Items.Add(EBoardItem::Lantern);
+    for(auto Item:Items) if(!State.OwnedItems.Contains(Item)) return false;
     EquipItem(0,EBoardItem::None); EquipItem(1,EBoardItem::None);
     for (int32 I=0;I<Items.Num();++I) EquipItem(I,Items[I]);
     return true;
@@ -294,24 +333,16 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
 FBoardMoveQuote UBoardRunSubsystem::CommitMove(const FBoardNavigationNode& Node)
 {
     if(!Rules || PendingMovement.IsSet() || State.Status!=EBoardRunStatus::InProgress
-        || State.PendingRumorNodeID!=INDEX_NONE || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
+        || State.PendingRumorNodeID!=INDEX_NONE || State.VillagerShopNodeID!=INDEX_NONE || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
         || !RunGraph.Links.IsValidIndex(State.NodeID) || !RunGraph.Links[State.NodeID].ContainsByPredicate(
             [&](const auto& L){return L.Destination==Node.NodeID;})) return {};
     if (!RunGraph.Nodes.IsValidIndex(Node.NodeID)) return {};
     const auto& Destination=RunGraph.Nodes[Node.NodeID]; // Ignore caller-supplied mutable metadata.
     const auto Quote=GetMoveQuote(Destination.Terrain); if(Quote.TimeCost<=0) return {};
-    FBoardMovementRecord Record; const auto Turn=GetConditions();
-    Record.Origin=State.NodeID; Record.Destination=Node.NodeID; Record.Terrain=Destination.Terrain;
-    Record.Weather=Turn.Weather; Record.Phase=Turn.Phase; Record.DepartureDay=Turn.TravelDay;
-    Record.ElapsedBefore=State.ElapsedTimeUnits; Record.BaseTime=Quote.BaseTimeCost;
-    Record.AuthoredBaseTime=Quote.AuthoredBaseTimeCost; Record.EquipmentReduction=Quote.EquipmentReduction;
-    Record.EquipmentSnapshot=Quote.EquipmentSnapshot; Record.EquippedItemsSnapshot=Quote.EquippedItemsSnapshot; Record.EquipmentExplanation=Quote.EquipmentExplanation;
-    Record.QuotedTime=Quote.TimeCost; Record.HungerPenalty=Quote.TimeCost-Quote.FolkloreTimeCost-Quote.BaseTimeCost; Record.FolkloreTimeCost=Quote.FolkloreTimeCost; Record.FoodSpent=Quote.FoodCost;
-    Record.ArrivalFood=FBoardRunRules::QuoteArrivalFood(State,Destination,Quote.TimeCost,Quote.FoodCost);
+    const auto Turn=GetConditions();
     PendingArrival=State;
-    FBoardRunRules::Arrive(PendingArrival.GetValue(),*Rules,Destination,Quote.TimeCost,Quote.FoodCost,true);
+    const auto Record=FBoardRunRules::ProjectMove(PendingArrival.GetValue(),*Rules,Destination,true);
     if (PendingArrival->MovesCompleted == State.MovesCompleted) { PendingArrival.Reset(); return {}; }
-    FBoardRunRules::ResolveFolklore(PendingArrival.GetValue(),*Rules,Destination,Record);
     PendingMovement=Record;
     UE_LOG(LogBoardRun,Display,TEXT("Inventory commit: %d -> %d slots=[%s,%s] terrain=%d weather=%d phase=%d authored=%d reduction=%d adjusted=%d time=%d Food=%d. %s"),
         Record.Origin,Record.Destination,*UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot1),*UEnum::GetValueAsString(Record.EquippedItemsSnapshot.Slot2),

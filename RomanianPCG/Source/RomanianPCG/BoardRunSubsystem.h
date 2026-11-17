@@ -13,6 +13,18 @@ class UBoardRunSubsystem : public UGameInstanceSubsystem
 {
     GENERATED_BODY()
 public:
+    virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+    UFUNCTION(BlueprintPure, Category="Board Run|Inventory")
+    int32 GetOwnedItemCapacity() const;
+    UFUNCTION(BlueprintPure, Category="Board Run|Inventory")
+    FString GetPurchaseBlockReason(EBoardItem Item) const;
+    UFUNCTION(BlueprintCallable, Category="Board Run|Inventory")
+    bool PurchaseItem(EBoardItem Item);
+    UFUNCTION(BlueprintCallable, Category="Board Run|Inventory")
+    void CloseVillagerShop();
+    // Compiled as a refusal in Shipping; no public-build override.
+    UFUNCTION(BlueprintCallable, Category="Board Run|Debug Equipment")
+    bool DebugUnlockInventory();
     bool BeginRun(int32 Seed, FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings);
     const FBoardRunState& GetState() const { return State; }
     const UBoardNavigationSettings& GetRules() const;

@@ -107,6 +107,7 @@ def tick(_):
    if key in signatures:assert signatures[key]==signature
    signatures[key]=signature
    report['runs'].append({'case':cases[case],'presence':signature,'terrain_attempt':s.terrain_assignment_attempt,'weather':str(s.daily_weather[0]),'food':s.resources.food})
+   assert run.debug_unlock_inventory(), 'Explicit development-only equipment fixture'
    assert run.try_grant_additional_days(100,'folklore/test/horizon')
    move_index=0;retry=None;stage='choose'
   elif stage=='choose':

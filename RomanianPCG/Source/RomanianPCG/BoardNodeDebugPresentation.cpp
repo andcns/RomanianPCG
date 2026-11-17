@@ -53,12 +53,15 @@ FString FBoardRunPresentation::NodeDebugCard(const FBoardNavigationNode& N,const
     FString Text=BoardCardNodeName(N);
     const bool Eligible=FBoardRunRules::IsFolkloreEligible(N);
     TArray<FString> Features;
+    if(N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Farm) && N.Terrain!=EBoardTerrain::FarmFields) Features.Add(TEXT("Farm (Morning / Martisor)"));
     if(N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround)) Features.Add(TEXT("Burial ground"));
     if(N.bAtCrossroads) Features.Add(TEXT("Crossroads"));
     // Preserve gameplay-relevant authored metadata when it differs from travel terrain.
     if(Eligible && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Forest) && N.Terrain!=EBoardTerrain::Forest)
-        Features.Add(TEXT("Forest folklore rules"));
-    if(!Features.IsEmpty()) Text+=TEXT("\n")+FString::Join(Features,TEXT(" | "));
+        Features.Add(TEXT("Forest edge (folklore)"));
+    if(!Features.IsEmpty()) Text+=TEXT("\nFeatures: ")+FString::Join(Features,TEXT(" | "));
+    const TCHAR* TerrainNames[]={TEXT("Rest"),TEXT("Farm Fields"),TEXT("Hills"),TEXT("Mountain Path"),TEXT("Marshland"),TEXT("Forest")};
+    Text+=FString::Printf(TEXT("\nTravel terrain: %s"),TerrainNames[FMath::Clamp(int32(N.Terrain),0,5)]);
     Text+=TEXT("\n")+TravelCost(Q);
     constexpr int32 HoursPerUnit=24/FBoardRunRules::TimeUnitsPerDay;
     const int32 Hunger=FMath::Max(0,Q.TimeCost-Q.FolkloreTimeCost-Q.BaseTimeCost);

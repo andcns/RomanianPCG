@@ -18,7 +18,19 @@ public:
     UFUNCTION(BlueprintPure, Category="Rumor")
     FText GetRumorMessage() const;
 
+    UFUNCTION(BlueprintPure, Category="Rumor|Shop")
+    bool IsShopAvailable() const;
+    UFUNCTION(BlueprintCallable, Category="Rumor|Shop")
+    void ToggleShop() { bShopOpen=!bShopOpen; }
+    UFUNCTION(BlueprintCallable, Category="Rumor|Shop")
+    bool BuyItem(EBoardItem Item);
+    UFUNCTION(BlueprintPure, Category="Rumor|Shop")
+    FString GetShopSummary() const;
+    UFUNCTION(BlueprintPure, Category="Rumor|Shop")
+    FString GetOfferLabel(EBoardItem Item) const;
 protected:
+    bool bShopOpen=false;
+    FString ShopFeedback;
     UPROPERTY(BlueprintReadOnly, Category="Rumor")
     FBoardNavigationNode RumorNode;
     UPROPERTY(BlueprintReadOnly, Category="Rumor")

@@ -2,6 +2,10 @@
 
 #include "BoardNavigationController.h"
 #include "BoardRunPresentation.h"
+#include "BoardRunSubsystem.h"
+#include "BoardRunRules.h"
+#include "Engine/GameInstance.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Blueprint/WidgetTree.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -47,6 +51,39 @@ void UBoardRumorWidget::CloseRumor()
     }
 }
 
+bool UBoardRumorWidget::IsShopAvailable() const
+{
+    const auto* C=GetOwningPlayer<ABoardNavigationController>();
+    if(!C || IsChoicePending()) return false;
+    const auto S=C->GetRunState();
+    return S.Status==EBoardRunStatus::InProgress && S.VillagerShopNodeID==RumorNode.NodeID && S.NodeID==RumorNode.NodeID;
+}
+FString UBoardRumorWidget::GetShopSummary() const
+{
+    const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    return FString::Printf(TEXT("Bani: %d | Backpack: %d / %d (includes equipped)"),Run->GetState().Resources.Bani,
+        Run->GetState().OwnedItems.Num(),Run->GetOwnedItemCapacity());
+}
+FString UBoardRumorWidget::GetOfferLabel(EBoardItem Item) const
+{
+    const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    const FString Reason=Run->GetPurchaseBlockReason(Item);
+    return FString::Printf(TEXT("%s - %d Bani%s%s"),*UEnum::GetDisplayValueAsText(Item).ToString(),FBoardRunRules::ItemPrice(Item),
+        Reason.IsEmpty() ? TEXT("") : TEXT(" | "),*Reason);
+}
+bool UBoardRumorWidget::BuyItem(EBoardItem Item)
+{
+    auto* C=GetOwningPlayer<ABoardNavigationController>();
+    if(!C || !IsShopAvailable()) return false;
+    auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    const FString Reason=Run->GetPurchaseBlockReason(Item);
+    if(!Reason.IsEmpty()) { ShopFeedback=Reason+TEXT(" No Bani charged."); return false; }
+    const bool OK=C->PurchaseVillagerItem(Item);
+    ShopFeedback=OK ? FString::Printf(TEXT("Bought %s for %d Bani."),*UEnum::GetDisplayValueAsText(Item).ToString(),FBoardRunRules::ItemPrice(Item))
+        : TEXT("Purchase unavailable. No Bani charged.");
+    return OK;
+}
+
 TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
 {
     if (WidgetTree && WidgetTree->RootWidget)
@@ -54,6 +91,16 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
         return Super::RebuildWidget();
     }
 
+    TSharedRef<SVerticalBox> Offers=SNew(SVerticalBox);
+    for(int32 I=1;I<=7;++I)
+    {
+        const auto Item=static_cast<EBoardItem>(I);
+        Offers->AddSlot().AutoHeight().Padding(0,2)
+        [SNew(SButton).ContentPadding(FMargin(10,7))
+         .IsEnabled_Lambda([this,Item](){return IsShopAvailable() && GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->GetPurchaseBlockReason(Item).IsEmpty();})
+         .OnClicked_Lambda([this,Item](){BuyItem(Item);return FReply::Handled();})
+         [SNew(STextBlock).Text_Lambda([this,Item](){return FText::FromString(GetOfferLabel(Item));}).WrapTextAt(500)]];
+    }
     const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
     return SNew(SOverlay)
         + SOverlay::Slot()
@@ -67,7 +114,7 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
         .VAlign(VAlign_Center)
         [
             SNew(SBox)
-            .WidthOverride(510.0f)
+            .WidthOverride(590.0f)
             [
                 SNew(SBorder)
                 .BorderImage(WhiteBrush)
@@ -110,6 +157,18 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                         .Text(LOCTEXT("LeaveConversation","Leave (+2 hours)"))
                         .OnClicked_Lambda([this](){Decline(); return FReply::Handled();})
                     ]
+                    + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
+                    [SNew(SButton).ContentPadding(FMargin(14,10))
+                     .Visibility_Lambda([this](){return IsShopAvailable() ? EVisibility::Visible : EVisibility::Collapsed;})
+                     .Text_Lambda([this](){return FText::FromString(bShopOpen ? TEXT("Close shop") : TEXT("Trade (optional)"));})
+                     .OnClicked_Lambda([this](){ToggleShop();return FReply::Handled();})]
+                    + SVerticalBox::Slot().AutoHeight()
+                    [SNew(SVerticalBox).Visibility_Lambda([this](){return bShopOpen && IsShopAvailable() ? EVisibility::Visible : EVisibility::Collapsed;})
+                     +SVerticalBox::Slot().AutoHeight().Padding(0,4)
+                     [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(GetShopSummary());}).ColorAndOpacity(FLinearColor(1,.8f,.4f))]
+                     +SVerticalBox::Slot().AutoHeight().MaxHeight(235)[SNew(SScrollBox)+SScrollBox::Slot()[Offers]]
+                     +SVerticalBox::Slot().AutoHeight().Padding(0,4)
+                     [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(ShopFeedback);}).WrapTextAt(530).ColorAndOpacity(FLinearColor::White)]]
                     + SVerticalBox::Slot()
                     .AutoHeight()
                     .HAlign(HAlign_Right)

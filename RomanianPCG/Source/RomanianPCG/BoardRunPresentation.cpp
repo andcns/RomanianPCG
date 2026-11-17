@@ -43,6 +43,29 @@ FString FBoardRunPresentation::MovementFeedback(const FBoardMovementRecord& Move
     else if(Move.FoodReward>0) Text+=FString::Printf(TEXT(" Found supplies: +%d Food."),Move.FoodReward);
     return Text;
 }
+FString FBoardRunPresentation::ArrivalFeedback(const FBoardRunState& S)
+{
+    if(S.MovementHistory.IsEmpty()) return {};
+    const auto& M=S.MovementHistory.Last();
+    FString Text=FString::Printf(TEXT("Travel: %d hours | Food spent: %d | Arrival Food: %+d | Food now: %d"),
+        M.TimeCharged*2,M.FoodSpent,M.ArrivalFood.FoodDelta+M.FolkloreFoodDelta,S.Resources.Food);
+    if(M.HungerPenalty>0) Text+=FString::Printf(TEXT("\nHungry travel: +%d hours; no travel Food spent."),M.HungerPenalty*2);
+    if(M.FolkloreTimeCost>0) Text+=FString::Printf(TEXT("\nMuma delay used: +%d hours, after hunger."),M.FolkloreTimeCost*2);
+    if(M.ArrivalFood.bFarm && M.ArrivalFood.bMorning && !M.ArrivalFood.bSkipped) Text+=TEXT("\n")+M.ArrivalFood.Reason;
+    // Only a first arrival can show a new folklore outcome. Inactive diagnostics stay in logs.
+    const auto* R=S.FolkloreHistory.FindByPredicate([&](const auto& F){return F.NodeID==M.Destination;});
+    int32 Visits=0; for(const auto& V:S.MovementHistory) if(V.Destination==M.Destination) ++Visits;
+    if(R && Visits==1)
+    {
+        const bool Garlic=M.EquippedItemsSnapshot.Contains(EBoardItem::Garlic),Pelin=M.EquippedItemsSnapshot.Contains(EBoardItem::Pelin);
+        if(R->bStrigoiActive && R->bIeleActive && Garlic && Pelin)
+            Text+=R->FoodDelta>0 ? TEXT("\nGarlic + Pelin blessing: +1 Food and +1 deadline day.") : TEXT("\nGarlic + Pelin protected you; no additional reward.");
+        else if(R->bStrigoiActive) Text+=Garlic ? TEXT("\nStrigoi: Garlic protected your Food.") : FString::Printf(TEXT("\nStrigoi: %d Food."),R->FoodDelta);
+        else if(R->bIeleActive) Text+=R->RetreatNodeID!=INDEX_NONE ? TEXT("\nIele sent you back. Re-entering costs another journey; the effect will not repeat.") : TEXT("\nIele: Pelin prevented a retreat.");
+        else if(R->bMumaActive) Text+=M.EquippedItemsSnapshot.Contains(EBoardItem::IronCross) ? TEXT("\nMuma: Iron Cross prevented a delay.") : TEXT("\nMuma: next non-Rest journey takes 4 extra hours.");
+    }
+    return Text;
+}
 FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
 {
     const TCHAR* Result=S.Status==EBoardRunStatus::Succeeded ? TEXT("Win - Finish reached") :
@@ -91,6 +114,8 @@ FString FBoardRunPresentation::JourneyReport(const FBoardRunState& S)
             Text+=FString::Printf(TEXT("Accepted the traveller's offer: surrendered %d Food for one additional day.\n"),E.Amount); break;
         case EBoardRunEventType::RecoveryDeclined:
             Text+=TEXT("Declined the traveller's offer; no Food or time spent.\n"); break;
+        case EBoardRunEventType::ItemPurchased:
+            Text+=FString::Printf(TEXT("Bought %s for %d Bani at a villager.\n"),*UEnum::GetDisplayValueAsText(static_cast<EBoardItem>(E.Amount)).ToString(),-E.BaniDelta); break;
         case EBoardRunEventType::ResourceAdjustment:
             Text+=FString::Printf(TEXT("Supplies changed: Food %+d; Bani %+d.\n"),E.Amount,E.BaniDelta); break;
         default: break;

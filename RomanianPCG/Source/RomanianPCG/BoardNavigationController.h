@@ -144,6 +144,10 @@ public:
     void DismissJourneyReport();
     UFUNCTION(Exec)
     void BoardNavDebug();
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Shop")
+    bool PurchaseVillagerItem(EBoardItem Item);
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Debug")
+    void DebugUnlockInventory();
 
 protected:
     virtual void BeginPlay() override;

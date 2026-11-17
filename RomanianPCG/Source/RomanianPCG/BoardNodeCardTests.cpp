@@ -12,7 +12,7 @@ bool FBoardNodeCardTests::RunTest(const FString&)
     FBoardMoveQuote Q; Q.BaseTimeCost=Q.TimeCost=2; Q.FoodCost=6;
     auto Text=FBoardRunPresentation::NodeDebugCard(N,Q,S);
     TestEqual(TEXT("Ordinary farm card contains only destination, cost, reward and folklore presence"),Text,
-        FString(TEXT("Farm Fields\nTravel: 4 hours | 6 Food\nFood reward: +6\nMartisor missing: reward blocked\nTotal Food gain: 0\nFolklore: None")));
+        FString(TEXT("Farm Fields\nTravel terrain: Farm Fields\nTravel: 4 hours | 6 Food\nFood reward: +6\nMartisor missing: reward blocked\nTotal Food gain: 0\nFolklore: None")));
     N.Terrain=EBoardTerrain::Marshland; N.FoodGain=0; N.EnvironmentalTags.Reset();
     N.EnvironmentalTags.AddTag(BoardEnvironmentTags::Forest); N.EnvironmentalTags.AddTag(BoardEnvironmentTags::BurialGround);
     N.bAtCrossroads=true; N.FolklorePresence.NodeID=7; N.FolklorePresence.bStrigoi=N.FolklorePresence.bIele=N.FolklorePresence.bMuma=true;
@@ -20,9 +20,9 @@ bool FBoardNodeCardTests::RunTest(const FString&)
     S.EquippedItems.Slot1=EBoardItem::Garlic; S.EquippedItems.Slot2=EBoardItem::Pelin;
     Q.BaseTimeCost=6; Q.FolkloreTimeCost=2; Q.TimeCost=14; Q.FoodCost=0;
     Text=FBoardRunPresentation::NodeDebugCard(N,Q,S);
-    for(const TCHAR* Fact:{TEXT("Marshland"),TEXT("Burial ground | Crossroads | Forest folklore rules"),TEXT("Folklore: Strigoi, Iele, Muma Padurii"),TEXT("Garlic + Pelin: +1 Food, +1 deadline day"),TEXT("Hungry: +12 hours included; no Food spent"),TEXT("Includes Muma delay: +4 hours"),TEXT("Muma does not apply during this encounter.")})
+    for(const TCHAR* Fact:{TEXT("Travel terrain: Marshland"),TEXT("Burial ground | Crossroads | Forest edge (folklore)"),TEXT("Folklore: Strigoi, Iele, Muma Padurii"),TEXT("Garlic + Pelin: +1 Food, +1 deadline day"),TEXT("Hungry: +12 hours included; no Food spent"),TEXT("Includes Muma delay: +4 hours"),TEXT("Muma does not apply during this encounter.")})
         TestTrue(TEXT("Card keeps actionable location, consequence and separate included delays"),Text.Contains(Fact));
-    for(const TCHAR* Removed:{TEXT("NODE "),TEXT("Terrain:"),TEXT("Environment:"),TEXT("Crossroads: No"),TEXT("Eligible folklore:"),TEXT("Resolves:"),TEXT("Departure:"),TEXT("Time units:"),TEXT("Supplies sufficient"),TEXT("[Elite]"),TEXT("[Basic]")})
+    for(const TCHAR* Removed:{TEXT("NODE "),TEXT("Environment:"),TEXT("Crossroads: No"),TEXT("Eligible folklore:"),TEXT("Resolves:"),TEXT("Departure:"),TEXT("Time units:"),TEXT("Supplies sufficient"),TEXT("[Elite]"),TEXT("[Basic]")})
         TestFalse(TEXT("Card omits implementation details and redundant labels"),Text.Contains(Removed));
     S.EquippedItems={};
     Text=FBoardRunPresentation::NodeDebugCard(N,Q,S);

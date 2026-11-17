@@ -99,6 +99,7 @@ def tick(_):
    check('Invalid destination cannot consume pending',not p.select_destination(999999) and run.get_run_state().pending_folklore_time==2)
    choices=[n for n in p.get_available_destinations() if n.terrain!=u.BoardTerrain.REST]
    check('Next ordinary move available',bool(choices));next_node=choices[0]
+   check('Explicit development fixture owns protection items',run.debug_unlock_inventory())
    check('Equip actual protection slots for next arrival',run.equip_item(0,u.BoardItem.GARLIC) and run.equip_item(1,u.BoardItem.IRON_CROSS))
    second_quote=p.get_destination_move_quote(next_node.node_id)
    check('Preview reports pending +2 separately',second_quote.folklore_time_cost==2)

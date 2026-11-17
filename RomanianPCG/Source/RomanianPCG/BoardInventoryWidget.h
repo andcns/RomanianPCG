@@ -46,5 +46,5 @@ private:
     TSharedPtr<SWidget> Panel;
     bool bOpen=false;
     EBoardItem Selected=EBoardItem::None;
-    FString Feedback=TEXT("All 7 items available. Select an item, then choose slot 1 or 2.");
+    FString Feedback=TEXT("Select an owned item, then choose slot 1 or 2. Equipped items count toward capacity.");
 };

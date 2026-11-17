@@ -292,6 +292,7 @@ void FBoardRunRules::Initialize(FBoardRunState& State, const UBoardNavigationSet
     // This is the certification horizon. PrepareBoard replaces it with a tight deadline.
     State.InitialDeadline = State.CurrentDeadline = S.HardMaximumDays * TimeUnitsPerDay;
     State.Resources = {FMath::Max(0,S.StartingBani), FMath::Max(0,S.StartingFood)};
+    GenerateStartingInventory(State);
     State.ArrivedNodeIDs.Add(Start);
     EnsureForecast(State,S,S.HardMaximumDays);
 }
@@ -324,7 +325,7 @@ bool FBoardRunRules::FindCheapestRoute(const FBoardNavigationGraph& Graph, const
     TFunction<void(int32,const FBoardRunState&)> Visit;
     Visit=[&](int32 ID,const FBoardRunState& Current)
     {
-        if(++States>100000 || Path.Num()>Graph.Nodes.Num()) { Exceeded=true; return; }
+        if(++States>100000 || Path.Num()>2*Graph.Nodes.Num()) { Exceeded=true; return; }
         if(Current.Status==EBoardRunStatus::Expired || Exceeded) return;
         if(Current.PendingRumorNodeID!=INDEX_NONE)
         {
@@ -361,9 +362,9 @@ bool FBoardRunRules::FindCheapestRoute(const FBoardNavigationGraph& Graph, const
                 {return R.NodeID==NextID && R.RetreatNodeID==ID;})) continue;
             const auto& Node=Graph.Nodes[NextID];
             auto Next=Current;
-            const auto Move=QuoteMove(Current,S,Node.Terrain);
-            Arrive(Next,S,Node,Move.TimeCost,Move.FoodCost,bRevisit);
-            Path.Add(NextID); Visit(NextID,Next); Path.Pop(EAllowShrinking::No);
+            ProjectMove(Next,S,Node,bRevisit);
+            if(Next.MovesCompleted==Current.MovesCompleted) continue;
+            Path.Add(NextID); Visit(Next.NodeID,Next); Path.Pop(EAllowShrinking::No);
         }
     };
     Visit(Initial.NodeID,Initial);
@@ -384,6 +385,8 @@ bool FBoardRunRules::PrepareBoard(FBoardNavigationGraph& Graph, const UBoardNavi
     for(int32 Attempt=0;Attempt<=BudgetAssignmentAttempts+1;++Attempt)
     {
         if(!AssignNodes(Graph,S,Seed,Attempt)) { Error=TEXT("Invalid forward graph during board certification."); return false; }
+        Initial.FolkloreAssignments.Reset();
+        for(const auto& N:Graph.Nodes) Initial.FolkloreAssignments.Add(N.FolklorePresence);
         TArray<int32> Route,PaidRumors; int32 Cost;
         if(!FindCheapestRoute(Graph,S,Initial,Route,Cost,Error,&PaidRumors))
         {
@@ -398,7 +401,7 @@ bool FBoardRunRules::PrepareBoard(FBoardNavigationGraph& Graph, const UBoardNavi
         State.OptimalRouteCost=Cost;
         State.LeewayTimeUnits=Budget-Cost;
         State.TerrainAssignmentAttempt=Attempt;
-        for (const auto& Node : Graph.Nodes) State.FolkloreAssignments.Add(Node.FolklorePresence);
+        // Initial already contains the assignments used by the certificate.
         State.CertifiedRoute=MoveTemp(Route);
         State.CertifiedRumorPayNodeIDs=MoveTemp(PaidRumors);
         State.Difficulty=Budget<=S.EasyMaximumDays*TimeUnitsPerDay ? EBoardDifficulty::Easy :
@@ -480,6 +483,25 @@ FBoardMoveQuote FBoardRunRules::QuoteMove(const FBoardRunState& State, const UBo
     return Result;
 }
 
+FBoardMovementRecord FBoardRunRules::ProjectMove(FBoardRunState& State,const UBoardNavigationSettings& S,
+    const FBoardNavigationNode& N,bool bAllowRevisit)
+{
+    const auto Q=QuoteMove(State,S,N.Terrain); const auto Turn=GetTurn(State);
+    FBoardMovementRecord D; D.Origin=State.NodeID; D.Destination=N.NodeID; D.Terrain=N.Terrain;
+    D.Weather=Turn.Weather; D.Phase=Turn.Phase; D.DepartureDay=Turn.TravelDay;
+    D.ElapsedBefore=State.ElapsedTimeUnits; D.BaseTime=Q.BaseTimeCost;
+    D.AuthoredBaseTime=Q.AuthoredBaseTimeCost; D.EquipmentReduction=Q.EquipmentReduction;
+    D.EquipmentSnapshot=Q.EquipmentSnapshot; D.EquippedItemsSnapshot=Q.EquippedItemsSnapshot;
+    D.EquipmentExplanation=Q.EquipmentExplanation; D.QuotedTime=Q.TimeCost;
+    D.HungerPenalty=Q.TimeCost-Q.FolkloreTimeCost-Q.BaseTimeCost;
+    D.FolkloreTimeCost=Q.FolkloreTimeCost; D.FoodSpent=Q.FoodCost;
+    D.ArrivalFood=QuoteArrivalFood(State,N,Q.TimeCost,Q.FoodCost);
+    const int32 Moves=State.MovesCompleted;
+    Arrive(State,S,N,Q.TimeCost,Q.FoodCost,bAllowRevisit);
+    if(State.MovesCompleted!=Moves) ResolveFolklore(State,S,N,D);
+    return D;
+}
+
 void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSettings& S,
     const FBoardNavigationNode& Node, int32 Cost, int32 CommittedFoodCost, bool bAllowRevisit)
 {
@@ -490,6 +512,7 @@ void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSetting
     const int32 Remaining = FMath::Max(0, State.CurrentDeadline - State.ElapsedTimeUnits);
     State.ElapsedTimeUnits += FMath::Min(Cost,Remaining);
     State.NodeID = Node.NodeID;
+    State.VillagerShopNodeID=INDEX_NONE;
     ++State.MovesCompleted;
     State.ArrivedNodeIDs.AddUnique(Node.NodeID);
     if (Node.Terrain != EBoardTerrain::Rest) State.PendingFolkloreTime=0;
@@ -506,6 +529,7 @@ void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSetting
             State.LastRumorResult.bResolved=true;
             State.LastRumorResult.bInformationGained=true;
             State.KnownRumorNodeIDs.AddUnique(Node.NodeID);
+            State.VillagerShopNodeID=Node.NodeID;
         }
         else
         {
@@ -547,6 +571,7 @@ bool FBoardRunRules::ResolveRumor(FBoardRunState& State, bool bPay)
     Event.ElapsedTimeUnits=State.ElapsedTimeUnits; Event.FoodAfter=State.Resources.Food;
     RecordEvent(State,MoveTemp(Event));
     State.PendingRumorNodeID=INDEX_NONE; State.PendingRumorFoodPrice=0;
+    if(State.Status==EBoardRunStatus::InProgress) State.VillagerShopNodeID=Result.NodeID;
     return true;
 }
 
@@ -582,13 +607,29 @@ FBoardRouteAssessment FBoardRunRules::AssessRemaining(const FBoardNavigationGrap
     auto Projection=State;
     if(Projection.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending)
         Projection.RecoveryOffer.Status=EBoardRecoveryOfferStatus::Declined;
+    TArray<int32> ActualRoute,ActualPayments; int32 ActualCost; FString ActualError;
+    if(FindCheapestRoute(Graph,S,Projection,ActualRoute,ActualCost,ActualError,&ActualPayments))
+    {
+        auto Finished=Projection;
+        if(Finished.PendingRumorNodeID!=INDEX_NONE) ResolveRumor(Finished,ActualPayments.Contains(Finished.NodeID));
+        for(int32 ID:ActualRoute)
+        {
+            ProjectMove(Finished,S,Graph.Nodes[ID],true);
+            if(Finished.PendingRumorNodeID!=INDEX_NONE) ResolveRumor(Finished,ActualPayments.Contains(ID));
+        }
+        Result.bEvaluationSucceeded=true; Result.CheapestRemainingTime=ActualCost;
+        Result.TimeSlack=Finished.CurrentDeadline-Finished.ElapsedTimeUnits;
+        Result.CanFinishWithoutRecovery=Finished.Status==EBoardRunStatus::Succeeded;
+        return Result;
+    }
     int32 MaxCost=1;
     for(const auto& Row:S.TerrainCosts) for(int32 W=0;W<3;++W) for(int32 P=0;P<4;++P)
         MaxCost=FMath::Max(MaxCost,Row.At(static_cast<EBoardWeather>(W),P));
     // A bounded horizon sufficient for every forward route, including a decline per node.
-    const int64 Horizon=static_cast<int64>(State.ElapsedTimeUnits)+(2*MaxCost+1LL)*(Graph.Nodes.Num()+1);
+    const int64 Horizon=static_cast<int64>(State.ElapsedTimeUnits)+(2*MaxCost+3LL)*(2LL*Graph.Nodes.Num()+1);
     if(Horizon>MAX_int32 || Graph.Nodes.Num()>512) return Result;
     Projection.CurrentDeadline=static_cast<int32>(Horizon);
+    Projection.InitialDeadline=Projection.CurrentDeadline-Projection.EarnedTimeExtension;
     EnsureForecast(Projection,S,Projection.CurrentDeadline/TimeUnitsPerDay);
     TArray<int32> Route; FString Error; int32 Cost;
     if(!FindCheapestRoute(Graph,S,Projection,Route,Cost,Error)) return Result;
