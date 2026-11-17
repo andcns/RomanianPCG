@@ -1,4 +1,5 @@
 #include "BoardNavigationController.h"
+#include "TravellerLocomotionComponent.h"
 
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
@@ -95,7 +96,7 @@ bool SetBoardSeed(AActor& Board, int32 Seed)
 
 ABoardNavigationGameMode::ABoardNavigationGameMode()
 {
-    static ConstructorHelpers::FClassFinder<APawn> BoardPawn(TEXT("/Game/TopDown/Blueprints/BP_TopDownCharacter"));
+    static ConstructorHelpers::FClassFinder<APawn> BoardPawn(TEXT("/Game/RomanianPCG/Characters/Player/BP_BoardTraveller_Test"));
     DefaultPawnClass = BoardPawn.Class;
     PlayerControllerClass = ABoardNavigationController::StaticClass();
     HUDClass = ABoardNavigationHUD::StaticClass();
@@ -478,7 +479,7 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     DistanceTravelled = 0.0;
     ActiveLink = Link;
     PresentedArrival=*Run->GetCommittedArrival();
-    ResolutionProgress=0.f; bFastResolution=false;
+    ResolutionProgress=0.f; bFastResolution=false; bFastTravel=false;
     ResolutionWidget=CreateWidget<UBoardTurnResolutionWidget>(this);
     if (ResolutionWidget)
     {
@@ -508,7 +509,24 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
         && !IsTravelling() && !IsRumorOpen() && (!DecisionWidget || !DecisionWidget->IsInViewport()))
     { RemoveDecision(); ShowDecision(false); } // Re-present, never reroll, a recorded offer.
     if(IsNavigationReady() && GetRunStateView().Status!=EBoardRunStatus::InProgress && !bReportPresented && !bRunRestartPending && !bBiomeTravelPending)
-    { ShowDecision(true); bReportPresented=DecisionWidget!=nullptr; }
+    {
+        if (!bOutcomeReactionStarted)
+        {
+            bOutcomeReactionStarted = true;
+            if (APawn* BoardPawn = GetPawn())
+            {
+                if (UTravellerLocomotionComponent* Locomotion = BoardPawn->FindComponentByClass<UTravellerLocomotionComponent>())
+                {
+                    const FVector CameraLocation = PlayerCameraManager
+                        ? PlayerCameraManager->GetCameraLocation()
+                        : BoardPawn->GetActorLocation() + BoardPawn->GetActorForwardVector() * 500.0f;
+                    Locomotion->PlayOutcome(GetRunStateView().Status == EBoardRunStatus::Succeeded, CameraLocation);
+                }
+            }
+        }
+        ShowDecision(true);
+        bReportPresented=DecisionWidget!=nullptr;
+    }
     TickTurnResolution(DeltaSeconds);
     if (IsTravelling() && !bTimeTransitionPaused && !IsTurnResolving())
     {
@@ -531,7 +549,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
     const UBoardNavigationSettings& Settings = *GetDefault<UBoardNavigationSettings>();
     const FBoardRoadPath& Path = ActiveLink->Path;
     const double Length = Path.Length();
-    DistanceTravelled = FMath::Min(Length, DistanceTravelled + DeltaSeconds * FMath::Max(1.0f, Settings.TravelSpeed));
+    DistanceTravelled = FMath::Min(Length, DistanceTravelled + DeltaSeconds * FMath::Max(1.0f, Settings.TravelSpeed * (bFastTravel ? 1.4f : 0.55f)));
     const FVector Position = Path.At(DistanceTravelled);
     const FVector Tangent = Path.At(DistanceTravelled + 20.0) - Path.At(DistanceTravelled - 20.0);
     const FRotator Desired(0.0, Tangent.Rotation().Yaw, 0.0);
@@ -542,6 +560,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
     {
         CurrentNode = ActiveLink->Destination;
         ActiveLink = nullptr;
+        bFastTravel=false;
         StopTravelAnimation();
         const FBoardNavigationNode Arrived = Graph.Nodes[CurrentNode];
         UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
@@ -781,7 +800,12 @@ void ABoardNavigationController::FastForwardTurnResolution()
     if (IsTurnResolving() && !bFastResolution)
     {
         bFastResolution=true;
+        bFastTravel=true;
         FastResolutionRate=(1.f-ResolutionProgress)/.35f;
+    }
+    else if (IsTravelling() && !bFastTravel)
+    {
+        bFastTravel=true;
     }
 }
 
@@ -1115,7 +1139,18 @@ void ABoardNavigationController::ShowDecision(bool bJourney)
     if(bJourney) Widget->SetJourneyText(GetJourneyReport());
     DecisionWidget=Widget; bJourneyDecision=bJourney;
     Widget->AddToPlayerScreen(20);
-    FInputModeUIOnly Mode; Mode.SetWidgetToFocus(Widget->TakeWidget()); SetInputMode(Mode);
+    if (bJourney)
+    {
+        // Keep end-of-run camera pan, orbit and zoom usable while the report is minimized.
+        // Slate buttons remain clickable in GameAndUI input mode.
+        SetBoardInputMode();
+    }
+    else
+    {
+        FInputModeUIOnly Mode;
+        Mode.SetWidgetToFocus(Widget->TakeWidget());
+        SetInputMode(Mode);
+    }
 }
 void ABoardNavigationController::PresentRecoveryDecision()
 {
@@ -1139,3 +1174,21 @@ bool ABoardNavigationController::ResolveRecovery(bool bAccept)
 }
 void ABoardNavigationController::DismissJourneyReport()
 { if(DecisionWidget && bJourneyDecision) {RemoveDecision(); SetBoardInputMode();} }
+
+void ABoardNavigationController::ReplayFromJourneyReport()
+{
+    if (GetRunStateView().Status == EBoardRunStatus::InProgress) return;
+    if (APawn* BoardPawn = GetPawn())
+        if (UTravellerLocomotionComponent* Locomotion = BoardPawn->FindComponentByClass<UTravellerLocomotionComponent>())
+            Locomotion->ClearOutcome();
+    ReplayCurrentRun();
+}
+
+void ABoardNavigationController::ReturnToMainMenuFromReport()
+{
+    if (APawn* BoardPawn = GetPawn())
+        if (UTravellerLocomotionComponent* Locomotion = BoardPawn->FindComponentByClass<UTravellerLocomotionComponent>())
+            Locomotion->ClearOutcome();
+    RemoveDecision();
+    UGameplayStatics::OpenLevel(this, TEXT("/Game/RomanianPCG/Maps/LVL_MainMenu"));
+}

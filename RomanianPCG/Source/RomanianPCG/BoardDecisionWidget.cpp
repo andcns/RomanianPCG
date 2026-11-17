@@ -23,10 +23,14 @@ bool UBoardDecisionWidget::CanAccept() const
 TSharedRef<SWidget> UBoardDecisionWidget::RebuildWidget()
 {
     const auto* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
-    return SNew(SOverlay)
-        +SOverlay::Slot()[SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(FLinearColor(0,0,0,.75f))]
+    return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
+        +SOverlay::Slot()[SNew(SBorder)
+            .Visibility_Lambda([this](){return bJourney && bMinimized ? EVisibility::Collapsed : EVisibility::Visible;})
+            .BorderImage(Brush).BorderBackgroundColor(FLinearColor(0,0,0,.75f))]
         +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-        [SNew(SBox).WidthOverride(bJourney ? 680.f : 510.f).MaxDesiredHeight(650.f)
+        [SNew(SBox)
+            .Visibility_Lambda([this](){return bJourney && bMinimized ? EVisibility::Collapsed : EVisibility::Visible;})
+            .WidthOverride(bJourney ? 680.f : 510.f).MaxDesiredHeight(650.f)
          [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(FLinearColor(.025f,.035f,.045f)).Padding(24)
           [SNew(SVerticalBox)
            +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,14)
@@ -44,7 +48,26 @@ TSharedRef<SWidget> UBoardDecisionWidget::RebuildWidget()
             .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ResolveRecovery(true); return FReply::Handled();})]
            +SVerticalBox::Slot().AutoHeight()
            [SNew(SButton).ContentPadding(FMargin(16,12))
-            .Text(FText::FromString(bJourney ? TEXT("Close report") : TEXT("Decline - no cost")))
-            .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) {if(bJourney) C->DismissJourneyReport(); else C->ResolveRecovery(false);} return FReply::Handled();})]
-          ]]];
+            .Text(FText::FromString(bJourney ? TEXT("Minimize report") : TEXT("Decline - no cost")))
+            .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) {if(bJourney) bMinimized=true; else C->ResolveRecovery(false);} return FReply::Handled();})]
+           +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
+           [SNew(SButton).ContentPadding(FMargin(16,10))
+            .Visibility(bJourney ? EVisibility::Visible : EVisibility::Collapsed)
+            .Text(FText::FromString(TEXT("Replay journey")))
+            .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ReplayFromJourneyReport(); return FReply::Handled();})]
+           +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
+           [SNew(SButton).ContentPadding(FMargin(16,10))
+            .Visibility(bJourney ? EVisibility::Visible : EVisibility::Collapsed)
+            .Text(FText::FromString(TEXT("Main menu")))
+            .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ReturnToMainMenuFromReport(); return FReply::Handled();})]
+          ]]]
+        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(FMargin(0,0,36,0))
+        [SNew(SBox).WidthOverride(230.f).HeightOverride(82.f)
+         [SNew(SButton).HAlign(HAlign_Center).VAlign(VAlign_Center)
+          .ContentPadding(FMargin(20,16))
+          .Visibility_Lambda([this](){return bJourney && bMinimized ? EVisibility::Visible : EVisibility::Collapsed;})
+          .OnClicked_Lambda([this](){bMinimized=false;return FReply::Handled();})
+          [SNew(STextBlock).Text(FText::FromString(TEXT("VIEW REPORT")))
+           .Font(FCoreStyle::GetDefaultFontStyle("Bold",24))
+           .ColorAndOpacity(FLinearColor::White)]]];
 }

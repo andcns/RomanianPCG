@@ -8,7 +8,7 @@ class UBoardDecisionWidget : public UUserWidget
 {
     GENERATED_BODY()
 public:
-    void SetJourneyMode(bool bValue) { bJourney=bValue; }
+    void SetJourneyMode(bool bValue) { bJourney=bValue; bMinimized=bValue; }
     void SetJourneyText(const FString& Text) { JourneyText=FText::FromString(Text); }
     UFUNCTION(BlueprintPure, Category="Board UI")
     FText GetMessage() const;
@@ -18,5 +18,6 @@ protected:
     virtual TSharedRef<SWidget> RebuildWidget() override;
 private:
     bool bJourney=false;
+    bool bMinimized=false;
     FText JourneyText;
 };

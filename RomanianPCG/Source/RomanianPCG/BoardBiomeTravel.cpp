@@ -248,7 +248,7 @@ void UBoardBiomeTravel::Deinitialize()
 AGraveyardTravelGameMode::AGraveyardTravelGameMode()
 {
     static ConstructorHelpers::FClassFinder<APawn> GraveyardPawn(
-        TEXT("/Game/RomanianPCG/Biomes/Graveyard/BP_GraveyardPreviewCharacter"));
+        TEXT("/Game/RomanianPCG/Characters/Player/BP_GraveyardTraveller_Test"));
     DefaultPawnClass = GraveyardPawn.Class;
     HUDClass = ABoardNavigationHUD::StaticClass();
 }

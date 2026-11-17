@@ -144,6 +144,8 @@ public:
     bool ResolveRecovery(bool bAccept);
     UFUNCTION(BlueprintCallable, Category="Board UI")
     void DismissJourneyReport();
+    void ReplayFromJourneyReport();
+    void ReturnToMainMenuFromReport();
     UFUNCTION(Exec)
     void BoardNavDebug();
     UFUNCTION(BlueprintCallable, Category="Board Navigation|Shop")
@@ -218,9 +220,11 @@ private:
     FBoardRunState PresentedArrival;
     float ResolutionProgress=0.f;
     bool bFastResolution=false;
+    bool bFastTravel=false;
     float FastResolutionRate=0.f;
     bool bJourneyDecision = false;
     bool bReportPresented = false;
+    bool bOutcomeReactionStarted = false;
     bool bRefreshing = false;
     bool bRecoveryDecisionPending = false;
     FString FeedbackText;
