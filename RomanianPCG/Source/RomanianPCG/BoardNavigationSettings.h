@@ -58,7 +58,8 @@ public:
     TArray<float> ArcadeMiddleTerrain = {12,32,26,16,8,6};
     UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
     TArray<float> ArcadeLateTerrain = {10,15,20,20,18,17};
-    // X=Travel, Y=Villager, Z=Encounter candidate weights. Placement caps encounters at two.
+    // X=Travel, Y=Villager, Z=Encounter candidate weights. Final arcade placement caps
+    // villagers at 2-3 Early / 1-3 Middle / zero Late, with Travel the majority; encounters at two.
     UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
     TArray<FVector> ArcadeNodeWeights = {FVector(80,20,0),FVector(58,32,10),FVector(58,17,25)};
     // X=Clear, Y=Rain, Z=Heavy Fog. Tracks are rolled at New Run, not in response to supplies.

@@ -1,0 +1,415 @@
+{
+  "before": {
+    "seeds": 2048,
+    "certified": 2048,
+    "certificate_replay_failures": 0,
+    "failure_reasons": {},
+    "villagers_per_board": {
+      "min": 2,
+      "mean": 9.2275,
+      "median": 9.0,
+      "max": 19
+    },
+    "villagers_on_certified_route": {
+      "min": 1,
+      "mean": 3.9966,
+      "median": 4.0,
+      "max": 9
+    },
+    "bands": [
+      {
+        "nodes": 16945,
+        "villagers_per_board": {
+          "min": 1,
+          "mean": 2.5439,
+          "median": 2.0,
+          "max": 8
+        },
+        "villager_count_distribution": {
+          "1": 391,
+          "2": 710,
+          "3": 555,
+          "4": 261,
+          "5": 101,
+          "6": 26,
+          "7": 3,
+          "8": 1
+        },
+        "travel_percent": 69.253
+      },
+      {
+        "nodes": 22990,
+        "villagers_per_board": {
+          "min": 1,
+          "mean": 5.1909,
+          "median": 5.0,
+          "max": 11
+        },
+        "villager_count_distribution": {
+          "1": 29,
+          "2": 105,
+          "3": 268,
+          "4": 392,
+          "5": 405,
+          "6": 360,
+          "7": 244,
+          "8": 140,
+          "9": 60,
+          "10": 28,
+          "11": 17
+        },
+        "travel_percent": 44.85
+      },
+      {
+        "nodes": 18286,
+        "villagers_per_board": {
+          "min": 0,
+          "mean": 1.4927,
+          "median": 1.0,
+          "max": 6
+        },
+        "villager_count_distribution": {
+          "0": 419,
+          "1": 702,
+          "2": 565,
+          "3": 243,
+          "4": 100,
+          "5": 18,
+          "6": 1
+        },
+        "travel_percent": 72.082
+      }
+    ],
+    "all_paths_have_early_free_knowledge": 2006,
+    "visible_cost_policy_wins": 1567,
+    "visible_cost_policy_win_percent": 76.514,
+    "random_route_wins_of_4_per_seed": 6433,
+    "random_route_win_percent": 78.528,
+    "fixed_starting_loadouts_finishable": 14325,
+    "fixed_starting_loadouts_tested": 14336,
+    "fixed_loadout_failures": [
+      {
+        "seed": 851,
+        "slot1": 0,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 851,
+        "slot1": 7,
+        "slot2": 5,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 871,
+        "slot1": 0,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1108,
+        "slot1": 0,
+        "slot2": 1,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1108,
+        "slot1": 5,
+        "slot2": 1,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1402,
+        "slot1": 7,
+        "slot2": 3,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1743,
+        "slot1": 0,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1743,
+        "slot1": 4,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1934,
+        "slot1": 0,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1934,
+        "slot1": 7,
+        "slot2": 6,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1934,
+        "slot1": 7,
+        "slot2": 4,
+        "reason": "No route can finish within the maximum journey horizon."
+      }
+    ],
+    "certificate_time": {
+      "min": 10,
+      "mean": 61.3696,
+      "median": 61.0,
+      "max": 117
+    },
+    "certificate_food_debit": {
+      "min": 24,
+      "mean": 55.4751,
+      "median": 54.0,
+      "max": 78
+    },
+    "minimum_starting_food": {
+      "min": 0,
+      "mean": 24.9658,
+      "median": 26.0,
+      "max": 60
+    },
+    "max_graveyards_any_path": 2,
+    "unique_graveyard_layouts": 2048,
+    "max_adverse_weather_streak": 2,
+    "boards_with_different_route_lengths": 2048,
+    "terrain_assignment_attempts": {
+      "0": 2048
+    }
+  },
+  "after": {
+    "seeds": 2048,
+    "certified": 2048,
+    "certificate_replay_failures": 0,
+    "failure_reasons": {},
+    "villagers_per_board": {
+      "min": 3,
+      "mean": 4.0552,
+      "median": 4.0,
+      "max": 6
+    },
+    "villagers_on_certified_route": {
+      "min": 1,
+      "mean": 2.2148,
+      "median": 2.0,
+      "max": 5
+    },
+    "bands": [
+      {
+        "nodes": 16945,
+        "villagers_per_board": {
+          "min": 2,
+          "mean": 2.4419,
+          "median": 2.0,
+          "max": 3
+        },
+        "villager_count_distribution": {
+          "2": 1143,
+          "3": 905
+        },
+        "travel_percent": 70.487
+      },
+      {
+        "nodes": 22990,
+        "villagers_per_board": {
+          "min": 1,
+          "mean": 1.6133,
+          "median": 1.0,
+          "max": 3
+        },
+        "villager_count_distribution": {
+          "1": 1038,
+          "2": 764,
+          "3": 246
+        },
+        "travel_percent": 76.72
+      },
+      {
+        "nodes": 18286,
+        "villagers_per_board": {
+          "min": 0,
+          "mean": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "villager_count_distribution": {
+          "0": 2048
+        },
+        "travel_percent": 88.8
+      }
+    ],
+    "all_paths_have_early_free_knowledge": 2048,
+    "visible_cost_policy_wins": 1592,
+    "visible_cost_policy_win_percent": 77.734,
+    "random_route_wins_of_4_per_seed": 6566,
+    "random_route_win_percent": 80.151,
+    "fixed_starting_loadouts_finishable": 14325,
+    "fixed_starting_loadouts_tested": 14336,
+    "fixed_loadout_failures": [
+      {
+        "seed": 782,
+        "slot1": 0,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 782,
+        "slot1": 7,
+        "slot2": 6,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 917,
+        "slot1": 0,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 917,
+        "slot1": 6,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1108,
+        "slot1": 0,
+        "slot2": 1,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1108,
+        "slot1": 5,
+        "slot2": 1,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1743,
+        "slot1": 0,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1743,
+        "slot1": 4,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1934,
+        "slot1": 0,
+        "slot2": 7,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1934,
+        "slot1": 7,
+        "slot2": 6,
+        "reason": "No route can finish within the maximum journey horizon."
+      },
+      {
+        "seed": 1934,
+        "slot1": 7,
+        "slot2": 4,
+        "reason": "No route can finish within the maximum journey horizon."
+      }
+    ],
+    "certificate_time": {
+      "min": 10,
+      "mean": 60.3394,
+      "median": 59.0,
+      "max": 117
+    },
+    "certificate_food_debit": {
+      "min": 24,
+      "mean": 57.9683,
+      "median": 57.0,
+      "max": 84
+    },
+    "minimum_starting_food": {
+      "min": 0,
+      "mean": 24.5552,
+      "median": 26.0,
+      "max": 60
+    },
+    "max_graveyards_any_path": 2,
+    "unique_graveyard_layouts": 2048,
+    "max_adverse_weather_streak": 2,
+    "boards_with_different_route_lengths": 2048,
+    "terrain_assignment_attempts": {
+      "0": 2048
+    }
+  },
+  "per_seed_total_change": {
+    "fewer": 1998,
+    "equal": 31,
+    "more": 19
+  },
+  "average_reduction_percent": 56.053,
+  "preserved_on_every_seed": [
+    "node positions",
+    "road links",
+    "graph progression",
+    "Graveyard nodes",
+    "three weather tracks"
+  ],
+  "tutorial": {
+    "seed": 175,
+    "certified": true,
+    "certificate_replayed": true,
+    "greedy_win": true,
+    "random_wins_of_4": 4,
+    "optimal_time": 51,
+    "deadline": 59,
+    "food_spent": 66,
+    "static_equipment_failures": []
+  },
+  "source_sha256": {
+    "before": "f089972f0b2931eb9260045c3d6b409e4dfcaa37878356f5fe3d3beff21304bf",
+    "after": "2c73195f205885ecf08d32e2a3f92019dc790042dadfc584740e95ec198ba385",
+    "VillagerBefore/index.json": "7313ea64efb192b20a759b24a6ec10ab842df5988e23858fb22b0a0f56bdd60d",
+    "VillagerAfter/index.json": "debbf500ef83b7781f2871070aa41433f351cc3e64ccdd0eba58181a38311845",
+    "arcade-playthrough.json": "70d44540f300d3034dd018a36f01b59b7a0ba56b7dae120c430a00bd24b11852",
+    "villager-build.log": "ffc23d6c921e30d03c86b9b1dfa92835a642f0134a85d7781cb42ae2c848bb6c",
+    "villager-shipping.log": "16526bf316d554623fba6bda49faf6aaa73d36b6bf161bf0f1ee799a23303f72",
+    "villager-tutorial.log": "1f96e045944f7ab81d1e7b50d3c4c394c239ee57a3d1e938c4c6779abb65bb5e"
+  },
+  "verification": {
+    "editor_build": "Succeeded",
+    "shipping_build": "Succeeded",
+    "native_tests": 45,
+    "native_failed": 0,
+    "native_not_run": 0,
+    "native_success_with_existing_warnings": 1,
+    "live_tutorial_checks": 272,
+    "live_tutorial_passed": true,
+    "live_tutorial_beginner": {
+      "elapsed_time": 31,
+      "deadline": 59,
+      "food": 7,
+      "bani": 7,
+      "moves": 14,
+      "weather": [
+        "<BoardWeather.CLEAR: 0>",
+        "<BoardWeather.RAIN: 1>",
+        "<BoardWeather.CLEAR: 0>"
+      ]
+    },
+    "live_tutorial_optional": {
+      "elapsed_time": 32,
+      "deadline": 59,
+      "food": 1,
+      "bani": 7,
+      "moves": 13,
+      "weather": [
+        "<BoardWeather.CLEAR: 0>",
+        "<BoardWeather.RAIN: 1>",
+        "<BoardWeather.CLEAR: 0>"
+      ]
+    },
+    "warnings": "Existing shared-biome comment NodeGuid warnings (eight), toolchain preference and engine GetMovementBase deprecation. No assets resaved."
+  }
+}

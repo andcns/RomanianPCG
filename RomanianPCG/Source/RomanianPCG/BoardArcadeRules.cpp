@@ -58,6 +58,94 @@ void FBoardRunRules::ApplyArcadeRoles(FBoardNavigationGraph& G,const UBoardNavig
         if(Chosen.Contains(N.NodeID)) {N.NodeType=EBoardNodeType::Graveyard;if(N.Terrain==EBoardTerrain::Rest)N.Terrain=EBoardTerrain::FarmFields;}
         else if(N.NodeType==EBoardNodeType::Graveyard) N.NodeType=EBoardNodeType::Travel;
     }
+
+    // Thin the candidate villagers after reserving the existing Graveyard locations.
+    // A small allowance per graph third replaces stacking random rolls and whole knowledge cuts.
+    TSet<int32> VillagerCandidates;
+    int32 StageNodes[3]={}, FixedEncounters[3]={};
+    for(auto& N:G.Nodes)
+    {
+        const int32 Band=ProgressionStage(N.RouteProgress);
+        ++StageNodes[Band];
+        if(Authored.Contains(N.NodeID) || N.NodeType==EBoardNodeType::Graveyard)
+        {
+            FixedEncounters[Band]+=N.NodeType!=EBoardNodeType::Travel;
+            continue; // Explicit authoring overrides retain their existing precedence.
+        }
+        if(N.NodeType==EBoardNodeType::Rumor)
+        {
+            VillagerCandidates.Add(N.NodeID);
+            N.NodeType=EBoardNodeType::Travel;
+        }
+        N.bFreeKnowledge=false;
+    }
+    const auto Capacity=[&](int32 Band)
+    {
+        // Travel is a strict majority, except a tiny opening may tie to retain its lesson.
+        const int32 NonTravelLimit=FMath::Max(Band==0 && StageNodes[Band]>1 ? 1 : 0,(StageNodes[Band]-1)/2);
+        return FMath::Max(0,NonTravelLimit-FixedEncounters[Band]);
+    };
+    const int32 EarlyBudget=FMath::Min(2+DeriveSeed(Seed,0x56494c45u,0)%2,Capacity(0));
+    const int32 MiddleRoll=DeriveSeed(Seed,0x56494c4du,0)%100;
+    const int32 MiddleBudget=FMath::Min(MiddleRoll<50 ? 1 : MiddleRoll<85 ? 2 : 3,Capacity(1));
+    TArray<int32> Early;
+    const auto CanPlace=[&](int32 ID,int32 Band)
+    {
+        return ID!=G.Start && ID!=G.Finish && !Authored.Contains(ID)
+            && G.Nodes[ID].NodeType!=EBoardNodeType::Graveyard
+            && ProgressionStage(G.Nodes[ID].RouteProgress)==Band;
+    };
+    // Prefer the original 2/3-move free lesson. If a shortcut crosses into Middle,
+    // move the complete lesson frontier earlier instead of adding free Middle villagers.
+    for(int32 CutDepth:{KnowledgeDepth,5-KnowledgeDepth,1})
+    {
+        TArray<int32> Frontier;
+        bool Fits=true;
+        for(int32 ID:IDs)
+        {
+            if(Depth[ID]<CutDepth || !Parents[ID].ContainsByPredicate([&](int32 P){return Depth[P]<CutDepth;})) continue;
+            if(!CanPlace(ID,0)) {Fits=false;break;}
+            Frontier.Add(ID);
+        }
+        if(Fits && !Frontier.IsEmpty() && Frontier.Num()<=EarlyBudget)
+        {
+            Early=MoveTemp(Frontier);
+            break;
+        }
+    }
+    for(int32 Band:{0,1})
+    {
+        TArray<int32> Candidates;
+        for(int32 ID:IDs) if(CanPlace(ID,Band) && !Early.Contains(ID)) Candidates.Add(ID);
+        Candidates.Sort([&](int32 A,int32 B)
+        {
+            const auto Preferred=[&](int32 ID)
+            {
+                return Band==0 ? VillagerCandidates.Contains(ID) :
+                    G.Nodes[ID].RouteProgress>=PaidCut && Parents[ID].ContainsByPredicate(
+                        [&](int32 P){return G.Nodes[P].RouteProgress<PaidCut;});
+            };
+            const bool PA=Preferred(A),PB=Preferred(B);
+            if(PA!=PB) return PA;
+            const int32 HA=DeriveSeed(Seed,0x56494c50u+Band,A),HB=DeriveSeed(Seed,0x56494c50u+Band,B);
+            return HA==HB ? A<B : HA<HB;
+        });
+        TArray<int32> Selected=Band==0 ? Early : TArray<int32>{};
+        const int32 Budget=Band==0 ? EarlyBudget : MiddleBudget;
+        for(int32 ID:Candidates)
+        {
+            if(Selected.Num()>=Budget) break;
+            Selected.Add(ID);
+        }
+        for(int32 ID:Selected)
+        {
+            auto& N=G.Nodes[ID];
+            N.NodeType=EBoardNodeType::Rumor;
+            N.bFreeKnowledge=Band==0;
+            if(Band==0 || N.Terrain==EBoardTerrain::Rest) N.Terrain=EBoardTerrain::FarmFields;
+        }
+    }
+    // Late has no generated villagers: preparation must happen before the final third.
 }
 
 void FBoardRunRules::EnsureArcadeForecast(FBoardRunState& R,const UBoardNavigationSettings& S,int32 ThroughDay)

@@ -1,5 +1,7 @@
 # Arcade pacing, weather and tutorial preset
 
+**Villager balancing update:** Generated Villagers are now limited to two or three Early, one to three Middle, and none Late; Travel is the majority in every tested section. The candidate-weight/frontier description and Villager counts below are historical and superseded by [the balance report](VILLAGER_BALANCE.md). Seed 175 and its locked weather tracks are retained.
+
 **Current menu behavior:** Tutorial is now a permanent explicit menu choice; New Journey is procedural from the first launch. The automatic-first-run and preference-persistence descriptions below record the original implementation and are superseded by [the menu update](MAIN_MENU_AND_BUILDS.md). Seed 175, its locked tracks and the measured gameplay rules remain unchanged.
 
 Implemented on `feature/arcade-pacing`, based on local `2f20682`. No merge or push is performed. Validation completed on 17 November 2026. Implementation and testing are AI-assisted under Andrei's direction; this report does not attribute the work to Abi, Robert or Vlad.

@@ -78,6 +78,66 @@ bool FPlacement::RunTest(const FString&)
     TestTrue(TEXT("Authored cap failure has a reason"),Error.Contains(TEXT("two authored")));
     return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSparseVillagers,"RomanianPCG.Arcade.SparseVillagerProgression",TestFlags)
+bool FSparseVillagers::RunTest(const FString&)
+{
+    auto* S=DuplicateObject<UBoardNavigationSettings>(GetDefault<UBoardNavigationSettings>(),GetTransientPackage());
+    S->bArcadePacing=true;
+    S->NodeTypeOverrides.Reset();
+    FBoardNavigationGraph Original;Original.Start=0;Original.Finish=30;Original.Links.SetNum(31);
+    for(int32 ID=0;ID<31;++ID)
+    {
+        Original.Nodes.Add({ID,FVector(ID*37,ID%3*19,0),ID,ID==30});
+        if(ID<30) Original.Links[ID].Add({ID+1,{}});
+    }
+    // Uneven branching and shortcuts exercise graph progress instead of map coordinates.
+    for(const auto& Edge:TArray<FIntPoint>{{0,2},{4,7},{9,12},{16,20}})
+        Original.Links[Edge.X].Add({Edge.Y,{}});
+    int32 EarlyTotal=0,MiddleTotal=0;
+    TSet<int32> MiddleCounts;
+    for(int32 Seed=0;Seed<64;++Seed)
+    {
+        auto G=Original,Replay=Original;
+        TestTrue(TEXT("Sparse assignment succeeds"),FBoardRunRules::AssignNodes(G,*S,Seed,0,false));
+        TestTrue(TEXT("Retry assignment succeeds"),FBoardRunRules::AssignNodes(Replay,*S,Seed,1,false));
+        int32 Villagers[3]={},Travel[3]={},Nodes[3]={},Graves=0;
+        TArray<bool> WithoutLesson;WithoutLesson.Init(false,G.Nodes.Num());WithoutLesson[G.Start]=true;
+        for(int32 ID=0;ID<G.Nodes.Num();++ID)
+        {
+            const auto& N=G.Nodes[ID];const int32 Band=FBoardRunRules::ProgressionStage(N.RouteProgress);
+            ++Nodes[Band];Villagers[Band]+=N.NodeType==EBoardNodeType::Rumor;
+            Travel[Band]+=N.NodeType==EBoardNodeType::Travel;Graves+=N.NodeType==EBoardNodeType::Graveyard;
+            TestEqual(TEXT("Role deterministic across terrain retries"),N.NodeType,Replay.Nodes[ID].NodeType);
+            TestEqual(TEXT("Free lesson deterministic across terrain retries"),N.bFreeKnowledge,Replay.Nodes[ID].bFreeKnowledge);
+            TestEqual(TEXT("World positions preserved"),N.WorldPosition,Original.Nodes[ID].WorldPosition);
+            TestEqual(TEXT("Road count preserved"),G.Links[ID].Num(),Original.Links[ID].Num());
+            for(int32 L=0;L<G.Links[ID].Num();++L)
+                TestEqual(TEXT("Road destination preserved"),G.Links[ID][L].Destination,Original.Links[ID][L].Destination);
+            if(N.NodeType==EBoardNodeType::Rumor)
+            {
+                TestEqual(TEXT("Only opening Villagers are free"),N.RumorFoodPrice,Band==0 ? 0 : S->RumorFoodPrice);
+                TestEqual(TEXT("Free knowledge is limited to opening"),N.bFreeKnowledge,Band==0);
+            }
+            if(WithoutLesson[ID] && !(N.NodeType==EBoardNodeType::Rumor && N.bFreeKnowledge))
+                for(const auto& Link:G.Links[ID]) WithoutLesson[Link.Destination]=true;
+        }
+        TestTrue(TEXT("Two or three opening Villagers"),Villagers[0]>=2 && Villagers[0]<=3);
+        TestTrue(TEXT("One to three Middle Villagers"),Villagers[1]>=1 && Villagers[1]<=3);
+        TestEqual(TEXT("No late Villagers"),Villagers[2],0);
+        for(int32 Band=0;Band<3;++Band) TestTrue(TEXT("Travel majority in every third"),Travel[Band]*2>Nodes[Band]);
+        TestFalse(TEXT("Every route has free opening knowledge"),WithoutLesson[G.Finish]);
+        TestTrue(TEXT("Existing encounter cap retained"),Graves<=2);
+        EarlyTotal+=Villagers[0];MiddleTotal+=Villagers[1];MiddleCounts.Add(Villagers[1]);
+    }
+    TestTrue(TEXT("Villagers biased toward opening"),EarlyTotal>MiddleTotal);
+    TestEqual(TEXT("Middle allowance varies from one to three"),MiddleCounts.Num(),3);
+    FBoardNodeTypeOverride Override;Override.BoardSeed=19;Override.NodeID=26;Override.NodeType=EBoardNodeType::Rumor;
+    S->NodeTypeOverrides.Add(Override);
+    auto Authored=Original;
+    TestTrue(TEXT("Authored fixture assignment succeeds"),FBoardRunRules::AssignNodes(Authored,*S,19,0,false));
+    TestEqual(TEXT("Explicit authoring override retains precedence"),Authored.Nodes[26].NodeType,EBoardNodeType::Rumor);
+    return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTutorialPreset,"RomanianPCG.Arcade.TutorialPresetAndSelection",TestFlags)
 bool FTutorialPreset::RunTest(const FString&)
 {
