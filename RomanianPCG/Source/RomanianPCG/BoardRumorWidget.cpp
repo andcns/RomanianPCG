@@ -1,4 +1,5 @@
 #include "BoardRumorWidget.h"
+#include "BoardSfxBank.h"
 
 #include "BoardNavigationController.h"
 #include "BoardRunPresentation.h"
@@ -91,6 +92,8 @@ bool UBoardRumorWidget::BuyItem(EBoardItem Item)
         ItemToReplace=EBoardItem::None; // Every exchange requires a fresh explicit selection.
     }
     else ShopFeedback=TEXT("Purchase unavailable. No Bani charged; no item removed.");
+    UBoardSfxBank::Play(this, OK ? TEXT("ItemPurchased") : TEXT("UIReject"));
+    if (OK) UBoardSfxBank::Play(this, TEXT("BaniSpent"));
     return OK;
 }
 
@@ -128,18 +131,19 @@ TSharedRef<SWidget> UBoardRumorWidget::MakeReplacementMenu()
 {
     const auto Choose=[this](EBoardItem Item)
     {
+        UBoardSfxBank::Play(this,TEXT("UIAccept"));
         SelectItemToReplace(Item);
         if(ReplacementSelector) ReplacementSelector->SetIsOpen(false);
         return FReply::Handled();
     };
     TSharedRef<SVerticalBox> Choices=SNew(SVerticalBox);
     Choices->AddSlot().AutoHeight()
-        [SNew(SButton).ContentPadding(FMargin(10,8)).Text(LOCTEXT("KeepOwnedItems","Do not replace an item"))
+        [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(10,8)).Text(LOCTEXT("KeepOwnedItems","Do not replace an item"))
          .OnClicked_Lambda([Choose](){return Choose(EBoardItem::None);})];
     const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     for(auto Item:Run->GetState().OwnedItems)
         Choices->AddSlot().AutoHeight()
-            [SNew(SButton).ContentPadding(FMargin(10,8)).Text(FText::FromString(ReplacementItemLabel(Item)))
+            [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(10,8)).Text(FText::FromString(ReplacementItemLabel(Item)))
              .OnClicked_Lambda([Choose,Item](){return Choose(Item);})];
     return SNew(SBox).MinDesiredWidth(420)[Choices];
 }
@@ -160,9 +164,9 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
     {
         const auto Item=static_cast<EBoardItem>(I);
         Offers->AddSlot().AutoHeight().Padding(0,2)
-        [SNew(SButton).ContentPadding(FMargin(10,7))
+        [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(10,7))
          .IsEnabled_Lambda([this,Item](){return IsShopAvailable() && GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->GetPurchaseBlockReason(Item,ItemToReplace).IsEmpty();})
-         .OnClicked_Lambda([this,Item](){BuyItem(Item);return FReply::Handled();})
+         .OnClicked_Lambda([this,Item](){UBoardSfxBank::Play(this,TEXT("UIAccept"));BuyItem(Item);return FReply::Handled();})
          [SNew(STextBlock).Text_Lambda([this,Item](){return FText::FromString(GetOfferLabel(Item));}).WrapTextAt(500)]];
     }
     const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
@@ -215,26 +219,26 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
                     [
-                        SNew(SButton)
+                        SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
                         .ContentPadding(FMargin(14,10))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
                         .IsEnabled_Lambda([this](){return CanPay();})
                         .Text_Lambda([this](){return FText::Format(LOCTEXT("PayForAdvice","Share {0} Food"),FText::AsNumber(RumorNode.RumorFoodPrice));})
-                        .OnClicked_Lambda([this](){PayFood(); return FReply::Handled();})
+                        .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));PayFood(); return FReply::Handled();})
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
                     [
-                        SNew(SButton)
+                        SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
                         .ContentPadding(FMargin(14,10))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
                         .Text(LOCTEXT("LeaveConversation","Leave (+2 hours)"))
-                        .OnClicked_Lambda([this](){Decline(); return FReply::Handled();})
+                        .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));Decline(); return FReply::Handled();})
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-                    [SNew(SButton).ContentPadding(FMargin(14,10))
+                    [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(14,10))
                      .Visibility_Lambda([this](){return IsShopAvailable() ? EVisibility::Visible : EVisibility::Collapsed;})
                      .Text_Lambda([this](){return FText::FromString(bShopOpen ? TEXT("Close shop") : TEXT("Trade (optional)"));})
-                     .OnClicked_Lambda([this](){ToggleShop();return FReply::Handled();})]
+                     .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ToggleShop();return FReply::Handled();})]
                     + SVerticalBox::Slot().AutoHeight()
                     [SNew(SVerticalBox).Visibility_Lambda([this](){return bShopOpen && IsShopAvailable() ? EVisibility::Visible : EVisibility::Collapsed;})
                      +SVerticalBox::Slot().AutoHeight().Padding(0,4)
@@ -253,12 +257,13 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     .AutoHeight()
                     .HAlign(HAlign_Right)
                     [
-                        SNew(SButton)
+                        SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
                         .ContentPadding(FMargin(14,10))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Collapsed : EVisibility::Visible;})
                         .Text(LOCTEXT("Continue", "Continue"))
                         .OnClicked_Lambda([this]()
                         {
+                            UBoardSfxBank::Play(this,TEXT("UIAccept"));
                             CloseRumor();
                             return FReply::Handled();
                         })

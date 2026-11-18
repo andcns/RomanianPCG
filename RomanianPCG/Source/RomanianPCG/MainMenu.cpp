@@ -1,4 +1,5 @@
 #include "MainMenu.h"
+#include "BoardSfxBank.h"
 #include "BoardRunSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
@@ -57,7 +58,8 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
         return SNew(SButton).ButtonStyle(bPrimary ? &PrimaryStyle : &SecondaryStyle)
             .HAlign(HAlign_Center).VAlign(VAlign_Center)
             .IsEnabled_Lambda([this,Enabled](){return CanChoose() && Enabled.Get();})
-            .OnClicked_Lambda([Action](){Action.ExecuteIfBound();return FReply::Handled();})
+            .OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
+            .OnClicked_Lambda([this,Action](){UBoardSfxBank::Play(this,TEXT("UIAccept"));Action.ExecuteIfBound();return FReply::Handled();})
             [SNew(STextBlock).Text(Label).Font(FCoreStyle::GetDefaultFontStyle("Regular",25))
              .ColorAndOpacity(FSlateColor::UseForeground())];
     };

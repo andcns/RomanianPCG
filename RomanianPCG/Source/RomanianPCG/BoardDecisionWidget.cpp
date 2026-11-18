@@ -1,4 +1,5 @@
 #include "BoardDecisionWidget.h"
+#include "BoardSfxBank.h"
 #include "BoardNavigationController.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -41,32 +42,32 @@ TSharedRef<SWidget> UBoardDecisionWidget::RebuildWidget()
             [SNew(STextBlock).Text_Lambda([this](){return GetMessage();}).WrapTextAt(bJourney ? 610.f : 450.f)
              .Font(FCoreStyle::GetDefaultFontStyle("Regular",16)).ColorAndOpacity(FLinearColor::White)]]
            +SVerticalBox::Slot().AutoHeight().Padding(0,16,0,8)
-           [SNew(SButton).ContentPadding(FMargin(16,12))
+           [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(16,12))
             .Visibility(bJourney ? EVisibility::Collapsed : EVisibility::Visible)
             .IsEnabled_Lambda([this](){return CanAccept();})
             .Text_Lambda([this](){const auto* C=GetOwningPlayer<ABoardNavigationController>(); return FText::FromString(FString::Printf(TEXT("Surrender %d Food - gain one day"),C ? C->GetRunState().RecoveryOffer.FoodPrice : 0));})
-            .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ResolveRecovery(true); return FReply::Handled();})]
+            .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ResolveRecovery(true); return FReply::Handled();})]
            +SVerticalBox::Slot().AutoHeight()
-           [SNew(SButton).ContentPadding(FMargin(16,12))
+           [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(16,12))
             .Text(FText::FromString(bJourney ? TEXT("Minimize report") : TEXT("Decline - no cost")))
-            .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) {if(bJourney) bMinimized=true; else C->ResolveRecovery(false);} return FReply::Handled();})]
+            .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));if(auto* C=GetOwningPlayer<ABoardNavigationController>()) {if(bJourney) bMinimized=true; else C->ResolveRecovery(false);} return FReply::Handled();})]
            +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
-           [SNew(SButton).ContentPadding(FMargin(16,10))
+           [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(16,10))
             .Visibility(bJourney ? EVisibility::Visible : EVisibility::Collapsed)
             .Text(FText::FromString(TEXT("Replay journey")))
-            .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ReplayFromJourneyReport(); return FReply::Handled();})]
+            .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ReplayFromJourneyReport(); return FReply::Handled();})]
            +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
-           [SNew(SButton).ContentPadding(FMargin(16,10))
+           [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(16,10))
             .Visibility(bJourney ? EVisibility::Visible : EVisibility::Collapsed)
             .Text(FText::FromString(TEXT("Main menu")))
-            .OnClicked_Lambda([this](){if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ReturnToMainMenuFromReport(); return FReply::Handled();})]
+            .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));if(auto* C=GetOwningPlayer<ABoardNavigationController>()) C->ReturnToMainMenuFromReport(); return FReply::Handled();})]
           ]]]
         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(FMargin(0,0,36,0))
         [SNew(SBox).WidthOverride(230.f).HeightOverride(82.f)
-         [SNew(SButton).HAlign(HAlign_Center).VAlign(VAlign_Center)
+         [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).HAlign(HAlign_Center).VAlign(VAlign_Center)
           .ContentPadding(FMargin(20,16))
           .Visibility_Lambda([this](){return bJourney && bMinimized ? EVisibility::Visible : EVisibility::Collapsed;})
-          .OnClicked_Lambda([this](){bMinimized=false;return FReply::Handled();})
+          .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));bMinimized=false;return FReply::Handled();})
           [SNew(STextBlock).Text(FText::FromString(TEXT("VIEW REPORT")))
            .Font(FCoreStyle::GetDefaultFontStyle("Bold",24))
            .ColorAndOpacity(FLinearColor::White)]]];

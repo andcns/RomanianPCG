@@ -1,4 +1,5 @@
 #include "BoardNavigationController.h"
+#include "BoardSfxBank.h"
 #include "TravellerLocomotionComponent.h"
 
 #include "Animation/AnimInstance.h"
@@ -15,6 +16,7 @@
 #include "BoardTurnResolutionWidget.h"
 #include "BoardInventoryWidget.h"
 #include "CanvasItem.h"
+#include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -165,6 +167,8 @@ void ABoardNavigationController::BeginPlay()
 
 void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    StopTravelAnimation();
+    StopAmbience();
     CancelTurnResolution();
     RemoveDecision();
     if (InventoryWidget) { InventoryWidget->RemoveFromParent(); InventoryWidget=nullptr; }
@@ -476,9 +480,15 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     CommittedMoveCost=Quote.TimeCost;
     CommittedFoodCost=Quote.FoodCost;
     if (CommittedMoveCost <= 0) return false;
+    // Footsteps start after the turn-resolution zoom, when the pawn begins moving.
+    // UI sounds follow their matching resolution rows, never the initial click.
     DistanceTravelled = 0.0;
     ActiveLink = Link;
     PresentedArrival=*Run->GetCommittedArrival();
+    ResolutionFoodDelta=PresentedArrival.Resources.Food-Before.Resources.Food;
+    ResolutionBaniDelta=PresentedArrival.Resources.Bani-Before.Resources.Bani;
+    bPlayRoosterOnArrival=FBoardRunRules::GetTurn(PresentedArrival).TravelDay>FBoardRunRules::GetTurn(Before).TravelDay && FMath::FRand()<.75f;
+    bPlayedTimeSfx=bPlayedFoodSfx=bPlayedBaniSfx=bPlayedRoosterSfx=false;
     ResolutionProgress=0.f; bFastResolution=false; bFastTravel=false;
     ResolutionWidget=CreateWidget<UBoardTurnResolutionWidget>(this);
     if (ResolutionWidget)
@@ -513,6 +523,7 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
         if (!bOutcomeReactionStarted)
         {
             bOutcomeReactionStarted = true;
+            UBoardSfxBank::Play(this, GetRunStateView().Status == EBoardRunStatus::Succeeded ? TEXT("Victory") : TEXT("Defeat"));
             if (APawn* BoardPawn = GetPawn())
             {
                 if (UTravellerLocomotionComponent* Locomotion = BoardPawn->FindComponentByClass<UTravellerLocomotionComponent>())
@@ -528,6 +539,16 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
         bReportPresented=DecisionWidget!=nullptr;
     }
     TickTurnResolution(DeltaSeconds);
+    UpdateAmbience();
+    const bool bCanHoverRoute=IsNavigationReady() && !IsTravelling() && !IsTurnResolving() && !bTimeTransitionPaused
+        && !bBiomeTravelPending && !bRunRestartPending && !bNotifying && !IsRumorOpen() && !DecisionWidget
+        && GetRunStateView().Status==EBoardRunStatus::InProgress;
+    const int32 HoveredNow=bCanHoverRoute ? GetHoveredNode() : INDEX_NONE;
+    if (HoveredNow!=HoveredSfxNode)
+    {
+        HoveredSfxNode=HoveredNow;
+        if (HoveredNow!=INDEX_NONE) UBoardSfxBank::Play(this,TEXT("UIHover"));
+    }
     if (IsTravelling() && !bTimeTransitionPaused && !IsTurnResolving())
     {
         TickTravel(DeltaSeconds);
@@ -535,6 +556,38 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
     if (bDebug)
     {
         DrawConnections();
+    }
+}
+
+void ABoardNavigationController::StopAmbience()
+{
+    if (UAudioComponent* Audio=AmbiencePrimary.Get()) Audio->Stop();
+    if (UAudioComponent* Audio=AmbienceSecondary.Get()) Audio->Stop();
+    if (UAudioComponent* Audio=RainLoop.Get()) Audio->Stop();
+    AmbiencePrimary.Reset(); AmbienceSecondary.Reset(); RainLoop.Reset();
+    AmbienceDay=INDEX_NONE;
+}
+
+void ABoardNavigationController::UpdateAmbience()
+{
+    if (!IsNavigationReady() || bBiomeTravelPending || bRunRestartPending) return;
+    const FBoardTravelTurn Turn=GetTravelTurn();
+    const bool bNight=Turn.Phase==EBoardTimePhase::Evening;
+    if (AmbienceDay!=Turn.TravelDay || bAmbienceNight!=bNight || !AmbiencePrimary.IsValid())
+    {
+        if (UAudioComponent* Audio=AmbiencePrimary.Get()) Audio->Stop();
+        if (UAudioComponent* Audio=AmbienceSecondary.Get()) Audio->Stop();
+        AmbienceDay=Turn.TravelDay;
+        bAmbienceNight=bNight;
+        AmbiencePrimary=UBoardSfxBank::StartLoop(this,bNight ? TEXT("AmbienceNight") : TEXT("AmbienceDay"),.10f);
+        AmbienceSecondary=UBoardSfxBank::StartLoop(this,bNight ? TEXT("AmbienceNight2") : TEXT("AmbienceDay2"),.055f);
+    }
+    const bool bRaining=Turn.Weather==EBoardWeather::Rain;
+    if (bRaining && !RainLoop.IsValid()) RainLoop=UBoardSfxBank::StartLoop(this,TEXT("Rain"),.20f);
+    else if (!bRaining && RainLoop.IsValid())
+    {
+        if (UAudioComponent* Audio=RainLoop.Get()) Audio->Stop();
+        RainLoop.Reset();
     }
 }
 
@@ -567,6 +620,10 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         const FBoardResources Before = Run->GetState().Resources;
         const bool bRevisit=Run->GetState().ArrivedNodeIDs.Contains(Arrived.NodeID);
         Run->Arrive(Arrived, CommittedMoveCost, CommittedFoodCost);
+        UBoardSfxBank::Play(this, TEXT("NodeArrival"));
+        if (Run->GetState().Resources.Food > Before.Food) UBoardSfxBank::Play(this, TEXT("FoodEarned"));
+        if (Run->GetState().Resources.Bani > Before.Bani) UBoardSfxBank::Play(this, TEXT("BaniEarned"));
+        if (Run->GetState().Resources.Food <= 3 && Before.Food > 3) UBoardSfxBank::Play(this, TEXT("FoodLow"));
         const bool bRetreated=Run->GetState().NodeID!=Arrived.NodeID;
         if (bRetreated)
         {
@@ -619,6 +676,8 @@ void ABoardNavigationController::SetTimeTransitionPaused(bool bPaused)
 
 void ABoardNavigationController::StartTravelAnimation()
 {
+    if (!TravelFootsteps.IsValid() && IsTravelling() && !bTimeTransitionPaused)
+        TravelFootsteps = UBoardSfxBank::StartFootsteps(this);
     UAnimInstance* Anim = GetPawnAnimInstance(GetPawn());
     if (!Anim || !WalkAnimation)
     {
@@ -637,6 +696,9 @@ void ABoardNavigationController::StartTravelAnimation()
 
 void ABoardNavigationController::StopTravelAnimation()
 {
+    if (UAudioComponent* Footsteps = TravelFootsteps.Get())
+        Footsteps->Stop();
+    TravelFootsteps.Reset();
     if (UAnimMontage* Montage = TravelMontage.Get())
     {
         if (UAnimInstance* Anim = GetPawnAnimInstance(GetPawn()))
@@ -792,7 +854,7 @@ void ABoardNavigationController::ClickArrow()
     // including disabled controls during commitment and when a button has keyboard focus.
     if (InventoryWidget && InventoryWidget->BlocksBoardPointer()) return;
     if (IsTurnResolving()) { FastForwardTurnResolution(); return; }
-    SelectDestination(GetHoveredNode());
+    if (SelectDestination(GetHoveredNode())) UBoardSfxBank::Play(this,TEXT("UIAccept"));
 }
 
 void ABoardNavigationController::FastForwardTurnResolution()
@@ -812,11 +874,15 @@ void ABoardNavigationController::FastForwardTurnResolution()
 void ABoardNavigationController::TickTurnResolution(float DeltaSeconds)
 {
     if (!ResolutionWidget) return;
-    const float Duration=FMath::Clamp(GetDefault<UBoardNavigationSettings>()->TurnResolutionDuration,.5f,6.f);
+    const float Duration=FMath::Clamp(GetDefault<UBoardNavigationSettings>()->TurnResolutionDuration*1.35f,2.8f,7.f);
     // Fast-forward completes in at most 0.35 s, without restarting a row or paying again.
     const float Rate=bFastResolution ? FMath::Max(1.f/Duration,FastResolutionRate) : 1.f/Duration;
     ResolutionProgress=FMath::Min(1.f,ResolutionProgress+DeltaSeconds*Rate);
     ResolutionWidget->SetProgress(ResolutionProgress);
+    if (!bPlayedTimeSfx && ResolutionProgress>=.12f) { bPlayedTimeSfx=true; UBoardSfxBank::Play(this,TEXT("TimeSpent")); }
+    if (!bPlayedFoodSfx && ResolutionProgress>=.40f) { bPlayedFoodSfx=true; if (CommittedFoodCost>0) UBoardSfxBank::Play(this,TEXT("FoodSpent")); else if (ResolutionFoodDelta>0) UBoardSfxBank::Play(this,TEXT("FoodEarned")); }
+    if (!bPlayedBaniSfx && ResolutionProgress>=.66f) { bPlayedBaniSfx=true; if (ResolutionBaniDelta<0) UBoardSfxBank::Play(this,TEXT("BaniSpent")); else if (ResolutionBaniDelta>0) UBoardSfxBank::Play(this,TEXT("BaniEarned")); }
+    if (!bPlayedRoosterSfx && ResolutionProgress>=.87f) { bPlayedRoosterSfx=true; if (bPlayRoosterOnArrival) UBoardSfxBank::Play(this,TEXT("Rooster")); }
     GetWorld()->GetSubsystem<UBoardVisualTransition>()->SetCoordinatedProgress(ResolutionProgress);
     if (ResolutionProgress>=1.f)
     {

@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "BoardNavigationController.generated.h"
 
+class UAudioComponent;
 class UAnimMontage;
 class UAnimSequence;
 class UBoardRumorWidget;
@@ -222,6 +223,20 @@ private:
     bool bFastResolution=false;
     bool bFastTravel=false;
     float FastResolutionRate=0.f;
+    bool bPlayedTimeSfx=false;
+    bool bPlayedFoodSfx=false;
+    bool bPlayedBaniSfx=false;
+    bool bPlayedRoosterSfx=false;
+    bool bPlayRoosterOnArrival=false;
+    int32 ResolutionBaniDelta=0;
+    int32 ResolutionFoodDelta=0;
+    int32 AmbienceDay=INDEX_NONE;
+    bool bAmbienceNight=false;
+    TWeakObjectPtr<UAudioComponent> AmbiencePrimary;
+    TWeakObjectPtr<UAudioComponent> AmbienceSecondary;
+    TWeakObjectPtr<UAudioComponent> RainLoop;
+    void UpdateAmbience();
+    void StopAmbience();
     bool bJourneyDecision = false;
     bool bReportPresented = false;
     bool bOutcomeReactionStarted = false;
@@ -234,6 +249,7 @@ private:
     TObjectPtr<UAnimSequence> WalkAnimation;
 
     TWeakObjectPtr<UAnimMontage> TravelMontage;
+    TWeakObjectPtr<UAudioComponent> TravelFootsteps;
     TWeakObjectPtr<AActor> Board;
     FScriptDelegate BoardGenerated;
     FBoardNavigationGraph Graph;
@@ -244,6 +260,7 @@ private:
     int32 BoardSeed = 0;
     int32 CommittedMoveCost = 0;
     int32 CommittedFoodCost = 0;
+    int32 HoveredSfxNode=INDEX_NONE;
     bool bDebug = false;
     bool bNotifying = false;
     bool bRefreshPending = false;

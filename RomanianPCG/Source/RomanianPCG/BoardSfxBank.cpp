@@ -1,0 +1,74 @@
+#include "BoardSfxBank.h"
+#include "Sound/SoundBase.h"
+#include "Kismet/GameplayStatics.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundWave.h"
+#include "UObject/ConstructorHelpers.h"
+
+UBoardSfxBank::UBoardSfxBank()
+{
+    const TPair<FName, const TCHAR*> Files[] = {
+        {TEXT("UIAccept"),TEXT("SFX_UI_Click")},
+        {TEXT("UIHover"),TEXT("SFX_UI_Hover")},
+        {TEXT("UIReject"),TEXT("SFX_UI_Reject")},
+        {TEXT("BackpackOpen"),TEXT("SFX_BackpackOpen")},
+        {TEXT("BackpackClose"),TEXT("SFX_BackpackClose")},
+        {TEXT("BaniEarned"),TEXT("SFX_BaniEarned")},
+        {TEXT("BaniSpent"),TEXT("SFX_BaniSpent")},
+        {TEXT("Defeat"),TEXT("SFX_DefeatJingle")},
+        {TEXT("FoodEarned"),TEXT("SFX_FoodEarned")},
+        {TEXT("FoodSpent"),TEXT("SFX_FoodSpent")},
+        {TEXT("FoodLow"),TEXT("SFX_FoodLow")},
+        {TEXT("ItemEquipped"),TEXT("SFX_ItemEquipped")},
+        {TEXT("ItemPurchased"),TEXT("SFX_ItemPurchased")},
+        {TEXT("TimeLow"),TEXT("SFX_LowTimeLeft")},
+        {TEXT("NodeArrival"),TEXT("SFX_NodeArrival")},
+        {TEXT("TravelFootsteps"),TEXT("SFX_TravelStart_Footsteps")},
+        {TEXT("PlayerFootsteps"),TEXT("SFX_Player_Footsteps")},
+        {TEXT("TimeSpent"),TEXT("SFX_TimeDown")},
+        {TEXT("Rooster"),TEXT("SFX_Rooster")},
+        {TEXT("AmbienceDay"),TEXT("SFX_ENV_CountrysideAmbienceDay")},
+        {TEXT("AmbienceNight"),TEXT("SFX_ENV_CountrySideAmbienceNight")},
+        {TEXT("AmbienceDay2"),TEXT("SFX_ENV_CountrysideAmbienceDay2")},
+        {TEXT("AmbienceNight2"),TEXT("SFX_ENV_CountrySideAmbienceNight2")},
+        {TEXT("Rain"),TEXT("SFX_ENV_Rain")},
+        {TEXT("Victory"),TEXT("SFX_VictoryJingle")},
+    };
+    for (const auto& Entry : Files)
+    {
+        const FString Path = FString::Printf(TEXT("/Game/RomanianPCG/Audio/SFX/%s.%s"), Entry.Value, Entry.Value);
+        ConstructorHelpers::FObjectFinder<USoundBase> Asset(*Path);
+        if (Asset.Succeeded()) Cues.Add(Entry.Key, Asset.Object);
+    }
+}
+
+void UBoardSfxBank::Play(const UObject* WorldContext, FName Cue)
+{
+    if (!WorldContext) return;
+    const UBoardSfxBank* Bank = GetDefault<UBoardSfxBank>();
+    if (const TObjectPtr<USoundBase>* Sound = Bank->Cues.Find(Cue))
+        if (*Sound) UGameplayStatics::PlaySound2D(WorldContext, Sound->Get());
+}
+
+UAudioComponent* UBoardSfxBank::StartLoop(const UObject* WorldContext, FName Cue, float Volume)
+{
+    if (!WorldContext) return nullptr;
+    const UBoardSfxBank* Bank = GetDefault<UBoardSfxBank>();
+    const TObjectPtr<USoundBase>* Found = Bank->Cues.Find(Cue);
+    USoundWave* Wave = Found ? Cast<USoundWave>(Found->Get()) : nullptr;
+    if (!Wave) return nullptr;
+    Wave->bLooping = true;
+    return UGameplayStatics::SpawnSound2D(WorldContext, Wave, Volume, 1.f, 0.f, nullptr, true, false);
+}
+
+UAudioComponent* UBoardSfxBank::StartFootsteps(const UObject* WorldContext)
+{
+    if (!WorldContext) return nullptr;
+    const UBoardSfxBank* Bank = GetDefault<UBoardSfxBank>();
+    const TObjectPtr<USoundBase>* Found = Bank->Cues.Find(TEXT("TravelFootsteps"));
+    USoundWave* Footsteps = Found ? Cast<USoundWave>(Found->Get()) : nullptr;
+    if (!Footsteps) return nullptr;
+    // Loop only while the board pawn is moving. The controller stops the audio component at arrival.
+    Footsteps->bLooping = true;
+    return UGameplayStatics::SpawnSound2D(WorldContext, Footsteps, 0.55f, 1.0f, 0.0f, nullptr, true, false);
+}

@@ -1,4 +1,5 @@
 #include "BoardInventoryWidget.h"
+#include "BoardSfxBank.h"
 #include "BoardRunSubsystem.h"
 #include "BoardNavigationController.h"
 #include "Engine/GameInstance.h"
@@ -52,7 +53,11 @@ bool UBoardInventoryWidget::CanEdit() const
     return Run() && Run()->CanEditEquipment() && C && C->IsNavigationReady() && !C->IsTravelling()
         && !C->IsRumorOpen() && !C->IsRecoveryOpen() && !C->IsTimeTransitionPaused();
 }
-void UBoardInventoryWidget::ToggleInventory() { bOpen=!bOpen; }
+void UBoardInventoryWidget::ToggleInventory()
+{
+    bOpen=!bOpen;
+    UBoardSfxBank::Play(this, bOpen ? TEXT("BackpackOpen") : TEXT("BackpackClose"));
+}
 void UBoardInventoryWidget::SelectItem(EBoardItem Item)
 {
     if (Item<=EBoardItem::None || Item>EBoardItem::Martisor || !Run() || !Run()->GetState().OwnedItems.Contains(Item)) return;
@@ -66,6 +71,7 @@ bool UBoardInventoryWidget::EquipSelected(int32 SlotIndex)
         : TEXT("Equipment unchanged. Wait for the current movement or decision to finish.");
 
     if (OK && Selected>=EBoardItem::Garlic) Feedback+=FString(TEXT(" "))+Effects[int32(Selected)];
+    UBoardSfxBank::Play(this, OK ? TEXT("ItemEquipped") : TEXT("UIReject"));
     return OK;
 }
 bool UBoardInventoryWidget::ClearSlot(int32 SlotIndex)
@@ -97,9 +103,9 @@ void UBoardInventoryWidget::ReleaseSlateResources(bool bReleaseChildren)
 TSharedRef<SWidget> UBoardInventoryWidget::MakeSlot(int32 SlotIndex)
 {
     return SNew(SBox).WidthOverride(100).HeightOverride(100)
-    [SNew(SButton).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(5)
+    [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(5)
      .ToolTipText(Text(FString::Printf(TEXT("Equipped slot %d. Open inventory to replace or clear."),SlotIndex+1)))
-     .OnClicked_Lambda([this](){bOpen=true;return FReply::Handled();})
+     .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));bOpen=true;return FReply::Handled();})
      [SNew(SVerticalBox)
       +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
       [SNew(STextBlock).Text(Text(FString::Printf(TEXT("Slot %d"),SlotIndex+1))).ColorAndOpacity(Gold)]
@@ -128,10 +134,10 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
     {
         const auto Item=static_cast<EBoardItem>(I);
         Rows->AddSlot().AutoHeight().Padding(0,2)
-        [SNew(SButton).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(FMargin(8,4))
+        [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(FMargin(8,4))
          .Visibility_Lambda([this,Item](){return Run() && Run()->GetState().OwnedItems.Contains(Item) ? EVisibility::Visible : EVisibility::Collapsed;})
          .ButtonColorAndOpacity_Lambda([this,Item](){return Selected==Item ? FLinearColor(.36f,.24f,.09f) : FLinearColor(.065f,.085f,.1f);})
-         .OnClicked_Lambda([this,Item](){SelectItem(Item);return FReply::Handled();})
+         .OnClicked_Lambda([this,Item](){UBoardSfxBank::Play(this,TEXT("UIAccept"));SelectItem(Item);return FReply::Handled();})
          [SNew(SHorizontalBox)
           +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,10,0)
           [SNew(SBox).WidthOverride(48).HeightOverride(48)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[SNew(SImage).Image(Icon(Item))]]]
@@ -147,14 +153,14 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
     {
         Actions->AddSlot().FillWidth(1).Padding(0,0,6,0)
         [SNew(SVerticalBox)
-         +SVerticalBox::Slot().AutoHeight()[SNew(SButton).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(8)
+         +SVerticalBox::Slot().AutoHeight()[SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(8)
           .IsEnabled_Lambda([this](){return CanEdit() && Selected!=EBoardItem::None && Run()->GetState().OwnedItems.Contains(Selected);})
           .Text(Text(FString::Printf(TEXT("Equip into slot %d"),SlotIndex+1)))
-          .OnClicked_Lambda([this,SlotIndex](){EquipSelected(SlotIndex);return FReply::Handled();})]
-         +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[SNew(SButton).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown)
+          .OnClicked_Lambda([this,SlotIndex](){UBoardSfxBank::Play(this,TEXT("UIAccept"));EquipSelected(SlotIndex);return FReply::Handled();})]
+         +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown)
           .IsEnabled_Lambda([this](){return CanEdit();})
           .Text(Text(FString::Printf(TEXT("Unequip slot %d"),SlotIndex+1)))
-          .OnClicked_Lambda([this,SlotIndex](){ClearSlot(SlotIndex);return FReply::Handled();})]];
+          .OnClicked_Lambda([this,SlotIndex](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ClearSlot(SlotIndex);return FReply::Handled();})]];
     }
     return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
     +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(18)
@@ -176,8 +182,8 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
      +SVerticalBox::Slot().AutoHeight()
      [SAssignNew(Dock,SHorizontalBox)
       +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(150).HeightOverride(126)
-       [SNew(SButton).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(8)
-        .OnClicked_Lambda([this](){ToggleInventory();return FReply::Handled();})
+       [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(8)
+        .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ToggleInventory();return FReply::Handled();})
         [SNew(STextBlock).Text_Lambda([this](){return Text(bOpen ? TEXT("BACKPACK\nClose") : TEXT("BACKPACK\nOpen"));})
          .Justification(ETextJustify::Center).Font(FCoreStyle::GetDefaultFontStyle("Bold",14)).ColorAndOpacity(Gold)]]]
       +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(0)]
