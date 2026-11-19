@@ -42,6 +42,8 @@ private:
     UPROPERTY()
     TArray<TObjectPtr<UTexture2D>> Textures;
     TArray<FSlateBrush> Brushes;
+    UPROPERTY() TObjectPtr<UTexture2D> BackpackTexture;
+    FSlateBrush BackpackBrush;
     TSharedPtr<SWidget> Dock;
     TSharedPtr<SWidget> Panel;
     bool bOpen=false;

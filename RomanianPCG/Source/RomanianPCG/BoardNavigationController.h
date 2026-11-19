@@ -274,8 +274,21 @@ UCLASS()
 class ABoardNavigationHUD : public AHUD
 {
     GENERATED_BODY()
+public:
+    ABoardNavigationHUD();
 
 protected:
+    UPROPERTY() TObjectPtr<UTexture2D> ParchmentPanels;
+    UPROPERTY() TObjectPtr<UFont> HudDisplayFont;
+    UPROPERTY() TObjectPtr<UTexture2D> WeatherSunIcon;
+    UPROPERTY() TObjectPtr<UTexture2D> WeatherRainIcon;
+    UPROPERTY() TObjectPtr<UTexture2D> WeatherFogIcon;
+    EBoardWeather PreviousWeather=EBoardWeather::Clear;
+    EBoardWeather TargetWeather=EBoardWeather::Clear;
+    double WeatherChangeStarted=0.;
+    bool bWeatherSeen=false;
+    void DrawParchment(FVector2D Position,FVector2D Size,float Corner=24.f);
+    void DrawWeatherWheel(EBoardWeather Weather,float Scale);
     virtual void DrawHUD() override;
     // A HUD belongs to one world; the weak marker cannot retain a travelled-out map.
     TWeakObjectPtr<class ATriggerBox> GraveyardExit;

@@ -1,4 +1,5 @@
 #include "MainMenu.h"
+#include "BoardParchmentStyle.h"
 #include "BoardSfxBank.h"
 #include "BoardRunSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -39,15 +40,13 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
 {
     const FLinearColor Ink(.024f,.038f,.034f), Paper(.91f,.84f,.67f), Accent(.68f,.45f,.22f);
     const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
-    PrimaryStyle=FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("Button");
-    PrimaryStyle.SetNormal(FSlateColorBrush(Paper));
-    PrimaryStyle.SetHovered(FSlateColorBrush(FLinearColor(1.f,.93f,.76f)));
-    PrimaryStyle.SetPressed(FSlateColorBrush(Accent));
+    PrimaryStyle=BoardParchmentStyle::Button();
     PrimaryStyle.SetNormalForeground(Ink); PrimaryStyle.SetHoveredForeground(Ink); PrimaryStyle.SetPressedForeground(Ink);
     SecondaryStyle=PrimaryStyle;
-    SecondaryStyle.SetNormal(FSlateColorBrush(FLinearColor(.075f,.105f,.09f)));
-    SecondaryStyle.SetHovered(FSlateColorBrush(FLinearColor(.13f,.18f,.15f)));
-    SecondaryStyle.SetNormalForeground(Paper); SecondaryStyle.SetHoveredForeground(Paper);
+    SecondaryStyle.SetNormal(BoardParchmentStyle::Panel());
+    SecondaryStyle.SetHovered(BoardParchmentStyle::Panel());
+    SecondaryStyle.SetPressed(BoardParchmentStyle::Panel());
+    SecondaryStyle.SetNormalForeground(BoardParchmentStyle::Ink()); SecondaryStyle.SetHoveredForeground(BoardParchmentStyle::Ink());
     PatternBrush.SetResourceObject(PatternTexture);
     PatternBrush.ImageSize=FVector2D(1024,1024);
     PatternBrush.DrawAs=ESlateBrushDrawType::Image;
@@ -60,7 +59,7 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
             .IsEnabled_Lambda([this,Enabled](){return CanChoose() && Enabled.Get();})
             .OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
             .OnClicked_Lambda([this,Action](){UBoardSfxBank::Play(this,TEXT("UIAccept"));Action.ExecuteIfBound();return FReply::Handled();})
-            [SNew(STextBlock).Text(Label).Font(FCoreStyle::GetDefaultFontStyle("Regular",25))
+            [SNew(STextBlock).Text(Label).Font(BoardParchmentStyle::Font(25,true))
              .ColorAndOpacity(FSlateColor::UseForeground())];
     };
     const auto Row=[](TSharedRef<SWidget> Content) -> TSharedRef<SWidget>
@@ -86,14 +85,14 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
             [SNew(SVerticalBox)
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,22)
              [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Setting","ROMANIAN COUNTRYSIDE"))
-              .Font(FCoreStyle::GetDefaultFontStyle("Regular",18)).ColorAndOpacity(Paper)]
+              .Font(BoardParchmentStyle::Font(18)).ColorAndOpacity(Paper)]
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,24)
              [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Title","Romanian PCG"))
-              .Font(FCoreStyle::GetDefaultFontStyle("Bold",76)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]
+              .Font(BoardParchmentStyle::Font(76,true)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,36)
              [SNew(STextBlock).Text_Lambda([this](){return bSettingsOpen ? NSLOCTEXT("MainMenu","SettingsHeading","Settings") :
                 NSLOCTEXT("MainMenu","Subtitle","A journey through the Romanian countryside.");})
-              .Font(FCoreStyle::GetDefaultFontStyle("Regular",23)).ColorAndOpacity(FLinearColor(.69f,.74f,.65f))]
+              .Font(BoardParchmentStyle::Font(23)).ColorAndOpacity(FLinearColor(.69f,.74f,.65f))]
              +SVerticalBox::Slot().AutoHeight()
              [SNew(SWidgetSwitcher).WidgetIndex_Lambda([this](){return bSettingsOpen ? 1 : 0;})
               +SWidgetSwitcher::Slot()
@@ -126,7 +125,7 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
            +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(160,0,0,40)
            [SNew(STextBlock).Text_Lambda([this](){return bSettingsOpen ? NSLOCTEXT("MainMenu","SettingsKeys","Select an option to change it.  Esc: Back") :
                 NSLOCTEXT("MainMenu","Keys","Tab / Arrow keys: Choose     Enter: Select     Esc: Quit");})
-            .Font(FCoreStyle::GetDefaultFontStyle("Regular",16)).ColorAndOpacity(FLinearColor(.48f,.56f,.47f))]
+            .Font(BoardParchmentStyle::Font(16)).ColorAndOpacity(FLinearColor(.48f,.56f,.47f))]
           ]]];
 }
 

@@ -1,4 +1,5 @@
 #include "BoardRumorWidget.h"
+#include "BoardParchmentStyle.h"
 #include "BoardSfxBank.h"
 
 #include "BoardNavigationController.h"
@@ -138,12 +139,12 @@ TSharedRef<SWidget> UBoardRumorWidget::MakeReplacementMenu()
     };
     TSharedRef<SVerticalBox> Choices=SNew(SVerticalBox);
     Choices->AddSlot().AutoHeight()
-        [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(10,8)).Text(LOCTEXT("KeepOwnedItems","Do not replace an item"))
+        [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(10,8)).Text(LOCTEXT("KeepOwnedItems","Do not replace an item"))
          .OnClicked_Lambda([Choose](){return Choose(EBoardItem::None);})];
     const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     for(auto Item:Run->GetState().OwnedItems)
         Choices->AddSlot().AutoHeight()
-            [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(10,8)).Text(FText::FromString(ReplacementItemLabel(Item)))
+            [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(10,8)).Text(FText::FromString(ReplacementItemLabel(Item)))
              .OnClicked_Lambda([Choose,Item](){return Choose(Item);})];
     return SNew(SBox).MinDesiredWidth(420)[Choices];
 }
@@ -164,10 +165,15 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
     {
         const auto Item=static_cast<EBoardItem>(I);
         Offers->AddSlot().AutoHeight().Padding(0,2)
-        [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(10,7))
-         .IsEnabled_Lambda([this,Item](){return IsShopAvailable() && GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->GetPurchaseBlockReason(Item,ItemToReplace).IsEmpty();})
-         .OnClicked_Lambda([this,Item](){UBoardSfxBank::Play(this,TEXT("UIAccept"));BuyItem(Item);return FReply::Handled();})
-         [SNew(STextBlock).Text_Lambda([this,Item](){return FText::FromString(GetOfferLabel(Item));}).WrapTextAt(500)]];
+        [SNew(SBox).HeightOverride(58)
+         [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(12,15))
+          .OnClicked_Lambda([this,Item](){
+              if(IsShopAvailable() && GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->GetPurchaseBlockReason(Item,ItemToReplace).IsEmpty())
+              { UBoardSfxBank::Play(this,TEXT("UIAccept")); BuyItem(Item); }
+              return FReply::Handled();
+          })
+          [SNew(STextBlock).Text_Lambda([this,Item](){return FText::FromString(GetOfferLabel(Item));}).WrapTextAt(500)
+           .Font(BoardParchmentStyle::Font(15,true)).ColorAndOpacity(FLinearColor(.98f,.93f,.77f))]]];
     }
     const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
     return SNew(SOverlay)
@@ -190,9 +196,9 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                 return FOptionalSize(ShopViewportHeight>0 ? FMath::Max(240.f,ShopViewportHeight-32.f) : 700.f);
             })
             [
-                SNew(SBorder)
-                .BorderImage(WhiteBrush)
-                .BorderBackgroundColor(FLinearColor(0.035f, 0.046f, 0.057f))
+                SNew(SBoardPixelPanel)
+                .BorderImage(&BoardParchmentStyle::PixelPanelFill())
+                .BorderBackgroundColor(FLinearColor::White)
                 .Padding(FMargin(24.0f, 20.0f))
                 [
                     SNew(SScrollBox)
@@ -204,8 +210,8 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     [
                         SNew(STextBlock)
                         .Text(LOCTEXT("Title", "Villager interaction"))
-                        .Font(FCoreStyle::GetDefaultFontStyle("Bold", 22))
-                        .ColorAndOpacity(FLinearColor::White)
+                        .Font(BoardParchmentStyle::Font(22,true))
+                        .ColorAndOpacity(BoardParchmentStyle::Ink())
                     ]
                     + SVerticalBox::Slot()
                     .AutoHeight()
@@ -213,14 +219,14 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     [
                         SNew(STextBlock)
                         .Text_Lambda([this](){return GetRumorMessage();})
-                        .Font(FCoreStyle::GetDefaultFontStyle("Regular", 16))
-                        .ColorAndOpacity(FLinearColor::White)
+                        .Font(BoardParchmentStyle::Font(16))
+                        .ColorAndOpacity(BoardParchmentStyle::Ink())
                         .WrapTextAt(450.0f)
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
                     [
-                        SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
-                        .ContentPadding(FMargin(14,10))
+                        SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
+                        .ContentPadding(FMargin(30,16))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
                         .IsEnabled_Lambda([this](){return CanPay();})
                         .Text_Lambda([this](){return FText::Format(LOCTEXT("PayForAdvice","Share {0} Food"),FText::AsNumber(RumorNode.RumorFoodPrice));})
@@ -228,14 +234,14 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
                     [
-                        SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
-                        .ContentPadding(FMargin(14,10))
+                        SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
+                        .ContentPadding(FMargin(30,16))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
                         .Text(LOCTEXT("LeaveConversation","Leave (+2 hours)"))
                         .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));Decline(); return FReply::Handled();})
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-                    [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(14,10))
+                    [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(95,18))
                      .Visibility_Lambda([this](){return IsShopAvailable() ? EVisibility::Visible : EVisibility::Collapsed;})
                      .Text_Lambda([this](){return FText::FromString(bShopOpen ? TEXT("Close shop") : TEXT("Trade (optional)"));})
                      .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ToggleShop();return FReply::Handled();})]
@@ -249,16 +255,16 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                       .ButtonContent()[SNew(STextBlock).Text_Lambda([this](){return FText::FromString(GetReplacementSelectionLabel());}).WrapTextAt(500)]]
                      +SVerticalBox::Slot().AutoHeight().Padding(0,4)
                      [SNew(STextBlock).Text(LOCTEXT("ReplacementTerms","Pay the listed price; no resale refund. New gear takes the replaced item's equipped slot."))
-                      .WrapTextAt(530).ColorAndOpacity(FLinearColor::White)]
+                      .WrapTextAt(530).ColorAndOpacity(BoardParchmentStyle::Ink())]
                      +SVerticalBox::Slot().AutoHeight().MaxHeight(235)[SNew(SScrollBox)+SScrollBox::Slot()[Offers]]
                      +SVerticalBox::Slot().AutoHeight().Padding(0,4)
-                     [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(ShopFeedback);}).WrapTextAt(530).ColorAndOpacity(FLinearColor::White)]]
+                     [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(ShopFeedback);}).WrapTextAt(530).ColorAndOpacity(BoardParchmentStyle::Ink())]]
                     + SVerticalBox::Slot()
                     .AutoHeight()
                     .HAlign(HAlign_Right)
                     [
-                        SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
-                        .ContentPadding(FMargin(14,10))
+                        SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
+                        .ContentPadding(FMargin(30,16))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Collapsed : EVisibility::Visible;})
                         .Text(LOCTEXT("Continue", "Continue"))
                         .OnClicked_Lambda([this]()

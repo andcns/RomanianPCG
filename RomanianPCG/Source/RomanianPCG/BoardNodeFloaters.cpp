@@ -15,19 +15,9 @@ void ABoardNavigationHUD::DrawUpcomingNodeFloaters(const ABoardNavigationControl
     float BaseScale,float PanelsBottom,const TArray<FBox2D>& DetailedCards)
 {
     if(!Canvas || !GEngine) return;
-    TArray<FBox2D> Occupied=DetailedCards;
-    // Keep the run panels, backpack and camera help readable.
-    Occupied.Add(FBox2D(FVector2D(0,0),FVector2D(420*BaseScale,PanelsBottom+8)));
-    Occupied.Add(FBox2D(FVector2D(Canvas->SizeX-220*BaseScale,0),FVector2D(Canvas->SizeX,PanelsBottom+8)));
-    Occupied.Add(FBox2D(FVector2D(0,Canvas->SizeY-160*BaseScale),FVector2D(380*BaseScale,Canvas->SizeY)));
-    for(const auto& N:Navigation.GetAvailableDestinations())
-    {
-        FVector2D Arrow;
-        if(Navigation.ProjectArrow(N,Arrow))
-            Occupied.Add(FBox2D(Arrow-FVector2D(32,35)*BaseScale,Arrow+FVector2D(32,32)*BaseScale));
-    }
-    const float CardScale=FMath::Clamp(BaseScale,.8f,1.15f),FontScale=1.05f*CardScale;
-    const float Pad=9*CardScale,Gap=10*CardScale;
+    // World-space identity wins over screen-space collision avoidance. Future labels never relocate.
+    const float CardScale=FMath::Clamp(BaseScale*1.10f,.90f,1.25f),FontScale=1.10f*CardScale;
+    const float Pad=12*CardScale,Gap=10*CardScale;
     for(const auto& F:Navigation.GetUpcomingNodeFloaters())
     {
         FVector2D Anchor;
@@ -36,37 +26,39 @@ void ABoardNavigationHUD::DrawUpcomingNodeFloaters(const ABoardNavigationControl
         if(Anchor.X<12 || Anchor.Y<12 || Anchor.X>Canvas->SizeX-12 || Anchor.Y>Canvas->SizeY-55) continue;
         float TextW,TextH; GetTextSize(F.TypeLabel,TextW,TextH,GEngine->GetMediumFont(),FontScale);
         const FVector2D Size(TextW+2*Pad,TextH+2*Pad);
-        const FVector2D Preferred(Anchor.X-Size.X*.5,Anchor.Y-Size.Y-Gap);
-        const TArray<FVector2D> Offsets={FVector2D::ZeroVector,
-            {0,-Size.Y-Gap},{-Size.X-Gap,0},{Size.X+Gap,0},{0,Size.Y+2*Gap},
-            {-Size.X-Gap,-Size.Y-Gap},{Size.X+Gap,-Size.Y-Gap},
-            {-Size.X-Gap,Size.Y+Gap},{Size.X+Gap,Size.Y+Gap},{0,-2*(Size.Y+Gap)},
-            {-2*(Size.X+Gap),0},{2*(Size.X+Gap),0}};
-        FVector2D Top=Preferred; bool Placed=false;
-        for(const auto& Offset:Offsets)
-        {
-            const FVector2D Candidate=Preferred+Offset;
-            if(Candidate.X<12 || Candidate.Y<12 || Candidate.X+Size.X>Canvas->SizeX-12 || Candidate.Y+Size.Y>Canvas->SizeY-55) continue;
-            const FBox2D Bounds(Candidate-FVector2D(4,4),Candidate+Size+FVector2D(4,4));
-            if(Occupied.ContainsByPredicate([&](const auto& B){return B.Intersect(Bounds);})) continue;
-            Top=Candidate; Placed=true; break;
-        }
-        if(!Placed) continue; // Pan/zoom exposes crowded/off-screen stops without obscuring the immediate card.
-        Occupied.Add(FBox2D(Top,Top+Size));
-        const float Alpha=F.Opacity;
+        const FVector2D Top(Anchor.X-Size.X*.5f,Anchor.Y-Size.Y-Gap);
+        const float Alpha=.88f;
         const FVector2D LineStart(Top.X+Size.X*.5,Top.Y+Size.Y);
         FBox2D ConnectorBounds(ForceInit); ConnectorBounds+=LineStart; ConnectorBounds+=Anchor;
         // Future pins/lines must not paint over the immediate destination's own details.
         if(!DetailedCards.ContainsByPredicate([&](const auto& B){return B.Intersect(ConnectorBounds);}))
             DrawLine(LineStart.X,LineStart.Y,Anchor.X,Anchor.Y,FLinearColor(.65f,.82f,.85f,Alpha*.7f),1.f);
-        DrawRect(FLinearColor(.022f,.030f,.037f,Alpha),Top.X,Top.Y,Size.X,Size.Y);
-        const FLinearColor Edge(.36f,.58f,.62f,Alpha);
-        // Edges only: an opaque full-size border behind this card would defeat its transparency.
-        DrawRect(Edge,Top.X,Top.Y,Size.X,1); DrawRect(Edge,Top.X,Top.Y+Size.Y-1,Size.X,1);
-        DrawRect(Edge,Top.X,Top.Y,1,Size.Y); DrawRect(Edge,Top.X+Size.X-1,Top.Y,1,Size.Y);
+        // Three-part label artwork: end caps retain their pixel shape, middle expands.
+        static UTexture2D* LabelAtlas=LoadObject<UTexture2D>(nullptr,TEXT("/Game/RomanianPCG/UI/labels.labels"));
+        if(LabelAtlas && !LabelAtlas->IsRooted()) LabelAtlas->AddToRoot();
+        if(LabelAtlas)
+        {
+            const float Cap=FMath::Min(13.f*CardScale,Size.X*.2f);
+            const float Widths[]={Cap,Size.X-2.f*Cap,Cap};
+            const float Us[]={0.f,10.f/64.f,54.f/64.f};
+            const float UWidths[]={10.f/64.f,44.f/64.f,10.f/64.f};
+            float X=Top.X;
+            for(int32 Part=0;Part<3;++Part)
+            {
+                Canvas->K2_DrawTexture(LabelAtlas,FVector2D(X,Top.Y),FVector2D(Widths[Part],Size.Y),
+                    FVector2D(Us[Part],0.f),FVector2D(UWidths[Part],.5f),
+                    FLinearColor(1.f,1.f,1.f,Alpha),BLEND_Translucent,0.f,FVector2D(.5f,.5f));
+                X+=Widths[Part];
+            }
+        }
+        else DrawParchment(Top,Size,12.f*CardScale);
+        const FLinearColor Edge(.45f,.28f,.12f,Alpha);
         if(!DetailedCards.ContainsByPredicate([&](const auto& B){return B.IsInside(Anchor);}))
-            DrawRect(Edge,Anchor.X-2,Anchor.Y-2,4,4);
-        DrawText(F.TypeLabel,FLinearColor(.93f,.96f,.97f,F.Depth==2 ? .96f : .67f),
+        {
+            DrawRect(Edge,Anchor.X-3,Anchor.Y-3,6,6);
+            DrawRect(FLinearColor(.98f,.79f,.34f,Alpha),Anchor.X-1,Anchor.Y-1,2,2);
+        }
+        DrawText(F.TypeLabel,FLinearColor(.94f,.82f,.58f,Alpha),
             Top.X+Pad,Top.Y+Pad,GEngine->GetMediumFont(),FontScale);
     }
 }

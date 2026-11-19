@@ -1,4 +1,5 @@
 #include "BoardInventoryWidget.h"
+#include "BoardParchmentStyle.h"
 #include "BoardSfxBank.h"
 #include "BoardRunSubsystem.h"
 #include "BoardNavigationController.h"
@@ -44,6 +45,11 @@ UBoardInventoryWidget::UBoardInventoryWidget(const FObjectInitializer& Initializ
         TEXT("/Game/RomanianPCG/Art/ThirdParty/pngwing/ICON_ironCross_temp"),
         TEXT("/Game/RomanianPCG/Art/ThirdParty/pngwing/ICON_martisor_temp")};
     for (const auto* Path:Paths) { ConstructorHelpers::FObjectFinder<UTexture2D> Asset(Path); Textures.Add(Asset.Object); }
+    ConstructorHelpers::FObjectFinder<UTexture2D> BackpackAsset(TEXT("/Game/RomanianPCG/UI/UI_Backpack"));
+    BackpackTexture=BackpackAsset.Object;
+    BackpackBrush.SetResourceObject(BackpackTexture);
+    BackpackBrush.ImageSize=FVector2D(206.f,206.f);
+    BackpackBrush.DrawAs=ESlateBrushDrawType::Image;
 }
 UBoardRunSubsystem* UBoardInventoryWidget::Run() const
 { return GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardRunSubsystem>() : nullptr; }
@@ -102,21 +108,18 @@ void UBoardInventoryWidget::ReleaseSlateResources(bool bReleaseChildren)
 
 TSharedRef<SWidget> UBoardInventoryWidget::MakeSlot(int32 SlotIndex)
 {
-    return SNew(SBox).WidthOverride(100).HeightOverride(100)
-    [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(5)
-     .ToolTipText(Text(FString::Printf(TEXT("Equipped slot %d. Open inventory to replace or clear."),SlotIndex+1)))
+    // Only the equipped icon is visible; empty slots intentionally contain no label.
+    // The ornate slot artwork reads narrower than its nominal brush bounds.
+    // Give it additional horizontal room for a visually square frame.
+    return SNew(SBox).WidthOverride(145).HeightOverride(125).HAlign(HAlign_Center)
+    [SNew(SBox).WidthOverride(125).HeightOverride(125)
+     [SNew(SButton).ButtonStyle(&BoardParchmentStyle::SlotButton()).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(12)
+     .HAlign(HAlign_Center).VAlign(VAlign_Center)
+     .ToolTipText(Text(FString::Printf(TEXT("Equipment slot %d. Open backpack to edit."),SlotIndex+1)))
      .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));bOpen=true;return FReply::Handled();})
-     [SNew(SVerticalBox)
-      +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-      [SNew(STextBlock).Text(Text(FString::Printf(TEXT("Slot %d"),SlotIndex+1))).ColorAndOpacity(Gold)]
-      +SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center)
-      [SNew(SBox).WidthOverride(60).HeightOverride(60)
-       [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
-        [SNew(SImage).Image_Lambda([this,SlotIndex](){return Icon(Run() ? Run()->GetEquippedItem(SlotIndex) : EBoardItem::None);})]]]
-      +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-      [SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",11))
-       .Text_Lambda([this,SlotIndex](){const auto Item=Run() ? Run()->GetEquippedItem(SlotIndex) : EBoardItem::None;
-           return Text(Item==EBoardItem::Staff ? TEXT("Staff") : Item==EBoardItem::Pelin ? TEXT("Pelin") : Names[int32(Item)]);})]]];
+     [SNew(SBox).WidthOverride(92).HeightOverride(92)
+      [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+       [SNew(SImage).Image_Lambda([this,SlotIndex](){return Icon(Run() ? Run()->GetEquippedItem(SlotIndex) : EBoardItem::None);})]]]]];
 }
 
 TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
@@ -129,63 +132,88 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         B.ImageSize=T ? FVector2D(T->GetSizeX(),T->GetSizeY()) : FVector2D(48,48);
     }
     const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
+    // Two columns of equal-sized square tiles. Bind by owned-item index so newly
+    // purchased gear immediately fills the next available tile without rebuilding.
     TSharedRef<SVerticalBox> Rows=SNew(SVerticalBox);
-    for (int32 I=1;I<=7;++I)
+    for(int32 Row=0;Row<3;++Row)
     {
-        const auto Item=static_cast<EBoardItem>(I);
-        Rows->AddSlot().AutoHeight().Padding(0,2)
-        [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(FMargin(8,4))
-         .Visibility_Lambda([this,Item](){return Run() && Run()->GetState().OwnedItems.Contains(Item) ? EVisibility::Visible : EVisibility::Collapsed;})
-         .ButtonColorAndOpacity_Lambda([this,Item](){return Selected==Item ? FLinearColor(.36f,.24f,.09f) : FLinearColor(.065f,.085f,.1f);})
-         .OnClicked_Lambda([this,Item](){UBoardSfxBank::Play(this,TEXT("UIAccept"));SelectItem(Item);return FReply::Handled();})
-         [SNew(SHorizontalBox)
-          +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,10,0)
-          [SNew(SBox).WidthOverride(48).HeightOverride(48)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[SNew(SImage).Image(Icon(Item))]]]
-          +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
-          [SNew(SVerticalBox)
-           +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this,Item](){return ItemLabel(Item);})
-            .Font(FCoreStyle::GetDefaultFontStyle("Bold",15)).ColorAndOpacity(Gold)]
-           +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(Text(Effects[I])).WrapTextAt(560)
-            .Font(FCoreStyle::GetDefaultFontStyle("Regular",13)).ColorAndOpacity(FLinearColor::White)]]]];
+        TSharedRef<SHorizontalBox> GridRow=SNew(SHorizontalBox);
+        for(int32 Col=0;Col<2;++Col)
+        {
+            const int32 Index=Row*2+Col;
+            GridRow->AddSlot().AutoWidth().Padding(4)
+            [SNew(SBox).WidthOverride(170).HeightOverride(170)
+             .Visibility_Lambda([this,Index](){return Index<4 || (Index==4 && Run() && Run()->GetState().OwnedItems.IsValidIndex(Index)) ? EVisibility::Visible : EVisibility::Collapsed;})
+             [SNew(SButton).ButtonStyle(&BoardParchmentStyle::SlotButton()).IsFocusable(false)
+              .ButtonColorAndOpacity_Lambda([this,Index](){return Run() && Run()->GetState().OwnedItems.IsValidIndex(Index) ? FLinearColor::White : FLinearColor(.55f,.55f,.55f,.78f);})
+              .ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(FMargin(10,8))
+              .HAlign(HAlign_Center).VAlign(VAlign_Center)
+              .OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
+              .ToolTipText_Lambda([this,Index](){
+                  const auto* R=Run();
+                  if(!R || !R->GetState().OwnedItems.IsValidIndex(Index)) return FText::GetEmpty();
+                  return Text(Effects[int32(R->GetState().OwnedItems[Index])]);
+              })
+              .OnClicked_Lambda([this,Index](){
+                  if(const auto* R=Run();R && R->GetState().OwnedItems.IsValidIndex(Index))
+                      SelectItem(R->GetState().OwnedItems[Index]);
+                  UBoardSfxBank::Play(this,TEXT("UIAccept"));
+                  return FReply::Handled();
+              })
+              [SNew(SVerticalBox)
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+               [SNew(SBox).WidthOverride(88).HeightOverride(88)
+                [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                 [SNew(SImage).Image_Lambda([this,Index](){
+                     const auto* R=Run();
+                     return R && R->GetState().OwnedItems.IsValidIndex(Index)
+                         ? Icon(R->GetState().OwnedItems[Index]) : FCoreStyle::Get().GetBrush("NoBrush");
+                 })]]]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,6,0,0)
+               [SNew(STextBlock).Text_Lambda([this,Index](){
+                   const auto* R=Run();
+                   return R && R->GetState().OwnedItems.IsValidIndex(Index)
+                       ? Text(Names[int32(R->GetState().OwnedItems[Index])]) : FText::GetEmpty();
+               }).Font(BoardParchmentStyle::Font(13,true))
+                .ColorAndOpacity(BoardParchmentStyle::Ink()).Justification(ETextJustify::Center)
+                .WrapTextAt(140)]]]];
+        }
+        Rows->AddSlot().AutoHeight()[GridRow];
     }
     TSharedRef<SHorizontalBox> Actions=SNew(SHorizontalBox);
     for (int32 SlotIndex=0;SlotIndex<2;++SlotIndex)
     {
-        Actions->AddSlot().FillWidth(1).Padding(0,0,6,0)
-        [SNew(SVerticalBox)
-         +SVerticalBox::Slot().AutoHeight()[SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(8)
+        Actions->AddSlot().FillWidth(1).Padding(2,0,2,0)
+        [SNew(SBox).HeightOverride(54)
+         [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(FMargin(12,14))
+          .HAlign(HAlign_Center).VAlign(VAlign_Center)
           .IsEnabled_Lambda([this](){return CanEdit() && Selected!=EBoardItem::None && Run()->GetState().OwnedItems.Contains(Selected);})
-          .Text(Text(FString::Printf(TEXT("Equip into slot %d"),SlotIndex+1)))
-          .OnClicked_Lambda([this,SlotIndex](){UBoardSfxBank::Play(this,TEXT("UIAccept"));EquipSelected(SlotIndex);return FReply::Handled();})]
-         +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown)
-          .IsEnabled_Lambda([this](){return CanEdit();})
-          .Text(Text(FString::Printf(TEXT("Unequip slot %d"),SlotIndex+1)))
-          .OnClicked_Lambda([this,SlotIndex](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ClearSlot(SlotIndex);return FReply::Handled();})]];
+          .Text(Text(FString::Printf(TEXT("Equip slot %d"),SlotIndex+1)))
+          .OnClicked_Lambda([this,SlotIndex](){UBoardSfxBank::Play(this,TEXT("UIAccept"));EquipSelected(SlotIndex);return FReply::Handled();})]];
     }
     return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
     +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(18)
     [SNew(SVerticalBox)
      +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-     [SAssignNew(Panel,SBox).WidthOverride(700).MaxDesiredHeight(620)
+     [SAssignNew(Panel,SBox).WidthOverride(384).MinDesiredHeight(620).MaxDesiredHeight(760)
       .Visibility_Lambda([this](){return bOpen ? EVisibility::Visible : EVisibility::Collapsed;})
-      [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.022f,.030f,.037f,.98f)).Padding(12)
+      [SNew(SBoardPixelPanel).BorderImage(&BoardParchmentStyle::PixelPanelFill()).BorderBackgroundColor(FLinearColor::White).Padding(12)
        [SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(Text(TEXT("Backpack / Equipment")))
-         .Font(FCoreStyle::GetDefaultFontStyle("Bold",20)).ColorAndOpacity(Gold)]
+         .Font(BoardParchmentStyle::Font(20,true)).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,6)[SNew(STextBlock)
          .Text_Lambda([this](){return Text(Run() ? FString::Printf(TEXT("%s%d / %d owned (includes equipped) | 2 slots | Free idle swaps"),
-             Run()->GetState().bDebugInventoryActive ? TEXT("DEBUG INVENTORY ACTIVE | ") : TEXT(""),Run()->GetState().OwnedItems.Num(),Run()->GetOwnedItemCapacity()) : TEXT(""));}).ColorAndOpacity(FLinearColor::White)]
-        +SVerticalBox::Slot().FillHeight(1).MaxHeight(440)[SNew(SScrollBox)+SScrollBox::Slot()[Rows]]
+             Run()->GetState().bDebugInventoryActive ? TEXT("DEBUG INVENTORY ACTIVE | ") : TEXT(""),Run()->GetState().OwnedItems.Num(),Run()->GetOwnedItemCapacity()) : TEXT(""));}).ColorAndOpacity(BoardParchmentStyle::Ink())]
+        +SVerticalBox::Slot().FillHeight(1).MaxHeight(440)[SNew(SScrollBox)+SScrollBox::Slot()[SNew(SBox).HAlign(HAlign_Center)[Rows]]]
         +SVerticalBox::Slot().AutoHeight().Padding(0,6)[Actions]
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this](){return Text(CanEdit() ? Feedback : TEXT("Read only during travel, transitions or pending decisions."));})
-         .WrapTextAt(670).Font(FCoreStyle::GetDefaultFontStyle("Regular",13)).ColorAndOpacity(Gold)]]]]
+         .WrapTextAt(325).Font(BoardParchmentStyle::Font(13)).ColorAndOpacity(BoardParchmentStyle::Ink())]]]]
      +SVerticalBox::Slot().AutoHeight()
      [SAssignNew(Dock,SHorizontalBox)
-      +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(150).HeightOverride(126)
-       [SNew(SButton).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(8)
+      +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(210).HeightOverride(210)
+       [SNew(SButton).ButtonStyle(&BoardParchmentStyle::IconButton()).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(1)
         .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ToggleInventory();return FReply::Handled();})
-        [SNew(STextBlock).Text_Lambda([this](){return Text(bOpen ? TEXT("BACKPACK\nClose") : TEXT("BACKPACK\nOpen"));})
-         .Justification(ETextJustify::Center).Font(FCoreStyle::GetDefaultFontStyle("Bold",14)).ColorAndOpacity(Gold)]]]
+        [SNew(SImage).Image(&BackpackBrush).ToolTipText(Text(TEXT("Open or close backpack")))]]]
       +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(0)]
       +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(1)]]];
 }
