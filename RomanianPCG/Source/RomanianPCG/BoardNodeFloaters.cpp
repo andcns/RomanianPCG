@@ -1,4 +1,5 @@
 #include "BoardNavigationController.h"
+#include "BoardParchmentStyle.h"
 #include "BoardNavigationSettings.h"
 #include "BoardRunPresentation.h"
 #include "Engine/Canvas.h"
@@ -24,7 +25,7 @@ void ABoardNavigationHUD::DrawUpcomingNodeFloaters(const ABoardNavigationControl
         if(!Navigation.ProjectWorldLocationToScreen(F.WorldPosition+FVector(0,0,GetDefault<UBoardNavigationSettings>()->ArrowHeight),Anchor)) continue;
         // Off-screen future stops stay attached to the board, rather than being pinned to a viewport edge.
         if(Anchor.X<12 || Anchor.Y<12 || Anchor.X>Canvas->SizeX-12 || Anchor.Y>Canvas->SizeY-55) continue;
-        float TextW,TextH; GetTextSize(F.TypeLabel,TextW,TextH,GEngine->GetMediumFont(),FontScale);
+        float TextW,TextH; GetTextSize(F.TypeLabel,TextW,TextH,BoardParchmentStyle::CanvasFont(),FontScale);
         const FVector2D Size(TextW+2*Pad,TextH+2*Pad);
         const FVector2D Top(Anchor.X-Size.X*.5f,Anchor.Y-Size.Y-Gap);
         const float Alpha=.88f;
@@ -59,6 +60,6 @@ void ABoardNavigationHUD::DrawUpcomingNodeFloaters(const ABoardNavigationControl
             DrawRect(FLinearColor(.98f,.79f,.34f,Alpha),Anchor.X-1,Anchor.Y-1,2,2);
         }
         DrawText(F.TypeLabel,FLinearColor(.94f,.82f,.58f,Alpha),
-            Top.X+Pad,Top.Y+Pad,GEngine->GetMediumFont(),FontScale);
+            Top.X+Pad,Top.Y+Pad,BoardParchmentStyle::CanvasFont(),FontScale);
     }
 }

@@ -30,6 +30,8 @@ public:
     int32 ChooseNewRunSeed();
     bool BeginRun(int32 Seed, FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings);
     const FBoardRunState& GetState() const { return State; }
+    const TSet<FIntPoint>& GetMarkedBlockedRoadLinks() const { return MarkedBlockedRoadLinks; }
+    void MarkBlockedRoadLink(const FIntPoint& Link) { MarkedBlockedRoadLinks.Add(Link); }
     const UBoardNavigationSettings& GetRules() const;
     bool IsInitialized() const { return Rules != nullptr; }
     bool IsMovementCommitted() const { return PendingMovement.IsSet(); }
@@ -90,6 +92,7 @@ public:
 
 private:
     FBoardNavigationGraph RunGraph;
+    TSet<FIntPoint> MarkedBlockedRoadLinks;
     TOptional<FBoardMovementRecord> PendingMovement;
     TOptional<FBoardRunState> PendingArrival;
     UPROPERTY(Transient)

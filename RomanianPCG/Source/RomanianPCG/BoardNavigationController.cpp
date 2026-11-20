@@ -1,4 +1,5 @@
 #include "BoardNavigationController.h"
+#include "BoardParchmentStyle.h"
 #include "BoardSfxBank.h"
 #include "TravellerLocomotionComponent.h"
 
@@ -18,6 +19,10 @@
 #include "CanvasItem.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Components/InputComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
@@ -169,6 +174,7 @@ void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReaso
 {
     StopTravelAnimation();
     StopAmbience();
+    ClearBlockedRoadSigns();
     CancelTurnResolution();
     RemoveDecision();
     if (InventoryWidget) { InventoryWidget->RemoveFromParent(); InventoryWidget=nullptr; }
@@ -268,8 +274,10 @@ void ABoardNavigationController::RefreshBoard()
     RemoveDecision();
     DismissRumor();
     StopTravelAnimation();
+    ClearBlockedRoadSigns();
     ActiveLink = nullptr;
     Graph = {};
+    RoadSnapshot = {};
     CurrentNode = INDEX_NONE;
     CommittedMoveCost = 0;
     BoardSeed = 0;
@@ -329,7 +337,170 @@ void ABoardNavigationController::RefreshBoard()
     BoardSeed = Snapshot.Seed;
     UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: %d nodes, routes %dÃ¢â‚¬â€œ%d moves (mean %.1f)."),
         BoardSeed, Graph.Nodes.Num(), Graph.Shortest, Graph.Longest, Graph.Mean);
+    RoadSnapshot = Snapshot;
+    EnableBridgeDeckQueries();
     StartAtCurrentNode();
+    RefreshBlockedRoadSigns();
+}
+
+void ABoardNavigationController::EnableBridgeDeckQueries()
+{
+    // Board travel is scripted (no movement sweep), so query the bridge deck
+    // surface explicitly instead of relying on character collision.
+    if (!GetWorld()) return;
+    for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+    {
+        TArray<UStaticMeshComponent*> MeshComponents;
+        It->GetComponents<UStaticMeshComponent>(MeshComponents);
+        for (UStaticMeshComponent* Component : MeshComponents)
+        {
+            const UStaticMesh* Mesh = Component ? Component->GetStaticMesh() : nullptr;
+            if (!Mesh || !Mesh->GetName().Contains(TEXT("BridgeDeck"))) continue;
+            Component->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+            Component->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+        }
+    }
+}
+
+float ABoardNavigationController::BridgeAdjustedPawnZ(const FVector& RoadPosition, float DeltaSeconds) const
+{
+    const float RoadZ = RoadPosition.Z + PawnHeight;
+    if (!GetWorld()) return RoadZ;
+
+    TArray<FHitResult> Hits;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(BoardBridgeDeckHeight), false);
+    Params.AddIgnoredActor(GetPawn());
+    GetWorld()->LineTraceMultiByChannel(Hits,
+        RoadPosition + FVector(0.f, 0.f, 240.f),
+        RoadPosition - FVector(0.f, 0.f, 140.f),
+        ECC_Visibility, Params);
+
+    float TargetZ = RoadZ;
+    for (const FHitResult& Hit : Hits)
+    {
+        const UStaticMeshComponent* Component = Cast<UStaticMeshComponent>(Hit.GetComponent());
+        const UStaticMesh* Mesh = Component ? Component->GetStaticMesh() : nullptr;
+        if (Mesh && Mesh->GetName().Contains(TEXT("BridgeDeck")))
+        {
+            TargetZ = FMath::Max(TargetZ, Hit.ImpactPoint.Z + PawnHeight);
+        }
+    }
+    const APawn* TravelPawn = GetPawn();
+    const float CurrentZ = TravelPawn ? TravelPawn->GetActorLocation().Z : RoadZ;
+    return FMath::FInterpTo(CurrentZ, TargetZ, DeltaSeconds, 9.f);
+}
+
+void ABoardNavigationController::ClearBlockedRoadSigns()
+{
+    for (const TWeakObjectPtr<AActor>& Sign : BlockedRoadSigns)
+    {
+        if (Sign.IsValid()) Sign->Destroy();
+    }
+    BlockedRoadSigns.Reset();
+    MarkedBlockedRoadLinks.Reset();
+}
+
+void ABoardNavigationController::RefreshBlockedRoadSigns()
+{
+    const FBoardRoadSnapshot& Snapshot = RoadSnapshot;
+    // The physical road is undirected; navigation links are not. Mark reverse-only
+    // entrances at junctions without changing the seeded board or gameplay graph.
+    UWorld* World = GetWorld();
+    if (!World || Graph.Nodes.IsEmpty() || !Graph.Nodes.IsValidIndex(CurrentNode)) return;
+    UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if (!Run || !Run->IsInitialized()) return;
+    const TArray<int32>& Visited = Run->GetState().ArrivedNodeIDs;
+
+    static UStaticMesh* SignMesh = LoadObject<UStaticMesh>(
+        nullptr, TEXT("/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/sign.sign"));
+    if (!SignMesh)
+    {
+        UE_LOG(LogBoardNavigation, Warning, TEXT("Road closure sign mesh was not found."));
+        return;
+    }
+
+    TMap<int32, int32> TileDegree;
+    for (const FIntPoint& Edge : Snapshot.Edges)
+    {
+        ++TileDegree.FindOrAdd(Edge.X);
+        ++TileDegree.FindOrAdd(Edge.Y);
+    }
+
+    int32 SignCount = 0;
+    for (int32 From = 0; From < Graph.Links.Num(); ++From)
+    {
+        for (const FBoardRoadLink& Link : Graph.Links[From])
+        {
+            const int32 To = Link.Destination;
+            // Reconstruct markers at all previously reached junctions on map return.
+            if (!Graph.Nodes.IsValidIndex(To) || Link.Path.Points.Num() < 2
+                || (!Visited.Contains(To) && To != CurrentNode)) continue;
+            const FIntPoint LinkKey(From, To);
+            if (MarkedBlockedRoadLinks.Contains(LinkKey)) continue;
+            const bool bPreviouslyMarked = Run->GetMarkedBlockedRoadLinks().Contains(LinkKey);
+            if (!bPreviouslyMarked && Visited.Contains(From)) continue;
+            const int32 Tile = Graph.Nodes[To].AnchorTileID;
+            if (Tile == INDEX_NONE || TileDegree.FindRef(Tile) < 3) continue;
+
+            // A road already usable from this junction needs no warning sign.
+            bool bReverseAllowed = false;
+            for (const FBoardRoadLink& Reverse : Graph.Links[To])
+            {
+                if (Reverse.Destination == From) { bReverseAllowed = true; break; }
+            }
+            if (bReverseAllowed) continue;
+
+            const double Length = Link.Path.Length();
+            if (Length < 80.0) continue;
+            const FVector Junction = Link.Path.At(Length);
+            const FVector RoadPoint = Link.Path.At(FMath::Max(0.0, Length - 115.0));
+            FVector Approach = Junction - RoadPoint;
+            Approach.Z = 0.f;
+            if (!Approach.Normalize()) continue;
+            const FVector Side(-Approach.Y, Approach.X, 0.f);
+            const FVector Location = RoadPoint + Side * 42.f;
+            // The Kenney signboard's front is its local -Y face, not +X.
+            // Rotate that face toward the junction the player approaches from.
+            const FRotator Facing = (Junction - Location).Rotation() + FRotator(0.f, 270.f, 0.f);
+
+            AActor* Sign = World->SpawnActor<AActor>(AActor::StaticClass(), Location, Facing);
+            if (!Sign) continue;
+            UStaticMeshComponent* Post = NewObject<UStaticMeshComponent>(Sign, TEXT("ClosureSignPost"));
+            Sign->SetRootComponent(Post);
+            Post->SetStaticMesh(SignMesh);
+            Post->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Post->SetMobility(EComponentMobility::Movable);
+            const FBoxSphereBounds MeshBounds = SignMesh->GetBounds();
+            const float Height = MeshBounds.BoxExtent.Z * 2.f;
+            const float Scale = Height > 1.f ? 185.f / Height : 1.f;
+            Post->RegisterComponent();
+            // A bare AActor has no root at SpawnActor time. Set the root's world
+            // transform after registration, or signs can collapse near world origin.
+            Post->SetWorldTransform(FTransform(Facing, Location, FVector(Scale)));
+
+            UTextRenderComponent* Cross = NewObject<UTextRenderComponent>(Sign, TEXT("ClosureRedX"));
+            Cross->SetupAttachment(Post);
+            Cross->SetText(FText::FromString(TEXT("X")));
+            Cross->SetTextRenderColor(FColor(220, 20, 15));
+            Cross->SetHorizontalAlignment(EHTA_Center);
+            Cross->SetVerticalAlignment(EVRTA_TextCenter);
+            Cross->SetWorldSize(48.f);
+            // Centre the X on the wooden board's forward face, with a tiny
+            // surface offset to prevent z-fighting (instead of floating above it).
+            Cross->SetRelativeLocation(MeshBounds.Origin
+                + FVector(0.f, MeshBounds.BoxExtent.Y + 2.f / Scale,
+                    MeshBounds.BoxExtent.Z * 0.50f));
+            Cross->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+            Cross->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Cross->RegisterComponent();
+            Cross->SetWorldScale3D(FVector::OneVector);
+            BlockedRoadSigns.Add(Sign);
+            MarkedBlockedRoadLinks.Add(LinkKey);
+            Run->MarkBlockedRoadLink(LinkKey);
+            ++SignCount;
+        }
+    }
+    UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: placed %d diegetic blocked-road signs."), Snapshot.Seed, SignCount);
 }
 
 void ABoardNavigationController::StartAtCurrentNode()
@@ -487,7 +658,8 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     PresentedArrival=*Run->GetCommittedArrival();
     ResolutionFoodDelta=PresentedArrival.Resources.Food-Before.Resources.Food;
     ResolutionBaniDelta=PresentedArrival.Resources.Bani-Before.Resources.Bani;
-    bPlayRoosterOnArrival=FBoardRunRules::GetTurn(PresentedArrival).TravelDay>FBoardRunRules::GetTurn(Before).TravelDay && FMath::FRand()<.75f;
+    bPlayRoosterOnArrival=FBoardRunRules::GetTurn(PresentedArrival).TravelDay>FBoardRunRules::GetTurn(Before).TravelDay
+        && FBoardRunRules::GetTurn(PresentedArrival).Phase==EBoardTimePhase::Morning;
     bPlayedTimeSfx=bPlayedFoodSfx=bPlayedBaniSfx=bPlayedRoosterSfx=false;
     ResolutionProgress=0.f; bFastResolution=false; bFastTravel=false;
     ResolutionWidget=CreateWidget<UBoardTurnResolutionWidget>(this);
@@ -606,7 +778,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
     const FVector Position = Path.At(DistanceTravelled);
     const FVector Tangent = Path.At(DistanceTravelled + 20.0) - Path.At(DistanceTravelled - 20.0);
     const FRotator Desired(0.0, Tangent.Rotation().Yaw, 0.0);
-    BoardPawn->SetActorLocationAndRotation(Position + FVector(0, 0, PawnHeight),
+    BoardPawn->SetActorLocationAndRotation(FVector(Position.X, Position.Y, BridgeAdjustedPawnZ(Position, DeltaSeconds)),
         FMath::RInterpTo(BoardPawn->GetActorRotation(), Desired, DeltaSeconds, Settings.RotationInterpSpeed));
 
     if (DistanceTravelled >= Length)
@@ -620,7 +792,14 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         const FBoardResources Before = Run->GetState().Resources;
         const bool bRevisit=Run->GetState().ArrivedNodeIDs.Contains(Arrived.NodeID);
         Run->Arrive(Arrived, CommittedMoveCost, CommittedFoodCost);
-        UBoardSfxBank::Play(this, TEXT("NodeArrival"));
+        const FName ArrivalCue = Arrived.NodeType==EBoardNodeType::Graveyard ? TEXT("ArrivalGraveyard")
+            : Arrived.NodeType==EBoardNodeType::Rumor ? TEXT("ArrivalVillager")
+            : Arrived.Terrain==EBoardTerrain::Rest ? TEXT("ArrivalRest")
+            : Arrived.Terrain==EBoardTerrain::Forest ? TEXT("ArrivalForest")
+            : Arrived.Terrain==EBoardTerrain::Marshland ? TEXT("ArrivalMarshland")
+            : Arrived.Terrain==EBoardTerrain::Hills || Arrived.Terrain==EBoardTerrain::MountainPath ? TEXT("ArrivalHills")
+            : Arrived.Terrain==EBoardTerrain::FarmFields ? TEXT("ArrivalFarm") : TEXT("NodeArrival");
+        UBoardSfxBank::Play(this,ArrivalCue);
         if (Run->GetState().Resources.Food > Before.Food) UBoardSfxBank::Play(this, TEXT("FoodEarned"));
         if (Run->GetState().Resources.Bani > Before.Bani) UBoardSfxBank::Play(this, TEXT("BaniEarned"));
         if (Run->GetState().Resources.Food <= 3 && Before.Food > 3) UBoardSfxBank::Play(this, TEXT("FoodLow"));
@@ -631,6 +810,7 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
             CurrentNode=Run->GetState().NodeID;
             BoardPawn->SetActorLocation(Graph.Nodes[CurrentNode].WorldPosition+FVector(0,0,PawnHeight),false,nullptr,ETeleportType::TeleportPhysics);
         }
+        RefreshBlockedRoadSigns();
         SetFeedback(FBoardRunPresentation::ArrivalFeedback(Run->GetState()));
         ApplyRunConditions();
         const FBoardTravelTurn Turn = GetTravelTurn();
@@ -1071,15 +1251,15 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
     const TCHAR* Names[]={TEXT("Clear Skies"),TEXT("Rain"),TEXT("Heavy Fog")};
     const float TextScale=1.78f*Scale;
     const FString Label=Names[Raw<.55f ? From : To];
-    float TW,TH;GetTextSize(Label,TW,TH,GEngine->GetMediumFont(),TextScale);
-    DrawText(Label,FLinearColor(.96f,.93f,.84f),Center.X-TW*.5f,Pos.Y+104.f*Scale,GEngine->GetMediumFont(),TextScale);
+    float TW,TH;GetTextSize(Label,TW,TH,BoardParchmentStyle::CanvasFont(),TextScale);
+    DrawText(Label,FLinearColor(.96f,.93f,.84f),Center.X-TW*.5f,Pos.Y+104.f*Scale,BoardParchmentStyle::CanvasFont(),TextScale);
 }
 
 float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoardTravelTurn& Turn, float Scale)
 {
     // Canvas magnification blurred the imported Marcellus glyph atlas.
     // Prefer the engine's pre-sized large font at native resolution for this HUD.
-    UFont* Font = GEngine->GetLargeFont();
+    UFont* Font = BoardParchmentStyle::CanvasFont();
     const float TextScale = 1.34f * Scale;
     const float DetailScale = 1.07f * Scale;
     // Keep both lines inside the repeating 12px border and corner ornaments.
@@ -1098,8 +1278,6 @@ float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoa
     const FLinearColor Ink(.18f,.11f,.06f);
     DrawText(Time,Ink,Margin+Padding,Margin+Padding,Font,TextScale);
     DrawText(Detail,Ink,Margin+Padding,Margin+Padding+TimeH+Gap,Font,DetailScale);
-    DrawWeatherWheel(Turn.Weather,Scale);
-
     const FString Food = FText::Format(NSLOCTEXT("BoardNavigation", "HudFood", "Food  {0}"), FText::AsNumber(State.Resources.Food)).ToString();
     const FString Bani = FText::Format(NSLOCTEXT("BoardNavigation", "HudBani", "Bani  {0}"), FText::AsNumber(State.Resources.Bani)).ToString();
     float FoodW, FoodH, BaniW, BaniH;
@@ -1111,7 +1289,7 @@ float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoa
     DrawText(Food,Ink,RightX+Padding,Margin+Padding,Font,TextScale);
     DrawText(Bani,Ink,RightX+Padding,Margin+Padding+FoodH+Gap,Font,TextScale);
     if(State.bDebugInventoryActive)
-        DrawText(TEXT("DEBUG INVENTORY ACTIVE"),FLinearColor(1,.3f,.1f),Margin,Margin+LeftH+Padding,GEngine->GetMediumFont());
+        DrawText(TEXT("DEBUG INVENTORY ACTIVE"),FLinearColor(1,.3f,.1f),Margin,Margin+LeftH+Padding,BoardParchmentStyle::CanvasFont());
     return Margin + LeftH + Padding + (State.bDebugInventoryActive ? 24.f : 0.f);
 }
 
@@ -1127,10 +1305,14 @@ void ABoardNavigationHUD::DrawHUD()
             const UBoardRunSubsystem* Run = GetWorld()->GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
             float InstructionsY = 24.f;
             if (Run && Run->IsInitialized())
-                InstructionsY = DrawRunPanels(Run->GetState(), Run->GetConditions(), FMath::Clamp(Canvas->SizeY / 900.f,.8f,1.5f));
+            {
+                const float HudScale=FMath::Clamp(Canvas->SizeY / 900.f,.8f,1.5f);
+                InstructionsY = DrawRunPanels(Run->GetState(), Run->GetConditions(), HudScale);
+                DrawWeatherWheel(Run->GetConditions().Weather,HudScale);
+            }
             DrawRect(FLinearColor(.02f,.03f,.04f,.94f),24,InstructionsY,FMath::Min(760.f,Canvas->SizeX-48.f),78);
-            DrawText(TEXT("Graveyard - follow the path to the wooden exit sign."),FLinearColor::White,36,InstructionsY+12,GEngine->GetMediumFont(),1.3f);
-            DrawText(TEXT("Reach the gate marked Exit to return to the road."),FLinearColor::White,36,InstructionsY+42,GEngine->GetMediumFont(),1.3f);
+            DrawText(TEXT("Graveyard - follow the path to the wooden exit sign."),FLinearColor::White,36,InstructionsY+12,BoardParchmentStyle::CanvasFont(),1.3f);
+            DrawText(TEXT("Reach the gate marked Exit to return to the road."),FLinearColor::White,36,InstructionsY+42,BoardParchmentStyle::CanvasFont(),1.3f);
             if(!GraveyardExit.IsValid())
                 for(TActorIterator<ATriggerBox> It(GetWorld());It;++It)
                     if(It->ActorHasTag(TEXT("Graveyard.EncounterExit"))) {GraveyardExit=*It;break;}
@@ -1138,7 +1320,7 @@ void ABoardNavigationHUD::DrawHUD()
             {
                 FVector2D Exit;
                 if(PlayerOwner->ProjectWorldLocationToScreen(ExitActor->GetActorLocation()+FVector(0,0,220),Exit))
-                { DrawRect(FLinearColor(.02f,.03f,.04f,.94f),Exit.X-55,Exit.Y-5,190,28); DrawText(TEXT("[Exit] Return to the road"),FLinearColor::White,Exit.X-50,Exit.Y,GEngine->GetMediumFont()); }
+                { DrawRect(FLinearColor(.02f,.03f,.04f,.94f),Exit.X-55,Exit.Y-5,190,28); DrawText(TEXT("[Exit] Return to the road"),FLinearColor::White,Exit.X-50,Exit.Y,BoardParchmentStyle::CanvasFont()); }
             }
         }
         return;
@@ -1158,7 +1340,7 @@ void ABoardNavigationHUD::DrawHUD()
             DrawRect(FLinearColor(.02f,.03f,.04f,.97f),24,DebugY-4,760*BaseScale,52*BaseScale);
             DrawText(State.Status == EBoardRunStatus::Succeeded ?
                 TEXT("Finish reached! Enter: new run | R: replay") : TEXT("Time is up. Enter: new run | R: replay"),
-                FLinearColor(1.0f, 0.72f, 0.34f), 24, DebugY, GEngine->GetMediumFont(),2.f*BaseScale);
+                FLinearColor(1.0f, 0.72f, 0.34f), 24, DebugY, BoardParchmentStyle::CanvasFont(),2.f*BaseScale);
             DebugY += 60*BaseScale;
         }
     }
@@ -1173,7 +1355,7 @@ void ABoardNavigationHUD::DrawHUD()
             for(const auto& Word:Words)
             {
                 const FString Candidate=Line.IsEmpty() ? Word : Line+TEXT(" ")+Word;
-                float W,H; GetTextSize(Candidate,W,H,GEngine->GetMediumFont());
+                float W,H; GetTextSize(Candidate,W,H,BoardParchmentStyle::CanvasFont());
                 if(W>Width-20 && !Line.IsEmpty()) { Lines.Add(Line); Line=Word; }
                 else Line=Candidate;
             }
@@ -1181,14 +1363,14 @@ void ABoardNavigationHUD::DrawHUD()
         }
         const float Height=Lines.Num()*20.f+16;
         DrawRect(FLinearColor(.02f,.03f,.04f,.96f),24,DebugY+4,Width,Height);
-        for(int32 I=0;I<Lines.Num();++I) DrawText(Lines[I],FLinearColor::White,34,DebugY+12+I*20,GEngine->GetMediumFont());
+        for(int32 I=0;I<Lines.Num();++I) DrawText(Lines[I],FLinearColor::White,34,DebugY+12+I*20,BoardParchmentStyle::CanvasFont());
         DebugY+=Height+8;
     }
     const float HelpScale=FMath::Clamp(BaseScale,.8f,1.1f);
     const FString CameraHelp=TEXT("WASD / arrows: pan | Right-drag: orbit | Wheel: zoom | Home: reset");
-    float HelpW,HelpH; GetTextSize(CameraHelp,HelpW,HelpH,GEngine->GetMediumFont(),HelpScale);
+    float HelpW,HelpH; GetTextSize(CameraHelp,HelpW,HelpH,BoardParchmentStyle::CanvasFont(),HelpScale);
     DrawRect(FLinearColor(.022f,.030f,.037f,.94f),Canvas->SizeX-HelpW-30,Canvas->SizeY-HelpH-28,HelpW+20,HelpH+16);
-    DrawText(CameraHelp,FLinearColor(.78f,.88f,1.f),Canvas->SizeX-HelpW-20,Canvas->SizeY-HelpH-20,GEngine->GetMediumFont(),HelpScale);
+    DrawText(CameraHelp,FLinearColor(.78f,.88f,1.f),Canvas->SizeX-HelpW-20,Canvas->SizeY-HelpH-20,BoardParchmentStyle::CanvasFont(),HelpScale);
     TArray<FBox2D> Cards;
     const int32 Hovered = Navigation->GetHoveredNode();
     for (const FBoardNavigationNode& Node : Navigation->GetAvailableDestinations())
@@ -1222,7 +1404,7 @@ void ABoardNavigationHUD::DrawHUD()
         float FontScale=1.15f*CardScale,TextW=0,LineH=0;
         for(const auto& Line:Lines)
         {
-            float W,H; GetTextSize(Line,W,H,GEngine->GetMediumFont(),FontScale);
+            float W,H; GetTextSize(Line,W,H,BoardParchmentStyle::CanvasFont(),FontScale);
             TextW=FMath::Max(TextW,W); LineH=FMath::Max(LineH,H);
         }
         const float MaxTextW=FMath::Min(440.f*CardScale,Canvas->SizeX-48.f);
@@ -1254,7 +1436,7 @@ void ABoardNavigationHUD::DrawHUD()
         DrawLine(Top.X+Size.X*.5f,Top.Y+Size.Y,Position.X,Position.Y-18*Scale,FLinearColor(.8f,.7f,.5f,.8f));
         for(int32 I=0;I<Lines.Num();++I)
             DrawText(Lines[I],I==0 ? FLinearColor(.34f,.20f,.08f) : FLinearColor(.23f,.15f,.08f),
-                Top.X+Pad,Top.Y+Pad+I*(LineH+Gap),GEngine->GetMediumFont(),FontScale);
+                Top.X+Pad,Top.Y+Pad+I*(LineH+Gap),BoardParchmentStyle::CanvasFont(),FontScale);
     }
 
     DrawUpcomingNodeFloaters(*Navigation,BaseScale,DebugY,Cards);
@@ -1280,6 +1462,9 @@ void ABoardNavigationHUD::DrawHUD()
             }
         }
     }
+    // Non-diegetic weather is composited last, above all world-space node cards.
+    if(Navigation->IsNavigationReady())
+        DrawWeatherWheel((Navigation->IsTravelling() ? FBoardRunRules::GetTurn(Navigation->PresentedArrival) : Navigation->GetTravelTurn()).Weather,BaseScale);
 }
 
 FString ABoardNavigationController::GetDestinationDescription(int32 NodeID) const

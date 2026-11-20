@@ -76,6 +76,7 @@ class AGraveyardTravelGameMode : public AGameModeBase
 public:
     AGraveyardTravelGameMode();
     virtual void StartPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
 
     UFUNCTION(BlueprintPure, Category="Graveyard")
@@ -83,6 +84,9 @@ public:
 
 private:
     void PrepareEncounter();
+    void PlayBiomeOneShot();
+    TWeakObjectPtr<class UAudioComponent> BiomeAmbience;
+    FTimerHandle BiomeOneShotTimer;
     bool bEncounterGenerated=false;
     double EntranceReadyDeadline=0;
 

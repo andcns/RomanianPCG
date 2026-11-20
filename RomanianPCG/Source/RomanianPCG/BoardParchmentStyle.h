@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Engine/Texture2D.h"
 #include "Engine/Font.h"
+#include "Engine/Engine.h"
 #include "Styling/CoreStyle.h"
 #include "Styling/SlateBrush.h"
 #include "Styling/SlateTypes.h"
@@ -15,7 +16,20 @@ namespace BoardParchmentStyle
 {
 inline FLinearColor Ink() { return FLinearColor(.18f,.115f,.065f); }
 inline FLinearColor MutedInk() { return FLinearColor(.31f,.23f,.14f); }
-// Both fonts are imported game assets, so shipping builds retain them.
+// Imported fonts are shared between Slate and Canvas; keep resources alive in packaged runs.
+inline UFont* CanvasFont()
+{
+    static UFont* Face=LoadObject<UFont>(nullptr,TEXT("/Game/RomanianPCG/UI/Fonts/Marcellus/Marcellus-Regular_Font.Marcellus-Regular_Font"));
+    if(Face && !Face->IsRooted()) Face->AddToRoot();
+    return Face ? Face : (GEngine ? GEngine->GetMediumFont() : nullptr);
+}
+inline FSlateFontInfo TitleFont(float Size)
+{
+    static UFont* Face=LoadObject<UFont>(nullptr,TEXT("/Game/RomanianPCG/UI/Fonts/Cinzel/static/Cinzel-Regular_Font.Cinzel-Regular_Font"));
+    if(Face && !Face->IsRooted()) Face->AddToRoot();
+    return Face ? FSlateFontInfo(Face,Size) : FCoreStyle::GetDefaultFontStyle("Bold",Size);
+}
+// Body is Alegreya; controls and counters are Marcellus.
 inline FSlateFontInfo Font(float Size,bool Heading=false)
 {
     static UFont* Body=LoadObject<UFont>(nullptr,TEXT("/Game/RomanianPCG/UI/Fonts/Alegreya/static/Alegreya-Regular_Font.Alegreya-Regular_Font"));

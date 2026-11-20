@@ -42,6 +42,7 @@ private:
     int32 PendingQuality = 2;
     float PendingFrameLimit = 60.f;
     FButtonStyle PrimaryStyle, SecondaryStyle;
+    FSlateBrush SecondaryNormalBrush, SecondaryHoverBrush, SecondaryPressedBrush;
     FSlateBrush PatternBrush;
     TSharedPtr<SWidget> FirstAction, FirstSettingsAction;
     UPROPERTY()

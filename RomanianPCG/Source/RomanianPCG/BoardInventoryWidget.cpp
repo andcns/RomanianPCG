@@ -200,7 +200,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
       [SNew(SBoardPixelPanel).BorderImage(&BoardParchmentStyle::PixelPanelFill()).BorderBackgroundColor(FLinearColor::White).Padding(12)
        [SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(Text(TEXT("Backpack / Equipment")))
-         .Font(BoardParchmentStyle::Font(20,true)).ColorAndOpacity(BoardParchmentStyle::Ink())]
+         .Font(BoardParchmentStyle::TitleFont(20)).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,6)[SNew(STextBlock)
          .Text_Lambda([this](){return Text(Run() ? FString::Printf(TEXT("%s%d / %d owned (includes equipped) | 2 slots | Free idle swaps"),
              Run()->GetState().bDebugInventoryActive ? TEXT("DEBUG INVENTORY ACTIVE | ") : TEXT(""),Run()->GetState().OwnedItems.Num(),Run()->GetOwnedItemCapacity()) : TEXT(""));}).ColorAndOpacity(BoardParchmentStyle::Ink())]

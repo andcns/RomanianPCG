@@ -210,7 +210,7 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     [
                         SNew(STextBlock)
                         .Text(LOCTEXT("Title", "Villager interaction"))
-                        .Font(BoardParchmentStyle::Font(22,true))
+                        .Font(BoardParchmentStyle::TitleFont(22))
                         .ColorAndOpacity(BoardParchmentStyle::Ink())
                     ]
                     + SVerticalBox::Slot()

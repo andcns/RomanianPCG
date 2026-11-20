@@ -1,6 +1,8 @@
 #include "BoardBiomeTravel.h"
 #include "BoardRunRules.h"
 #include "BoardRunSubsystem.h"
+#include "BoardSfxBank.h"
+#include "Components/AudioComponent.h"
 #include "BoardNavigationController.h"
 #include "BoardVisualTransition.h"
 
@@ -260,6 +262,31 @@ void AGraveyardTravelGameMode::StartPlay()
     GetWorldTimerManager().SetTimerForNextTick(this, &AGraveyardTravelGameMode::PrepareEncounter);
 }
 
+void AGraveyardTravelGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    GetWorldTimerManager().ClearTimer(BiomeOneShotTimer);
+    if (UAudioComponent* Ambience = BiomeAmbience.Get()) Ambience->Stop();
+    BiomeAmbience.Reset();
+    Super::EndPlay(EndPlayReason);
+}
+
+void AGraveyardTravelGameMode::PlayBiomeOneShot()
+{
+    const UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if (!Run || !Run->IsInitialized()) return;
+    const FBoardTravelTurn Conditions = Run->GetConditions();
+    const bool bNight = Conditions.Phase == EBoardTimePhase::Evening;
+    const bool bHarsh = Conditions.Weather != EBoardWeather::Clear;
+    static const FName Calm[] = {TEXT("BiomeWindLight"), TEXT("BiomeWindMedium"), TEXT("BiomeWindCemetery")};
+    static const FName Rough[] = {TEXT("BiomeWindMedium"), TEXT("BiomeWindHarsh"), TEXT("BiomeWindMax")};
+    const FName Cue = bNight && FMath::RandRange(0, 2) == 0
+        ? TEXT("BiomeCrickets")
+        : bHarsh ? Rough[FMath::RandRange(0, 2)] : Calm[FMath::RandRange(0, 2)];
+    UBoardSfxBank::Play(this, Cue);
+    GetWorldTimerManager().SetTimer(BiomeOneShotTimer, this,
+        &AGraveyardTravelGameMode::PlayBiomeOneShot, FMath::FRandRange(22.f, 42.f), false);
+}
+
 void AGraveyardTravelGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer)
 {
     const UBoardBiomeTravel* Travel = GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
@@ -361,7 +388,12 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         Travel->ReturnToBoard(*GetWorld());
         return;
     }
-    GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->ApplyConditions(*GetWorld(), false);
+    UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    Run->ApplyConditions(*GetWorld(), false);
+    const bool bNight = Run->GetConditions().Phase == EBoardTimePhase::Evening;
+    BiomeAmbience = UBoardSfxBank::StartLoop(this, bNight ? TEXT("BiomeNight") : TEXT("BiomeDay"), .14f);
+    GetWorldTimerManager().SetTimer(BiomeOneShotTimer, this,
+        &AGraveyardTravelGameMode::PlayBiomeOneShot, FMath::FRandRange(12.f, 24.f), false);
     Travel->DestinationReady(*GetWorld());
     UE_LOG(LogBoardBiomeTravel, Display, TEXT("Graveyard generated for seed %d. Entrance %s, grounded spawn %s."),
         Travel->GetGraveyardSeed(), *Entrance->GetActorLocation().ToCompactString(),

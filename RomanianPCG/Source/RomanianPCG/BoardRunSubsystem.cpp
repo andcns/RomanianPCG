@@ -134,6 +134,7 @@ bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, cons
     }
     Rules = DuplicateObject<UBoardNavigationSettings>(&Settings,this);
     State = MoveTemp(Prepared);
+    MarkedBlockedRoadLinks.Reset();
     RunGraph = Graph;
     PendingMovement.Reset();
     PendingArrival.Reset();

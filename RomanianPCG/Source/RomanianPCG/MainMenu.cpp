@@ -43,10 +43,19 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
     PrimaryStyle=BoardParchmentStyle::Button();
     PrimaryStyle.SetNormalForeground(Ink); PrimaryStyle.SetHoveredForeground(Ink); PrimaryStyle.SetPressedForeground(Ink);
     SecondaryStyle=PrimaryStyle;
-    SecondaryStyle.SetNormal(BoardParchmentStyle::Panel());
-    SecondaryStyle.SetHovered(BoardParchmentStyle::Panel());
-    SecondaryStyle.SetPressed(BoardParchmentStyle::Panel());
-    SecondaryStyle.SetNormalForeground(BoardParchmentStyle::Ink()); SecondaryStyle.SetHoveredForeground(BoardParchmentStyle::Ink());
+    // Three 48x48 atlas cells are the authored idle, hover and pressed states.
+    SecondaryNormalBrush=BoardParchmentStyle::Panel();
+    SecondaryHoverBrush=SecondaryNormalBrush;
+    SecondaryPressedBrush=SecondaryNormalBrush;
+    SecondaryNormalBrush.SetUVRegion(FBox2f(FVector2f(0.f,0.f),FVector2f(1.f/3.f,1.f)));
+    SecondaryHoverBrush.SetUVRegion(FBox2f(FVector2f(1.f/3.f,0.f),FVector2f(2.f/3.f,1.f)));
+    SecondaryPressedBrush.SetUVRegion(FBox2f(FVector2f(2.f/3.f,0.f),FVector2f(1.f,1.f)));
+    SecondaryStyle.SetNormal(SecondaryNormalBrush);
+    SecondaryStyle.SetHovered(SecondaryHoverBrush);
+    SecondaryStyle.SetPressed(SecondaryPressedBrush);
+    SecondaryStyle.SetNormalForeground(BoardParchmentStyle::Ink());
+    SecondaryStyle.SetHoveredForeground(BoardParchmentStyle::Ink());
+    SecondaryStyle.SetPressedForeground(FLinearColor(.98f,.9f,.72f));
     PatternBrush.SetResourceObject(PatternTexture);
     PatternBrush.ImageSize=FVector2D(1024,1024);
     PatternBrush.DrawAs=ESlateBrushDrawType::Image;
@@ -85,10 +94,10 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
             [SNew(SVerticalBox)
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,22)
              [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Setting","ROMANIAN COUNTRYSIDE"))
-              .Font(BoardParchmentStyle::Font(18)).ColorAndOpacity(Paper)]
+              .Font(BoardParchmentStyle::TitleFont(18)).ColorAndOpacity(Paper)]
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,24)
-             [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Title","Romanian PCG"))
-              .Font(BoardParchmentStyle::Font(76,true)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]
+             [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Title","A Random Road Home"))
+              .Font(BoardParchmentStyle::TitleFont(60)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,36)
              [SNew(STextBlock).Text_Lambda([this](){return bSettingsOpen ? NSLOCTEXT("MainMenu","SettingsHeading","Settings") :
                 NSLOCTEXT("MainMenu","Subtitle","A journey through the Romanian countryside.");})

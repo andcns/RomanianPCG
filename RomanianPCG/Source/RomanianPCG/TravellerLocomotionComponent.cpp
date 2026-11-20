@@ -1,5 +1,6 @@
 #include "TravellerLocomotionComponent.h"
 #include "BoardNavigationController.h"
+#include "BoardSfxBank.h"
 
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -106,6 +107,21 @@ void UTravellerLocomotionComponent::TickComponent(
     // Ignore transition teleports. Board movement is path-driven rather than velocity-based.
     const float Speed = Delta.Size2D() > 500.0f ? 0.0f : Delta.Size2D() / DeltaTime;
     SmoothedSpeed = FMath::FInterpTo(SmoothedSpeed, FMath::Clamp(Speed, 0.0f, 600.0f), DeltaTime, 8.0f);
+    // Discrete biome footfalls, distance-based so sprinting cannot flood audio.
+    const ACharacter* Traveller = Cast<ACharacter>(GetOwner());
+    if (Traveller && Traveller->GetController()
+        && !Cast<ABoardNavigationController>(Traveller->GetController())
+        && Speed > 35.f && Delta.Size2D() <= 500.f)
+    {
+        BiomeStepDistance += Delta.Size2D();
+        if (BiomeStepDistance >= (Speed > 420.f ? 165.f : 115.f))
+        {
+            BiomeStepDistance = 0.f;
+            static const FName Steps[] = {TEXT("BiomeFootstep1"), TEXT("BiomeFootstep2"), TEXT("BiomeFootstep3")};
+            UBoardSfxBank::Play(this, Steps[BiomeStepIndex++ % UE_ARRAY_COUNT(Steps)]);
+        }
+    }
+    else if (Speed <= 35.f) BiomeStepDistance = 0.f;
     UAnimSequence* Desired = SmoothedSpeed > 460.0f && Run ? Run.Get()
         : SmoothedSpeed > 10.0f && Walk ? Walk.Get() : Idle.Get();
     if (Desired && CurrentSequence != Desired)

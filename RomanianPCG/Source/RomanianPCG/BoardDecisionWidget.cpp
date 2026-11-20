@@ -37,7 +37,7 @@ TSharedRef<SWidget> UBoardDecisionWidget::RebuildWidget()
           [SNew(SVerticalBox)
            +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,14)
            [SNew(STextBlock).Text(FText::FromString(bJourney ? TEXT("Journey report") : TEXT("A Traveller's Offer")))
-            .Font(BoardParchmentStyle::Font(22,true)).ColorAndOpacity(BoardParchmentStyle::Ink())]
+            .Font(BoardParchmentStyle::TitleFont(22)).ColorAndOpacity(BoardParchmentStyle::Ink())]
            +SVerticalBox::Slot().MaxHeight(480)
            [SNew(SScrollBox)+SScrollBox::Slot()
             [SNew(STextBlock).Text_Lambda([this](){return GetMessage();}).WrapTextAt(bJourney ? 610.f : 450.f)

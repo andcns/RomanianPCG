@@ -177,6 +177,10 @@ private:
     void RefreshBoard();
 
     void StartAtCurrentNode();
+    void RefreshBlockedRoadSigns();
+    void ClearBlockedRoadSigns();
+    void EnableBridgeDeckQueries();
+    float BridgeAdjustedPawnZ(const FVector& RoadPosition, float DeltaSeconds) const;
     void SetBoardInputMode();
     void PresentRecoveryDecision();
     void ShowDecision(bool bJourney);
@@ -253,6 +257,9 @@ private:
     TWeakObjectPtr<AActor> Board;
     FScriptDelegate BoardGenerated;
     FBoardNavigationGraph Graph;
+    FBoardRoadSnapshot RoadSnapshot;
+    TArray<TWeakObjectPtr<AActor>> BlockedRoadSigns;
+    TSet<FIntPoint> MarkedBlockedRoadLinks;
     const FBoardRoadLink* ActiveLink = nullptr;
     double DistanceTravelled = 0.0;
     double PawnHeight = 0.0;

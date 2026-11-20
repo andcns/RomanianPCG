@@ -39,6 +39,8 @@ private:
     TObjectPtr<UAnimSequence> CurrentSequence;
     FVector PreviousLocation = FVector::ZeroVector;
     float SmoothedSpeed = 0.0f;
+    float BiomeStepDistance = 0.0f;
+    int32 BiomeStepIndex = 0;
     FRotator OriginalMeshRotation = FRotator::ZeroRotator;
     bool bOutcomeActive = false;
 };
