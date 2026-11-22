@@ -30,6 +30,7 @@ public:
     FString GetReplacementSelectionLabel() const;
     UFUNCTION(BlueprintCallable, Category="Rumor|Shop")
     bool BuyItem(EBoardItem Item);
+    bool BuyFood();
     UFUNCTION(BlueprintPure, Category="Rumor|Shop")
     FString GetShopSummary() const;
     UFUNCTION(BlueprintPure, Category="Rumor|Shop")
@@ -52,6 +53,10 @@ protected:
     void PayFood();
     UFUNCTION(BlueprintCallable, Category="Rumor")
     void Decline();
+    bool HasFoodOffer() const;
+    bool CanAcceptFoodOffer() const;
+    FText FoodOfferText() const;
+    void ResolveFoodOffer(bool bAccept);
 
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void ReleaseSlateResources(bool bReleaseChildren) override;

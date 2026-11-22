@@ -227,6 +227,7 @@ bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavig
         if (!FromStart.IsValidIndex(ID) || FromStart[ID] < 0 || ToFinish[ID] < 0) return false;
         Node.RouteProgress = static_cast<float>(FromStart[ID]) / FMath::Max(1, FromStart[ID] + ToFinish[ID]);
         Node.bFreeKnowledge=false;
+        Node.bLocalInn=false;
         Node.NodeType = EBoardNodeType::Travel;
         Node.Terrain = EBoardTerrain::Rest;
         if (ID == Graph.Start || ID == Graph.Finish) continue;
@@ -305,6 +306,34 @@ bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavig
         }
     }
     if(S.bArcadePacing) ApplyArcadeRoles(Graph,S,Seed);
+    // Inns use existing gameplay nodes, never an additional road or junction.
+    // Place services at selected immediate predecessors of real splits.
+    TArray<int32> InnCandidates;
+    for (const FBoardNavigationNode& Node : Graph.Nodes)
+    {
+        if (Node.NodeID==Graph.Start || Node.bIsFinish || Node.NodeType==EBoardNodeType::Graveyard) continue;
+        if (!Graph.Links.IsValidIndex(Node.NodeID) || Graph.Links[Node.NodeID].Num()!=1) continue;
+        const int32 Next=Graph.Links[Node.NodeID][0].Destination;
+        if (Graph.Links.IsValidIndex(Next) && Graph.Links[Next].Num()>=2)
+            InnCandidates.Add(Node.NodeID);
+    }
+    InnCandidates.Sort([&](int32 A,int32 B)
+    {
+        const bool ARumor=Graph.Nodes[A].NodeType==EBoardNodeType::Rumor;
+        const bool BRumor=Graph.Nodes[B].NodeType==EBoardNodeType::Rumor;
+        if (ARumor!=BRumor) return ARumor;
+        return A<B;
+    });
+    // Limit guaranteed inns to one per split frontier, while preserving
+    // authored/seeded villager placements elsewhere as free conversations.
+    for (int32 ID : InnCandidates)
+    {
+        FBoardNavigationNode& Node=Graph.Nodes[ID];
+        Node.NodeType=EBoardNodeType::Rumor;
+        Node.bLocalInn=true;
+        Node.bFreeKnowledge=false;
+        if (Node.Terrain==EBoardTerrain::Rest) Node.Terrain=EBoardTerrain::FarmFields;
+    }
     // Independent node economy streams; neither consumes layout, type or terrain randomness.
     for(auto& Node:Graph.Nodes)
     {
@@ -314,13 +343,13 @@ bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavig
         FRandomStream RumorRandom(DeriveSeed(Seed,0x52554d52u,Node.NodeID));
         if(Node.NodeType==EBoardNodeType::Travel && Node.Terrain==EBoardTerrain::FarmFields
             && FarmRandom.RandHelper(100)<S.TravelFoodGainChance) Node.FoodGain=S.TravelFoodGain;
-        if(Node.NodeType==EBoardNodeType::Rumor && (S.bArcadePacing ? !Node.bFreeKnowledge && ProgressionStage(Node.RouteProgress)>0 : RumorRandom.RandHelper(100)<S.PaidRumorChance))
+        if(Node.NodeType==EBoardNodeType::Rumor && Node.bLocalInn)
             Node.RumorFoodPrice=S.RumorFoodPrice;
         for(const auto& O:S.NodeTypeOverrides)
             if(O.BoardSeed==Seed && O.NodeID==Node.NodeID)
             {
                 if(Node.NodeType==EBoardNodeType::Travel && O.FoodGain>=0) Node.FoodGain=O.FoodGain;
-                if(Node.NodeType==EBoardNodeType::Rumor && O.RumorFoodPrice>=0) Node.RumorFoodPrice=O.RumorFoodPrice;
+                if(Node.NodeType==EBoardNodeType::Rumor && Node.bLocalInn && O.RumorFoodPrice>=0) Node.RumorFoodPrice=O.RumorFoodPrice;
             }
     }
     AssignEnvironmentalMetadata(Graph);
@@ -589,6 +618,10 @@ void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSetting
     if(State.bArcadeWeather) EnsureForecast(State,S,State.ElapsedTimeUnits/TimeUnitsPerDay);
     State.NodeID = Node.NodeID;
     State.VillagerShopNodeID=INDEX_NONE;
+    State.ActiveLocalInnNodeID=Node.bLocalInn ? Node.NodeID : INDEX_NONE;
+    State.VillagerFoodOfferNodeID=INDEX_NONE;
+    State.VillagerFoodOfferAmount=0;
+    State.VillagerBaniReward=0;
     ++State.MovesCompleted;
     State.ArrivedNodeIDs.AddUnique(Node.NodeID);
     if (Node.Terrain != EBoardTerrain::Rest) State.PendingFolkloreTime=0;
@@ -599,13 +632,23 @@ void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSetting
     State.Resources.Food=static_cast<int32>(FMath::Clamp<int64>(int64(State.Resources.Food)+ArrivalFood.FoodDelta,0,MAX_int32));
     if(Node.NodeType==EBoardNodeType::Rumor)
     {
+        if(!Node.bLocalInn)
+        {
+            FRandomStream OfferRandom(DeriveSeed(State.Seed,0x56494c46u,Node.NodeID));
+            if(OfferRandom.RandHelper(100)<25)
+            {
+                State.VillagerFoodOfferNodeID=Node.NodeID;
+                State.VillagerFoodOfferAmount=2+OfferRandom.RandHelper(3);
+                State.VillagerBaniReward=2+OfferRandom.RandHelper(4);
+            }
+        }
         State.LastRumorResult={}; State.LastRumorResult.NodeID=Node.NodeID;
         if(Node.RumorFoodPrice==0)
         {
             State.LastRumorResult.bResolved=true;
             State.LastRumorResult.bInformationGained=true;
             State.KnownRumorNodeIDs.AddUnique(Node.NodeID);
-            State.VillagerShopNodeID=Node.NodeID;
+            if(Node.bLocalInn) State.VillagerShopNodeID=Node.NodeID;
         }
         else
         {
@@ -618,7 +661,7 @@ void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSetting
 bool FBoardRunRules::CanPayRumor(const FBoardRunState& State)
 {
     return State.Status==EBoardRunStatus::InProgress && State.PendingRumorNodeID!=INDEX_NONE
-        && State.PendingRumorFoodPrice>0 && State.Resources.Food>=State.PendingRumorFoodPrice;
+        && State.PendingRumorFoodPrice>0 && State.Resources.Bani>=State.PendingRumorFoodPrice;
 }
 
 bool FBoardRunRules::ResolveRumor(FBoardRunState& State, bool bPay)
@@ -630,8 +673,8 @@ bool FBoardRunRules::ResolveRumor(FBoardRunState& State, bool bPay)
     Result.bInformationGained=bPay;
     if(bPay)
     {
-        Result.FoodSpent=State.PendingRumorFoodPrice;
-        State.Resources.Food-=Result.FoodSpent;
+        Result.BaniSpent=State.PendingRumorFoodPrice;
+        State.Resources.Bani-=Result.BaniSpent;
         State.KnownRumorNodeIDs.AddUnique(Result.NodeID);
     }
     else
@@ -644,11 +687,13 @@ bool FBoardRunRules::ResolveRumor(FBoardRunState& State, bool bPay)
     FBoardRunEvent Event;
     Event.Type=bPay ? EBoardRunEventType::RumorPaid : EBoardRunEventType::RumorDeclined;
     Event.SourceEventID=FString::Printf(TEXT("rumor/%d"),Result.NodeID);
-    Event.NodeID=Result.NodeID; Event.Amount=bPay ? Result.FoodSpent : 1;
+    Event.NodeID=Result.NodeID; Event.Amount=bPay ? Result.BaniSpent : 1;
+    Event.BaniDelta=bPay ? -Result.BaniSpent : 0;
     Event.ElapsedTimeUnits=State.ElapsedTimeUnits; Event.FoodAfter=State.Resources.Food;
     RecordEvent(State,MoveTemp(Event));
     State.PendingRumorNodeID=INDEX_NONE; State.PendingRumorFoodPrice=0;
-    if(State.Status==EBoardRunStatus::InProgress) State.VillagerShopNodeID=Result.NodeID;
+    if(State.Status==EBoardRunStatus::InProgress && State.ActiveLocalInnNodeID==Result.NodeID)
+        State.VillagerShopNodeID=Result.NodeID;
     return true;
 }
 

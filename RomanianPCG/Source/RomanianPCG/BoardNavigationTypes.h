@@ -74,6 +74,11 @@ struct FBoardNavigationNode
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Environment")
     bool bBeforeCrossroads = false;
 
+    // A shop and paid route guidance are reserved for an inn exactly one
+    // gameplay node before a genuine forward road split.
+    UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Services")
+    bool bLocalInn = false;
+
     UPROPERTY(BlueprintReadOnly, Category="Board Navigation|Folklore")
     FBoardFolklorePresence FolklorePresence;
 
@@ -215,6 +220,8 @@ struct FBoardRumorResult
     bool bResolved = false;
     UPROPERTY(BlueprintReadOnly, Category="Rumor")
     int32 FoodSpent = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Rumor")
+    int32 BaniSpent = 0;
     UPROPERTY(BlueprintReadOnly, Category="Rumor")
     int32 TimeSpent = 0;
 };
@@ -501,6 +508,15 @@ struct FBoardRunState
     bool bDebugInventoryActive = false;
     UPROPERTY(BlueprintReadOnly, Category="Board Run|Inventory")
     int32 VillagerShopNodeID = INDEX_NONE;
+    // The current rumour node is an inn only when graph assignment says so.
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Inn")
+    int32 ActiveLocalInnNodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Villager")
+    int32 VillagerFoodOfferNodeID = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Villager")
+    int32 VillagerFoodOfferAmount = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Board Run|Villager")
+    int32 VillagerBaniReward = 0;
     FBoardTravelEquipment GetTravelEquipment() const
     {
         return {EquippedItems.Contains(EBoardItem::Boots), EquippedItems.Contains(EBoardItem::Staff), EquippedItems.Contains(EBoardItem::Lantern)};

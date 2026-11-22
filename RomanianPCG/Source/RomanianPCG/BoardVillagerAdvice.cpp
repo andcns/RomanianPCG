@@ -18,6 +18,76 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
     FBoardVillagerAdvice Advice; Advice.NodeID=VillagerNodeID; Advice.Seed=State.Seed;
     Advice.PurchaseElapsedTime=State.ElapsedTimeUnits; Advice.FoodAfterPayment=State.Resources.Food;
     Advice.Lookahead=FMath::Clamp(S.PaidVillagerLookahead,1,6);
+    // Local inns compare alternatives at the next fork, without disclosing seeded folklore.
+    // Forecast and costs remain estimates; the player still makes the route decision.
+    if(G.Nodes.IsValidIndex(VillagerNodeID) && G.Nodes[VillagerNodeID].bLocalInn
+        && G.Links.IsValidIndex(VillagerNodeID) && G.Links[VillagerNodeID].Num()==1)
+    {
+        const int32 Fork=G.Links[VillagerNodeID][0].Destination;
+        if(G.Links.IsValidIndex(Fork) && G.Links[Fork].Num()>=2)
+        {
+            const int32 MaxDepth=State.Difficulty==EBoardDifficulty::Easy ? G.Nodes.Num()
+                : State.Difficulty==EBoardDifficulty::Medium ? 2 : 1;
+            struct FOption { int32 First=INDEX_NONE; int32 Time=0; int32 Food=0; int32 Count=0; EBoardTerrain FirstTerrain=EBoardTerrain::Rest; };
+            TArray<FOption> Options;
+            for(const auto& Link:G.Links[Fork])
+            {
+                if(!G.Nodes.IsValidIndex(Link.Destination)) continue;
+                FOption Option; Option.First=Link.Destination; Option.FirstTerrain=G.Nodes[Link.Destination].Terrain;
+                auto Projection=State;
+                int32 Next=Link.Destination;
+                TSet<int32> Seen;
+                while(G.Nodes.IsValidIndex(Next) && !Seen.Contains(Next) && Option.Count<MaxDepth)
+                {
+                    Seen.Add(Next);
+                    const auto& Node=G.Nodes[Next];
+                    const auto Quote=QuoteMove(Projection,S,Node.Terrain);
+                    Option.Time+=Quote.TimeCost;
+                    Option.Food+=Quote.FoodCost;
+                    ++Option.Count;
+                    if(Node.bIsFinish || !G.Links.IsValidIndex(Next) || G.Links[Next].IsEmpty()) break;
+                    // Approximate ordinary travel only: do not resolve or expose hidden folklore.
+                    Projection.Resources.Food=FMath::Max(0,Projection.Resources.Food-Quote.FoodCost);
+                    Projection.ElapsedTimeUnits+=Quote.TimeCost;
+                    Projection.NodeID=Next;
+                    if(Projection.ElapsedTimeUnits>=Projection.CurrentDeadline) break;
+                    int32 Choice=INDEX_NONE;
+                    int32 Cheapest=MAX_int32;
+                    for(const auto& Edge:G.Links[Next])
+                        if(G.Nodes.IsValidIndex(Edge.Destination) && !Seen.Contains(Edge.Destination))
+                        {
+                            const int32 Cost=QuoteMove(Projection,S,G.Nodes[Edge.Destination].Terrain).TimeCost;
+                            if(Cost<Cheapest || (Cost==Cheapest && Edge.Destination<Choice))
+                            { Cheapest=Cost; Choice=Edge.Destination; }
+                        }
+                    Next=Choice;
+                }
+                Options.Add(Option);
+            }
+            Options.Sort([](const FOption& A,const FOption& B){return A.First<B.First;});
+            if(Options.Num()>0)
+            {
+                int32 Lowest=MAX_int32,Highest=0;
+                for(const auto& O:Options) {Lowest=FMath::Min(Lowest,O.Time);Highest=FMath::Max(Highest,O.Time);}
+                Advice.Text=TEXT("The roads ahead aren't quite alike. ");
+                for(int32 I=0;I<Options.Num();++I)
+                {
+                    const auto& O=Options[I];
+                    const TCHAR* Pace=O.Time==Lowest && O.Time<Highest ? TEXT("looks quicker")
+                        : O.Time==Highest && O.Time>Lowest ? TEXT("looks longer") : TEXT("looks comparable");
+                    Advice.Text+=FString::Printf(TEXT("The %s road %s, with %s underfoot"),
+                        I==0 ? TEXT("first") : I==1 ? TEXT("second") : TEXT("third"),Pace,VillagerAdviceTerrain(O.FirstTerrain));
+                    Advice.Text+=I+1==Options.Num() ? TEXT(". ") : TEXT("; ");
+                }
+                Advice.Text+=State.Difficulty==EBoardDifficulty::Easy
+                    ? TEXT("That's my best guess for the roads all the way through. Weather can change things.")
+                    : State.Difficulty==EBoardDifficulty::Medium
+                    ? TEXT("That's what the next couple of stops look like. Beyond that, ask another local.")
+                    : TEXT("That's only the first stretch of each road. What follows is anyone's guess.");
+                return Advice;
+            }
+        }
+    }
     int32 Examined=0; TArray<int32> Path;
     TFunction<void(const FBoardRunState&,bool)> Search;
     Search=[&](const FBoardRunState& Current,bool IncludesRetreat)

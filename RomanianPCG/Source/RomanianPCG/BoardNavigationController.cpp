@@ -71,7 +71,8 @@ FText GetBoardNodeLabel(const FBoardNavigationNode& Node)
     case EBoardNodeType::Graveyard:
         return NSLOCTEXT("BoardNavigation", "Encounter", "Encounter");
     case EBoardNodeType::Rumor:
-        return NSLOCTEXT("BoardNavigation", "VillagerInteraction", "Villager interaction");
+        return Node.bLocalInn ? NSLOCTEXT("BoardNavigation", "LocalInn", "Local Inn")
+            : NSLOCTEXT("BoardNavigation", "VillagerInteraction", "Villager interaction");
     default:
         return NSLOCTEXT("BoardNavigation", "Travel", "Travel");
     }
@@ -1348,9 +1349,9 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
         Canvas->K2_DrawTexture(Icons[I],FVector2D(TopLeft.X,DrawTop),FVector2D(IconSize,DrawBottom-DrawTop),
             FVector2D(0.f,UVTop),FVector2D(1.f,UVHeight),FLinearColor(1.f,1.f,1.f,Reveal),BLEND_Translucent,0.f,FVector2D(.5f,.5f));
     }
-    const TCHAR* Names[]={TEXT("Clear Skies"),TEXT("Rain"),TEXT("Heavy Fog")};
+    const TCHAR* WeatherNames[]={TEXT("Clear Skies"),TEXT("Rain"),TEXT("Heavy Fog")};
     const float TextScale=1.78f*Scale;
-    const FString Label=Names[Raw<.55f ? From : To];
+    const FString Label=WeatherNames[Raw<.55f ? From : To];
     float TW,TH;GetTextSize(Label,TW,TH,BoardParchmentStyle::CanvasFont(),TextScale);
     DrawText(Label,FLinearColor(.96f,.93f,.84f),Center.X-TW*.5f,Pos.Y+104.f*Scale,BoardParchmentStyle::CanvasFont(),TextScale);
 }

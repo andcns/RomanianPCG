@@ -49,5 +49,5 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
                 [SNew(SBox).WidthOverride(180).HeightOverride(54)
                   [SNew(SButton).OnClicked_Lambda([this]() { auto Callback=MoveTemp(OnContinue); if(Callback) Callback(); return FReply::Handled(); })
                     [SNew(STextBlock).Text(FText::FromString(TEXT("Continue")))
-                      .Font(BoardParchmentStyle::Font(23,true))]]]]]];
+                      .Font(BoardParchmentStyle::Font(23,true))]]]]]]];
 }

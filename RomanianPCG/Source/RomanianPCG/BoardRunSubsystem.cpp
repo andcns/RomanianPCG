@@ -51,6 +51,51 @@ bool UBoardRunSubsystem::PurchaseItem(EBoardItem Item,EBoardItem ItemToReplace)
     return GetPurchaseBlockReason(Item,ItemToReplace).IsEmpty() && FBoardRunRules::TryPurchaseItem(State,Item,ItemToReplace);
 }
 void UBoardRunSubsystem::CloseVillagerShop() { State.VillagerShopNodeID=INDEX_NONE; }
+
+// A small fixed food parcel at the inn. No inventory slot or free resource exchange.
+bool UBoardRunSubsystem::PurchaseInnFood()
+{
+    constexpr int32 Price=3;
+    constexpr int32 FoodParcel=6;
+    const auto* Travel=GetGameInstance()->GetSubsystem<UBoardBiomeTravel>();
+    if(!Rules || PendingMovement.IsSet() || (Travel && (Travel->IsInGraveyard() || Travel->IsTravelTransitionActive()))
+        || State.Status!=EBoardRunStatus::InProgress || State.PendingRumorNodeID!=INDEX_NONE
+        || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
+        || State.VillagerShopNodeID!=State.NodeID || State.ActiveLocalInnNodeID!=State.NodeID
+        || State.Resources.Bani<Price || State.Resources.Food>MAX_int32-FoodParcel) return false;
+    State.Resources.Bani-=Price;
+    State.Resources.Food+=FoodParcel;
+    FBoardRunEvent Event; Event.Type=EBoardRunEventType::ResourceAdjustment;
+    Event.SourceEventID=FString::Printf(TEXT("inn-food/%d/%d"),State.NodeID,State.EventHistory.Num());
+    Event.NodeID=State.NodeID; Event.Amount=FoodParcel; Event.BaniDelta=-Price;
+    Event.ElapsedTimeUnits=State.ElapsedTimeUnits; Event.FoodAfter=State.Resources.Food;
+    FBoardRunRules::RecordEvent(State,MoveTemp(Event));
+    return true;
+}
+
+bool UBoardRunSubsystem::ResolveVillagerFoodOffer(bool bAccept)
+{
+    if (!IsInitialized() || PendingMovement.IsSet() || State.Status!=EBoardRunStatus::InProgress
+        || State.VillagerFoodOfferNodeID!=State.NodeID || State.PendingRumorNodeID!=INDEX_NONE) return false;
+    if (bAccept && State.Resources.Food<State.VillagerFoodOfferAmount) return false;
+    const int32 Food=bAccept ? State.VillagerFoodOfferAmount : 0;
+    const int32 Bani=bAccept ? State.VillagerBaniReward : 0;
+    State.VillagerFoodOfferNodeID=INDEX_NONE;
+    State.VillagerFoodOfferAmount=0;
+    State.VillagerBaniReward=0;
+    if (bAccept)
+    {
+        State.Resources.Food-=Food;
+        State.Resources.Bani=static_cast<int32>(FMath::Min<int64>(MAX_int32,int64(State.Resources.Bani)+Bani));
+        FBoardRunEvent Event;
+        Event.Type=EBoardRunEventType::ResourceAdjustment;
+        Event.SourceEventID=FString::Printf(TEXT("villager-food/%d"),State.NodeID);
+        Event.NodeID=State.NodeID;Event.Amount=-Food;Event.BaniDelta=Bani;
+        Event.ElapsedTimeUnits=State.ElapsedTimeUnits;Event.FoodAfter=State.Resources.Food;
+        FBoardRunRules::RecordEvent(State,MoveTemp(Event));
+    }
+    return true;
+}
 bool UBoardRunSubsystem::DebugUnlockInventory()
 {
 #if UE_BUILD_SHIPPING

@@ -65,7 +65,7 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     FBoardNavigationNode N; N.NodeID=1; N.NodeType=EBoardNodeType::Rumor; N.Terrain=EBoardTerrain::FarmFields;
     N.RumorFoodPrice=3;
-    auto State=Fresh(*S); State.Resources.Food=9;
+    auto State=Fresh(*S); State.Resources.Food=9; State.Resources.Bani=3;
     FBoardRunRules::Arrive(State,*S,N,FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost);
     TestEqual(TEXT("Arrival spends travel food only"),State.Resources.Food,3);
     TestFalse(TEXT("Paid information hidden before decision"),State.LastRumorResult.bInformationGained);
@@ -75,7 +75,9 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     FBoardRunRules::Arrive(Blocked,*S,Other,2);
     TestEqual(TEXT("Pending choice blocks next arrival"),Blocked.NodeID,State.NodeID);
     TestTrue(TEXT("Explicit pay succeeds"),FBoardRunRules::ResolveRumor(State,true));
-    TestEqual(TEXT("Travel six plus rumour three"),State.Resources.Food,0);
+    TestEqual(TEXT("Paid advice does not consume food"),State.Resources.Food,3);
+    TestEqual(TEXT("Advice costs Bani"),State.Resources.Bani,0);
+    TestEqual(TEXT("Bani captured in result"),State.LastRumorResult.BaniSpent,3);
     TestTrue(TEXT("Information learned once"),State.KnownRumorNodeIDs==TArray<int32>{1});
     TestEqual(TEXT("Payment adds no time"),State.ElapsedTimeUnits,5);
     TestFalse(TEXT("Duplicate payment rejected"),FBoardRunRules::ResolveRumor(State,true));
@@ -84,12 +86,12 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     TestEqual(TEXT("Reopened popup has no second transaction"),State.EventHistory.Num(),1);
     for(int32 W=0;W<3;++W) for(int32 Phase=0;Phase<4;++Phase)
     {
-        State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=Phase*3;
+        State=Fresh(*S); State.Resources.Food=0; State.Resources.Bani=0; State.ElapsedTimeUnits=Phase*3;
         State.DailyWeather[0]=static_cast<EBoardWeather>(W);
         const int32 Before=State.ElapsedTimeUnits,Move=FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost;
         FBoardRunRules::Arrive(State,*S,N,Move);
         TestEqual(TEXT("Paid arrival charges movement only before explicit decision"),State.ElapsedTimeUnits-Before,Move);
-        TestFalse(TEXT("Insufficient food disables payment"),FBoardRunRules::CanPayRumor(State));
+        TestFalse(TEXT("Insufficient Bani disables payment"),FBoardRunRules::CanPayRumor(State));
         TestFalse(TEXT("Unaffordable payment rejected authoritatively"),FBoardRunRules::ResolveRumor(State,true));
         TestEqual(TEXT("Rejected payment does not resolve choice"),State.PendingRumorNodeID,1);
         TestTrue(TEXT("Explicit decline succeeds"),FBoardRunRules::ResolveRumor(State,false));

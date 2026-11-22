@@ -44,7 +44,7 @@ bool FPaidVillagerForecastTest::RunTest(const FString&)
     TestEqual(TEXT("Future departure Rain from this run's forecast"),A.Weather,EBoardWeather::Rain);
     TestEqual(TEXT("Rain Marshland cost uses shared authored rules"),A.Quote.TimeCost,8);
     TestEqual(TEXT("Food is based on actual affordable future movement"),A.Quote.FoodCost,24);
-    TestEqual(TEXT("Current purchase already deducted before projection"),A.FoodAfterPayment,97);
+    TestEqual(TEXT("Paid advice leaves food intact"),A.FoodAfterPayment,100);
     TestTrue(TEXT("Rain Marshland produces a short Boots preparation tip"),A.Text.Contains(TEXT("Marshland")) && A.Text.Contains(TEXT("Boots")) && A.Text.Contains(TEXT("Rain may")));
     for(const TCHAR* Detail:{TEXT("Departure forecast:"),TEXT("From here:"),TEXT(" -> "),TEXT("hours"),TEXT("Food"),TEXT("Day ")})
         TestFalse(TEXT("Paid tip does not reveal an itinerary or exact quote"),A.Text.Contains(Detail));
@@ -122,7 +122,7 @@ bool FPaidVillagerPurchaseTest::RunTest(const FString&)
     FString FirstReport;
     for(int32 Trial=0;Trial<2;++Trial)
     {
-        auto G=PaidAdviceTestGraph();
+        auto G=PaidAdviceTestGraph(); G.Links[2].Add({4,{}}); // Node 1 is one stop before the split.
         TestTrue(TEXT("Fresh run certified"),Run->BeginRun(11,G,*Settings));
         TestTrue(TEXT("Replay resets stored local reports"),Run->GetState().PaidVillagerAdvice.IsEmpty());
         Run->CommitMove(G.Nodes[1]); Run->CancelCommittedMove();
@@ -130,13 +130,15 @@ bool FPaidVillagerPurchaseTest::RunTest(const FString&)
         Run->CommitMove(G.Nodes[1]); Run->Arrive(G.Nodes[1],999,999);
         TestTrue(TEXT("Pending offer has no free report"),Run->GetState().PaidVillagerAdvice.IsEmpty());
         Run->AdjustResources(0,2-Run->GetState().Resources.Food);
-        TestFalse(TEXT("Insufficient Food cannot buy report"),Run->ResolveRumor(true));
+        Run->AdjustResources(-Run->GetState().Resources.Bani,0);
+        TestFalse(TEXT("Insufficient Bani cannot buy report"),Run->ResolveRumor(true));
         TestTrue(TEXT("Failed payment produces no report"),Run->GetState().PaidVillagerAdvice.IsEmpty());
-        Run->AdjustResources(0,100);
+        Run->AdjustResources(3,100);
         const auto Before=Run->GetState();
         TestTrue(TEXT("Authored price purchases local report"),Run->ResolveRumor(true));
         const auto& R=Run->GetState();
-        TestEqual(TEXT("Only authored Food exchanged"),R.Resources.Food,Before.Resources.Food-3);
+        TestEqual(TEXT("Paid advice leaves food unchanged"),R.Resources.Food,Before.Resources.Food);
+        TestEqual(TEXT("Authored Bani price charged"),R.Resources.Bani,Before.Resources.Bani-3);
         TestEqual(TEXT("Buying spends no conversation time"),R.ElapsedTimeUnits,Before.ElapsedTimeUnits);
         TestEqual(TEXT("Projection emits no live simulation transactions"),R.EventHistory.Num(),Before.EventHistory.Num()+1);
         TestEqual(TEXT("Exactly one stored report"),R.PaidVillagerAdvice.Num(),1);
@@ -161,9 +163,34 @@ bool FPaidVillagerPurchaseTest::RunTest(const FString&)
         TestTrue(TEXT("Journey contains purchased facts and free tutorials separately"),Journey.Contains(Bought.Text) && Journey.Contains(TEXT("Garlic and burial grounds")) && Journey.Contains(TEXT("Pelin and crossroads")));
     }
     // Leaving cannot reveal or save the paid report.
-    auto G=PaidAdviceTestGraph(); Run->BeginRun(11,G,*Settings); Run->CommitMove(G.Nodes[1]); Run->Arrive(G.Nodes[1],999,999);
+    auto G=PaidAdviceTestGraph(); G.Links[2].Add({4,{}}); Run->BeginRun(11,G,*Settings); Run->CommitMove(G.Nodes[1]); Run->Arrive(G.Nodes[1],999,999);
     const auto Before=Run->GetState(); TestTrue(TEXT("Leaving remains legal"),Run->ResolveRumor(false));
     TestTrue(TEXT("Decline costs one time unit and no exchange Food, and stores no report"),Run->GetState().ElapsedTimeUnits==Before.ElapsedTimeUnits+1 && Run->GetState().Resources.Food==Before.Resources.Food && Run->GetState().PaidVillagerAdvice.IsEmpty());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInnComparisons,"RomanianPCG.Run.LocalInn.RouteComparison",EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FInnComparisons::RunTest(const FString&)
+{
+    auto* Settings=NewObject<UBoardNavigationSettings>();
+    FBoardNavigationGraph G; G.Start=0; G.Finish=6; G.Nodes.SetNum(7); G.Links.SetNum(7);
+    for(int32 I=0;I<7;++I) {G.Nodes[I].NodeID=I;G.Nodes[I].Terrain=EBoardTerrain::FarmFields;}
+    G.Nodes[1].NodeType=EBoardNodeType::Rumor; G.Nodes[1].bLocalInn=true;
+    G.Nodes[4].Terrain=EBoardTerrain::Marshland;
+    G.Nodes[6].bIsFinish=true;G.Nodes[6].Terrain=EBoardTerrain::Rest;
+    for(const auto& Pair:TArray<FIntPoint>{{0,1},{1,2},{2,3},{2,4},{3,5},{4,5},{5,6}})
+        G.Links[Pair.X].Add({Pair.Y,{}});
+    FBoardRunState State;FBoardRunRules::Initialize(State,*Settings,42,1);
+    State.CurrentDeadline=State.InitialDeadline=500;State.Resources.Food=200;
+    for(const auto Difficulty:{EBoardDifficulty::Easy,EBoardDifficulty::Medium,EBoardDifficulty::Hard})
+    {
+        State.Difficulty=Difficulty;
+        const auto Advice=FBoardRunRules::BuildVillagerAdvice(G,*Settings,State,1);
+        TestTrue(TEXT("Inn compares both roads"),Advice.Text.Contains(TEXT("first")) && Advice.Text.Contains(TEXT("second")));
+        TestFalse(TEXT("Inn does not expose hidden folklore names"),Advice.Text.Contains(TEXT("Strigoi")) || Advice.Text.Contains(TEXT("Iele")));
+        TestTrue(TEXT("Each difficulty has its own horizon"),Advice.Text.Contains(Difficulty==EBoardDifficulty::Easy ? TEXT("all the way") :
+            Difficulty==EBoardDifficulty::Medium ? TEXT("couple of stops") : TEXT("first stretch")));
+    }
     return true;
 }
 #endif

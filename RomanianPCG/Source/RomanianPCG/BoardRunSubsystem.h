@@ -22,6 +22,8 @@ public:
     bool PurchaseItem(EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None);
     UFUNCTION(BlueprintCallable, Category="Board Run|Inventory")
     void CloseVillagerShop();
+    bool PurchaseInnFood();
+    bool ResolveVillagerFoodOffer(bool bAccept);
     // Compiled as a refusal in Shipping; no public-build override.
     UFUNCTION(BlueprintCallable, Category="Board Run|Debug Equipment")
     bool DebugUnlockInventory();
