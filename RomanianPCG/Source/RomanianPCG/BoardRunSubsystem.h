@@ -34,6 +34,10 @@ public:
     void MarkBlockedRoadLink(const FIntPoint& Link) { MarkedBlockedRoadLinks.Add(Link); }
     const UBoardNavigationSettings& GetRules() const;
     bool IsInitialized() const { return Rules != nullptr; }
+    void SetTutorialActive(bool bActive) { bTutorialActive=bActive; TutorialMask=0; }
+    bool IsTutorialActive() const { return bTutorialActive; }
+    bool HasTutorialStep(int32 Bit) const { return (TutorialMask & Bit)!=0; }
+    void MarkTutorialStep(int32 Bit) { TutorialMask |= Bit; }
     bool IsMovementCommitted() const { return PendingMovement.IsSet(); }
     void Arrive(const FBoardNavigationNode& Node, int32 Cost, int32 FoodCost = INDEX_NONE);
     FBoardMoveQuote CommitMove(const FBoardNavigationNode& Node);
@@ -92,6 +96,8 @@ public:
 
 private:
     FBoardNavigationGraph RunGraph;
+    bool bTutorialActive=false;
+    int32 TutorialMask=0;
     TSet<FIntPoint> MarkedBlockedRoadLinks;
     TOptional<FBoardMovementRecord> PendingMovement;
     TOptional<FBoardRunState> PendingArrival;

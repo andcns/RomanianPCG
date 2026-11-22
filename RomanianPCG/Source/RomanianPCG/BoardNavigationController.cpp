@@ -16,6 +16,8 @@
 #include "BoardVisualTransition.h"
 #include "BoardTurnResolutionWidget.h"
 #include "BoardInventoryWidget.h"
+#include "BoardTutorialWidget.h"
+#include "GameFramework/SaveGame.h"
 #include "CanvasItem.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -178,6 +180,7 @@ void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReaso
     CancelTurnResolution();
     RemoveDecision();
     if (InventoryWidget) { InventoryWidget->RemoveFromParent(); InventoryWidget=nullptr; }
+    if (TutorialWidget) { TutorialWidget->RemoveFromParent(); TutorialWidget=nullptr; }
     if (RumorWidget)
     {
         RumorWidget->RemoveFromParent();
@@ -606,7 +609,7 @@ TArray<FBoardNavigationNode> ABoardNavigationController::GetAvailableDestination
 {
     TArray<FBoardNavigationNode> Destinations;
     if (GetRunStateView().Status == EBoardRunStatus::InProgress && GetRunStateView().PendingRumorNodeID==INDEX_NONE
-        && !bBiomeTravelPending && !bRunRestartPending && !bRecoveryDecisionPending && !IsRumorOpen() && !DecisionWidget && GetRunStateView().RecoveryOffer.Status!=EBoardRecoveryOfferStatus::Pending && GetPawn()
+        && !bBiomeTravelPending && !bRunRestartPending && !bRecoveryDecisionPending && !IsRumorOpen() && !DecisionWidget && !TutorialWidget && GetRunStateView().RecoveryOffer.Status!=EBoardRecoveryOfferStatus::Pending && GetPawn()
         && !IsTravelling() && Graph.Links.IsValidIndex(CurrentNode))
     {
         for (const FBoardRoadLink& Link : Graph.Links[CurrentNode])
@@ -637,12 +640,14 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     {
         return false;
     }
+    if (!Graph.Nodes.IsValidIndex(NodeID) || TutorialWidget) return false;
     const FBoardRoadLink* Link = Graph.Links[CurrentNode].FindByPredicate(
         [NodeID](const FBoardRoadLink& Candidate) { return Candidate.Destination == NodeID; });
     if (!Link)
     {
         return false;
     }
+    if (ShowNodeTutorial(Graph.Nodes[NodeID])) return false;
     auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     const auto Before=Run->GetState();
     const auto Quote=Run->CommitMove(Graph.Nodes[NodeID]);
@@ -680,6 +685,7 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
     TickBoardCamera(DeltaSeconds);
+    BeginTutorialIfNeeded();
     if (bRefreshPending)
     {
         RefreshBoard();
@@ -914,6 +920,100 @@ void ABoardNavigationController::RestartBoardRun()
     const FString Map = UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName());
     const FString Options = FString::Printf(TEXT("%s=%d"), PreviousBoardSeedOption, BoardSeed);
     UGameplayStatics::OpenLevel(this, FName(*Map), true, Options);
+}
+
+void ABoardNavigationController::BeginTutorialIfNeeded()
+{
+    if (!IsNavigationReady() || TutorialWidget || IsTravelling() || bBiomeTravelPending || bRunRestartPending) return;
+    UBoardRunSubsystem* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if (Run && Run->IsTutorialActive() && !Run->HasTutorialStep(1))
+        ShowTutorialIntro(0);
+}
+
+void ABoardNavigationController::ShowTutorialIntro(int32 Page)
+{
+    static const TCHAR* Titles[] = {
+        TEXT("A Random Road Home"),
+        TEXT("Your Deadline"),
+        TEXT("The Weather"),
+        TEXT("Food and Bani"),
+        TEXT("Your Backpack"),
+        TEXT("Your Journal"),
+        TEXT("Choose Your Road")
+    };
+    static const TCHAR* Texts[] = {
+        TEXT("Romania, early 1990s. You have lost your way in the countryside, and your hosts are waiting. No GPS, no easy way to call. Find your way back before time runs out."),
+        TEXT("The journey panel shows the time you have left, the day, the time of day and your difficulty. Every road takes time. Reaching your hosts before the deadline is your goal."),
+        TEXT("The weather wheel shows today's conditions. Clear skies, rain and heavy fog change the cost of travelling. Look ahead and prepare before setting off."),
+        TEXT("Food keeps you moving efficiently. Each journey requires supplies; travelling hungry takes longer. Bani is the local currency, used to buy useful equipment from villagers."),
+        TEXT("Your backpack holds the items you own, including those equipped. There are five spaces and only two equipment slots. Choose what to carry before you travel."),
+        TEXT("Your journal will collect information you learn during each journey: villagers' advice, clues and folklore. For now, remember what people tell you. Not every hint is an instruction."),
+        TEXT("Click one of the arrows on a road to choose your next stop. Routes branch, and you may not be able to return the way you came. Think before you travel.")
+    };
+    if(Page<0 || Page>=UE_ARRAY_COUNT(Titles)) return;
+    if(!TutorialWidget)
+    {
+        TutorialWidget=CreateWidget<UBoardTutorialWidget>(this);
+        if(!TutorialWidget) return;
+        TutorialWidget->AddToViewport(10000);
+    }
+    TutorialWidget->Present(Titles[Page], Texts[Page], [WeakThis=TWeakObjectPtr<ABoardNavigationController>(this),Page]()
+    {
+        if (!WeakThis.IsValid()) return;
+        auto* Self=WeakThis.Get();
+        if (Page+1<7) Self->ShowTutorialIntro(Page+1);
+        else
+        {
+            Self->TutorialWidget->RemoveFromParent();
+            Self->TutorialWidget=nullptr;
+            Self->GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->MarkTutorialStep(1);
+        }
+    });
+}
+
+bool ABoardNavigationController::ShowNodeTutorial(const FBoardNavigationNode& Node)
+{
+    UBoardRunSubsystem* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if (!Run || !Run->IsTutorialActive() || !Run->HasTutorialStep(1)) return false;
+    const int32 Bit=Node.NodeType==EBoardNodeType::Rumor ? 4
+        : Node.NodeType==EBoardNodeType::Graveyard ? 8 : 2;
+    if (Run->HasTutorialStep(Bit)) return false;
+    const FString Title=Bit==4 ? TEXT("Villager Interaction")
+        : Bit==8 ? TEXT("Encounter") : TEXT("Travel Stop");
+    const FString Body=Bit==4
+        ? TEXT("Villagers can share advice about roads, weather and old local beliefs. Listen carefully, decide whether to exchange resources, and look for equipment you may need.")
+        : Bit==8
+        ? TEXT("An encounter takes you off the board into a third-person location. Explore, observe clues and solve its puzzle. What happens there affects your journey when you return.")
+        : TEXT("Travel stops are ordinary points along the road. Their terrain, weather and your equipped items influence the time and food the journey will cost. Rest terrain offers a short pause.");
+    TutorialWidget=CreateWidget<UBoardTutorialWidget>(this);
+    if(!TutorialWidget) return false;
+    TutorialWidget->AddToViewport(10000);
+    const int32 Destination=Node.NodeID;
+    TutorialWidget->Present(Title,Body,[WeakThis=TWeakObjectPtr<ABoardNavigationController>(this),Bit,Destination]()
+    {
+        if (!WeakThis.IsValid()) return;
+        auto* Self=WeakThis.Get();
+        Self->TutorialWidget->RemoveFromParent();
+        Self->TutorialWidget=nullptr;
+        Self->GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->MarkTutorialStep(Bit);
+        Self->FinishTutorialIfReady();
+        Self->SelectDestination(Destination);
+    });
+    return true;
+}
+
+void ABoardNavigationController::FinishTutorialIfReady()
+{
+    UBoardRunSubsystem* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if (!Run || !Run->IsTutorialActive()) return;
+    if(!Run->HasTutorialStep(1) || !Run->HasTutorialStep(2)
+        || !Run->HasTutorialStep(4) || !Run->HasTutorialStep(8)) return;
+    if(!UGameplayStatics::DoesSaveGameExist(TEXT("ARRH_TutorialComplete"),0))
+    {
+        USaveGame* Marker=NewObject<USaveGame>(this);
+        if(!UGameplayStatics::SaveGameToSlot(Marker,TEXT("ARRH_TutorialComplete"),0))
+            UE_LOG(LogBoardNavigation,Warning,TEXT("Could not save tutorial completion."));
+    }
 }
 
 void ABoardNavigationController::SetBoardInputMode()

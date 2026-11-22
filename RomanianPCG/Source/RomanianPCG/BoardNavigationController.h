@@ -13,6 +13,7 @@ class UBoardRumorWidget;
 class UBoardDecisionWidget;
 class UBoardTurnResolutionWidget;
 class UBoardInventoryWidget;
+class UBoardTutorialWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardNodeEvent, FBoardNavigationNode, Node);
@@ -182,6 +183,10 @@ private:
     void EnableBridgeDeckQueries();
     float BridgeAdjustedPawnZ(const FVector& RoadPosition, float DeltaSeconds) const;
     void SetBoardInputMode();
+    void BeginTutorialIfNeeded();
+    void ShowTutorialIntro(int32 Page);
+    bool ShowNodeTutorial(const FBoardNavigationNode& Node);
+    void FinishTutorialIfReady();
     void PresentRecoveryDecision();
     void ShowDecision(bool bJourney);
     void RemoveDecision();
@@ -214,6 +219,9 @@ private:
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardInventoryWidget> InventoryWidget;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UBoardTutorialWidget> TutorialWidget;
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardRumorWidget> RumorWidget;

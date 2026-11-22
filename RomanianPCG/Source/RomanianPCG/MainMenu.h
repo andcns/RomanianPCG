@@ -61,6 +61,7 @@ public:
     void StartTutorial();
     UFUNCTION(BlueprintPure, Category="Main Menu")
     bool IsTutorialAvailable() const;
+    bool HasCompletedTutorial() const;
     UFUNCTION(BlueprintCallable, Category="Main Menu")
     void QuitToDesktop();
     UFUNCTION(BlueprintPure, Category="Main Menu")

@@ -6,6 +6,7 @@
 #include "Engine/Texture2D.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/SaveGame.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "BoardNavigationSettings.h"
 #include "GameFramework/GameUserSettings.h"
@@ -74,8 +75,12 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
     const auto Row=[](TSharedRef<SWidget> Content) -> TSharedRef<SWidget>
     { return SNew(SBox).WidthOverride(440).HeightOverride(64)[Content]; };
     const auto NewJourney=Button(NSLOCTEXT("MainMenu","NewJourney","New Journey"),FSimpleDelegate::CreateWeakLambda(this,[this]()
-        {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartNewRun();}),true);
-    FirstAction=NewJourney;
+        {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartNewRun();}),true,
+        TAttribute<bool>::CreateLambda([this](){const auto* C=GetOwningPlayer<AMainMenuController>();return C && C->HasCompletedTutorial();}));
+    const auto TutorialAction=Button(NSLOCTEXT("MainMenu","Tutorial","Tutorial"),FSimpleDelegate::CreateWeakLambda(this,[this]()
+        {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartTutorial();}),false,
+        TAttribute<bool>::CreateLambda([this](){const auto* C=GetOwningPlayer<AMainMenuController>();return C && C->IsTutorialAvailable();}));
+    FirstAction=GetOwningPlayer<AMainMenuController>() && GetOwningPlayer<AMainMenuController>()->HasCompletedTutorial() ? NewJourney : TutorialAction;
     const auto Display=Button(TAttribute<FText>::CreateLambda([this](){return DisplayModeText();}),
         FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::CycleDisplayMode));
     FirstSettingsAction=Display;
@@ -108,9 +113,7 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
               [SNew(SVerticalBox)
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)[Row(NewJourney)]
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
-               [Row(Button(NSLOCTEXT("MainMenu","Tutorial","Tutorial"),FSimpleDelegate::CreateWeakLambda(this,[this]()
-                   {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartTutorial();}),false,
-                   TAttribute<bool>::CreateLambda([this](){const auto* C=GetOwningPlayer<AMainMenuController>();return C && C->IsTutorialAvailable();})))]
+               [Row(TutorialAction)]
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
                [Row(Button(NSLOCTEXT("MainMenu","Settings","Settings"),FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::OpenSettings)))]
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
@@ -234,7 +237,8 @@ void AMainMenuController::EndPlay(const EEndPlayReason::Type Reason)
 
 void AMainMenuController::StartNewRun()
 {
-    if(bStartingRun) return;
+    if(bStartingRun || !HasCompletedTutorial()) return;
+    GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->SetTutorialActive(false);
     auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     StartJourney(Run->ChooseNewRunSeed());
 }
@@ -242,9 +246,16 @@ void AMainMenuController::StartNewRun()
 bool AMainMenuController::IsTutorialAvailable() const
 { return GetDefault<UBoardNavigationSettings>()->TutorialSeed>=0; }
 
+bool AMainMenuController::HasCompletedTutorial() const
+{ return UGameplayStatics::DoesSaveGameExist(TEXT("ARRH_TutorialComplete"),0); }
+
 void AMainMenuController::StartTutorial()
 {
-    if(IsTutorialAvailable()) StartJourney(GetDefault<UBoardNavigationSettings>()->TutorialSeed);
+    if(IsTutorialAvailable())
+    {
+        GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->SetTutorialActive(true);
+        StartJourney(GetDefault<UBoardNavigationSettings>()->TutorialSeed);
+    }
 }
 
 void AMainMenuController::StartJourney(int32 Seed)
