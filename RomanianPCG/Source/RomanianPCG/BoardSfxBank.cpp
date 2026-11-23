@@ -68,6 +68,15 @@ void UBoardSfxBank::Play(const UObject* WorldContext, FName Cue)
         if (*Sound) UGameplayStatics::PlaySound2D(WorldContext, Sound->Get());
 }
 
+UAudioComponent* UBoardSfxBank::PlayTracked(const UObject* WorldContext, FName Cue)
+{
+    if (!WorldContext) return nullptr;
+    const UBoardSfxBank* Bank=GetDefault<UBoardSfxBank>();
+    const TObjectPtr<USoundBase>* Sound=Bank->Cues.Find(Cue);
+    if (!Sound || !*Sound) return nullptr;
+    return UGameplayStatics::SpawnSound2D(WorldContext,Sound->Get(),1.f,1.f,0.f,nullptr,false,true);
+}
+
 UAudioComponent* UBoardSfxBank::StartLoop(const UObject* WorldContext, FName Cue, float Volume)
 {
     if (!WorldContext) return nullptr;

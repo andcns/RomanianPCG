@@ -177,6 +177,8 @@ void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReaso
 {
     StopTravelAnimation();
     StopAmbience();
+    if (UAudioComponent* Audio=ArrivalSfx.Get()) Audio->Stop();
+    ArrivalSfx.Reset();
     ClearBlockedRoadSigns();
     CancelTurnResolution();
     RemoveDecision();
@@ -806,10 +808,11 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
             : Arrived.Terrain==EBoardTerrain::Marshland ? TEXT("ArrivalMarshland")
             : Arrived.Terrain==EBoardTerrain::Hills || Arrived.Terrain==EBoardTerrain::MountainPath ? TEXT("ArrivalHills")
             : Arrived.Terrain==EBoardTerrain::FarmFields ? TEXT("ArrivalFarm") : TEXT("NodeArrival");
-        UBoardSfxBank::Play(this,ArrivalCue);
-        if (Run->GetState().Resources.Food > Before.Food) UBoardSfxBank::Play(this, TEXT("FoodEarned"));
-        if (Run->GetState().Resources.Bani > Before.Bani) UBoardSfxBank::Play(this, TEXT("BaniEarned"));
-        if (Run->GetState().Resources.Food <= 3 && Before.Food > 3) UBoardSfxBank::Play(this, TEXT("FoodLow"));
+        // Exactly one sound represents node arrival. Gameplay role wins over terrain above.
+        // Stop an earlier arrival tail before starting the next one; resource cues already
+        // play during turn resolution and must not stack on this arrival.
+        if (UAudioComponent* Previous=ArrivalSfx.Get()) Previous->Stop();
+        ArrivalSfx=UBoardSfxBank::PlayTracked(this,ArrivalCue);
         const bool bRetreated=Run->GetState().NodeID!=Arrived.NodeID;
         if (bRetreated)
         {
@@ -1161,7 +1164,14 @@ void ABoardNavigationController::TickTurnResolution(float DeltaSeconds)
     ResolutionProgress=FMath::Min(1.f,ResolutionProgress+DeltaSeconds*Rate);
     ResolutionWidget->SetProgress(ResolutionProgress);
     if (!bPlayedTimeSfx && ResolutionProgress>=.12f) { bPlayedTimeSfx=true; UBoardSfxBank::Play(this,TEXT("TimeSpent")); }
-    if (!bPlayedFoodSfx && ResolutionProgress>=.40f) { bPlayedFoodSfx=true; if (CommittedFoodCost>0) UBoardSfxBank::Play(this,TEXT("FoodSpent")); else if (ResolutionFoodDelta>0) UBoardSfxBank::Play(this,TEXT("FoodEarned")); }
+    if (!bPlayedFoodSfx && ResolutionProgress>=.40f)
+    {
+        bPlayedFoodSfx=true;
+        const int32 FoodBefore=GetRunStateView().Resources.Food;
+        if (FoodBefore>3 && PresentedArrival.Resources.Food<=3) UBoardSfxBank::Play(this,TEXT("FoodLow"));
+        else if (CommittedFoodCost>0) UBoardSfxBank::Play(this,TEXT("FoodSpent"));
+        else if (ResolutionFoodDelta>0) UBoardSfxBank::Play(this,TEXT("FoodEarned"));
+    }
     if (!bPlayedBaniSfx && ResolutionProgress>=.66f) { bPlayedBaniSfx=true; if (ResolutionBaniDelta<0) UBoardSfxBank::Play(this,TEXT("BaniSpent")); else if (ResolutionBaniDelta>0) UBoardSfxBank::Play(this,TEXT("BaniEarned")); }
     if (!bPlayedRoosterSfx && ResolutionProgress>=.87f) { bPlayedRoosterSfx=true; if (bPlayRoosterOnArrival) UBoardSfxBank::Play(this,TEXT("Rooster")); }
     GetWorld()->GetSubsystem<UBoardVisualTransition>()->SetCoordinatedProgress(ResolutionProgress);

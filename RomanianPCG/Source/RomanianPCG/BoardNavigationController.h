@@ -247,6 +247,7 @@ private:
     TWeakObjectPtr<UAudioComponent> AmbiencePrimary;
     TWeakObjectPtr<UAudioComponent> AmbienceSecondary;
     TWeakObjectPtr<UAudioComponent> RainLoop;
+    TWeakObjectPtr<UAudioComponent> ArrivalSfx;
     void UpdateAmbience();
     void StopAmbience();
     bool bJourneyDecision = false;

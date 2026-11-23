@@ -15,6 +15,8 @@ class ROMANIANPCG_API UBoardSfxBank : public UObject
 public:
     UBoardSfxBank();
     static void Play(const UObject* WorldContext, FName Cue);
+    // Returns a controllable one-shot; the caller stops its previous arrival before replay.
+    static UAudioComponent* PlayTracked(const UObject* WorldContext, FName Cue);
     static UAudioComponent* StartFootsteps(const UObject* WorldContext);
     static UAudioComponent* StartLoop(const UObject* WorldContext, FName Cue, float Volume = 0.12f);
 private:
