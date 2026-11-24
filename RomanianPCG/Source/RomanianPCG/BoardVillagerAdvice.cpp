@@ -67,23 +67,39 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
             Options.Sort([](const FOption& A,const FOption& B){return A.First<B.First;});
             if(Options.Num()>0)
             {
-                int32 Lowest=MAX_int32,Highest=0;
-                for(const auto& O:Options) {Lowest=FMath::Min(Lowest,O.Time);Highest=FMath::Max(Highest,O.Time);}
-                Advice.Text=TEXT("The roads ahead aren't quite alike. ");
+                Advice.Text=TEXT("Well, you've got a choice up ahead. ");
+                const FVector Approach=(G.Nodes[Fork].WorldPosition-G.Nodes[VillagerNodeID].WorldPosition).GetSafeNormal2D();
                 for(int32 I=0;I<Options.Num();++I)
                 {
                     const auto& O=Options[I];
-                    const TCHAR* Pace=O.Time==Lowest && O.Time<Highest ? TEXT("looks quicker")
-                        : O.Time==Highest && O.Time>Lowest ? TEXT("looks longer") : TEXT("looks comparable");
-                    Advice.Text+=FString::Printf(TEXT("The %s road %s, with %s underfoot"),
-                        I==0 ? TEXT("first") : I==1 ? TEXT("second") : TEXT("third"),Pace,VillagerAdviceTerrain(O.FirstTerrain));
-                    Advice.Text+=I+1==Options.Num() ? TEXT(". ") : TEXT("; ");
+                    const FVector Branch=(G.Nodes[O.First].WorldPosition-G.Nodes[Fork].WorldPosition).GetSafeNormal2D();
+                    const float Turn=FVector::CrossProduct(Approach,Branch).Z;
+                    const TCHAR* Road=Options.Num()==1 ? TEXT("that road")
+                        : Turn>.08f ? TEXT("the left") : Turn<-.08f ? TEXT("the right")
+                        : I==0 ? TEXT("the first road") : TEXT("the other road");
+                    FString Hint;
+                    switch(O.FirstTerrain)
+                    {
+                        case EBoardTerrain::FarmFields:
+                            Hint=TEXT("you'll pass through farm fields. The old folk say a Martisor worn in the morning brings good luck with your provisions"); break;
+                        case EBoardTerrain::Hills:
+                            Hint=TEXT("the hills will give your legs a workout. I'd have a shepherd's staff ready"); break;
+                        case EBoardTerrain::MountainPath:
+                            Hint=TEXT("the mountain path is steep. Take your time and mind your footing"); break;
+                        case EBoardTerrain::Marshland:
+                            Hint=TEXT("the marsh can be slow going. A sturdy staff helps on that ground"); break;
+                        case EBoardTerrain::Forest:
+                            Hint=TEXT("you'll be heading into the woods. If rain comes, you'll be glad of good boots"); break;
+                        default:
+                            Hint=TEXT("there's a place to rest before the next stretch"); break;
+                    }
+                    Advice.Text+=FString::Printf(TEXT("If you take %s, %s. "),Road,*Hint);
                 }
                 Advice.Text+=State.Difficulty==EBoardDifficulty::Easy
-                    ? TEXT("That's my best guess for the roads all the way through. Weather can change things.")
+                    ? TEXT("That's what I know of the roads beyond, though the weather has a mind of its own.")
                     : State.Difficulty==EBoardDifficulty::Medium
-                    ? TEXT("That's what the next couple of stops look like. Beyond that, ask another local.")
-                    : TEXT("That's only the first stretch of each road. What follows is anyone's guess.");
+                    ? TEXT("I only know the next couple of stops well. Ask around farther on.")
+                    : TEXT("That's as far as I can vouch for. Ask someone along the way about the rest.");
                 return Advice;
             }
         }
@@ -145,32 +161,32 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
     }
     if(Advice.TargetNodeID==INDEX_NONE)
     {
-        Advice.Text=Advice.bSearchComplete ? TEXT("There is no ordinary travel to warn about nearby.")
-            : TEXT("I have no reliable travel tip for the road ahead.");
+        Advice.Text=Advice.bSearchComplete ? TEXT("Nothing too troublesome that I know of just ahead. Still, keep an eye on the weather.")
+            : TEXT("Wish I knew those roads better. Ask the next person you meet, they'll know more than me.");
         return Advice;
     }
     EBoardItem Item=EBoardItem::None;
     const TCHAR* Gear=TEXT("");
     if(Advice.Weather==EBoardWeather::Rain && (Advice.Terrain==EBoardTerrain::Forest || Advice.Terrain==EBoardTerrain::Marshland))
     {
-        Advice.Text=FString::Printf(TEXT("Rain may catch you at a %s stop ahead."),VillagerAdviceTerrain(Advice.Terrain));
+        Advice.Text=FString::Printf(TEXT("Looks like rain might find you near the %s. Mud makes a mess of those paths."),VillagerAdviceTerrain(Advice.Terrain));
         Item=EBoardItem::Boots; Gear=TEXT("Boots");
     }
     else if(Advice.Weather==EBoardWeather::HeavyFog)
     {
-        Advice.Text=FString::Printf(TEXT("Heavy Fog may catch you at a %s stop ahead."),VillagerAdviceTerrain(Advice.Terrain));
+        Advice.Text=FString::Printf(TEXT("The fog's been thick around the %s lately. Easy to lose your bearings."),VillagerAdviceTerrain(Advice.Terrain));
         Item=EBoardItem::Lantern; Gear=TEXT("Lantern");
     }
     else
     {
-        Advice.Text=FString::Printf(TEXT("One of the stops ahead is %s."),VillagerAdviceTerrain(Advice.Terrain));
+        Advice.Text=FString::Printf(TEXT("You'll be passing through %s before long."),VillagerAdviceTerrain(Advice.Terrain));
         if(Advice.Terrain==EBoardTerrain::FarmFields || Advice.Terrain==EBoardTerrain::Hills || Advice.Terrain==EBoardTerrain::Marshland)
         { Item=EBoardItem::Staff; Gear=TEXT("Shepherd's Staff"); }
     }
     if(Item!=EBoardItem::None)
         Advice.Text+=Advice.Quote.EquippedItemsSnapshot.Contains(Item)
-            ? FString::Printf(TEXT(" Keep %s equipped to shorten that journey."),Gear)
-            : FString::Printf(TEXT(" Equip %s%s to shorten that journey."),Item==EBoardItem::Boots ? TEXT("") : TEXT("a "),Gear);
-    else Advice.Text+=TEXT(" Allow extra time for that journey.");
+            ? FString::Printf(TEXT(" I'd keep that %s handy if I were you."),Gear)
+            : FString::Printf(TEXT(" You'd do well to wear %s%s before setting off."),Item==EBoardItem::Boots ? TEXT("") : TEXT("a "),Gear);
+    else Advice.Text+=TEXT(" Best not to rush that stretch.");
     return Advice;
 }

@@ -50,87 +50,18 @@ TArray<FBoardNodeFloater> FBoardRunPresentation::UpcomingNodeFloaters(const FBoa
 
 FString FBoardRunPresentation::NodeDebugCard(const FBoardNavigationNode& N,const FBoardMoveQuote& Q,const FBoardRunState& S,bool bRevealUnresolvedFolklore)
 {
+    // Player-facing cards show route facts only. Hidden folklore and detailed
+    // movement/arrival diagnostics stay in the report and logs.
     FString Text=BoardCardNodeName(N);
-    const bool Eligible=FBoardRunRules::IsFolkloreEligible(N);
     TArray<FString> Features;
-    if(N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Farm) && N.Terrain!=EBoardTerrain::FarmFields) Features.Add(TEXT("Farm (Morning / Martisor)"));
+    if(N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Farm) && N.Terrain!=EBoardTerrain::FarmFields) Features.Add(TEXT("Farm"));
     if(N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround)) Features.Add(TEXT("Burial ground"));
     if(N.bAtCrossroads) Features.Add(TEXT("Crossroads"));
-    // Preserve gameplay-relevant authored metadata when it differs from travel terrain.
-    if(Eligible && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Forest) && N.Terrain!=EBoardTerrain::Forest)
-        Features.Add(TEXT("Forest edge (folklore)"));
-    if(!Features.IsEmpty()) Text+=TEXT("\nFeatures: ")+FString::Join(Features,TEXT(" | "));
-    const TCHAR* TerrainNames[]={TEXT("Rest"),TEXT("Farm Fields"),TEXT("Hills"),TEXT("Mountain Path"),TEXT("Marshland"),TEXT("Forest")};
-    Text+=FString::Printf(TEXT("\nTravel terrain: %s"),TerrainNames[FMath::Clamp(int32(N.Terrain),0,5)]);
-    Text+=TEXT("\n")+TravelCost(Q);
-    constexpr int32 HoursPerUnit=24/FBoardRunRules::TimeUnitsPerDay;
-    const int32 Hunger=FMath::Max(0,Q.TimeCost-Q.FolkloreTimeCost-Q.BaseTimeCost);
-    if(Hunger>0) Text+=FString::Printf(TEXT("\nHungry: +%d hours included; no Food spent"),Hunger*HoursPerUnit);
-    if(Q.FolkloreTimeCost>0) Text+=FString::Printf(TEXT("\nIncludes Muma delay: +%d hours"),Q.FolkloreTimeCost*HoursPerUnit);
-    const auto Food=FBoardRunRules::QuoteArrivalFood(S,N,Q.TimeCost,Q.FoodCost);
-    if(Food.bSkipped)
-    {
-        if(Food.OriginalReward>0 || (Food.bFarm && Food.bMorning))
-            Text+=S.ArrivedNodeIDs.Contains(N.NodeID) ? TEXT("\nFood already resolved: no repeat") : TEXT("\nNo arrival Food: run ends on arrival");
-    }
-    else if(Food.bFarm && Food.bMorning)
-    {
-        Text+=FString::Printf(TEXT("\nFood reward: %s%d"),Food.OriginalReward>0 ? TEXT("+") : TEXT(""),Food.OriginalReward);
-        if(Food.bMartisorEquipped)
-            Text+=Food.OriginalReward>0 ? TEXT("\nMartisor bonus: +1") : TEXT("\nMartisor: prevents -1 Food");
-        else Text+=Food.bRewardBlocked ? TEXT("\nMartisor missing: reward blocked") : TEXT("\nMartisor missing: -1 Food (floor 0)");
-        Text+=Food.FoodDelta>=0 ? FString::Printf(TEXT("\nTotal Food gain: %s%d"),Food.FoodDelta>0 ? TEXT("+") : TEXT(""),Food.FoodDelta) : FString::Printf(TEXT("\nFood change: %d"),Food.FoodDelta);
-    }
-    else if(Food.OriginalReward>0) Text+=FString::Printf(TEXT("\nFood reward: +%d"),Food.FoodDelta);
-    if(N.NodeType==EBoardNodeType::Rumor)
-    {
-        if(S.ArrivedNodeIDs.Contains(N.NodeID)) Text+=TEXT("\nVillager already visited");
-        else Text+=N.RumorFoodPrice>0 ? FString::Printf(TEXT("\nTravel tip: %d Food; leave +2 hours"),N.RumorFoodPrice)
-            : TEXT("\nAdvice: free folklore tutorial");
-    }
-
-    const auto* Known=S.FolkloreHistory.FindByPredicate([&](const auto& R){return R.NodeID==N.NodeID;});
-    if(!bRevealUnresolvedFolklore && (!Known || !(Known->bStrigoiActive || Known->bIeleActive || Known->bMumaActive))) return Text;
-    const auto* Stored=S.FolkloreAssignments.FindByPredicate([&](const auto& P){return P.NodeID==N.NodeID;});
-    const auto& P=Stored ? *Stored : N.FolklorePresence;
-    const bool Strigoi=Eligible && (bRevealUnresolvedFolklore ? P.bStrigoi : Known->bStrigoiActive) && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround);
-    const bool Iele=Eligible && (bRevealUnresolvedFolklore ? P.bIele : Known->bIeleActive) && N.bAtCrossroads;
-    const bool Muma=Eligible && (bRevealUnresolvedFolklore ? P.bMuma : Known->bMumaActive) && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Forest);
-    TArray<FString> Entities;
-    if(Strigoi) Entities.Add(TEXT("Strigoi"));
-    if(Iele) Entities.Add(TEXT("Iele"));
-    if(Muma) Entities.Add(TEXT("Muma Padurii"));
-    Text+=TEXT("\nFolklore: ")+(Entities.IsEmpty() ? FString(TEXT("None")) : FString::Join(Entities,TEXT(", ")));
-    if(Entities.IsEmpty()) return Text;
-    if(S.FolkloreHistory.ContainsByPredicate([&](const auto& R){return R.NodeID==N.NodeID;}))
-        return Text+TEXT("\nAlready resolved; no repeat effect.");
-
-    const auto Turn=FBoardRunRules::GetTurn(S);
-    const bool Evening=Turn.Phase==EBoardTimePhase::Evening;
-    const bool Fog=Turn.Weather==EBoardWeather::HeavyFog;
-    const bool MumaTime=Evening || Turn.Phase==EBoardTimePhase::Afternoon;
-    const bool SA=Strigoi && Evening,IA=Iele && Evening,MA=Muma && Fog && MumaTime;
-    const bool Garlic=S.EquippedItems.Contains(EBoardItem::Garlic),Pelin=S.EquippedItems.Contains(EBoardItem::Pelin);
-    // Match the existing resolver: blessing > Strigoi > Iele > Muma; protection never falls through.
-    if(SA && IA && Garlic && Pelin)
-        Text+=TEXT("\nGarlic + Pelin: +1 Food, +1 deadline day");
-    else if(SA)
-        Text+=Garlic ? TEXT("\nStrigoi: protected by Garlic") : TEXT("\nStrigoi: lose up to 1 Food (no Garlic)");
-    else if(IA)
-        Text+=Pelin ? TEXT("\nIele: protected by Pelin") : TEXT("\nIele: sends you back (no Pelin)\nRetreat: 0 extra hours, 0 extra Food");
-    else if(MA)
-        Text+=S.EquippedItems.Contains(EBoardItem::IronCross) ? TEXT("\nMuma: protected by Iron Cross")
-            : TEXT("\nMuma: next non-Rest trip +4 hours");
-    if(SA && IA && Garlic && Pelin && MA)
-        Text+=TEXT("\nMuma does not apply during this encounter.");
-    else if((SA && IA && !(Garlic && Pelin)) || (SA && MA))
-        Text+=TEXT("\nStrigoi takes priority over other folklore.");
-    else if(IA && MA) Text+=TEXT("\nMuma does not apply during this encounter.");
-    if(!Evening && (Strigoi || Iele))
-        Text+=Strigoi && Iele ? TEXT("\nStrigoi + Iele: need Evening departure")
-            : Strigoi ? TEXT("\nStrigoi: needs Evening departure") : TEXT("\nIele: needs Evening departure");
-    if(Muma && !MA)
-        Text+=!Fog && !MumaTime ? TEXT("\nMuma: needs Heavy Fog + Afternoon/Evening")
-            : !Fog ? TEXT("\nMuma: needs Heavy Fog") : TEXT("\nMuma: needs Afternoon/Evening departure");
+    if(FBoardRunRules::IsFolkloreEligible(N) && N.EnvironmentalTags.HasTagExact(BoardEnvironmentTags::Forest)
+        && N.Terrain!=EBoardTerrain::Forest) Features.Add(TEXT("Forest edge"));
+    Text+=FString::Printf(TEXT("\nFeature: %s"),Features.IsEmpty() ? TEXT("None") : *FString::Join(Features,TEXT(", ")));
+    Text+=FString::Printf(TEXT("\nEstimated cost: %d hours / %d Food"),
+        Q.TimeCost*(24/FBoardRunRules::TimeUnitsPerDay),Q.FoodCost);
     return Text;
 }
+

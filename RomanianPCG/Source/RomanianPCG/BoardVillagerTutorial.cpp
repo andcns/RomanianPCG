@@ -5,18 +5,18 @@ namespace
 struct FVillagerLesson { const TCHAR* Title; const TCHAR* Text; };
 // Authored game-rule tutorials, not randomly generated folklore claims.
 const FVillagerLesson VillagerLessons[]={
-    {TEXT("Garlic and burial grounds"),
-     TEXT("Equipped Garlic stops Strigoi taking 1 Food at burial grounds in the Evening.")},
-    {TEXT("Pelin and crossroads"),
-     TEXT("Equip Pelin at crossroads in the Evening to stop Iele sending you back.")},
-    {TEXT("Iron Cross and foggy forests"),
-     TEXT("Equip an Iron Cross in Forest during Heavy Fog in the Afternoon or Evening to prevent Muma's delay.")},
-    {TEXT("Garlic and Pelin together"),
-     TEXT("Equip Garlic and Pelin together for +1 Food and +1 deadline day when Strigoi and Iele are both active.")},
-    {TEXT("Prepare before you leave"),
-     TEXT("Only equipped items help. Choose your two items before travelling.")},
-    {TEXT("Places and conditions"),
-     TEXT("Travel stops may hold folklore; Encounters guarantee eligible folklore. Rest, villagers and merchants are safe.")}
+    {TEXT("Grandma's garlic"),
+     TEXT("My grandmother always tucked garlic into her coat at dusk. Said the restless dead won't steal a morsel from you if you keep some close at the burial grounds.")},
+    {TEXT("The old crossroads"),
+     TEXT("If you find yourself at a crossroads after dark, mind the Iele. My aunt swore a sprig of pelin kept her from being led astray. Best have it on you.")},
+    {TEXT("Fog in the woods"),
+     TEXT("There's a reason we don't wander the forest when the fog rolls in late in the day. They say Muma Padurii can hold you up for hours. An iron cross might see you through.")},
+    {TEXT("Two old protections"),
+     TEXT("Some folk won't go near an old burial ground or crossroads at night without both garlic and pelin. They say wearing the two together can even bring a little blessing.")},
+    {TEXT("Keep it close"),
+     TEXT("You can carry all sorts of charms in that bag, but they won't do much buried at the bottom. Put on the two you need before setting off.")},
+    {TEXT("Old warnings"),
+     TEXT("My father always said to keep an eye on crossroads and burial grounds come evening, and to steer clear of foggy woods late in the day. Better safe than sorry.")}
 };
 int32 VillagerLessonIndex(const FBoardRunState& State,int32 NodeID)
 {

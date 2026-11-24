@@ -48,8 +48,8 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
     SecondaryNormalBrush=BoardParchmentStyle::Panel();
     SecondaryHoverBrush=SecondaryNormalBrush;
     SecondaryPressedBrush=SecondaryNormalBrush;
-    SecondaryNormalBrush.SetUVRegion(FBox2f(FVector2f(0.f,0.f),FVector2f(1.f/3.f,1.f)));
-    SecondaryHoverBrush.SetUVRegion(FBox2f(FVector2f(1.f/3.f,0.f),FVector2f(2.f/3.f,1.f)));
+    SecondaryNormalBrush.SetUVRegion(FBox2f(FVector2f(1.f/3.f,0.f),FVector2f(2.f/3.f,1.f)));
+    SecondaryHoverBrush.SetUVRegion(FBox2f(FVector2f(0.f,0.f),FVector2f(1.f/3.f,1.f)));
     SecondaryPressedBrush.SetUVRegion(FBox2f(FVector2f(2.f/3.f,0.f),FVector2f(1.f,1.f)));
     SecondaryStyle.SetNormal(SecondaryNormalBrush);
     SecondaryStyle.SetHovered(SecondaryHoverBrush);
@@ -102,7 +102,7 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
               .Font(BoardParchmentStyle::TitleFont(18)).ColorAndOpacity(Paper)]
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,24)
              [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Title","A Random Road Home"))
-              .Font(BoardParchmentStyle::TitleFont(60)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]
+              .Font(BoardParchmentStyle::TitleFont(48)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,36)
              [SNew(STextBlock).Text_Lambda([this](){return bSettingsOpen ? NSLOCTEXT("MainMenu","SettingsHeading","Settings") :
                 NSLOCTEXT("MainMenu","Subtitle","A journey through the Romanian countryside.");})

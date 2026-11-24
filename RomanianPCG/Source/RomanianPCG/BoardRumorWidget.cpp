@@ -27,7 +27,7 @@ FText UBoardRumorWidget::GetRumorMessage() const
     if(RumorNode.RumorFoodPrice>0)
     {
         if(IsChoicePending())
-            return FText::Format(LOCTEXT("TravelTipChoice","The innkeeper knows the roads ahead.\n\nPay {0} Bani for a comparison, or leave (+2 hours)."),FText::AsNumber(RumorNode.RumorFoodPrice));
+            return FText::Format(LOCTEXT("TravelTipChoice","The innkeeper knows the roads ahead.\n\nPay {0} Bani for a few local pointers, or leave (+2 hours)."),FText::AsNumber(RumorNode.RumorFoodPrice));
         if(!RumorResult.bInformationGained)
             return LOCTEXT("TravelTipDeclined","You left without the innkeeper's advice. +2 hours, no Bani spent.");
         return FText::Format(LOCTEXT("TravelTipBought","Innkeeper: {0}\n\nPaid {1} Bani."),
@@ -270,12 +270,14 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
                     [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText())
                      .Visibility_Lambda([this](){return HasFoodOffer() ? EVisibility::Visible : EVisibility::Collapsed;})
+                     .HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(36,18))
                      .IsEnabled_Lambda([this](){return CanAcceptFoodOffer();})
                      .Text(LOCTEXT("ShareFoodForBani","Share Food for Bani"))
                      .OnClicked_Lambda([this](){ResolveFoodOffer(true);return FReply::Handled();})]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
                     [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText())
                      .Visibility_Lambda([this](){return HasFoodOffer() ? EVisibility::Visible : EVisibility::Collapsed;})
+                     .HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(36,18))
                      .Text(LOCTEXT("KeepFood","Keep your supplies"))
                      .OnClicked_Lambda([this](){ResolveFoodOffer(false);return FReply::Handled();})]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
@@ -305,9 +307,11 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                      +SVerticalBox::Slot().AutoHeight().Padding(0,4)
                      [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(GetShopSummary());}).ColorAndOpacity(FLinearColor(1,.8f,.4f))]
                      +SVerticalBox::Slot().AutoHeight().Padding(0,4)
-                     [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText())
+                     [SNew(SBox).HeightOverride(58)
+                      [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText())
+                      .HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(12,15))
                       .Text(LOCTEXT("BuyInnFood","Buy 6 Food - 3 Bani"))
-                      .OnClicked_Lambda([this](){BuyFood();return FReply::Handled();})]
+                       .OnClicked_Lambda([this](){BuyFood();return FReply::Handled();})]]
                      +SVerticalBox::Slot().AutoHeight().Padding(0,4)
                      [SAssignNew(ReplacementSelector,SComboButton)
                       .OnGetMenuContent_UObject(this,&UBoardRumorWidget::MakeReplacementMenu)

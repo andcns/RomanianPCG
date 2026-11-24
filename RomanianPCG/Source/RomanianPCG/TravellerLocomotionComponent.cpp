@@ -114,7 +114,7 @@ void UTravellerLocomotionComponent::TickComponent(
         && Speed > 35.f && Delta.Size2D() <= 500.f)
     {
         BiomeStepDistance += Delta.Size2D();
-        if (BiomeStepDistance >= (Speed > 420.f ? 165.f : 115.f))
+        if (BiomeStepDistance >= (Speed > 420.f ? 280.f : 145.f))
         {
             BiomeStepDistance = 0.f;
             static const FName Steps[] = {TEXT("BiomeFootstep1"), TEXT("BiomeFootstep2"), TEXT("BiomeFootstep3")};
