@@ -87,13 +87,42 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
                  }).Font(BoardParchmentStyle::Font(20,true))
                   .ColorAndOpacity(FLinearColor(.98f,.93f,.77f))]]]]];
     };
+    // Slate tutorial highlights are drawn AFTER the cards, above the inventory,
+    // journal and every HUD canvas element. They never intercept pointer input.
+    const auto Frame=[this](int32 Page,float Width,float Height)->TSharedRef<SWidget>
+    {
+        const FLinearColor Red(1.f,.08f,.065f,1.f);
+        const FSlateBrush* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
+        return SNew(SBox).WidthOverride(Width).HeightOverride(Height)
+        .Visibility_Lambda([this,Page](){return FocusPage==Page ? EVisibility::HitTestInvisible : EVisibility::Collapsed;})
+        [SNew(SOverlay)
+         +SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Top)
+         [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
+          [SNew(SBox).HeightOverride(4)]]
+         +SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Bottom)
+         [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
+          [SNew(SBox).HeightOverride(4)]]
+         +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Fill)
+         [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
+          [SNew(SBox).WidthOverride(4)]]
+         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill)
+         [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
+          [SNew(SBox).WidthOverride(4)]]
+         +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top)
+         [SNew(STextBlock).Text(FText::FromString(TEXT("↓"))).Font(BoardParchmentStyle::Font(38,true)).ColorAndOpacity(Red)]];
+    };
     // No global dark veil: the referenced HUD panels remain legible while the
     // lesson floats opposite them. The backpack remains clickable underneath.
     return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
         +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0,0,0,120)[Popup(0)]
         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0,0,70,0)[Popup(1)]
-        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(70,0,0,0)[Popup(2)]
+        +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(240,0,0,0)[Popup(2)]
         +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20,200,0,0)[Popup(3)]
         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,200,20,0)[Popup(4)]
-        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0,0,20,310)[Popup(5)];
+        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(225,0,0,0)[Popup(5)]
+        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(24,24,0,0)[Frame(1,480,145)]
+        +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0,24,0,0)[Frame(2,320,185)]
+        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(24,24,24,0)[Frame(3,480,145)]
+        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(20,0,0,18)[Frame(4,215,215)]
+        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0,0,18,18)[Frame(5,245,245)];
 }

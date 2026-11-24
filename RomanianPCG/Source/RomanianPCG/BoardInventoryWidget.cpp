@@ -123,32 +123,34 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
     if(!R || R->GetState().KnownRumorNodeIDs.IsEmpty())
         return Column==0 ? TEXT("No notes yet. Talk to villagers and visit inns to collect their advice.") : FString();
     const auto& State=R->GetState();
-    FString Notes;
+    FString Page=Column==0 ? TEXT("ROADSIDE HINTS") : TEXT("FOLKLORE");
     for(int32 NodeID:State.KnownRumorNodeIDs)
     {
-        if(!Notes.IsEmpty()) Notes+=TEXT("\n\n");
         const bool bPaid=State.EventHistory.ContainsByPredicate([NodeID](const auto& E)
             {return E.NodeID==NodeID && E.Type==EBoardRunEventType::RumorPaid;});
+        if(bPaid != (Column==0)) continue;
+        FString Hint;
         if(bPaid)
         {
-            FString Hint=FBoardRunPresentation::PaidVillagerText(State,NodeID);
-            if(Hint.Len()>210) Hint=Hint.Left(207)+TEXT("...");
-            Notes+=TEXT("Roadside advice: ")+Hint;
-            continue;
+            Hint=FBoardRunPresentation::PaidVillagerText(State,NodeID);
+            // Journal summaries are quick reference, not full dialogue transcripts.
+            Hint.ReplaceInline(TEXT("\n"),TEXT(" "));
+            const int32 SentenceEnd=Hint.Find(TEXT(". "));
+            if(SentenceEnd>12 && SentenceEnd<115) Hint=Hint.Left(SentenceEnd+1);
+            if(Hint.Len()>110) Hint=Hint.Left(107)+TEXT("...");
         }
-        const FString Title=FBoardRunPresentation::VillagerTutorialTitle(State,NodeID);
-        if(Title.Contains(TEXT("garlic"),ESearchCase::IgnoreCase)) Notes+=TEXT("Garlic might ward off the dead at burial grounds after dark.");
-        else if(Title.Contains(TEXT("crossroads"),ESearchCase::IgnoreCase)) Notes+=TEXT("Pelin may keep the Iele from leading travellers astray at evening crossroads.");
-        else if(Title.Contains(TEXT("fog"),ESearchCase::IgnoreCase)) Notes+=TEXT("An iron cross may help against Muma Padurii in foggy woods late in the day.");
-        else if(Title.Contains(TEXT("protections"),ESearchCase::IgnoreCase)) Notes+=TEXT("Garlic and pelin together might bring a blessing where the old dangers meet.");
-        else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Notes+=TEXT("Charms only help when worn. Two equipment slots.");
-        else Notes+=TEXT("Mind burial grounds and crossroads at night, and foggy forests late in the day.");
+        else
+        {
+            const FString Title=FBoardRunPresentation::VillagerTutorialTitle(State,NodeID);
+            if(Title.Contains(TEXT("garlic"),ESearchCase::IgnoreCase)) Hint=TEXT("Garlic: protects against Strigoi after dark.");
+            else if(Title.Contains(TEXT("crossroads"),ESearchCase::IgnoreCase)) Hint=TEXT("Pelin: guards against Iele at evening crossroads.");
+            else if(Title.Contains(TEXT("fog"),ESearchCase::IgnoreCase)) Hint=TEXT("Iron cross: helps in foggy forests late in the day.");
+            else if(Title.Contains(TEXT("protections"),ESearchCase::IgnoreCase)) Hint=TEXT("Garlic + pelin: a blessing when dangers overlap.");
+            else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Hint=TEXT("Equip charms to activate them; two slots.");
+            else Hint=TEXT("Watch burial grounds, crossroads and foggy woods.");
+        }
+        Page+=TEXT("\n\n• ")+Hint;
     }
-    TArray<FString> Entries;
-    Notes.ParseIntoArray(Entries,TEXT("\n\n"),true);
-    FString Page;
-    for(int32 I=0;I<Entries.Num();++I)
-        if(I%2==Column) { if(!Page.IsEmpty()) Page+=TEXT("\n\n"); Page+=Entries[I]; }
     return Page;
 }
 
@@ -179,7 +181,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
     }
     static UFont* JournalFont=LoadObject<UFont>(nullptr,TEXT("/Game/RomanianPCG/UI/Fonts/Alegreya/static/Alegreya-Italic_Font.Alegreya-Italic_Font"));
     if(JournalFont && !JournalFont->IsRooted()) JournalFont->AddToRoot();
-    const auto JournalHand=JournalFont ? FSlateFontInfo(JournalFont,22) : BoardParchmentStyle::Font(22);
+    const auto JournalHand=JournalFont ? FSlateFontInfo(JournalFont,19) : BoardParchmentStyle::Font(19);
     const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
     // Two columns of equal-sized square tiles. Bind by owned-item index so newly
     // purchased gear immediately fills the next available tile without rebuilding.
@@ -268,9 +270,9 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
     +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18)
     [SNew(SVerticalBox)
      +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
-     [SAssignNew(JournalPanel,SBox).WidthOverride(495).HeightOverride(590)
+     [SAssignNew(JournalPanel,SBox).WidthOverride(610).HeightOverride(560)
       .Visibility_Lambda([this](){return bJournalOpen ? EVisibility::Visible : EVisibility::Collapsed;})
-      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(35,78,35,72))
+      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(42,64,42,58))
        [SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,20)
         [SNew(STextBlock).Text(Text(TEXT("Travel Journal")))
@@ -284,7 +286,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
          [SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes(1));})
           .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(BoardParchmentStyle::MutedInk())]]]]]]
      +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
-     [SAssignNew(JournalDock,SBox).WidthOverride(300).HeightOverride(300)
+     [SAssignNew(JournalDock,SBox).WidthOverride(245).HeightOverride(245)
       [SNew(SButton).ButtonStyle(&BoardParchmentStyle::IconButton()).ClickMethod(EButtonClickMethod::MouseDown)
        .ContentPadding(1).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
        .OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})

@@ -1523,8 +1523,8 @@ float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoa
     // Canvas magnification blurred the imported Marcellus glyph atlas.
     // Prefer the engine's pre-sized large font at native resolution for this HUD.
     UFont* Font = BoardParchmentStyle::CanvasFont();
-    const float TextScale = 1.34f * Scale;
-    const float DetailScale = 1.07f * Scale;
+    const float TextScale = 1.53f * Scale;
+    const float DetailScale = 1.16f * Scale;
     // Keep both lines inside the repeating 12px border and corner ornaments.
     const float Padding = 38.f * Scale, Gap = 11.f * Scale, Margin = 24.f;
     const FString Time = FBoardRunPresentation::RemainingTime(Turn.TimeUnitsRemaining);
@@ -1535,22 +1535,28 @@ float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoa
     float TimeW, TimeH, DetailW, DetailH;
     GetTextSize(Time, TimeW, TimeH, Font, TextScale);
     GetTextSize(Detail, DetailW, DetailH, Font, DetailScale);
-    const float LeftW = FMath::Max(450.f*Scale,FMath::Max(TimeW,DetailW)+2*Padding+36.f*Scale);
-    const float LeftH = TimeH+DetailH+Gap+2*Padding+10.f*Scale;
-    DrawParchment(FVector2D(Margin,Margin),FVector2D(LeftW,LeftH),22.f*Scale);
-    const FLinearColor Ink(.18f,.11f,.06f);
-    DrawText(Time,Ink,Margin+Padding,Margin+Padding,Font,TextScale);
-    DrawText(Detail,Ink,Margin+Padding,Margin+Padding+TimeH+Gap,Font,DetailScale);
     const FString Food = FText::Format(NSLOCTEXT("BoardNavigation", "HudFood", "Food  {0}"), FText::AsNumber(State.Resources.Food)).ToString();
     const FString Bani = FText::Format(NSLOCTEXT("BoardNavigation", "HudBani", "Bani  {0}"), FText::AsNumber(State.Resources.Bani)).ToString();
     float FoodW, FoodH, BaniW, BaniH;
     GetTextSize(Food, FoodW, FoodH, Font, TextScale);
     GetTextSize(Bani, BaniW, BaniH, Font, TextScale);
-    const float RightW = FMath::Max(250.f*Scale,FMath::Max(FoodW, BaniW) + 2 * Padding + 32.f*Scale);
-    const float RightX = Canvas->SizeX - Margin - RightW;
-    DrawParchment(FVector2D(RightX,Margin),FVector2D(RightW,FoodH+BaniH+Gap+2*Padding),22.f*Scale);
-    DrawText(Food,Ink,RightX+Padding,Margin+Padding,Font,TextScale);
-    DrawText(Bani,Ink,RightX+Padding,Margin+Padding+FoodH+Gap,Font,TextScale);
+    const float PanelW=FMath::Max(414.f*Scale,
+        FMath::Max(FMath::Max(TimeW,DetailW),FMath::Max(FoodW,BaniW))+2*Padding+16.f*Scale);
+    const float PanelH=FMath::Max(TimeH+DetailH,FoodH+BaniH)+Gap+2*Padding+10.f*Scale;
+    const float RightX=Canvas->SizeX-Margin-PanelW;
+    DrawParchment(FVector2D(Margin,Margin),FVector2D(PanelW,PanelH),22.f*Scale);
+    DrawParchment(FVector2D(RightX,Margin),FVector2D(PanelW,PanelH),22.f*Scale);
+    const FLinearColor Ink(.18f,.11f,.06f);
+    const auto Emphasise=[this,&Ink,Font](const FString& Label,float X,float Y,float Size)
+    {
+        DrawText(Label,Ink,X,Y,Font,Size);
+        DrawText(Label,Ink,X+0.65f,Y,Font,Size);
+    };
+    Emphasise(Time,Margin+Padding,Margin+Padding,TextScale);
+    Emphasise(Detail,Margin+Padding,Margin+Padding+TimeH+Gap,DetailScale);
+    Emphasise(Food,RightX+Padding,Margin+Padding,TextScale);
+    Emphasise(Bani,RightX+Padding,Margin+Padding+FoodH+Gap,TextScale);
+    const float LeftH=PanelH;
     if(State.bDebugInventoryActive)
         DrawText(TEXT("DEBUG INVENTORY ACTIVE"),FLinearColor(1,.3f,.1f),Margin,Margin+LeftH+Padding,BoardParchmentStyle::CanvasFont());
     return Margin + LeftH + Padding + (State.bDebugInventoryActive ? 24.f : 0.f);
@@ -1575,10 +1581,20 @@ void ABoardNavigationHUD::DrawHUD()
             }
             if(Run && Run->IsTutorialActive() && !Run->HasTutorialStep(128))
             {
-                DrawRect(FLinearColor(.16f,.04f,.025f,.96f),24,InstructionsY,FMath::Min(900.f,Canvas->SizeX-48.f),116);
-                DrawText(TEXT("ENCOUNTER CONTROLS - PRACTISE BOTH"),FLinearColor(1.f,.75f,.44f),36,InstructionsY+10,BoardParchmentStyle::CanvasFont(),1.4f);
-                DrawText(TEXT("WASD: walk   |   Mouse: look around   |   Follow the path to Exit"),FLinearColor::White,36,InstructionsY+46,BoardParchmentStyle::CanvasFont(),1.2f);
-                DrawText(TEXT("Move and turn the camera to complete this lesson."),FLinearColor::White,36,InstructionsY+78,BoardParchmentStyle::CanvasFont(),1.1f);
+                const AGraveyardTravelGameMode* Grave=GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>();
+                const float PanelW=430.f,PanelH=350.f,Left=24.f,Top=InstructionsY+8.f;
+                DrawParchment(FVector2D(Left,Top),FVector2D(PanelW,PanelH),20.f);
+                const FLinearColor Ink(.24f,.13f,.07f),Done(.12f,.43f,.19f);
+                DrawText(TEXT("EXPLORE THE GRAVEYARD"),Ink,Left+24,Top+24,BoardParchmentStyle::CanvasFont(),1.45f);
+                DrawText(TEXT("Practise the three controls:"),Ink,Left+24,Top+82,BoardParchmentStyle::CanvasFont(),1.2f);
+                DrawText(TEXT("1. WASD  -  Walk"),Grave && Grave->HasTutorialWalked() ? Done : Ink,
+                    Left+26,Top+137,BoardParchmentStyle::CanvasFont(),1.35f);
+                DrawText(TEXT("2. MOUSE  -  Look around"),Grave && Grave->HasTutorialLooked() ? Done : Ink,
+                    Left+26,Top+189,BoardParchmentStyle::CanvasFont(),1.35f);
+                DrawText(TEXT("3. SHIFT + WASD  -  Sprint"),Grave && Grave->HasTutorialSprinted() ? Done : Ink,
+                    Left+26,Top+241,BoardParchmentStyle::CanvasFont(),1.35f);
+                DrawText(TEXT("The lesson closes once all three are done."),Ink,
+                    Left+24,Top+301,BoardParchmentStyle::CanvasFont(),1.03f);
                 return;
             }
             DrawRect(FLinearColor(.02f,.03f,.04f,.94f),24,InstructionsY,FMath::Min(760.f,Canvas->SizeX-48.f),78);
