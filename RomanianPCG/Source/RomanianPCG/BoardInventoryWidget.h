@@ -18,6 +18,8 @@ public:
     bool BlocksBoardPointer() const;
     void ResetBackpackTutorialActions() { bTutorialOpened=false; bTutorialEquipped=false; }
     bool HasFinishedBackpackTutorialActions() const { return bTutorialOpened && bTutorialEquipped; }
+    void ResetJournalTutorialAction() { bTutorialJournalOpened=false; }
+    bool HasOpenedJournalForTutorial() const { return bTutorialJournalOpened; }
     UFUNCTION(BlueprintCallable, Category="Board UI|Inventory")
     void ToggleInventory();
     UFUNCTION(BlueprintCallable, Category="Board UI|Inventory")
@@ -59,6 +61,7 @@ private:
     bool bOpen=false;
     bool bTutorialOpened=false;
     bool bTutorialEquipped=false;
+    bool bTutorialJournalOpened=false;
     EBoardItem Selected=EBoardItem::None;
     FString Feedback=TEXT("Select an owned item, then choose slot 1 or 2. Equipped items count toward capacity.");
 };

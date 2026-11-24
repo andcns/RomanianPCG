@@ -118,6 +118,7 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     TArray<int32> GetOutgoingNodeIDs(int32 NodeID) const;
+    int32 GetGuidedTutorialDestination() const;
 
     UFUNCTION(BlueprintPure, Category="Board Navigation|Rumor")
     bool IsRumorOpen() const { return RumorWidget != nullptr; }
@@ -187,8 +188,13 @@ private:
 public:
     bool IsBackpackExerciseDone() const;
     void ResetBackpackExercise();
+    bool IsCameraExerciseDone() const { return bTutorialPanned && bTutorialZoomed; }
+    bool IsJournalExerciseDone() const;
+    bool IsTutorialInnInfoRequired() const;
+    bool IsTutorialInnItemRequired() const;
 private:
     void ShowTutorialIntro(int32 Page);
+    void ShowJournalLesson();
     bool ShowNodeTutorial(const FBoardNavigationNode& Node);
     void FinishTutorialIfReady();
     void PresentRecoveryDecision();
@@ -214,6 +220,8 @@ private:
     void ZoomCameraIn() { ZoomBoardCamera(1.f); }
     void ZoomCameraOut() { ZoomBoardCamera(-1.f); }
     bool bCameraInitialized = false;
+    bool bTutorialPanned = false;
+    bool bTutorialZoomed = false;
     FVector2D CameraPan = FVector2D::ZeroVector;
     FVector2D CameraOrbit = FVector2D::ZeroVector;
     float CameraZoom = 1.f;

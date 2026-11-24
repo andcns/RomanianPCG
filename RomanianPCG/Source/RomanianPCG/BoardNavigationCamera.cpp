@@ -24,8 +24,10 @@ void ABoardNavigationController::PanBoardCamera(FVector2D Direction, float Delta
     Direction=Direction.GetClampedToMaxSize(1.f);
     const FRotationMatrix Yaw(FRotator(0,Boom->GetComponentRotation().Yaw,0));
     const FVector Move=Yaw.GetUnitAxis(EAxis::X)*Direction.X+Yaw.GetUnitAxis(EAxis::Y)*Direction.Y;
+    const FVector2D PreviousPan=CameraPan;
     CameraPan=(CameraPan+FVector2D(Move.X,Move.Y)*FMath::Max(1.f,S->CameraPanSpeed)*FMath::Min(DeltaSeconds,.1f))
         .GetClampedToMaxSize(FMath::Max(0.f,S->CameraPanRadius));
+    if (!CameraPan.Equals(PreviousPan,1.f)) bTutorialPanned=true;
     Boom->TargetOffset=CameraHomeOffset+FVector(CameraPan.X,CameraPan.Y,0);
 }
 
@@ -45,7 +47,9 @@ void ABoardNavigationController::ZoomBoardCamera(float Steps)
 {
     if(!CanControlBoardCamera() || !FMath::IsFinite(Steps)) return;
     const auto* S=GetDefault<UBoardNavigationSettings>();
+    const float PreviousZoom=CameraZoom;
     CameraZoom=FMath::Clamp(CameraZoom-Steps*.1f,FMath::Clamp(S->CameraMinimumZoom,.4f,1.f),FMath::Clamp(S->CameraMaximumZoom,1.f,2.5f));
+    if (!FMath::IsNearlyEqual(CameraZoom,PreviousZoom)) bTutorialZoomed=true;
 }
 
 void ABoardNavigationController::ResetBoardCamera()

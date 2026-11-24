@@ -342,6 +342,14 @@ void ABoardNavigationController::RefreshBoard()
         return;
     }
     if (bReturning) Run->RestoreFolklore(Graph);
+    if (!bReturning && Run->IsTutorialActive())
+    {
+        // The lesson deliberately detours through advice, trade and an encounter.
+        // Protect that guided first run from running out of time or food while
+        // practising; regular runs retain their certified economy unchanged.
+        Run->TryGrantAdditionalDays(4,TEXT("tutorial/learning-allowance"));
+        Run->AdjustResources(0,40);
+    }
     if (!bReturning) bReportPresented = false;
     BoardSeed = Snapshot.Seed;
     UE_LOG(LogBoardNavigation, Display, TEXT("Seed %d: %d nodes, routes %dÃ¢â‚¬â€œ%d moves (mean %.1f)."),
@@ -618,9 +626,11 @@ TArray<FBoardNavigationNode> ABoardNavigationController::GetAvailableDestination
         && !bBiomeTravelPending && !bRunRestartPending && !bRecoveryDecisionPending && !IsRumorOpen() && !DecisionWidget && (!TutorialWidget || TutorialWidget->GetFocusPage()==6) && GetRunStateView().RecoveryOffer.Status!=EBoardRecoveryOfferStatus::Pending && GetPawn()
         && !IsTravelling() && Graph.Links.IsValidIndex(CurrentNode))
     {
+        const int32 Guided=GetGuidedTutorialDestination();
         for (const FBoardRoadLink& Link : Graph.Links[CurrentNode])
         {
-            Destinations.Add(Graph.Nodes[Link.Destination]);
+            if(Guided==INDEX_NONE || Link.Destination==Guided)
+                Destinations.Add(Graph.Nodes[Link.Destination]);
         }
     }
     return Destinations;
@@ -639,6 +649,53 @@ TArray<int32> ABoardNavigationController::GetOutgoingNodeIDs(int32 NodeID) const
     return Destinations;
 }
 
+// Follow a real directed road through a villager, an inn, and a graveyard.
+// Search states include the learning milestone, so a branch is never suggested
+// solely because it appears geometrically close to the traveller.
+int32 ABoardNavigationController::GetGuidedTutorialDestination() const
+{
+    const UBoardRunSubsystem* Run = GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardRunSubsystem>() : nullptr;
+    if (!Run || !Run->IsTutorialActive() || Run->HasTutorialStep(128) || !Run->HasTutorialStep(1)
+        || !Graph.Links.IsValidIndex(CurrentNode)) return INDEX_NONE;
+
+    const int32 StartingStage = !Run->HasTutorialStep(16) ? 0
+        : (!Run->HasTutorialStep(32) || !Run->HasTutorialStep(64)) ? 1 : 2;
+    struct FGuideState { int32 Node; int32 Stage; int32 First; int32 Distance; };
+    TArray<FGuideState> Queue;
+    TSet<int64> Visited;
+    Queue.Add({CurrentNode,StartingStage,INDEX_NONE,0});
+    Visited.Add(static_cast<int64>(CurrentNode)*4+StartingStage);
+    int32 BestFirst=INDEX_NONE, BestStage=-1, BestDistance=MAX_int32;
+    for (int32 Index=0; Index<Queue.Num(); ++Index)
+    {
+        const FGuideState State=Queue[Index];
+        if (State.Distance>0 && (State.Stage>BestStage || (State.Stage==BestStage && State.Distance<BestDistance)))
+        {
+            BestStage=State.Stage;
+            BestFirst=State.First;
+            BestDistance=State.Distance;
+        }
+        if(State.Stage==3) return State.First;
+        if (!Graph.Links.IsValidIndex(State.Node)) continue;
+        for (const FBoardRoadLink& Link : Graph.Links[State.Node])
+        {
+            if (!Graph.Nodes.IsValidIndex(Link.Destination)) continue;
+            const FBoardNavigationNode& Node=Graph.Nodes[Link.Destination];
+            int32 Stage=State.Stage;
+            if(Stage==0 && Node.NodeType==EBoardNodeType::Rumor && !Node.bLocalInn) Stage=1;
+            else if(Stage==1 && Node.NodeType==EBoardNodeType::Rumor && Node.bLocalInn) Stage=2;
+            else if(Stage==2 && Node.NodeType==EBoardNodeType::Graveyard) Stage=3;
+            const int64 Key=static_cast<int64>(Link.Destination)*4+Stage;
+            if(Visited.Contains(Key)) continue;
+            Visited.Add(Key);
+            Queue.Add({Link.Destination,Stage,State.Distance==0 ? Link.Destination : State.First,State.Distance+1});
+        }
+    }
+    // A seed lacking the full ordered route still follows the greatest achievable
+    // tutorial progress; do not invent adjacency or alter the authored board.
+    return BestFirst;
+}
+
 bool ABoardNavigationController::SelectDestination(int32 NodeID)
 {
     if (bTimeTransitionPaused || GetRunStateView().Status != EBoardRunStatus::InProgress || bNotifying || bBiomeTravelPending || bRunRestartPending || bRecoveryDecisionPending || IsRumorOpen() || DecisionWidget || GetRunStateView().RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending
@@ -647,6 +704,8 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
         return false;
     }
     if (!Graph.Nodes.IsValidIndex(NodeID)) return false;
+    const int32 GuidedDestination=GetGuidedTutorialDestination();
+    if(GuidedDestination!=INDEX_NONE && NodeID!=GuidedDestination) return false;
     if (TutorialWidget)
     {
         if (TutorialWidget->GetFocusPage()!=6) return false;
@@ -702,6 +761,8 @@ void ABoardNavigationController::PlayerTick(float DeltaSeconds)
     {
         RefreshBoard();
     }
+    if(IsNavigationReady() && !IsTravelling() && GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->HasTutorialStep(128))
+        FinishTutorialIfReady();
     if(IsNavigationReady() && !IsTravelling() && (GetRunStateView().PendingRumorNodeID!=INDEX_NONE || GetRunStateView().VillagerShopNodeID!=INDEX_NONE)
         && (!RumorWidget || !RumorWidget->IsInViewport()))
     { RumorWidget=nullptr; ShowRumor(Graph.Nodes[CurrentNode]); }
@@ -950,6 +1011,44 @@ bool ABoardNavigationController::IsBackpackExerciseDone() const
 void ABoardNavigationController::ResetBackpackExercise()
 { if(InventoryWidget) InventoryWidget->ResetBackpackTutorialActions(); }
 
+bool ABoardNavigationController::IsJournalExerciseDone() const
+{ return InventoryWidget && InventoryWidget->HasOpenedJournalForTutorial(); }
+
+bool ABoardNavigationController::IsTutorialInnInfoRequired() const
+{
+    const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    return Run && Run->IsTutorialActive() && !Run->HasTutorialStep(32)
+        && Graph.Nodes.IsValidIndex(CurrentNode) && Graph.Nodes[CurrentNode].bLocalInn;
+}
+
+bool ABoardNavigationController::IsTutorialInnItemRequired() const
+{
+    const auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    return Run && Run->IsTutorialActive() && !Run->HasTutorialStep(64)
+        && Graph.Nodes.IsValidIndex(CurrentNode) && Graph.Nodes[CurrentNode].bLocalInn;
+}
+
+void ABoardNavigationController::ShowJournalLesson()
+{
+    UBoardRunSubsystem* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    if (!Run || !Run->IsTutorialActive() || Run->HasTutorialStep(16) || TutorialWidget) return;
+    if (InventoryWidget) InventoryWidget->ResetJournalTutorialAction();
+    TutorialWidget=CreateWidget<UBoardTutorialWidget>(this);
+    if (!TutorialWidget) return;
+    TutorialWidget->AddToViewport(10000);
+    TutorialWidget->Present(TEXT("Your Travel Journal"),
+        TEXT("The villager's advice is now recorded in your journal. Click the book in the bottom-right to open it. Each page collects clues about the road, weather and Romanian folklore. Read the note before continuing."),
+        [WeakThis=TWeakObjectPtr<ABoardNavigationController>(this)]()
+        {
+            if (!WeakThis.IsValid() || !WeakThis->IsJournalExerciseDone()) return;
+            auto* Self=WeakThis.Get();
+            Self->TutorialWidget->RemoveFromParent();
+            Self->TutorialWidget=nullptr;
+            Self->GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->MarkTutorialStep(16);
+            Self->FinishTutorialIfReady();
+        },5);
+}
+
 void ABoardNavigationController::BeginTutorialIfNeeded()
 {
     if (!IsNavigationReady() || TutorialWidget || IsTravelling() || bBiomeTravelPending || bRunRestartPending) return;
@@ -961,7 +1060,7 @@ void ABoardNavigationController::BeginTutorialIfNeeded()
 void ABoardNavigationController::ShowTutorialIntro(int32 Page)
 {
     static const TCHAR* Titles[] = {
-        TEXT("A Random Road Home"),
+        TEXT("Explore the Board"),
         TEXT("Your Deadline"),
         TEXT("The Weather"),
         TEXT("Food and Bani"),
@@ -970,13 +1069,13 @@ void ABoardNavigationController::ShowTutorialIntro(int32 Page)
         TEXT("Choose Your Road")
     };
     static const TCHAR* Texts[] = {
-        TEXT("Romania, early 1990s. You have lost your way in the countryside, and your hosts are waiting. No GPS, no easy way to call. Find your way back before time runs out."),
+        TEXT("Romania, early 1990s. You are lost, and your hosts are waiting. First learn to read the road. Use WASD or arrow keys to pan around your traveller, scroll the wheel to zoom, and hold right mouse button while moving the mouse to orbit. Try both pan AND zoom to continue. These controls do not consume time."),
         TEXT("The journey panel shows the time you have left, the day, the time of day and your difficulty. Every road takes time. Reaching your hosts before the deadline is your goal."),
         TEXT("The weather wheel shows today's conditions. Clear skies, rain and heavy fog change the cost of travelling. Look ahead and prepare before setting off."),
         TEXT("Food keeps you moving efficiently. Each journey requires supplies; travelling hungry takes longer. Bani is the local currency, used to buy useful equipment at local inns."),
         TEXT("Now try it yourself: open the backpack at the bottom-left, choose an owned item, then press Equip slot 1 or 2. You must equip something before continuing. The backpack holds five items, including the two you wear."),
         TEXT("Open the journal to revisit what villagers have told you. It keeps short notes about the roads and old folklore. Their words may help later, but not every hint is an instruction."),
-        TEXT("Click one of the arrows on a road to choose your next stop. Routes branch, and you may not be able to return the way you came. Think before you travel.")
+        TEXT("Look for the highlighted arrow on the next road. Click it to travel to the next stop. During this lesson, the path guides you toward a villager, a local inn, and an encounter. In a normal run you choose between branches yourself.")
     };
     if(Page<0 || Page>=UE_ARRAY_COUNT(Titles)) return;
     if(!TutorialWidget)
@@ -989,14 +1088,16 @@ void ABoardNavigationController::ShowTutorialIntro(int32 Page)
     {
         if (!WeakThis.IsValid()) return;
         auto* Self=WeakThis.Get();
-        if (Page+1<7) Self->ShowTutorialIntro(Page+1);
+        // Guided order: camera -> backpack -> deadline -> weather -> resources -> road.
+        const int32 NextPage = Page==0 ? 4 : Page==4 ? 1 : Page==1 ? 2 : Page==2 ? 3 : Page==3 ? 6 : INDEX_NONE;
+        if (NextPage!=INDEX_NONE) Self->ShowTutorialIntro(NextPage);
         else
         {
             Self->TutorialWidget->RemoveFromParent();
             Self->TutorialWidget=nullptr;
             Self->GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->MarkTutorialStep(1);
         }
-    },Page);
+    },Page==0 ? 7 : Page);
 }
 
 bool ABoardNavigationController::ShowNodeTutorial(const FBoardNavigationNode& Node)
@@ -1035,7 +1136,9 @@ void ABoardNavigationController::FinishTutorialIfReady()
     UBoardRunSubsystem* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     if (!Run || !Run->IsTutorialActive()) return;
     if(!Run->HasTutorialStep(1) || !Run->HasTutorialStep(2)
-        || !Run->HasTutorialStep(4) || !Run->HasTutorialStep(8)) return;
+        || !Run->HasTutorialStep(4) || !Run->HasTutorialStep(8)
+        || !Run->HasTutorialStep(16) || !Run->HasTutorialStep(32)
+        || !Run->HasTutorialStep(64) || !Run->HasTutorialStep(128)) return;
     if(!UGameplayStatics::DoesSaveGameExist(TEXT("ARRH_TutorialComplete"),0))
     {
         USaveGame* Marker=NewObject<USaveGame>(this);
@@ -1078,7 +1181,13 @@ void ABoardNavigationController::ShowRumor(const FBoardNavigationNode& Node)
 
     if(Node.bLocalInn)
     {
-        GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->SetInnMusic(true);
+        auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+        // Tutorial allowance guarantees the mandatory advice and one equipment purchase.
+        // It is not granted on ordinary runs or repeat inn visits after the lesson.
+        if (Run->IsTutorialActive() && (IsTutorialInnInfoRequired() || IsTutorialInnItemRequired())
+            && Run->GetState().Resources.Bani<7)
+            Run->AdjustResources(7-Run->GetState().Resources.Bani,0);
+        Run->SetInnMusic(true);
         if(UAudioComponent* Previous=InnAmbience.Get()) Previous->Stop();
         InnAmbience=UBoardSfxBank::StartLoop(this,TEXT("InnAmbience"),.65f);
         if(UAudioComponent* Audio=InnAmbience.Get()) Audio->FadeIn(.8f,.65f);
@@ -1106,9 +1215,11 @@ bool ABoardNavigationController::CanPayRumor() const
 
 bool ABoardNavigationController::ResolveRumor(bool bPay)
 {
-    if(!IsRumorOpen() || bNotifying || IsTravelling()) return false;
+    if(!IsRumorOpen() || bNotifying || IsTravelling() || (!bPay && IsTutorialInnInfoRequired())) return false;
     auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
+    const bool bTutorialInnInfo=bPay && IsTutorialInnInfoRequired();
     if(!Run->ResolveRumor(bPay)) return false;
+    if(bTutorialInnInfo) Run->MarkTutorialStep(32);
     RumorWidget->SetRumorResult(Run->GetState().LastRumorResult);
     SetFeedback(bPay ? FString::Printf(TEXT("Shared %d Food with a villager and learned their advice. No extra conversation time."),Run->GetState().LastRumorResult.FoodSpent)
         : TEXT("Left the villager interaction. Conversation cost 2 hours. No advice learned."));
@@ -1129,6 +1240,7 @@ bool ABoardNavigationController::PurchaseVillagerItem(EBoardItem Item,EBoardItem
     if(!IsRumorOpen() || bNotifying || IsTravelling() || bTimeTransitionPaused || bBiomeTravelPending) return false;
     auto* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     if(!Run->PurchaseItem(Item,ItemToReplace)) return false;
+    if(IsTutorialInnItemRequired()) Run->MarkTutorialStep(64);
     TGuardValue<bool> Notifying(bNotifying,true);
     OnBoardResourcesChanged.Broadcast(Run->GetState().Resources);
     return true;
@@ -1153,7 +1265,8 @@ void ABoardNavigationController::BoardGrantDay()
 
 void ABoardNavigationController::DismissRumor()
 {
-    if(GetRunStateView().PendingRumorNodeID!=INDEX_NONE) return;
+    if(GetRunStateView().PendingRumorNodeID!=INDEX_NONE
+        || (!bRefreshing && (IsTutorialInnInfoRequired() || IsTutorialInnItemRequired()))) return;
     if (UBoardRumorWidget* Widget = RumorWidget)
     {
         RumorWidget = nullptr;
@@ -1163,6 +1276,10 @@ void ABoardNavigationController::DismissRumor()
         InnAmbience.Reset();
         Widget->RemoveFromParent();
         SetBoardInputMode();
+        if(!bRefreshing && Graph.Nodes.IsValidIndex(CurrentNode)
+            && Graph.Nodes[CurrentNode].NodeType==EBoardNodeType::Rumor
+            && !Graph.Nodes[CurrentNode].bLocalInn)
+            ShowJournalLesson();
         if(!bRefreshing) PresentRecoveryDecision();
     }
 }
@@ -1455,6 +1572,14 @@ void ABoardNavigationHUD::DrawHUD()
                 const float HudScale=FMath::Clamp(Canvas->SizeY / 900.f,.8f,1.5f);
                 InstructionsY = DrawRunPanels(Run->GetState(), Run->GetConditions(), HudScale);
                 DrawWeatherWheel(Run->GetConditions().Weather,HudScale);
+            }
+            if(Run && Run->IsTutorialActive() && !Run->HasTutorialStep(128))
+            {
+                DrawRect(FLinearColor(.16f,.04f,.025f,.96f),24,InstructionsY,FMath::Min(900.f,Canvas->SizeX-48.f),116);
+                DrawText(TEXT("ENCOUNTER CONTROLS - PRACTISE BOTH"),FLinearColor(1.f,.75f,.44f),36,InstructionsY+10,BoardParchmentStyle::CanvasFont(),1.4f);
+                DrawText(TEXT("WASD: walk   |   Mouse: look around   |   Follow the path to Exit"),FLinearColor::White,36,InstructionsY+46,BoardParchmentStyle::CanvasFont(),1.2f);
+                DrawText(TEXT("Move and turn the camera to complete this lesson."),FLinearColor::White,36,InstructionsY+78,BoardParchmentStyle::CanvasFont(),1.1f);
+                return;
             }
             DrawRect(FLinearColor(.02f,.03f,.04f,.94f),24,InstructionsY,FMath::Min(760.f,Canvas->SizeX-48.f),78);
             DrawText(TEXT("Graveyard - follow the path to the wooden exit sign."),FLinearColor::White,36,InstructionsY+12,BoardParchmentStyle::CanvasFont(),1.3f);

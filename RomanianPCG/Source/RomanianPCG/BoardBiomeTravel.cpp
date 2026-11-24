@@ -254,6 +254,7 @@ AGraveyardTravelGameMode::AGraveyardTravelGameMode()
         TEXT("/Game/RomanianPCG/Characters/Player/BP_GraveyardTraveller_Test"));
     DefaultPawnClass = GraveyardPawn.Class;
     HUDClass = ABoardNavigationHUD::StaticClass();
+    PrimaryActorTick.bCanEverTick = true;
 }
 
 void AGraveyardTravelGameMode::StartPlay()
@@ -262,6 +263,25 @@ void AGraveyardTravelGameMode::StartPlay()
     GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->EnsureMusic(this,false);
     Super::StartPlay();
     GetWorldTimerManager().SetTimerForNextTick(this, &AGraveyardTravelGameMode::PrepareEncounter);
+}
+
+void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if(!bTutorialControlsActive) return;
+    APlayerController* Controller=GetWorld()->GetFirstPlayerController();
+    APawn* Pawn=Controller ? Controller->GetPawn() : nullptr;
+    if(!Pawn) return;
+    const bool bMoved=FVector::Dist2D(Pawn->GetActorLocation(),TutorialStartLocation)>120.f;
+    const FRotator Rotation=Controller->GetControlRotation();
+    const bool bLooked=FMath::Abs(FMath::FindDeltaAngleDegrees(Rotation.Yaw,TutorialStartRotation.Yaw))>7.f
+        || FMath::Abs(FMath::FindDeltaAngleDegrees(Rotation.Pitch,TutorialStartRotation.Pitch))>7.f;
+    if(bMoved && bLooked)
+    {
+        if(UBoardRunSubsystem* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>())
+            Run->MarkTutorialStep(128);
+        bTutorialControlsActive=false;
+    }
 }
 
 void AGraveyardTravelGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -366,6 +386,12 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     Player->SetControlRotation(EntranceRotation);
     Player->bShowMouseCursor = false;
     Player->SetInputMode(FInputModeGameOnly());
+    if(const UBoardRunSubsystem* TutorialRun=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>())
+    {
+        bTutorialControlsActive=TutorialRun->IsTutorialActive() && !TutorialRun->HasTutorialStep(128);
+        TutorialStartLocation=Walker->GetActorLocation();
+        TutorialStartRotation=Player->GetControlRotation();
+    }
 
     // The authored rain BeginPlay runs before this deliberately delayed pawn spawn.
     // Reuse its original snap-to-player + 800 cm offset, rather than replacing weather.

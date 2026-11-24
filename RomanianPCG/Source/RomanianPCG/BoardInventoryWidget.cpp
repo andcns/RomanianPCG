@@ -288,6 +288,6 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
       [SNew(SButton).ButtonStyle(&BoardParchmentStyle::IconButton()).ClickMethod(EButtonClickMethod::MouseDown)
        .ContentPadding(1).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
        .OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
-       .OnClicked_Lambda([this](){bJournalOpen=!bJournalOpen;UBoardSfxBank::Play(this,TEXT("UIAccept"));return FReply::Handled();})
+       .OnClicked_Lambda([this](){bJournalOpen=!bJournalOpen;if(bJournalOpen)bTutorialJournalOpened=true;UBoardSfxBank::Play(this,TEXT("UIAccept"));return FReply::Handled();})
        [SNew(SImage).Image(&JournalButtonBrush).ToolTipText(Text(TEXT("Open or close travel journal")))]]]];
 }

@@ -24,6 +24,10 @@ FText UBoardRumorWidget::GetRumorMessage() const
 {
     const auto* Controller=GetOwningPlayer<ABoardNavigationController>();
     const FBoardRunState State=Controller ? Controller->GetRunState() : FBoardRunState{};
+    if(Controller && Controller->IsTutorialInnInfoRequired())
+        return FText::Format(LOCTEXT("TutorialInnAdvice","This is a LOCAL INN. Inns sell route information and equipment. First buy the innkeeper's information for {0} Bani. Your tutorial allowance covers the required purchases."),FText::AsNumber(RumorNode.RumorFoodPrice));
+    if(Controller && Controller->IsTutorialInnItemRequired() && !IsChoicePending())
+        return LOCTEXT("TutorialInnGear","Good! Now open Trade and buy any equipment item you do not already own. Each item has a Bani price. If your five-slot backpack is full, select an owned item to replace. You cannot leave until the purchase succeeds.");
     if(RumorNode.RumorFoodPrice>0)
     {
         if(IsChoicePending())
@@ -294,13 +298,14 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                         SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
                         .ContentPadding(FMargin(30,16))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Visible : EVisibility::Collapsed;})
+                        .IsEnabled_Lambda([this](){const auto* C=GetOwningPlayer<ABoardNavigationController>();return !C || !C->IsTutorialInnInfoRequired();})
                         .Text(LOCTEXT("LeaveConversation","Leave (+2 hours)"))
                         .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));Decline(); return FReply::Handled();})
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
                     [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).ContentPadding(FMargin(95,18))
                      .Visibility_Lambda([this](){return IsShopAvailable() ? EVisibility::Visible : EVisibility::Collapsed;})
-                     .Text_Lambda([this](){return FText::FromString(bShopOpen ? TEXT("Close shop") : TEXT("Trade (optional)"));})
+                     .Text_Lambda([this](){const auto* C=GetOwningPlayer<ABoardNavigationController>();return FText::FromString(bShopOpen ? TEXT("Close shop") : C && C->IsTutorialInnItemRequired() ? TEXT("Trade (tutorial: buy an item)") : TEXT("Trade (optional)"));})
                      .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ToggleShop();return FReply::Handled();})]
                     + SVerticalBox::Slot().AutoHeight()
                     [SNew(SVerticalBox).Visibility_Lambda([this](){return bShopOpen && IsShopAvailable() ? EVisibility::Visible : EVisibility::Collapsed;})
@@ -329,6 +334,7 @@ TSharedRef<SWidget> UBoardRumorWidget::RebuildWidget()
                         SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).TextStyle(&BoardParchmentStyle::ButtonText()).HAlign(HAlign_Center).VAlign(VAlign_Center).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
                         .ContentPadding(FMargin(30,16))
                         .Visibility_Lambda([this](){return IsChoicePending() ? EVisibility::Collapsed : EVisibility::Visible;})
+                        .IsEnabled_Lambda([this](){const auto* C=GetOwningPlayer<ABoardNavigationController>();return !C || (!C->IsTutorialInnInfoRequired() && !C->IsTutorialInnItemRequired());})
                         .Text(LOCTEXT("Continue", "Continue"))
                         .OnClicked_Lambda([this]()
                         {

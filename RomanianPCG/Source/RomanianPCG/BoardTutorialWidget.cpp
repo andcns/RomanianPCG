@@ -56,6 +56,7 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
               +SVerticalBox::Slot().AutoHeight().Padding(0,6,0,8)
               [SNew(STextBlock).Text_Lambda([this]()
                {
+                   if(FocusPage==7) return FText::FromString(TEXT("Try WASD or arrow keys, then scroll the mouse wheel."));
                    if(FocusPage==1) return FText::FromString(TEXT("↑ Look at the deadline panel above"));
                    if(FocusPage==3) return FText::FromString(TEXT("↑ Check Food and Bani above"));
                    if(FocusPage==4) return FText::FromString(TEXT("↓ Open your backpack below"));
@@ -70,7 +71,9 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
                 .IsEnabled_Lambda([this]()
                 {
                     const auto* C=GetOwningPlayer<class ABoardNavigationController>();
-                    return FocusPage!=4 || (C && C->IsBackpackExerciseDone());
+                    return (FocusPage!=4 || (C && C->IsBackpackExerciseDone()))
+                        && (FocusPage!=7 || (C && C->IsCameraExerciseDone()))
+                        && (FocusPage!=5 || (C && C->IsJournalExerciseDone()));
                 })
                 .OnClicked_Lambda([this]()
                 {

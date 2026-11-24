@@ -76,6 +76,7 @@ class AGraveyardTravelGameMode : public AGameModeBase
 public:
     AGraveyardTravelGameMode();
     virtual void StartPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
 
@@ -88,6 +89,9 @@ private:
     TWeakObjectPtr<class UAudioComponent> BiomeAmbience;
     FTimerHandle BiomeOneShotTimer;
     bool bEncounterGenerated=false;
+    bool bTutorialControlsActive=false;
+    FVector TutorialStartLocation=FVector::ZeroVector;
+    FRotator TutorialStartRotation=FRotator::ZeroRotator;
     double EntranceReadyDeadline=0;
 
     UFUNCTION()
