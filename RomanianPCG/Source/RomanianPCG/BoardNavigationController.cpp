@@ -1604,7 +1604,33 @@ void ABoardNavigationHUD::DrawHUD()
         const FBoardTravelTurn Turn = Navigation->IsTravelling() ? FBoardRunRules::GetTurn(State) : Navigation->GetTravelTurn();
         if (Navigation->IsTurnResolving()) return;
         DebugY = DrawRunPanels(State, Turn, BaseScale);
-        // Tutorial targeting is rendered exclusively in Slate above every UI layer.
+        // The Slate frame owns the only box; the canvas draws only its long
+        // directional pointer, not another frame or a glyph/icon.
+        if(Navigation->TutorialWidget && !Navigation->IsTravelling())
+        {
+            const int32 Page=Navigation->TutorialWidget->GetFocusPage();
+            FVector2D Top=FVector2D::ZeroVector, Size=FVector2D::ZeroVector;
+            const float U=BaseScale;
+            if(Page==1) { Top=FVector2D(20,20); Size=FVector2D(455*U,148*U); }
+            else if(Page==2) { Top=FVector2D(Canvas->SizeX*.5f-145*U,24); Size=FVector2D(290*U,180*U); }
+            else if(Page==3) { Top=FVector2D(Canvas->SizeX-250*U,20); Size=FVector2D(248*U,148*U); }
+            else if(Page==4) { Top=FVector2D(12,Canvas->SizeY-245*U); Size=FVector2D(218*U,226*U); }
+            else if(Page==5) { Top=FVector2D(Canvas->SizeX-225*U,Canvas->SizeY-225*U); Size=FVector2D(220*U,220*U); }
+            if(Page>=1 && Page<=5)
+            {
+                const FLinearColor Red(1.f,.10f,.08f,1.f);
+                const FVector2D Target=Top+Size*.5f;
+                const FVector2D Origin=Target+FVector2D(Page==3 || Page==5 ? -130.f : 130.f,
+                    Page==4 || Page==5 ? -125.f : 125.f)*U;
+                const FVector2D Direction=(Target-Origin).GetSafeNormal();
+                const FVector2D Side(-Direction.Y,Direction.X);
+                DrawLine(Origin.X,Origin.Y,Target.X,Target.Y,Red,3.f);
+                const FVector2D A=Target-Direction*24.f*U+Side*10.f*U;
+                const FVector2D B=Target-Direction*24.f*U-Side*10.f*U;
+                DrawLine(A.X,A.Y,Target.X,Target.Y,Red,3.f);
+                DrawLine(B.X,B.Y,Target.X,Target.Y,Red,3.f);
+            }
+        }
         if (!Navigation->IsTravelling() && State.Status != EBoardRunStatus::InProgress)
         {
             const float PanelW=680.f*BaseScale,PanelH=116.f*BaseScale;
