@@ -11,7 +11,7 @@ FString ShopSnapshot(const FBoardRunState& State)
 { FString Text;FBoardRunState::StaticStruct()->ExportText(Text,&State,nullptr,nullptr,PPF_None,nullptr);return Text; }
 FBoardRunState StockFixture()
 {
-    FBoardRunState State;State.Status=EBoardRunStatus::InProgress;State.NodeID=State.VillagerShopNodeID=1;
+    FBoardRunState State;State.Status=EBoardRunStatus::InProgress;State.NodeID=State.VillagerShopNodeID=State.ActiveLocalInnNodeID=1;
     State.Resources={20,100};State.InitialDeadline=State.CurrentDeadline=100;
     State.OwnedItems={EBoardItem::Boots,EBoardItem::Staff,EBoardItem::Garlic,EBoardItem::Pelin};
     State.EquippedItems={EBoardItem::Boots,EBoardItem::Staff};State.DailyWeather={EBoardWeather::HeavyFog};
@@ -71,6 +71,7 @@ bool FFailures::RunTest(const FString&)
     Refuse(Base,static_cast<EBoardItem>(99),EBoardItem::Boots);
     Refuse(Base,EBoardItem::Lantern,static_cast<EBoardItem>(99));
     auto Poor=Base;Poor.Resources.Bani=2;Refuse(Poor,EBoardItem::Lantern,EBoardItem::Boots);
+    auto NotInn=Base;NotInn.ActiveLocalInnNodeID=INDEX_NONE;Refuse(NotInn,EBoardItem::Lantern,EBoardItem::Boots);
     auto Closed=Base;Closed.VillagerShopNodeID=INDEX_NONE;Refuse(Closed,EBoardItem::Lantern,EBoardItem::Boots);
     auto Remote=Base;Remote.VillagerShopNodeID=2;Refuse(Remote,EBoardItem::Lantern,EBoardItem::Boots);
     auto Pending=Base;Pending.PendingRumorNodeID=1;Refuse(Pending,EBoardItem::Lantern,EBoardItem::Boots);

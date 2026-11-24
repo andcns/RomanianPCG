@@ -6,6 +6,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScaleBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Styling/CoreStyle.h"
@@ -37,8 +38,8 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
         return SNew(SBox).WidthOverride(680).HeightOverride(360)
             .Visibility_Lambda([this,Placement]()
             {
-                const int32 Wanted=(FocusPage==1 || FocusPage==4 || FocusPage==6) ? 1
-                    : (FocusPage==3 || FocusPage==5) ? 2 : 0;
+                const int32 Wanted=FocusPage==1 ? 3 : FocusPage==3 ? 4 : FocusPage==5 ? 5
+                    : FocusPage==4 ? 2 : FocusPage==6 ? 1 : 0;
                 return Wanted==Placement ? EVisibility::Visible : EVisibility::Collapsed;
             })
             [SNew(SBoardPixelPanel).BorderImage(&BoardParchmentStyle::PixelPanelFill())
@@ -48,14 +49,17 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
               [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(TitleText);})
                .Font(BoardParchmentStyle::TitleFont(30)).ColorAndOpacity(BoardParchmentStyle::Ink())]
               +SVerticalBox::Slot().FillHeight(1.f)
-              [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(BodyText);})
+              [SNew(SScrollBox).Orientation(Orient_Vertical)
+               +SScrollBox::Slot()[SNew(STextBlock).Text_Lambda([this](){return FText::FromString(BodyText);})
                .AutoWrapText(true).Font(BoardParchmentStyle::Font(23))
-               .ColorAndOpacity(BoardParchmentStyle::Ink())]
+               .ColorAndOpacity(BoardParchmentStyle::Ink())]]
               +SVerticalBox::Slot().AutoHeight().Padding(0,6,0,8)
               [SNew(STextBlock).Text_Lambda([this]()
                {
-                   if(FocusPage==1 || FocusPage==4) return FText::FromString(TEXT("← Look at the panel on the left"));
-                   if(FocusPage==3 || FocusPage==5) return FText::FromString(TEXT("Look at the panel on the right →"));
+                   if(FocusPage==1) return FText::FromString(TEXT("↑ Look at the deadline panel above"));
+                   if(FocusPage==3) return FText::FromString(TEXT("↑ Check Food and Bani above"));
+                   if(FocusPage==4) return FText::FromString(TEXT("↓ Open your backpack below"));
+                   if(FocusPage==5) return FText::FromString(TEXT("↓ Open the journal below"));
                    if(FocusPage==2) return FText::FromString(TEXT("↑ Check the weather wheel"));
                    return FText::GetEmpty();
                }).Font(BoardParchmentStyle::Font(17,true)).ColorAndOpacity(BoardParchmentStyle::MutedInk())]
@@ -85,5 +89,8 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
     return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
         +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0,0,0,120)[Popup(0)]
         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0,0,70,0)[Popup(1)]
-        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(70,0,0,0)[Popup(2)];
+        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(70,0,0,0)[Popup(2)]
+        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20,200,0,0)[Popup(3)]
+        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,200,20,0)[Popup(4)]
+        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0,0,20,310)[Popup(5)];
 }

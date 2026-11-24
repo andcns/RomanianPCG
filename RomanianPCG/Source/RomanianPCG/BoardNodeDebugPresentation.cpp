@@ -11,7 +11,7 @@ FString BoardCardNodeName(const FBoardNavigationNode& N)
     const TCHAR* Terrain=Terrains[FMath::Clamp(static_cast<int32>(N.Terrain),0,5)];
     if(N.bIsFinish) return TEXT("Finish");
     if(N.NodeType==EBoardNodeType::Rumor)
-        return FString::Printf(TEXT("Villager interaction - %s"),Terrain);
+        return FString::Printf(TEXT("%s - %s"),N.bLocalInn ? TEXT("Local Inn") : TEXT("Villager interaction"),Terrain);
     if(N.NodeType==EBoardNodeType::Graveyard)
         return FString::Printf(TEXT("Graveyard encounter - %s"),Terrain);
     return Terrain;
@@ -41,7 +41,7 @@ TArray<FBoardNodeFloater> FBoardRunPresentation::UpcomingNodeFloaters(const FBoa
         const auto& N=G.Nodes[ID]; FBoardNodeFloater F;
         F.NodeID=ID; F.Depth=Distance; F.WorldPosition=N.WorldPosition;
         F.Opacity=Distance==2 ? .72f : .36f;
-        F.TypeLabel=N.bIsFinish ? TEXT("Finish") : N.NodeType==EBoardNodeType::Rumor ? TEXT("Villager interaction")
+        F.TypeLabel=N.bIsFinish ? TEXT("Finish") : N.NodeType==EBoardNodeType::Rumor ? (N.bLocalInn ? TEXT("Local Inn") : TEXT("Villager interaction"))
             : N.NodeType==EBoardNodeType::Graveyard ? TEXT("Encounter") : BoardCardNodeName(N);
         Floaters.Add(MoveTemp(F));
     }

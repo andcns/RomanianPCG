@@ -9,6 +9,7 @@
 #include "CollisionQueryParams.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/TriggerBox.h"
@@ -357,6 +358,11 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         Travel->ReturnToBoard(*GetWorld());
         return;
     }
+    // Keep the capsule grounded by the entrance sweep; lower only the imported
+    // traveller visuals to correct the apparent gap above the graveyard paving.
+    if (ACharacter* Traveller=Cast<ACharacter>(Walker))
+        if (USkeletalMeshComponent* Mesh=Traveller->GetMesh())
+            Mesh->AddLocalOffset(FVector(0,0,-10.f));
     Player->SetControlRotation(EntranceRotation);
     Player->bShowMouseCursor = false;
     Player->SetInputMode(FInputModeGameOnly());

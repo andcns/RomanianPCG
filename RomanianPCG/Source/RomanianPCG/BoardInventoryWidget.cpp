@@ -117,11 +117,11 @@ bool UBoardInventoryWidget::BlocksBoardPointer() const
 void UBoardInventoryWidget::ReleaseSlateResources(bool bReleaseChildren)
 { Super::ReleaseSlateResources(bReleaseChildren); Dock.Reset(); Panel.Reset(); JournalDock.Reset(); JournalPanel.Reset(); }
 
-FString UBoardInventoryWidget::JournalNotes() const
+FString UBoardInventoryWidget::JournalNotes(int32 Column) const
 {
     const auto* R=Run();
     if(!R || R->GetState().KnownRumorNodeIDs.IsEmpty())
-        return TEXT("No notes yet. Talk to villagers and visit inns to collect their advice.");
+        return Column==0 ? TEXT("No notes yet. Talk to villagers and visit inns to collect their advice.") : FString();
     const auto& State=R->GetState();
     FString Notes;
     for(int32 NodeID:State.KnownRumorNodeIDs)
@@ -144,7 +144,12 @@ FString UBoardInventoryWidget::JournalNotes() const
         else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Notes+=TEXT("Charms only help when worn. Two equipment slots.");
         else Notes+=TEXT("Mind burial grounds and crossroads at night, and foggy forests late in the day.");
     }
-    return Notes;
+    TArray<FString> Entries;
+    Notes.ParseIntoArray(Entries,TEXT("\n\n"),true);
+    FString Page;
+    for(int32 I=0;I<Entries.Num();++I)
+        if(I%2==Column) { if(!Page.IsEmpty()) Page+=TEXT("\n\n"); Page+=Entries[I]; }
+    return Page;
 }
 
 TSharedRef<SWidget> UBoardInventoryWidget::MakeSlot(int32 SlotIndex)
@@ -265,16 +270,19 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
      +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
      [SAssignNew(JournalPanel,SBox).WidthOverride(495).HeightOverride(590)
       .Visibility_Lambda([this](){return bJournalOpen ? EVisibility::Visible : EVisibility::Collapsed;})
-      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(65,80,65,76))
+      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(35,78,35,72))
        [SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,20)
         [SNew(STextBlock).Text(Text(TEXT("Travel Journal")))
          .Font(BoardParchmentStyle::TitleFont(25)).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().FillHeight(1.f)
-        [SNew(SScrollBox)+SScrollBox::Slot()
-         [SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes());})
-          .AutoWrapText(true).Font(JournalHand)
-          .ColorAndOpacity(BoardParchmentStyle::MutedInk())]]]]]
+        [SNew(SHorizontalBox)
+         +SHorizontalBox::Slot().FillWidth(1.f).Padding(0,0,15,0)
+         [SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes(0));})
+          .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(BoardParchmentStyle::MutedInk())]]
+         +SHorizontalBox::Slot().FillWidth(1.f).Padding(15,0,0,0)
+         [SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes(1));})
+          .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(BoardParchmentStyle::MutedInk())]]]]]]
      +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
      [SAssignNew(JournalDock,SBox).WidthOverride(300).HeightOverride(300)
       [SNew(SButton).ButtonStyle(&BoardParchmentStyle::IconButton()).ClickMethod(EButtonClickMethod::MouseDown)

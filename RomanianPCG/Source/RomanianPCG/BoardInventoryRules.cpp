@@ -39,8 +39,8 @@ int32 FBoardRunRules::ItemPrice(EBoardItem Item)
 FString FBoardRunRules::PurchaseBlockReason(const FBoardRunState& State,EBoardItem Item,EBoardItem ItemToReplace)
 {
     if(State.Status!=EBoardRunStatus::InProgress || State.VillagerShopNodeID==INDEX_NONE
-        || State.VillagerShopNodeID!=State.NodeID || State.PendingRumorNodeID!=INDEX_NONE
-        || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending) return TEXT("Finish a villager conversation to shop.");
+        || State.VillagerShopNodeID!=State.NodeID || State.ActiveLocalInnNodeID!=State.NodeID || State.PendingRumorNodeID!=INDEX_NONE
+        || State.RecoveryOffer.Status==EBoardRecoveryOfferStatus::Pending) return TEXT("Equipment trade is available only at a local inn.");
     if(ItemPrice(Item)<=0) return TEXT("Item unavailable.");
     if(State.OwnedItems.Contains(Item)) return TEXT("Already owned.");
     if(ItemToReplace!=EBoardItem::None && !State.OwnedItems.Contains(ItemToReplace))

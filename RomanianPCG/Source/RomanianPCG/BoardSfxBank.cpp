@@ -91,7 +91,7 @@ UAudioComponent* UBoardSfxBank::StartLoop(const UObject* WorldContext, FName Cue
     USoundWave* Wave = Found ? Cast<USoundWave>(Found->Get()) : nullptr;
     if (!Wave) return nullptr;
     Wave->bLooping = true;
-    return UGameplayStatics::SpawnSound2D(WorldContext, Wave, Volume, 1.f, 0.f, nullptr, true, false);
+    return UGameplayStatics::SpawnSound2D(WorldContext, Wave, Volume, 1.f, 0.f, nullptr, true, true);
 }
 
 UAudioComponent* UBoardSfxBank::StartFootsteps(const UObject* WorldContext)
@@ -103,5 +103,5 @@ UAudioComponent* UBoardSfxBank::StartFootsteps(const UObject* WorldContext)
     if (!Footsteps) return nullptr;
     // Loop only while the board pawn is moving. The controller stops the audio component at arrival.
     Footsteps->bLooping = true;
-    return UGameplayStatics::SpawnSound2D(WorldContext, Footsteps, 0.55f, 1.0f, 0.0f, nullptr, true, false);
+    return UGameplayStatics::SpawnSound2D(WorldContext, Footsteps, 0.55f, 1.0f, 0.0f, nullptr, true, true);
 }

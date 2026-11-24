@@ -615,7 +615,7 @@ TArray<FBoardNavigationNode> ABoardNavigationController::GetAvailableDestination
 {
     TArray<FBoardNavigationNode> Destinations;
     if (GetRunStateView().Status == EBoardRunStatus::InProgress && GetRunStateView().PendingRumorNodeID==INDEX_NONE
-        && !bBiomeTravelPending && !bRunRestartPending && !bRecoveryDecisionPending && !IsRumorOpen() && !DecisionWidget && !TutorialWidget && GetRunStateView().RecoveryOffer.Status!=EBoardRecoveryOfferStatus::Pending && GetPawn()
+        && !bBiomeTravelPending && !bRunRestartPending && !bRecoveryDecisionPending && !IsRumorOpen() && !DecisionWidget && (!TutorialWidget || TutorialWidget->GetFocusPage()==6) && GetRunStateView().RecoveryOffer.Status!=EBoardRecoveryOfferStatus::Pending && GetPawn()
         && !IsTravelling() && Graph.Links.IsValidIndex(CurrentNode))
     {
         for (const FBoardRoadLink& Link : Graph.Links[CurrentNode])
@@ -646,7 +646,13 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
     {
         return false;
     }
-    if (!Graph.Nodes.IsValidIndex(NodeID) || TutorialWidget) return false;
+    if (!Graph.Nodes.IsValidIndex(NodeID)) return false;
+    if (TutorialWidget)
+    {
+        if (TutorialWidget->GetFocusPage()!=6) return false;
+        TutorialWidget->RemoveFromParent(); TutorialWidget=nullptr;
+        GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->MarkTutorialStep(1);
+    }
     const FBoardRoadLink* Link = Graph.Links[CurrentNode].FindByPredicate(
         [NodeID](const FBoardRoadLink& Candidate) { return Candidate.Destination == NodeID; });
     if (!Link)
@@ -967,7 +973,7 @@ void ABoardNavigationController::ShowTutorialIntro(int32 Page)
         TEXT("Romania, early 1990s. You have lost your way in the countryside, and your hosts are waiting. No GPS, no easy way to call. Find your way back before time runs out."),
         TEXT("The journey panel shows the time you have left, the day, the time of day and your difficulty. Every road takes time. Reaching your hosts before the deadline is your goal."),
         TEXT("The weather wheel shows today's conditions. Clear skies, rain and heavy fog change the cost of travelling. Look ahead and prepare before setting off."),
-        TEXT("Food keeps you moving efficiently. Each journey requires supplies; travelling hungry takes longer. Bani is the local currency, used to buy useful equipment from villagers."),
+        TEXT("Food keeps you moving efficiently. Each journey requires supplies; travelling hungry takes longer. Bani is the local currency, used to buy useful equipment at local inns."),
         TEXT("Now try it yourself: open the backpack at the bottom-left, choose an owned item, then press Equip slot 1 or 2. You must equip something before continuing. The backpack holds five items, including the two you wear."),
         TEXT("Open the journal to revisit what villagers have told you. It keeps short notes about the roads and old folklore. Their words may help later, but not every hint is an instruction."),
         TEXT("Click one of the arrows on a road to choose your next stop. Routes branch, and you may not be able to return the way you came. Think before you travel.")
@@ -1003,7 +1009,7 @@ bool ABoardNavigationController::ShowNodeTutorial(const FBoardNavigationNode& No
     const FString Title=Bit==4 ? TEXT("Villager Interaction")
         : Bit==8 ? TEXT("Encounter") : TEXT("Travel Stop");
     const FString Body=Bit==4
-        ? TEXT("Villagers can share advice about roads, weather and old local beliefs. Listen carefully, decide whether to exchange resources, and look for equipment you may need.")
+        ? TEXT("Villagers can share advice about roads, weather and old local beliefs. Listen carefully; if you need supplies or equipment, look for a local inn.")
         : Bit==8
         ? TEXT("An encounter takes you off the board into a third-person location. Explore, observe clues and solve its puzzle. What happens there affects your journey when you return.")
         : TEXT("Travel stops are ordinary points along the road. Their terrain, weather and your equipped items influence the time and food the journey will cost. Rest terrain offers a short pause.");
@@ -1074,8 +1080,9 @@ void ABoardNavigationController::ShowRumor(const FBoardNavigationNode& Node)
     {
         GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->SetInnMusic(true);
         if(UAudioComponent* Previous=InnAmbience.Get()) Previous->Stop();
-        InnAmbience=UBoardSfxBank::StartLoop(this,TEXT("InnAmbience"),.26f);
-        if(UAudioComponent* Audio=InnAmbience.Get()) Audio->FadeIn(.8f,.26f);
+        InnAmbience=UBoardSfxBank::StartLoop(this,TEXT("InnAmbience"),.65f);
+        if(UAudioComponent* Audio=InnAmbience.Get()) Audio->FadeIn(.8f,.65f);
+        else UE_LOG(LogBoardNavigation,Warning,TEXT("Local Inn ambience failed to start; check SFX_ArrivalLocalInn asset."));
     }
     Widget->SetRumorNode(Node);
     Widget->SetRumorResult(GetRunStateView().LastRumorResult);
@@ -1357,8 +1364,8 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
     const int32 From=int32(PreviousWeather), To=int32(TargetWeather);
     const int32 Turns=(To-From+3)%3;
     const float Rotation=(2.f*PI/3.f)*Turns*Ease;
-    const FVector2D Size(235.f*Scale,147.f*Scale);
-    const FVector2D Pos(Canvas->SizeX*.5f-Size.X*.5f,9.f);
+    const FVector2D Size(275.f*Scale,175.f*Scale);
+    const FVector2D Pos(Canvas->SizeX*.5f-Size.X*.5f,26.f);
     // A muted half-disc supports the moving weather icons without a parchment frame.
     const FVector2D DiscCenter(Pos.X+Size.X*.5f,Pos.Y+Size.Y*.84f);
     const float DiscRadius=Size.X*.49f;
@@ -1369,19 +1376,19 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
         const float DrawY=DiscCenter.Y-Y;
         DrawRect(FLinearColor(.11f,.13f,.14f,.58f),DiscCenter.X-HalfWidth,DrawY,HalfWidth*2.f,DiscRadius/46.f+1.f);
     }
-    const FVector2D Center(Pos.X+Size.X*.5f,Pos.Y+112.f*Scale);
-    const float Radius=48.f*Scale,IconSize=67.f*Scale;
+    const FVector2D Center(Pos.X+Size.X*.5f,Pos.Y+132.f*Scale);
+    const float Radius=57.f*Scale,IconSize=76.f*Scale;
     UTexture2D* Icons[]={WeatherSunIcon,WeatherRainIcon,WeatherFogIcon};
     for(int32 I=0;I<3;++I)
     {
         if(!Icons[I])continue;
         const float Angle=PI*.5f-float((I-From+3)%3)*(2.f*PI/3.f)+Rotation;
         const FVector2D TopLeft=Center+FVector2D(FMath::Cos(Angle),-FMath::Sin(Angle))*Radius-FVector2D(IconSize*.5f);
-        const float ClipTop=Pos.Y+18.f*Scale,ClipBottom=Pos.Y+103.f*Scale;
+        const float ClipTop=Pos.Y+18.f*Scale,ClipBottom=Pos.Y+121.f*Scale;
         const float DrawTop=FMath::Max(TopLeft.Y,ClipTop),DrawBottom=FMath::Min(TopLeft.Y+IconSize,ClipBottom);
         if(DrawBottom<=DrawTop)continue;
         // The next weather symbol fades in only once it reaches the visible crown.
-        const float Reveal=I==From ? 1.f : FMath::Clamp((Pos.Y+83.f*Scale-(TopLeft.Y+IconSize*.5f))/(17.f*Scale),0.f,1.f);
+        const float Reveal=I==From ? 1.f : FMath::Clamp((Pos.Y+101.f*Scale-(TopLeft.Y+IconSize*.5f))/(17.f*Scale),0.f,1.f);
         if(Reveal<=0.f)continue;
         const float UVTop=(DrawTop-TopLeft.Y)/IconSize,UVHeight=(DrawBottom-DrawTop)/IconSize;
         Canvas->K2_DrawTexture(Icons[I],FVector2D(TopLeft.X,DrawTop),FVector2D(IconSize,DrawBottom-DrawTop),
@@ -1391,7 +1398,7 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
     const float TextScale=1.78f*Scale;
     const FString Label=WeatherNames[Raw<.55f ? From : To];
     float TW,TH;GetTextSize(Label,TW,TH,BoardParchmentStyle::CanvasFont(),TextScale);
-    DrawText(Label,FLinearColor(.96f,.93f,.84f),Center.X-TW*.5f,Pos.Y+104.f*Scale,BoardParchmentStyle::CanvasFont(),TextScale);
+    DrawText(Label,FLinearColor(.96f,.93f,.84f),Center.X-TW*.5f,Pos.Y+124.f*Scale,BoardParchmentStyle::CanvasFont(),TextScale);
 }
 
 float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoardTravelTurn& Turn, float Scale)
@@ -1479,14 +1486,14 @@ void ABoardNavigationHUD::DrawHUD()
             const int32 Page=Navigation->TutorialWidget->GetFocusPage();
             FVector2D Top=FVector2D::ZeroVector,Size=FVector2D::ZeroVector;
             const float U=BaseScale;
-            if(Page==1) {Top=FVector2D(20,20);Size=FVector2D(490*U,148*U);}
-            else if(Page==2) {Top=FVector2D(Canvas->SizeX*.5f-155*U,8);Size=FVector2D(310*U,157*U);}
-            else if(Page==3) {Top=FVector2D(Canvas->SizeX-325*U,20);Size=FVector2D(305*U,148*U);}
+            if(Page==1) {Top=FVector2D(20,20);Size=FVector2D(455*U,148*U);}
+            else if(Page==2) {Top=FVector2D(Canvas->SizeX*.5f-145*U,24);Size=FVector2D(290*U,180*U);}
+            else if(Page==3) {Top=FVector2D(Canvas->SizeX-250*U,20);Size=FVector2D(248*U,148*U);}
             else if(Page==4) {Top=FVector2D(12,Canvas->SizeY-245*U);Size=FVector2D(218*U,226*U);}
-            else if(Page==5) {Top=FVector2D(Canvas->SizeX-320*U,Canvas->SizeY-320*U);Size=FVector2D(306*U,306*U);}
+            else if(Page==5) {Top=FVector2D(Canvas->SizeX-225*U,Canvas->SizeY-225*U);Size=FVector2D(220*U,220*U);}
             if(Page>=1 && Page<=5)
             {
-                const FLinearColor Gold(.98f,.77f,.23f,1.f);
+                const FLinearColor Gold(1.f,.10f,.08f,1.f);
                 const float X=Top.X,Y=Top.Y,W=Size.X,H=Size.Y;
                 DrawLine(X,Y,X+W,Y,Gold,4.f); DrawLine(X+W,Y,X+W,Y+H,Gold,4.f);
                 DrawLine(X+W,Y+H,X,Y+H,Gold,4.f); DrawLine(X,Y+H,X,Y,Gold,4.f);
@@ -1576,8 +1583,8 @@ void ABoardNavigationHUD::DrawHUD()
         }
         const float MaxTextW=FMath::Min(440.f*CardScale,Canvas->SizeX-48.f);
         if(TextW>MaxTextW) { const float Fit=MaxTextW/TextW; FontScale*=Fit; LineH*=Fit; TextW=MaxTextW; }
-        const float Pad=12*CardScale,Gap=3*CardScale;
-        const FVector2D Size(TextW+2*Pad,Lines.Num()*(LineH+Gap)-Gap+2*Pad);
+        const float Pad=18*CardScale,Gap=7*CardScale;
+        const FVector2D Size(FMath::Max(250.f*CardScale,TextW+2*Pad),Lines.Num()*(LineH+Gap)-Gap+2*Pad);
         FVector2D Top(Position.X-Size.X*.5f,Position.Y-Size.Y-28*Scale);
         const auto ClampCard=[&]()
         {
@@ -1602,8 +1609,12 @@ void ABoardNavigationHUD::DrawHUD()
         if(bHovered) DrawRect(FLinearColor(1.f,.74f,.36f,.75f),Top.X+6,Top.Y+5,Size.X-12,2*CardScale);
         DrawLine(Top.X+Size.X*.5f,Top.Y+Size.Y,Position.X,Position.Y-18*Scale,FLinearColor(.8f,.7f,.5f,.8f));
         for(int32 I=0;I<Lines.Num();++I)
+        {
+            float LineWidth,LineHeight;
+            GetTextSize(Lines[I],LineWidth,LineHeight,BoardParchmentStyle::CanvasFont(),FontScale);
             DrawText(Lines[I],I==0 ? FLinearColor(.34f,.20f,.08f) : FLinearColor(.23f,.15f,.08f),
-                Top.X+Pad,Top.Y+Pad+I*(LineH+Gap),BoardParchmentStyle::CanvasFont(),FontScale);
+                Top.X+(Size.X-LineWidth)*.5f,Top.Y+Pad+I*(LineH+Gap),BoardParchmentStyle::CanvasFont(),FontScale);
+        }
     }
 
     DrawUpcomingNodeFloaters(*Navigation,BaseScale,DebugY,Cards);

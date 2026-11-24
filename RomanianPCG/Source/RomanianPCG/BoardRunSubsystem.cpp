@@ -53,12 +53,22 @@ void UBoardRunSubsystem::EnsureMusic(const UObject* Context,bool bMenu)
     if(MusicComponent && MusicComponent->IsPlaying() && bMenuMusic==bMenu) return;
     if(!bMenu && PlaySongIndex==INDEX_NONE) PlaySongIndex=FMath::RandBool() ? 0 : 1;
     USoundWave* Track=bMenu ? MenuSong.Get() : (PlaySongIndex==0 ? PlaySongA.Get() : PlaySongB.Get());
-    if(!Track || !Context) return;
+    if(!Track || !Context)
+    {
+        UE_LOG(LogBoardRun,Warning,TEXT("Music missing: menu=%d track=%d context=%d"),bMenu,PlaySongIndex,Context!=nullptr);
+        return;
+    }
     if(MusicComponent) { MusicComponent->Stop();MusicComponent->DestroyComponent();MusicComponent=nullptr; }
     Track->bLooping=true;
     // Persist the currently selected gameplay song through Board <-> Graveyard.
-    MusicComponent=UGameplayStatics::SpawnSound2D(Context,Track,0.0f,1.0f,0.0f,nullptr,true,false);
-    if(MusicComponent) { bMenuMusic=bMenu;MusicComponent->FadeIn(1.5f,bMenu ? .28f : .22f); }
+    MusicComponent=UGameplayStatics::SpawnSound2D(Context,Track,1.0f,1.0f,0.0f,nullptr,true,false);
+    if(MusicComponent)
+    {
+        bMenuMusic=bMenu;
+        MusicComponent->FadeIn(1.5f,bMenu ? .42f : .32f);
+        UE_LOG(LogBoardRun,Display,TEXT("Music started: %s (%s)"),*Track->GetName(),bMenu ? TEXT("menu") : TEXT("gameplay"));
+    }
+    else UE_LOG(LogBoardRun,Warning,TEXT("SpawnSound2D failed for music %s"),*Track->GetName());
 }
 
 void UBoardRunSubsystem::SetInnMusic(bool bInside)
@@ -66,7 +76,7 @@ void UBoardRunSubsystem::SetInnMusic(bool bInside)
     if(!MusicComponent || bMenuMusic) return;
     MusicComponent->SetLowPassFilterEnabled(bInside);
     MusicComponent->SetLowPassFilterFrequency(bInside ? 1400.f : 20000.f);
-    MusicComponent->AdjustVolume(0.65f,bInside ? .085f : .22f);
+    MusicComponent->AdjustVolume(0.65f,bInside ? .085f : .32f);
 }
 
 void UBoardRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)

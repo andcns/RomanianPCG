@@ -27,6 +27,9 @@ bool FBoardNodeCardTests::RunTest(const FString&)
     Text=FBoardRunPresentation::NodeDebugCard(N,Q,S);
     TestTrue(TEXT("Villager role wins over terrain and avoids payment details"),
         Text.StartsWith(TEXT("Villager interaction - Marshland")) && !Text.Contains(TEXT("Travel tip:")));
+    N.bLocalInn=true;
+    Text=FBoardRunPresentation::NodeDebugCard(N,Q,S);
+    TestTrue(TEXT("Inn is explicitly labeled rather than generic villager"),Text.StartsWith(TEXT("Local Inn - Marshland")));
     return true;
 }
 #endif

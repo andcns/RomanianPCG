@@ -50,7 +50,7 @@ private:
     UPROPERTY() TObjectPtr<UTexture2D> JournalPanelTexture;
     FSlateBrush JournalButtonBrush;
     FSlateBrush JournalPanelBrush;
-    FString JournalNotes() const;
+    FString JournalNotes(int32 Column) const;
     bool bJournalOpen=false;
     TSharedPtr<SWidget> JournalDock;
     TSharedPtr<SWidget> JournalPanel;

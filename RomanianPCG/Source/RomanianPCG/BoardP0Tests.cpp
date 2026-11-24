@@ -41,7 +41,7 @@ bool FP0Inventory::RunTest(const FString&)
         TSet<int32> Unique; FString Key;
         for(auto Item:A.OwnedItems) { Unique.Add(int32(Item)); Seen.Add(int32(Item)); Key+=FString::FromInt(int32(Item)); }
         TestEqual(TEXT("No duplicate starter units"),Unique.Num(),3); Loadouts.Add(Key);
-        A.NodeID=A.VillagerShopNodeID=1; A.Resources.Bani=100;
+        A.NodeID=A.VillagerShopNodeID=A.ActiveLocalInnNodeID=1; A.Resources.Bani=100;
         A.EquippedItems.Slot1=A.OwnedItems[0]; A.EquippedItems.Slot2=A.OwnedItems[1];
         const auto Item=Missing(A); const int32 Price=FBoardRunRules::ItemPrice(Item);
         TestTrue(TEXT("Fourth owned item purchased"),FBoardRunRules::TryPurchaseItem(A,Item));
@@ -55,7 +55,7 @@ bool FP0Inventory::RunTest(const FString&)
         TestEqual(TEXT("Failures are atomic"),P0StateSnapshot(A),Full);
         A.EquippedItems={};
         TestFalse(TEXT("Unequipping cannot free capacity"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
-        A=B; A.NodeID=A.VillagerShopNodeID=1; A.Resources.Bani=0;
+        A=B; A.NodeID=A.VillagerShopNodeID=A.ActiveLocalInnNodeID=1; A.Resources.Bani=0;
         const auto Poor=P0StateSnapshot(A);
         TestFalse(TEXT("Insufficient Bani refused"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
         TestEqual(TEXT("No partial purchase"),P0StateSnapshot(A),Poor);
@@ -66,18 +66,18 @@ bool FP0Inventory::RunTest(const FString&)
     }
     TestEqual(TEXT("All seven types appear across seeds"),Seen.Num(),7);
     TestTrue(TEXT("Seeded starts vary"),Loadouts.Num()>20);
-    for(int32 Price:{0,3}) for(bool Pay:{false,true})
+    for(int32 Price:{0,3}) for(bool Pay:{false,true}) for(bool Inn:{false,true})
     {
         FBoardRunState R; FBoardRunRules::Initialize(R,*S,7,0); R.CurrentDeadline=R.InitialDeadline=1000;
-        FBoardNavigationNode N; N.NodeID=1; N.NodeType=EBoardNodeType::Rumor; N.Terrain=EBoardTerrain::Rest; N.RumorFoodPrice=Price;
+        FBoardNavigationNode N; N.NodeID=1; N.NodeType=EBoardNodeType::Rumor; N.Terrain=EBoardTerrain::Rest; N.RumorFoodPrice=Price; N.bLocalInn=Inn;
         FBoardRunRules::ProjectMove(R,*S,N);
         if(Price>0)
         {
             TestEqual(TEXT("No shop before advice decision"),R.VillagerShopNodeID,INDEX_NONE);
             TestTrue(TEXT("Paid or declined advice resolves"),FBoardRunRules::ResolveRumor(R,Pay));
         }
-        TestEqual(TEXT("Every completed villager interaction opens shop"),R.VillagerShopNodeID,1);
-        TestTrue(TEXT("Can buy after free/paid/declined advice"),FBoardRunRules::TryPurchaseItem(R,Missing(R)));
+        TestEqual(TEXT("Only local inns open equipment trading"),R.VillagerShopNodeID,Inn ? 1 : INDEX_NONE);
+        TestEqual(TEXT("Purchase follows inn access"),FBoardRunRules::TryPurchaseItem(R,Missing(R)),Inn);
     }
     return true;
 }
