@@ -220,6 +220,7 @@ void AMainMenuController::BeginPlay()
 {
     Super::BeginPlay();
     if (!IsLocalController()) return;
+    GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->EnsureMusic(this,true);
     Menu=CreateWidget<UMainMenuWidget>(this,MenuWidgetClass);
     if (!Menu) return;
     Menu->AddToViewport(100);

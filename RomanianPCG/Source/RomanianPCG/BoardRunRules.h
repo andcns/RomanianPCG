@@ -100,7 +100,7 @@ struct FBoardRunRules
     // One departure snapshot and arrival resolver for runtime and bounded projections.
     static FBoardMovementRecord ProjectMove(FBoardRunState& State, const UBoardNavigationSettings& Settings,
         const FBoardNavigationNode& Node, bool bAllowRevisit = false);
-    static constexpr int32 BackpackCapacity = 4;
+    static constexpr int32 BackpackCapacity = 5;
     static void GenerateStartingInventory(FBoardRunState& State);
     static int32 ItemPrice(EBoardItem Item);
     static int32 OwnedItemCapacity(const FBoardRunState& State);

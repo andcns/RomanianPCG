@@ -36,7 +36,7 @@ bool FP0Inventory::RunTest(const FString&)
         FBoardRunState A,B; FBoardRunRules::Initialize(A,*S,Seed,0); FBoardRunRules::Initialize(B,*S,Seed,0);
         TestEqual(TEXT("Three starting items"),A.OwnedItems.Num(),3);
         TestTrue(TEXT("Same seed same ordered inventory"),A.OwnedItems==B.OwnedItems);
-        TestEqual(TEXT("Normal capacity four"),FBoardRunRules::OwnedItemCapacity(A),4);
+        TestEqual(TEXT("Normal capacity five"),FBoardRunRules::OwnedItemCapacity(A),5);
         TestTrue(TEXT("No equipped items or debug flag on New Run"),A.EquippedItems.Slot1==EBoardItem::None && A.EquippedItems.Slot2==EBoardItem::None && !A.bDebugInventoryActive);
         TSet<int32> Unique; FString Key;
         for(auto Item:A.OwnedItems) { Unique.Add(int32(Item)); Seen.Add(int32(Item)); Key+=FString::FromInt(int32(Item)); }
@@ -47,9 +47,11 @@ bool FP0Inventory::RunTest(const FString&)
         TestTrue(TEXT("Fourth owned item purchased"),FBoardRunRules::TryPurchaseItem(A,Item));
         TestEqual(TEXT("Exact Bani debit"),A.Resources.Bani,100-Price);
         TestEqual(TEXT("Exactly four INCLUDING equipped"),A.OwnedItems.Num(),4);
-        const auto Full=P0StateSnapshot(A);
         TestFalse(TEXT("Duplicate click does not charge"),FBoardRunRules::TryPurchaseItem(A,Item));
-        TestFalse(TEXT("Fifth item does not charge"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
+        TestTrue(TEXT("Fifth owned item fits"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
+        TestEqual(TEXT("Five units include equipped items"),A.OwnedItems.Num(),5);
+        const auto Full=P0StateSnapshot(A);
+        TestFalse(TEXT("Sixth item does not charge"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
         TestEqual(TEXT("Failures are atomic"),P0StateSnapshot(A),Full);
         A.EquippedItems={};
         TestFalse(TEXT("Unequipping cannot free capacity"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
@@ -108,7 +110,7 @@ bool FP0Debug::RunTest(const FString&)
     TestTrue(TEXT("New Run"),Run->BeginRun(7,G,*S));
     TestTrue(TEXT("New Run restores seeded inventory"),Run->GetState().OwnedItems==Start.OwnedItems);
     TestFalse(TEXT("Debug flag cleared"),Run->GetState().bDebugInventoryActive);
-    TestEqual(TEXT("Capacity reset"),Run->GetOwnedItemCapacity(),4);
+    TestEqual(TEXT("Capacity reset"),Run->GetOwnedItemCapacity(),5);
     TestEqual(TEXT("Bani reset"),Run->GetState().Resources.Bani,Start.Resources.Bani);
     TestEqual(TEXT("Equipment reset"),Run->GetEquippedItem(0),EBoardItem::None);
     return true;
@@ -179,7 +181,7 @@ bool FP0Feedback::RunTest(const FString&)
     TestFalse(TEXT("No inactive diagnostic dump"),Text.Contains(TEXT("seeded presence")));
     FBoardNavigationNode N;N.Terrain=EBoardTerrain::Marshland;N.EnvironmentalTags.AddTag(BoardEnvironmentTags::Farm);N.EnvironmentalTags.AddTag(BoardEnvironmentTags::Forest);
     const auto Card=FBoardRunPresentation::NodeDebugCard(N,{},R,false);
-    TestTrue(TEXT("Travel terrain differs clearly from gameplay features"),Card.Contains(TEXT("Travel terrain: Marshland")) && Card.Contains(TEXT("Features: Farm (Morning / Martisor) | Forest edge (folklore)")));
+    TestTrue(TEXT("Travel terrain differs clearly from gameplay features"),Card.StartsWith(TEXT("Marshland")) && Card.Contains(TEXT("Feature: Farm, Forest edge")) && Card.Contains(TEXT("Estimated cost:")));
     return true;
 }
 #endif

@@ -1,6 +1,10 @@
 #include "BoardRunSubsystem.h"
 
 #include "BoardNavigationSettings.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundWave.h"
+#include "Kismet/GameplayStatics.h"
+#include "UObject/ConstructorHelpers.h"
 #include "BoardRunRules.h"
 #include "BoardNavigationController.h"
 #include "BoardBiomeTravel.h"
@@ -29,6 +33,41 @@ static FAutoConsoleCommandWithWorldAndArgs BoardTravelEquipmentCommand(
             UE_LOG(LogBoardRun,Display,TEXT("Equipment unchanged: use an active, idle run with no pending decision."));
     }));
 #endif
+
+UBoardRunSubsystem::UBoardRunSubsystem()
+{
+    static ConstructorHelpers::FObjectFinder<USoundWave> Menu(TEXT("/Game/RomanianPCG/Audio/Music/MenuMusic_GypsyFolk"));
+    static ConstructorHelpers::FObjectFinder<USoundWave> Song1(TEXT("/Game/RomanianPCG/Audio/Music/BGMusic_BalkanFolkRock1"));
+    static ConstructorHelpers::FObjectFinder<USoundWave> Song2(TEXT("/Game/RomanianPCG/Audio/Music/BGMusic_BalkanFolkRock2"));
+    MenuSong=Menu.Object;PlaySongA=Song1.Object;PlaySongB=Song2.Object;
+}
+
+void UBoardRunSubsystem::Deinitialize()
+{
+    if(MusicComponent) { MusicComponent->Stop(); MusicComponent->DestroyComponent();MusicComponent=nullptr; }
+    Super::Deinitialize();
+}
+
+void UBoardRunSubsystem::EnsureMusic(const UObject* Context,bool bMenu)
+{
+    if(MusicComponent && MusicComponent->IsPlaying() && bMenuMusic==bMenu) return;
+    if(!bMenu && PlaySongIndex==INDEX_NONE) PlaySongIndex=FMath::RandBool() ? 0 : 1;
+    USoundWave* Track=bMenu ? MenuSong.Get() : (PlaySongIndex==0 ? PlaySongA.Get() : PlaySongB.Get());
+    if(!Track || !Context) return;
+    if(MusicComponent) { MusicComponent->Stop();MusicComponent->DestroyComponent();MusicComponent=nullptr; }
+    Track->bLooping=true;
+    // Persist the currently selected gameplay song through Board <-> Graveyard.
+    MusicComponent=UGameplayStatics::SpawnSound2D(Context,Track,0.0f,1.0f,0.0f,nullptr,true,false);
+    if(MusicComponent) { bMenuMusic=bMenu;MusicComponent->FadeIn(1.5f,bMenu ? .28f : .22f); }
+}
+
+void UBoardRunSubsystem::SetInnMusic(bool bInside)
+{
+    if(!MusicComponent || bMenuMusic) return;
+    MusicComponent->SetLowPassFilterEnabled(bInside);
+    MusicComponent->SetLowPassFilterFrequency(bInside ? 1400.f : 20000.f);
+    MusicComponent->AdjustVolume(0.65f,bInside ? .085f : .22f);
+}
 
 void UBoardRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {

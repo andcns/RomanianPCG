@@ -185,7 +185,7 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
     }
     if(Item!=EBoardItem::None)
         Advice.Text+=Advice.Quote.EquippedItemsSnapshot.Contains(Item)
-            ? FString::Printf(TEXT(" I'd keep that %s handy if I were you."),Gear)
+            ? (Item==EBoardItem::Boots ? FString::Printf(TEXT(" I'd keep those %s handy if I were you."),Gear) : FString::Printf(TEXT(" I'd keep that %s handy if I were you."),Gear))
             : FString::Printf(TEXT(" You'd do well to wear %s%s before setting off."),Item==EBoardItem::Boots ? TEXT("") : TEXT("a "),Gear);
     else Advice.Text+=TEXT(" Best not to rush that stretch.");
     return Advice;

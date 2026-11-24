@@ -46,7 +46,7 @@ bool FBoardCrossroadsRolesTests::RunTest(const FString&)
             TestEqual(TEXT("Safe roles retain position"),State.NodeID,1);
             TestEqual(TEXT("Safe roles never schedule delay"),State.PendingFolkloreTime,0);
             const auto Card=FBoardRunPresentation::NodeDebugCard(N,{},State);
-            TestTrue(TEXT("Safe crossroads card reports no eligible folklore"),Card.Contains(TEXT("Crossroads")) && Card.Contains(TEXT("Folklore: None")));
+            TestTrue(TEXT("Safe crossroads card reports no eligible folklore"),Card.Contains(TEXT("Crossroads")) && !Card.Contains(TEXT("Folklore:")));
         }
     }
     return true;
@@ -84,7 +84,7 @@ bool FBoardCrossroadsRetreatTests::RunTest(const FString&)
         TestTrue(TEXT("Route assessment preserves paid re-entry"),Run->AssessRemaining().bEvaluationSucceeded);
         TestEqual(TEXT("Return departure is still Evening"),FBoardRunRules::GetTurn(R).Phase,EBoardTimePhase::Evening);
         const auto Card=FBoardRunPresentation::NodeDebugCard(G.Nodes[2],Run->GetMoveQuote(G.Nodes[2].Terrain),R);
-        TestTrue(TEXT("Return card is inactive even during Evening"),Card.Contains(TEXT("Crossroads")) && Card.Contains(TEXT("Already resolved; no repeat effect.")) && !Card.Contains(TEXT("sends you back")));
+        TestTrue(TEXT("Return card is inactive even during Evening"),Card.Contains(TEXT("Crossroads")) && !Card.Contains(TEXT("Already resolved")) && !Card.Contains(TEXT("sends you back")));
         const auto Retry=Run->CommitMove(G.Nodes[2]); Run->Arrive(G.Nodes[2],999,999);
         TestEqual(TEXT("Second pass reaches crossroads without another retreat"),R.NodeID,2);
         TestEqual(TEXT("Second pass does not reactivate Iele"),R.FolkloreHistory.Num(),1);

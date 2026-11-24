@@ -648,7 +648,7 @@ void FBoardRunRules::Arrive(FBoardRunState& State, const UBoardNavigationSetting
             State.LastRumorResult.bResolved=true;
             State.LastRumorResult.bInformationGained=true;
             State.KnownRumorNodeIDs.AddUnique(Node.NodeID);
-            if(Node.bLocalInn) State.VillagerShopNodeID=Node.NodeID;
+            State.VillagerShopNodeID=Node.NodeID;
         }
         else
         {
@@ -692,7 +692,7 @@ bool FBoardRunRules::ResolveRumor(FBoardRunState& State, bool bPay)
     Event.ElapsedTimeUnits=State.ElapsedTimeUnits; Event.FoodAfter=State.Resources.Food;
     RecordEvent(State,MoveTemp(Event));
     State.PendingRumorNodeID=INDEX_NONE; State.PendingRumorFoodPrice=0;
-    if(State.Status==EBoardRunStatus::InProgress && State.ActiveLocalInnNodeID==Result.NodeID)
+    if(State.Status==EBoardRunStatus::InProgress)
         State.VillagerShopNodeID=Result.NodeID;
     return true;
 }

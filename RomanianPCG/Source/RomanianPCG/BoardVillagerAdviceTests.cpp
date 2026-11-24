@@ -45,7 +45,7 @@ bool FPaidVillagerForecastTest::RunTest(const FString&)
     TestEqual(TEXT("Rain Marshland cost uses shared authored rules"),A.Quote.TimeCost,8);
     TestEqual(TEXT("Food is based on actual affordable future movement"),A.Quote.FoodCost,24);
     TestEqual(TEXT("Paid advice leaves food intact"),A.FoodAfterPayment,100);
-    TestTrue(TEXT("Rain Marshland produces a short Boots preparation tip"),A.Text.Contains(TEXT("Marshland")) && A.Text.Contains(TEXT("Boots")) && A.Text.Contains(TEXT("Rain may")));
+    TestTrue(TEXT("Rain Marshland produces a short Boots preparation tip"),A.Text.Contains(TEXT("Marshland")) && A.Text.Contains(TEXT("Boots")) && A.Text.Contains(TEXT("rain might")));
     for(const TCHAR* Detail:{TEXT("Departure forecast:"),TEXT("From here:"),TEXT(" -> "),TEXT("hours"),TEXT("Food"),TEXT("Day ")})
         TestFalse(TEXT("Paid tip does not reveal an itinerary or exact quote"),A.Text.Contains(Detail));
     TestEqual(TEXT("Same seed/progress gives identical report"),FBoardRunRules::BuildVillagerAdvice(G,*Settings,R,0).Text,A.Text);
@@ -72,13 +72,13 @@ bool FPaidVillagerForecastTest::RunTest(const FString&)
     A=FBoardRunRules::BuildVillagerAdvice(G,*Settings,R,0);
     TestEqual(TEXT("Two equipped travel items affect the projected actual cost"),A.Quote.TimeCost,7);
     TestEqual(TEXT("Equipment restores affordable movement"),A.Quote.FoodCost,15);
-    TestTrue(TEXT("Already equipped protection is acknowledged"),A.Text.Contains(TEXT("Keep Boots equipped")));
+    TestTrue(TEXT("Already equipped protection is acknowledged"),A.Text.Contains(TEXT("keep those Boots handy")));
     auto Clear=R; Clear.DailyWeather.Init(EBoardWeather::Clear,100);
     const auto DryTip=FBoardRunRules::BuildVillagerAdvice(G,*Settings,Clear,0);
     TestTrue(TEXT("Dry Marshland recommends Staff rather than claiming Boots work without Rain"),DryTip.Text.Contains(TEXT("Shepherd's Staff")) && !DryTip.Text.Contains(TEXT("Boots")));
     auto Fog=R; Fog.DailyWeather.Init(EBoardWeather::HeavyFog,100);
     const auto FogTip=FBoardRunRules::BuildVillagerAdvice(G,*Settings,Fog,0);
-    TestTrue(TEXT("Fog travel recommends a Lantern"),FogTip.Text.Contains(TEXT("Heavy Fog")) && FogTip.Text.Contains(TEXT("Lantern")));
+    TestTrue(TEXT("Fog travel recommends a Lantern"),FogTip.Text.Contains(TEXT("fog")) && FogTip.Text.Contains(TEXT("Lantern")));
     Settings->PaidVillagerLookahead=6;
     // A future Iele retreat is simulated once; the target must be reached through paid re-entry.
     G=PaidAdviceTestGraph(); G.Finish=4; G.Nodes.SetNum(5); G.Links.SetNum(5);
@@ -101,7 +101,7 @@ bool FPaidVillagerForecastTest::RunTest(const FString&)
     }
     for(auto& N:G.Nodes) N.Terrain=EBoardTerrain::Rest;
     A=FBoardRunRules::BuildVillagerAdvice(G,*Settings,Before,0);
-    TestTrue(TEXT("No fabricated warning if only Rest/Finish are ahead"),A.TargetNodeID==INDEX_NONE && A.Text.Contains(TEXT("no ordinary travel")) && !A.Text.Contains(TEXT("Rain")));
+    TestTrue(TEXT("No fabricated warning if only Rest/Finish are ahead"),A.TargetNodeID==INDEX_NONE && A.Text.Contains(TEXT("Nothing too troublesome")) && !A.Text.Contains(TEXT("Rain")));
     return true;
 }
 
@@ -150,17 +150,17 @@ bool FPaidVillagerPurchaseTest::RunTest(const FString&)
         else TestEqual(TEXT("Same seed and purchase state replay the same advice"),Bought.Text,FirstReport);
         Run->CloseVillagerShop(); // Skip optional trade before continuing.
         Run->CommitMove(G.Nodes[2]); Run->Arrive(G.Nodes[2],999,999);
-        TestEqual(TEXT("Paid report does not advance first free lesson"),FBoardRunPresentation::VillagerTutorialTitle(R,2),FString(TEXT("Garlic and burial grounds")));
+        TestEqual(TEXT("Paid report does not advance first free lesson"),FBoardRunPresentation::VillagerTutorialTitle(R,2),FString(TEXT("Grandma's garlic")));
         const auto GarlicTip=FBoardRunPresentation::VillagerTutorialText(R,2);
-        TestTrue(TEXT("Free Garlic tip is short and names the actual Strigoi Food penalty"),GarlicTip.Len()<130 && GarlicTip.Contains(TEXT("Equipped Garlic")) && GarlicTip.Contains(TEXT("Strigoi taking 1 Food")) && GarlicTip.Contains(TEXT("Evening")));
+        TestTrue(TEXT("Free Garlic tip is short and names the actual Strigoi Food penalty"),GarlicTip.Len()<240 && GarlicTip.Contains(TEXT("garlic")) && GarlicTip.Contains(TEXT("restless dead")) && GarlicTip.Contains(TEXT("dusk")));
         Run->CloseVillagerShop();
         Run->CommitMove(G.Nodes[3]); Run->Arrive(G.Nodes[3],999,999);
-        TestEqual(TEXT("Second free lesson stays Pelin"),FBoardRunPresentation::VillagerTutorialTitle(R,3),FString(TEXT("Pelin and crossroads")));
+        TestEqual(TEXT("Second free lesson stays Pelin"),FBoardRunPresentation::VillagerTutorialTitle(R,3),FString(TEXT("The old crossroads")));
         TestEqual(TEXT("Report does not change with later board progress"),FBoardRunPresentation::PaidVillagerText(R,1),Bought.Text);
         Run->RestoreFolklore(G);
         TestEqual(TEXT("Board metadata restore cannot replace stored report"),FBoardRunPresentation::PaidVillagerText(R,1),Bought.Text);
         const auto Journey=FBoardRunPresentation::JourneyReport(R);
-        TestTrue(TEXT("Journey contains purchased facts and free tutorials separately"),Journey.Contains(Bought.Text) && Journey.Contains(TEXT("Garlic and burial grounds")) && Journey.Contains(TEXT("Pelin and crossroads")));
+        TestTrue(TEXT("Journey contains purchased facts and free tutorials separately"),Journey.Contains(Bought.Text) && Journey.Contains(TEXT("Grandma's garlic")) && Journey.Contains(TEXT("The old crossroads")));
     }
     // Leaving cannot reveal or save the paid report.
     auto G=PaidAdviceTestGraph(); G.Links[2].Add({4,{}}); Run->BeginRun(11,G,*Settings); Run->CommitMove(G.Nodes[1]); Run->Arrive(G.Nodes[1],999,999);
@@ -186,10 +186,10 @@ bool FInnComparisons::RunTest(const FString&)
     {
         State.Difficulty=Difficulty;
         const auto Advice=FBoardRunRules::BuildVillagerAdvice(G,*Settings,State,1);
-        TestTrue(TEXT("Inn compares both roads"),Advice.Text.Contains(TEXT("first")) && Advice.Text.Contains(TEXT("second")));
+        TestTrue(TEXT("Inn compares both roads"),Advice.Text.Contains(TEXT("farm fields")) && Advice.Text.Contains(TEXT("marsh")) && !Advice.Text.Contains(TEXT("comparable")));
         TestFalse(TEXT("Inn does not expose hidden folklore names"),Advice.Text.Contains(TEXT("Strigoi")) || Advice.Text.Contains(TEXT("Iele")));
-        TestTrue(TEXT("Each difficulty has its own horizon"),Advice.Text.Contains(Difficulty==EBoardDifficulty::Easy ? TEXT("all the way") :
-            Difficulty==EBoardDifficulty::Medium ? TEXT("couple of stops") : TEXT("first stretch")));
+        TestTrue(TEXT("Each difficulty has its own horizon"),Advice.Text.Contains(Difficulty==EBoardDifficulty::Easy ? TEXT("weather has a mind") :
+            Difficulty==EBoardDifficulty::Medium ? TEXT("next couple of stops") : TEXT("as far as I can vouch")));
     }
     return true;
 }

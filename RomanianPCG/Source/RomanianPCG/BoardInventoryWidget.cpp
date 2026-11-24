@@ -3,6 +3,8 @@
 #include "BoardSfxBank.h"
 #include "BoardRunSubsystem.h"
 #include "BoardNavigationController.h"
+#include "BoardRunPresentation.h"
+#include "Engine/Font.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
@@ -50,6 +52,13 @@ UBoardInventoryWidget::UBoardInventoryWidget(const FObjectInitializer& Initializ
     BackpackBrush.SetResourceObject(BackpackTexture);
     BackpackBrush.ImageSize=FVector2D(206.f,206.f);
     BackpackBrush.DrawAs=ESlateBrushDrawType::Image;
+    static ConstructorHelpers::FObjectFinder<UTexture2D> JournalButton(TEXT("/Game/RomanianPCG/UI/UI_Journal_Btn"));
+    static ConstructorHelpers::FObjectFinder<UTexture2D> JournalPanelAsset(TEXT("/Game/RomanianPCG/UI/UI_Journal_Panel"));
+    JournalButtonTexture=JournalButton.Object; JournalPanelTexture=JournalPanelAsset.Object;
+    JournalButtonBrush.SetResourceObject(JournalButtonTexture);
+    JournalButtonBrush.ImageSize=FVector2D(230.f,230.f);JournalButtonBrush.DrawAs=ESlateBrushDrawType::Image;
+    JournalPanelBrush.SetResourceObject(JournalPanelTexture);
+    JournalPanelBrush.ImageSize=FVector2D(480.f,650.f);JournalPanelBrush.DrawAs=ESlateBrushDrawType::Image;
 }
 UBoardRunSubsystem* UBoardInventoryWidget::Run() const
 { return GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardRunSubsystem>() : nullptr; }
@@ -62,6 +71,7 @@ bool UBoardInventoryWidget::CanEdit() const
 void UBoardInventoryWidget::ToggleInventory()
 {
     bOpen=!bOpen;
+    if(bOpen) bTutorialOpened=true;
     UBoardSfxBank::Play(this, bOpen ? TEXT("BackpackOpen") : TEXT("BackpackClose"));
 }
 void UBoardInventoryWidget::SelectItem(EBoardItem Item)
@@ -76,6 +86,7 @@ bool UBoardInventoryWidget::EquipSelected(int32 SlotIndex)
     Feedback=OK ? FString::Printf(TEXT("%s equipped in slot %d. Travel quotes updated immediately."),Names[int32(Selected)],SlotIndex+1)
         : TEXT("Equipment unchanged. Wait for the current movement or decision to finish.");
 
+    if(OK && bOpen) bTutorialEquipped=true;
     if (OK && Selected>=EBoardItem::Garlic) Feedback+=FString(TEXT(" "))+Effects[int32(Selected)];
     UBoardSfxBank::Play(this, OK ? TEXT("ItemEquipped") : TEXT("UIReject"));
     return OK;
@@ -101,10 +112,40 @@ bool UBoardInventoryWidget::BlocksBoardPointer() const
 {
     // Slate hover includes descendants and accounts for DPI/windowed PIE offsets.
     const auto Over=[](const TSharedPtr<SWidget>& W) { return W && W->IsHovered(); };
-    return Over(Dock) || (bOpen && Over(Panel));
+    return Over(Dock) || (bOpen && Over(Panel)) || Over(JournalDock) || (bJournalOpen && Over(JournalPanel));
 }
 void UBoardInventoryWidget::ReleaseSlateResources(bool bReleaseChildren)
-{ Super::ReleaseSlateResources(bReleaseChildren); Dock.Reset(); Panel.Reset(); }
+{ Super::ReleaseSlateResources(bReleaseChildren); Dock.Reset(); Panel.Reset(); JournalDock.Reset(); JournalPanel.Reset(); }
+
+FString UBoardInventoryWidget::JournalNotes() const
+{
+    const auto* R=Run();
+    if(!R || R->GetState().KnownRumorNodeIDs.IsEmpty())
+        return TEXT("No notes yet. Talk to villagers and visit inns to collect their advice.");
+    const auto& State=R->GetState();
+    FString Notes;
+    for(int32 NodeID:State.KnownRumorNodeIDs)
+    {
+        if(!Notes.IsEmpty()) Notes+=TEXT("\n\n");
+        const bool bPaid=State.EventHistory.ContainsByPredicate([NodeID](const auto& E)
+            {return E.NodeID==NodeID && E.Type==EBoardRunEventType::RumorPaid;});
+        if(bPaid)
+        {
+            FString Hint=FBoardRunPresentation::PaidVillagerText(State,NodeID);
+            if(Hint.Len()>210) Hint=Hint.Left(207)+TEXT("...");
+            Notes+=TEXT("Roadside advice: ")+Hint;
+            continue;
+        }
+        const FString Title=FBoardRunPresentation::VillagerTutorialTitle(State,NodeID);
+        if(Title.Contains(TEXT("garlic"),ESearchCase::IgnoreCase)) Notes+=TEXT("Garlic might ward off the dead at burial grounds after dark.");
+        else if(Title.Contains(TEXT("crossroads"),ESearchCase::IgnoreCase)) Notes+=TEXT("Pelin may keep the Iele from leading travellers astray at evening crossroads.");
+        else if(Title.Contains(TEXT("fog"),ESearchCase::IgnoreCase)) Notes+=TEXT("An iron cross may help against Muma Padurii in foggy woods late in the day.");
+        else if(Title.Contains(TEXT("protections"),ESearchCase::IgnoreCase)) Notes+=TEXT("Garlic and pelin together might bring a blessing where the old dangers meet.");
+        else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Notes+=TEXT("Charms only help when worn. Two equipment slots.");
+        else Notes+=TEXT("Mind burial grounds and crossroads at night, and foggy forests late in the day.");
+    }
+    return Notes;
+}
 
 TSharedRef<SWidget> UBoardInventoryWidget::MakeSlot(int32 SlotIndex)
 {
@@ -116,7 +157,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::MakeSlot(int32 SlotIndex)
      [SNew(SButton).ButtonStyle(&BoardParchmentStyle::SlotButton()).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(12)
      .HAlign(HAlign_Center).VAlign(VAlign_Center)
      .ToolTipText(Text(FString::Printf(TEXT("Equipment slot %d. Open backpack to edit."),SlotIndex+1)))
-     .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));bOpen=true;return FReply::Handled();})
+     .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));bOpen=true;bTutorialOpened=true;return FReply::Handled();})
      [SNew(SBox).WidthOverride(92).HeightOverride(92)
       [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
        [SNew(SImage).Image_Lambda([this,SlotIndex](){return Icon(Run() ? Run()->GetEquippedItem(SlotIndex) : EBoardItem::None);})]]]]];
@@ -131,6 +172,9 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         const auto* T=Textures[I].Get();
         B.ImageSize=T ? FVector2D(T->GetSizeX(),T->GetSizeY()) : FVector2D(48,48);
     }
+    static UFont* JournalFont=LoadObject<UFont>(nullptr,TEXT("/Game/RomanianPCG/UI/Fonts/Alegreya/static/Alegreya-Italic_Font.Alegreya-Italic_Font"));
+    if(JournalFont && !JournalFont->IsRooted()) JournalFont->AddToRoot();
+    const auto JournalHand=JournalFont ? FSlateFontInfo(JournalFont,22) : BoardParchmentStyle::Font(22);
     const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
     // Two columns of equal-sized square tiles. Bind by owned-item index so newly
     // purchased gear immediately fills the next available tile without rebuilding.
@@ -215,5 +259,27 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ToggleInventory();return FReply::Handled();})
         [SNew(SImage).Image(&BackpackBrush).ToolTipText(Text(TEXT("Open or close backpack")))]]]
       +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(0)]
-      +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(1)]]];
+      +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(1)]]]
+    +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18)
+    [SNew(SVerticalBox)
+     +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
+     [SAssignNew(JournalPanel,SBox).WidthOverride(495).HeightOverride(590)
+      .Visibility_Lambda([this](){return bJournalOpen ? EVisibility::Visible : EVisibility::Collapsed;})
+      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(65,80,65,76))
+       [SNew(SVerticalBox)
+        +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,20)
+        [SNew(STextBlock).Text(Text(TEXT("Travel Journal")))
+         .Font(BoardParchmentStyle::TitleFont(25)).ColorAndOpacity(BoardParchmentStyle::Ink())]
+        +SVerticalBox::Slot().FillHeight(1.f)
+        [SNew(SScrollBox)+SScrollBox::Slot()
+         [SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes());})
+          .AutoWrapText(true).Font(JournalHand)
+          .ColorAndOpacity(BoardParchmentStyle::MutedInk())]]]]]
+     +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+     [SAssignNew(JournalDock,SBox).WidthOverride(300).HeightOverride(300)
+      [SNew(SButton).ButtonStyle(&BoardParchmentStyle::IconButton()).ClickMethod(EButtonClickMethod::MouseDown)
+       .ContentPadding(1).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
+       .OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
+       .OnClicked_Lambda([this](){bJournalOpen=!bJournalOpen;UBoardSfxBank::Play(this,TEXT("UIAccept"));return FReply::Handled();})
+       [SNew(SImage).Image(&JournalButtonBrush).ToolTipText(Text(TEXT("Open or close travel journal")))]]]];
 }

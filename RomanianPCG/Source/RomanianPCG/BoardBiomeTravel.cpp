@@ -258,6 +258,7 @@ AGraveyardTravelGameMode::AGraveyardTravelGameMode()
 void AGraveyardTravelGameMode::StartPlay()
 {
     GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->RecordEncounterEntry();
+    GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->EnsureMusic(this,false);
     Super::StartPlay();
     GetWorldTimerManager().SetTimerForNextTick(this, &AGraveyardTravelGameMode::PrepareEncounter);
 }

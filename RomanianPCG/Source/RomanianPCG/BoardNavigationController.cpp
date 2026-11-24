@@ -149,6 +149,7 @@ ABoardNavigationController::ABoardNavigationController()
 void ABoardNavigationController::BeginPlay()
 {
     Super::BeginPlay();
+    GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->EnsureMusic(this,false);
     SetBoardInputMode();
     if (IsLocalController() && GetLocalPlayer())
     {
@@ -179,6 +180,8 @@ void ABoardNavigationController::EndPlay(const EEndPlayReason::Type EndPlayReaso
     StopAmbience();
     if (UAudioComponent* Audio=ArrivalSfx.Get()) Audio->Stop();
     ArrivalSfx.Reset();
+    if(UAudioComponent* Audio=InnAmbience.Get()) Audio->Stop();
+    InnAmbience.Reset();
     ClearBlockedRoadSigns();
     CancelTurnResolution();
     RemoveDecision();
@@ -801,13 +804,22 @@ void ABoardNavigationController::TickTravel(float DeltaSeconds)
         const FBoardResources Before = Run->GetState().Resources;
         const bool bRevisit=Run->GetState().ArrivedNodeIDs.Contains(Arrived.NodeID);
         Run->Arrive(Arrived, CommittedMoveCost, CommittedFoodCost);
-        const FName ArrivalCue = Arrived.NodeType==EBoardNodeType::Graveyard ? TEXT("ArrivalGraveyard")
-            : Arrived.NodeType==EBoardNodeType::Rumor ? TEXT("ArrivalVillager")
-            : Arrived.Terrain==EBoardTerrain::Rest ? TEXT("ArrivalRest")
-            : Arrived.Terrain==EBoardTerrain::Forest ? TEXT("ArrivalForest")
-            : Arrived.Terrain==EBoardTerrain::Marshland ? TEXT("ArrivalMarshland")
-            : Arrived.Terrain==EBoardTerrain::Hills || Arrived.Terrain==EBoardTerrain::MountainPath ? TEXT("ArrivalHills")
-            : Arrived.Terrain==EBoardTerrain::FarmFields ? TEXT("ArrivalFarm") : TEXT("NodeArrival");
+        // Select one arrival variation within the highest-priority gameplay role.
+        // A villager on farm terrain must play the villager cue, never both.
+        TArray<FName> ArrivalChoices;
+        if(Arrived.NodeType==EBoardNodeType::Graveyard) ArrivalChoices={TEXT("ArrivalGraveyard")};
+        else if(Arrived.NodeType==EBoardNodeType::Rumor) ArrivalChoices={TEXT("ArrivalVillager")};
+        else switch(Arrived.Terrain)
+        {
+            case EBoardTerrain::Rest: ArrivalChoices={TEXT("ArrivalRest")};break;
+            case EBoardTerrain::Forest: ArrivalChoices={TEXT("ArrivalForest"),TEXT("ArrivalForest2")};break;
+            case EBoardTerrain::Marshland: ArrivalChoices={TEXT("ArrivalMarshland"),TEXT("ArrivalMarshland2")};break;
+            case EBoardTerrain::Hills:
+            case EBoardTerrain::MountainPath: ArrivalChoices={TEXT("ArrivalHills"),TEXT("ArrivalHills2")};break;
+            case EBoardTerrain::FarmFields: ArrivalChoices={TEXT("ArrivalFarm"),TEXT("ArrivalFarm2"),TEXT("ArrivalFarm3")};break;
+            default: ArrivalChoices={TEXT("NodeArrival")};break;
+        }
+        const FName ArrivalCue=ArrivalChoices[FMath::RandHelper(ArrivalChoices.Num())];
         // Exactly one sound represents node arrival. Gameplay role wins over terrain above.
         // Stop an earlier arrival tail before starting the next one; resource cues already
         // play during turn resolution and must not stack on this arrival.
@@ -926,6 +938,12 @@ void ABoardNavigationController::RestartBoardRun()
     UGameplayStatics::OpenLevel(this, FName(*Map), true, Options);
 }
 
+bool ABoardNavigationController::IsBackpackExerciseDone() const
+{ return InventoryWidget && InventoryWidget->HasFinishedBackpackTutorialActions(); }
+
+void ABoardNavigationController::ResetBackpackExercise()
+{ if(InventoryWidget) InventoryWidget->ResetBackpackTutorialActions(); }
+
 void ABoardNavigationController::BeginTutorialIfNeeded()
 {
     if (!IsNavigationReady() || TutorialWidget || IsTravelling() || bBiomeTravelPending || bRunRestartPending) return;
@@ -950,8 +968,8 @@ void ABoardNavigationController::ShowTutorialIntro(int32 Page)
         TEXT("The journey panel shows the time you have left, the day, the time of day and your difficulty. Every road takes time. Reaching your hosts before the deadline is your goal."),
         TEXT("The weather wheel shows today's conditions. Clear skies, rain and heavy fog change the cost of travelling. Look ahead and prepare before setting off."),
         TEXT("Food keeps you moving efficiently. Each journey requires supplies; travelling hungry takes longer. Bani is the local currency, used to buy useful equipment from villagers."),
-        TEXT("Your backpack holds the items you own, including those equipped. There are five spaces and only two equipment slots. Choose what to carry before you travel."),
-        TEXT("Your journal will collect information you learn during each journey: villagers' advice, clues and folklore. For now, remember what people tell you. Not every hint is an instruction."),
+        TEXT("Now try it yourself: open the backpack at the bottom-left, choose an owned item, then press Equip slot 1 or 2. You must equip something before continuing. The backpack holds five items, including the two you wear."),
+        TEXT("Open the journal to revisit what villagers have told you. It keeps short notes about the roads and old folklore. Their words may help later, but not every hint is an instruction."),
         TEXT("Click one of the arrows on a road to choose your next stop. Routes branch, and you may not be able to return the way you came. Think before you travel.")
     };
     if(Page<0 || Page>=UE_ARRAY_COUNT(Titles)) return;
@@ -972,7 +990,7 @@ void ABoardNavigationController::ShowTutorialIntro(int32 Page)
             Self->TutorialWidget=nullptr;
             Self->GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->MarkTutorialStep(1);
         }
-    });
+    },Page);
 }
 
 bool ABoardNavigationController::ShowNodeTutorial(const FBoardNavigationNode& Node)
@@ -1052,6 +1070,13 @@ void ABoardNavigationController::ShowRumor(const FBoardNavigationNode& Node)
         return;
     }
 
+    if(Node.bLocalInn)
+    {
+        GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->SetInnMusic(true);
+        if(UAudioComponent* Previous=InnAmbience.Get()) Previous->Stop();
+        InnAmbience=UBoardSfxBank::StartLoop(this,TEXT("InnAmbience"),.26f);
+        if(UAudioComponent* Audio=InnAmbience.Get()) Audio->FadeIn(.8f,.26f);
+    }
     Widget->SetRumorNode(Node);
     Widget->SetRumorResult(GetRunStateView().LastRumorResult);
     Widget->SetIsFocusable(true);
@@ -1126,6 +1151,9 @@ void ABoardNavigationController::DismissRumor()
     {
         RumorWidget = nullptr;
         GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->CloseVillagerShop();
+        GetGameInstance()->GetSubsystem<UBoardRunSubsystem>()->SetInnMusic(false);
+        if(UAudioComponent* Audio=InnAmbience.Get()) Audio->FadeOut(1.5f,0.f);
+        InnAmbience.Reset();
         Widget->RemoveFromParent();
         SetBoardInputMode();
         if(!bRefreshing) PresentRecoveryDecision();
@@ -1446,6 +1474,34 @@ void ABoardNavigationHUD::DrawHUD()
         const FBoardTravelTurn Turn = Navigation->IsTravelling() ? FBoardRunRules::GetTurn(State) : Navigation->GetTravelTurn();
         if (Navigation->IsTurnResolving()) return;
         DebugY = DrawRunPanels(State, Turn, BaseScale);
+        if(Navigation->TutorialWidget && !Navigation->IsTravelling())
+        {
+            const int32 Page=Navigation->TutorialWidget->GetFocusPage();
+            FVector2D Top=FVector2D::ZeroVector,Size=FVector2D::ZeroVector;
+            const float U=BaseScale;
+            if(Page==1) {Top=FVector2D(20,20);Size=FVector2D(490*U,148*U);}
+            else if(Page==2) {Top=FVector2D(Canvas->SizeX*.5f-155*U,8);Size=FVector2D(310*U,157*U);}
+            else if(Page==3) {Top=FVector2D(Canvas->SizeX-325*U,20);Size=FVector2D(305*U,148*U);}
+            else if(Page==4) {Top=FVector2D(12,Canvas->SizeY-245*U);Size=FVector2D(218*U,226*U);}
+            else if(Page==5) {Top=FVector2D(Canvas->SizeX-320*U,Canvas->SizeY-320*U);Size=FVector2D(306*U,306*U);}
+            if(Page>=1 && Page<=5)
+            {
+                const FLinearColor Gold(.98f,.77f,.23f,1.f);
+                const float X=Top.X,Y=Top.Y,W=Size.X,H=Size.Y;
+                DrawLine(X,Y,X+W,Y,Gold,4.f); DrawLine(X+W,Y,X+W,Y+H,Gold,4.f);
+                DrawLine(X+W,Y+H,X,Y+H,Gold,4.f); DrawLine(X,Y+H,X,Y,Gold,4.f);
+                const FVector2D Target=Top+Size*.5f;
+                const FVector2D Origin=Target+FVector2D(Page==3 || Page==5 ? -130.f : 130.f,
+                    Page==4 || Page==5 ? -125.f : 125.f)*U;
+                const FVector2D Direction=(Target-Origin).GetSafeNormal();
+                const FVector2D Side(-Direction.Y,Direction.X);
+                DrawLine(Origin.X,Origin.Y,Target.X,Target.Y,Gold,3.f);
+                const FVector2D WingA=Target-Direction*24.f*U+Side*10.f*U;
+                const FVector2D WingB=Target-Direction*24.f*U-Side*10.f*U;
+                DrawLine(WingA.X,WingA.Y,Target.X,Target.Y,Gold,3.f);
+                DrawLine(WingB.X,WingB.Y,Target.X,Target.Y,Gold,3.f);
+            }
+        }
         if (!Navigation->IsTravelling() && State.Status != EBoardRunStatus::InProgress)
         {
             DrawRect(FLinearColor(.02f,.03f,.04f,.97f),24,DebugY-4,760*BaseScale,52*BaseScale);

@@ -184,6 +184,10 @@ private:
     float BridgeAdjustedPawnZ(const FVector& RoadPosition, float DeltaSeconds) const;
     void SetBoardInputMode();
     void BeginTutorialIfNeeded();
+public:
+    bool IsBackpackExerciseDone() const;
+    void ResetBackpackExercise();
+private:
     void ShowTutorialIntro(int32 Page);
     bool ShowNodeTutorial(const FBoardNavigationNode& Node);
     void FinishTutorialIfReady();
@@ -248,6 +252,7 @@ private:
     TWeakObjectPtr<UAudioComponent> AmbienceSecondary;
     TWeakObjectPtr<UAudioComponent> RainLoop;
     TWeakObjectPtr<UAudioComponent> ArrivalSfx;
+    TWeakObjectPtr<UAudioComponent> InnAmbience;
     void UpdateAmbience();
     void StopAmbience();
     bool bJourneyDecision = false;

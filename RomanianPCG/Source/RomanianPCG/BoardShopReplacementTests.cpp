@@ -57,7 +57,7 @@ bool FAllLoadouts::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFailures,"RomanianPCG.Run.Shop.AtomicReplacementFailures",ShopTestFlags)
 bool FFailures::RunTest(const FString&)
 {
-    auto Base=StockFixture();
+    auto Base=StockFixture();Base.OwnedItems.Add(EBoardItem::Martisor);
     auto Refuse=[this](FBoardRunState State,EBoardItem Buy,EBoardItem Give)
     {
         const auto Before=ShopSnapshot(State);
@@ -69,7 +69,6 @@ bool FFailures::RunTest(const FString&)
     Refuse(Base,EBoardItem::Boots,EBoardItem::Boots);
     Refuse(Base,EBoardItem::None,EBoardItem::Boots);
     Refuse(Base,static_cast<EBoardItem>(99),EBoardItem::Boots);
-    Refuse(Base,EBoardItem::Lantern,EBoardItem::Martisor);
     Refuse(Base,EBoardItem::Lantern,static_cast<EBoardItem>(99));
     auto Poor=Base;Poor.Resources.Bani=2;Refuse(Poor,EBoardItem::Lantern,EBoardItem::Boots);
     auto Closed=Base;Closed.VillagerShopNodeID=INDEX_NONE;Refuse(Closed,EBoardItem::Lantern,EBoardItem::Boots);
@@ -77,14 +76,14 @@ bool FFailures::RunTest(const FString&)
     auto Pending=Base;Pending.PendingRumorNodeID=1;Refuse(Pending,EBoardItem::Lantern,EBoardItem::Boots);
     auto Recovery=Base;Recovery.RecoveryOffer.Status=EBoardRecoveryOfferStatus::Pending;Refuse(Recovery,EBoardItem::Lantern,EBoardItem::Boots);
     auto Expired=Base;Expired.Status=EBoardRunStatus::Expired;Refuse(Expired,EBoardItem::Lantern,EBoardItem::Boots);
-    auto Over=Base;Over.OwnedItems.Add(EBoardItem::Martisor);Refuse(Over,EBoardItem::Lantern,EBoardItem::Boots);
+    auto Over=Base;Over.OwnedItems.Add(EBoardItem::IronCross);Refuse(Over,EBoardItem::Lantern,EBoardItem::Boots);
     auto Exact=Base;Exact.Resources.Bani=3;
     TestTrue(TEXT("Exact balance accepted"),FBoardRunRules::TryPurchaseItem(Exact,EBoardItem::Lantern,EBoardItem::Boots));
     TestEqual(TEXT("Balance reaches zero exactly"),Exact.Resources.Bani,0);
     // The old item can be bought later after it has actually left ownership.
     Exact.Resources.Bani=3;
     TestTrue(TEXT("Formerly surrendered item can be repurchased"),FBoardRunRules::TryPurchaseItem(Exact,EBoardItem::Boots,EBoardItem::Garlic));
-    TestEqual(TEXT("Repurchase still owns four"),Exact.OwnedItems.Num(),4);
+    TestEqual(TEXT("Repurchase still owns five"),Exact.OwnedItems.Num(),5);
     TestEqual(TEXT("Unequipped surrender leaves existing slots"),Exact.EquippedItems.Slot1,EBoardItem::Lantern);
     return true;
 }

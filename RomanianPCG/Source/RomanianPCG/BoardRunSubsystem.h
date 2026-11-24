@@ -5,6 +5,8 @@
 #include "BoardRunSubsystem.generated.h"
 
 class UBoardNavigationSettings;
+class UAudioComponent;
+class USoundWave;
 struct FBoardNavigationGraph;
 
 // One conditions/resource clock for the board and encounter maps.
@@ -13,6 +15,10 @@ class UBoardRunSubsystem : public UGameInstanceSubsystem
 {
     GENERATED_BODY()
 public:
+    UBoardRunSubsystem();
+    virtual void Deinitialize() override;
+    void EnsureMusic(const UObject* Context,bool bMenu);
+    void SetInnMusic(bool bInside);
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     UFUNCTION(BlueprintPure, Category="Board Run|Inventory")
     int32 GetOwnedItemCapacity() const;
@@ -97,6 +103,12 @@ public:
     static FString VisualTimeKey(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions);
 
 private:
+    UPROPERTY(Transient) TObjectPtr<UAudioComponent> MusicComponent;
+    UPROPERTY() TObjectPtr<USoundWave> MenuSong;
+    UPROPERTY() TObjectPtr<USoundWave> PlaySongA;
+    UPROPERTY() TObjectPtr<USoundWave> PlaySongB;
+    int32 PlaySongIndex=INDEX_NONE;
+    bool bMenuMusic=false;
     FBoardNavigationGraph RunGraph;
     bool bTutorialActive=false;
     int32 TutorialMask=0;
