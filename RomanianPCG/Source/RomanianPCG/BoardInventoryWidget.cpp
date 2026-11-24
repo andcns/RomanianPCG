@@ -87,7 +87,7 @@ bool UBoardInventoryWidget::EquipSelected(int32 SlotIndex)
     Feedback=OK ? FString::Printf(TEXT("%s equipped in slot %d. Travel quotes updated immediately."),Names[int32(Selected)],SlotIndex+1)
         : TEXT("Equipment unchanged. Wait for the current movement or decision to finish.");
 
-    if(OK && bOpen) bTutorialEquipped=true;
+    if(OK && bOpen) { bTutorialEquipped=true; bOpen=false; }
     // Detailed item effects remain available in item tooltips.
     UBoardSfxBank::Play(this, OK ? TEXT("ItemEquipped") : TEXT("UIReject"));
     return OK;
@@ -182,7 +182,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         const auto* T=Textures[I].Get();
         B.ImageSize=T ? FVector2D(T->GetSizeX(),T->GetSizeY()) : FVector2D(48,48);
     }
-    static UFont* JournalFont=LoadObject<UFont>(nullptr,TEXT("/Game/RomanianPCG/UI/Fonts/Alegreya/static/Alegreya-Italic_Font.Alegreya-Italic_Font"));
+    static UFont* JournalFont=LoadObject<UFont>(nullptr,TEXT("/Game/RomanianPCG/UI/Fonts/Tomatoes-O8L8_Font.Tomatoes-O8L8_Font"));
     if(JournalFont && !JournalFont->IsRooted()) JournalFont->AddToRoot();
     const auto JournalHand=JournalFont ? FSlateFontInfo(JournalFont,19) : BoardParchmentStyle::Font(19);
     const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");

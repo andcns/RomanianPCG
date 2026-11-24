@@ -119,7 +119,7 @@ public:
     FString GeneralHint = TEXT("Watch burial grounds, crossroads and foggy woods.");
 
     UPROPERTY(Config, EditAnywhere, Category="UI|Headings", meta=(MultiLine="true"))
-    FString BackpackHeading = TEXT("Backpack / Equipment");
+    FString BackpackHeading = TEXT("Backpack");
 
     UPROPERTY(Config, EditAnywhere, Category="UI|Headings", meta=(MultiLine="true"))
     FString JournalHeading = TEXT("Travel Journal");

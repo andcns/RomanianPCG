@@ -11,6 +11,49 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Styling/CoreStyle.h"
+#include "Rendering/DrawElements.h"
+#include "Widgets/SLeafWidget.h"
+
+// Painted as the final Slate overlay child, above inventory, journal and HUD.
+class STutorialPointerLayer final : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(STutorialPointerLayer) {}
+        SLATE_ATTRIBUTE(int32, FocusPage)
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments& InArgs) { Page=InArgs._FocusPage; }
+    virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(1.f,1.f); }
+    virtual int32 OnPaint(const FPaintArgs& Args,const FGeometry& Geometry,
+        const FSlateRect& Culling,FSlateWindowElementList& Elements,int32 Layer,
+        const FWidgetStyle& Style,bool bEnabled) const override
+    {
+        const int32 P=Page.Get();
+        if(P<1 || P>5) return Layer;
+        const FVector2D V=Geometry.GetLocalSize();
+        FVector2D Top, Size;
+        if(P==1) { Top=FVector2D(24,24); Size=FVector2D(480,145); }
+        else if(P==2) { Top=FVector2D(V.X*.5f-160.f,24); Size=FVector2D(320,185); }
+        else if(P==3) { Top=FVector2D(V.X-504.f,24); Size=FVector2D(480,145); }
+        else if(P==4) { Top=FVector2D(20,V.Y-233.f); Size=FVector2D(215,215); }
+        else { Top=FVector2D(V.X-263.f,V.Y-263.f); Size=FVector2D(245,245); }
+        const FVector2D Target=Top+Size*.5f;
+        const FVector2D Origin=Target+FVector2D(P==3 || P==5 ? -140.f : 140.f,
+            P==4 || P==5 ? -140.f : 140.f);
+        const FVector2D Dir=(Target-Origin).GetSafeNormal();
+        const FVector2D Side(-Dir.Y,Dir.X);
+        const FLinearColor Red(1.f,.10f,.08f,1.f);
+        TArray<FVector2D> Shaft={Origin,Target};
+        TArray<FVector2D> HeadA={Target-Dir*25.f+Side*10.f,Target};
+        TArray<FVector2D> HeadB={Target-Dir*25.f-Side*10.f,Target};
+        FSlateDrawElement::MakeLines(Elements,Layer+1,Geometry.ToPaintGeometry(),Shaft,ESlateDrawEffect::None,Red,true,3.f);
+        FSlateDrawElement::MakeLines(Elements,Layer+1,Geometry.ToPaintGeometry(),HeadA,ESlateDrawEffect::None,Red,true,3.f);
+        FSlateDrawElement::MakeLines(Elements,Layer+1,Geometry.ToPaintGeometry(),HeadB,ESlateDrawEffect::None,Red,true,3.f);
+        return Layer+1;
+    }
+private:
+    TAttribute<int32> Page;
+};
 
 void UBoardTutorialWidget::Present(const FString& Heading, const FString& Body, TFunction<void()> Next, int32 Page)
 {
@@ -124,5 +167,7 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
         +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0,24,0,0)[Frame(2,320,185)]
         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(24,24,24,0)[Frame(3,480,145)]
         +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(20,0,0,18)[Frame(4,215,215)]
-        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0,0,18,18)[Frame(5,245,245)];
+        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0,0,18,18)[Frame(5,245,245)]
+        +SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+        [SNew(STutorialPointerLayer).FocusPage_Lambda([this](){return FocusPage;}).Visibility(EVisibility::HitTestInvisible)];
 }

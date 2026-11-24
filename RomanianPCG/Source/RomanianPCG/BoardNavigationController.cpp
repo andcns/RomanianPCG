@@ -73,7 +73,7 @@ FText GetBoardNodeLabel(const FBoardNavigationNode& Node)
         return NSLOCTEXT("BoardNavigation", "Encounter", "Encounter");
     case EBoardNodeType::Rumor:
         return Node.bLocalInn ? NSLOCTEXT("BoardNavigation", "LocalInn", "Local Inn")
-            : NSLOCTEXT("BoardNavigation", "VillagerInteraction", "Villager interaction");
+            : NSLOCTEXT("BoardNavigation", "VillagerInteraction", "Villager");
     default:
         return NSLOCTEXT("BoardNavigation", "Travel", "Travel");
     }
@@ -1604,33 +1604,7 @@ void ABoardNavigationHUD::DrawHUD()
         const FBoardTravelTurn Turn = Navigation->IsTravelling() ? FBoardRunRules::GetTurn(State) : Navigation->GetTravelTurn();
         if (Navigation->IsTurnResolving()) return;
         DebugY = DrawRunPanels(State, Turn, BaseScale);
-        // The Slate frame owns the only box; the canvas draws only its long
-        // directional pointer, not another frame or a glyph/icon.
-        if(Navigation->TutorialWidget && !Navigation->IsTravelling())
-        {
-            const int32 Page=Navigation->TutorialWidget->GetFocusPage();
-            FVector2D Top=FVector2D::ZeroVector, Size=FVector2D::ZeroVector;
-            const float U=BaseScale;
-            if(Page==1) { Top=FVector2D(20,20); Size=FVector2D(455*U,148*U); }
-            else if(Page==2) { Top=FVector2D(Canvas->SizeX*.5f-145*U,24); Size=FVector2D(290*U,180*U); }
-            else if(Page==3) { Top=FVector2D(Canvas->SizeX-250*U,20); Size=FVector2D(248*U,148*U); }
-            else if(Page==4) { Top=FVector2D(12,Canvas->SizeY-245*U); Size=FVector2D(218*U,226*U); }
-            else if(Page==5) { Top=FVector2D(Canvas->SizeX-225*U,Canvas->SizeY-225*U); Size=FVector2D(220*U,220*U); }
-            if(Page>=1 && Page<=5)
-            {
-                const FLinearColor Red(1.f,.10f,.08f,1.f);
-                const FVector2D Target=Top+Size*.5f;
-                const FVector2D Origin=Target+FVector2D(Page==3 || Page==5 ? -130.f : 130.f,
-                    Page==4 || Page==5 ? -125.f : 125.f)*U;
-                const FVector2D Direction=(Target-Origin).GetSafeNormal();
-                const FVector2D Side(-Direction.Y,Direction.X);
-                DrawLine(Origin.X,Origin.Y,Target.X,Target.Y,Red,3.f);
-                const FVector2D A=Target-Direction*24.f*U+Side*10.f*U;
-                const FVector2D B=Target-Direction*24.f*U-Side*10.f*U;
-                DrawLine(A.X,A.Y,Target.X,Target.Y,Red,3.f);
-                DrawLine(B.X,B.Y,Target.X,Target.Y,Red,3.f);
-            }
-        }
+        // Tutorial pointers are painted in the highest Slate layer, over the journal and HUD.
         if (!Navigation->IsTravelling() && State.Status != EBoardRunStatus::InProgress)
         {
             const float PanelW=680.f*BaseScale,PanelH=116.f*BaseScale;
@@ -1686,10 +1660,16 @@ void ABoardNavigationHUD::DrawHUD()
             float W,H; GetTextSize(Line,W,H,BoardParchmentStyle::CanvasFont(),FontScale);
             TextW=FMath::Max(TextW,W); LineH=FMath::Max(LineH,H);
         }
-        const float MaxTextW=FMath::Min(440.f*CardScale,Canvas->SizeX-48.f);
+        const float Pad=14.f*CardScale,Gap=5.f*CardScale;
+        const FVector2D Size(290.f*CardScale,118.f*CardScale);
+        const float MaxTextW=Size.X-2*Pad;
         if(TextW>MaxTextW) { const float Fit=MaxTextW/TextW; FontScale*=Fit; LineH*=Fit; TextW=MaxTextW; }
-        const float Pad=18*CardScale,Gap=7*CardScale;
-        const FVector2D Size(FMath::Max(250.f*CardScale,TextW+2*Pad),Lines.Num()*(LineH+Gap)-Gap+2*Pad);
+        const float TotalH=Lines.Num()*(LineH+Gap)-Gap;
+        if(TotalH>Size.Y-2*Pad)
+        {
+            const float Fit=(Size.Y-2*Pad)/TotalH;
+            FontScale*=Fit; LineH*=Fit;
+        }
         FVector2D Top(Position.X-Size.X*.5f,Position.Y-Size.Y-28*Scale);
         const auto ClampCard=[&]()
         {
@@ -1745,9 +1725,14 @@ void ABoardNavigationHUD::DrawHUD()
             }
         }
     }
-    // Non-diegetic weather is composited last, above all world-space node cards.
+    // World-space node cards stay behind the persistent non-diegetic HUD.
     if(Navigation->IsNavigationReady())
-        DrawWeatherWheel((Navigation->IsTravelling() ? FBoardRunRules::GetTurn(Navigation->PresentedArrival) : Navigation->GetTravelTurn()).Weather,BaseScale);
+    {
+        const auto& PanelState=Navigation->IsTravelling() ? Navigation->PresentedArrival : Navigation->GetRunStateView();
+        const FBoardTravelTurn PanelTurn=Navigation->IsTravelling() ? FBoardRunRules::GetTurn(PanelState) : Navigation->GetTravelTurn();
+        DrawRunPanels(PanelState,PanelTurn,BaseScale);
+        DrawWeatherWheel(PanelTurn.Weather,BaseScale);
+    }
 }
 
 FString ABoardNavigationController::GetDestinationDescription(int32 NodeID) const

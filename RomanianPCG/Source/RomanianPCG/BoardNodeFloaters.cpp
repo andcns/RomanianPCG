@@ -26,7 +26,7 @@ void ABoardNavigationHUD::DrawUpcomingNodeFloaters(const ABoardNavigationControl
         // Off-screen future stops stay attached to the board, rather than being pinned to a viewport edge.
         if(Anchor.X<12 || Anchor.Y<12 || Anchor.X>Canvas->SizeX-12 || Anchor.Y>Canvas->SizeY-55) continue;
         float TextW,TextH; GetTextSize(F.TypeLabel,TextW,TextH,BoardParchmentStyle::CanvasFont(),FontScale);
-        const FVector2D Size(TextW+2*Pad,TextH+2*Pad);
+        const FVector2D Size(176.f*CardScale,44.f*CardScale);
         const FVector2D Top(Anchor.X-Size.X*.5f,Anchor.Y-Size.Y-Gap);
         const float Alpha=.88f;
         const FVector2D LineStart(Top.X+Size.X*.5,Top.Y+Size.Y);
@@ -60,6 +60,6 @@ void ABoardNavigationHUD::DrawUpcomingNodeFloaters(const ABoardNavigationControl
             DrawRect(FLinearColor(.98f,.79f,.34f,Alpha),Anchor.X-1,Anchor.Y-1,2,2);
         }
         DrawText(F.TypeLabel,FLinearColor(.94f,.82f,.58f,Alpha),
-            Top.X+Pad,Top.Y+Pad,BoardParchmentStyle::CanvasFont(),FontScale);
+            Top.X+(Size.X-TextW)*.5f,Top.Y+(Size.Y-TextH)*.5f,BoardParchmentStyle::CanvasFont(),FontScale);
     }
 }
