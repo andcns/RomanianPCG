@@ -78,7 +78,21 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
             if(Options.Num()>0)
             {
                 Advice.Text=TEXT("");
-                const FVector Approach=(G.Nodes[Fork].WorldPosition-G.Nodes[VillagerNodeID].WorldPosition).GetSafeNormal2D();
+                const TCHAR* Bearings[]={TEXT("East"),TEXT("North-east"),TEXT("North"),TEXT("North-west"),TEXT("West"),TEXT("South-west"),TEXT("South"),TEXT("South-east")};
+                // All directions are absolute world bearings (+Y is north), matching the HUD compass.
+                TArray<FString> RoadNames;
+                for(int32 I=0;I<Options.Num();++I)
+                {
+                    const FVector Delta=G.Nodes[Options[I].First].WorldPosition-G.Nodes[Fork].WorldPosition;
+                    if(Delta.SizeSquared2D()<1.f) { RoadNames.Add(FString::Printf(TEXT("Route %d"),I+1)); continue; }
+                    const float Degrees=FMath::RadiansToDegrees(FMath::Atan2(Delta.Y,Delta.X));
+                    const int32 Sector=FMath::RoundToInt(Degrees/45.f);
+                    RoadNames.Add(Bearings[(Sector%8+8)%8]);
+                }
+                const TArray<FString> BaseNames=RoadNames;
+                for(int32 I=0;I<RoadNames.Num();++I)
+                    if(BaseNames.FilterByPredicate([&](const FString& Other){return Other==BaseNames[I];}).Num()>1)
+                        RoadNames[I]+=FString::Printf(TEXT(" route %d"),I+1);
                 // The handwritten journal font is intentionally text-only. Compare
                 // complete corridors in ordinary language, not numeric glyphs.
                 int32 MinTime=MAX_int32,MaxTime=0,MinFood=MAX_int32,MaxFood=0;
@@ -90,11 +104,7 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                 for(int32 I=0;I<Options.Num();++I)
                 {
                     const auto& O=Options[I];
-                    const FVector Branch=(G.Nodes[O.First].WorldPosition-G.Nodes[Fork].WorldPosition).GetSafeNormal2D();
-                    const float Turn=FVector::CrossProduct(Approach,Branch).Z;
-                    const TCHAR* Road=Options.Num()==1 ? TEXT("that road")
-                        : Turn>.08f ? TEXT("the left") : Turn<-.08f ? TEXT("the right")
-                        : I==0 ? TEXT("the first road") : TEXT("the other road");
+                    const FString& Road=RoadNames[I];
                     FString Comparison;
                     if(MinTime!=MaxTime)
                         Comparison=O.Time==MinTime ? TEXT("Quicker") : O.Time==MaxTime ? TEXT("Longer") : TEXT("Moderate journey");

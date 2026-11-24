@@ -177,6 +177,9 @@ bool FInnComparisons::RunTest(const FString&)
     for(int32 I=0;I<7;++I) {G.Nodes[I].NodeID=I;G.Nodes[I].Terrain=EBoardTerrain::FarmFields;}
     G.Nodes[1].NodeType=EBoardNodeType::Rumor; G.Nodes[1].bLocalInn=true;
     G.Nodes[4].Terrain=EBoardTerrain::Marshland;
+    G.Nodes[2].WorldPosition=FVector(100,0,0);
+    G.Nodes[3].WorldPosition=FVector(100,100,0); // North branch from fork.
+    G.Nodes[4].WorldPosition=FVector(200,0,0); // East branch from fork.
     G.Nodes[6].bIsFinish=true;G.Nodes[6].Terrain=EBoardTerrain::Rest;
     for(const auto& Pair:TArray<FIntPoint>{{0,1},{1,2},{2,3},{2,4},{3,5},{4,5},{5,6}})
         G.Links[Pair.X].Add({Pair.Y,{}});
@@ -186,7 +189,7 @@ bool FInnComparisons::RunTest(const FString&)
     {
         State.Difficulty=Difficulty;
         const auto Advice=FBoardRunRules::BuildVillagerAdvice(G,*Settings,State,1);
-        TestTrue(TEXT("Inn compares both roads and names their terrain"),Advice.Text.Contains(TEXT("Farm Fields")) && Advice.Text.Contains(TEXT("Marshland")) && Advice.Text.Contains(TEXT("first road")) && Advice.Text.Contains(TEXT("other road")));
+        TestTrue(TEXT("Inn compares both roads and names their terrain"),Advice.Text.Contains(TEXT("Farm Fields")) && Advice.Text.Contains(TEXT("Marshland")) && Advice.Text.Contains(TEXT("North")) && Advice.Text.Contains(TEXT("East")));
         TestFalse(TEXT("Inn does not expose hidden folklore names"),Advice.Text.Contains(TEXT("Strigoi")) || Advice.Text.Contains(TEXT("Iele")));
         TestTrue(TEXT("Inn warns that forecasts are estimates"),Advice.Text.Contains(TEXT("weather could change")));
     }

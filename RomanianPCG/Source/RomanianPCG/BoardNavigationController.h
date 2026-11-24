@@ -314,12 +314,14 @@ protected:
     UPROPERTY() TObjectPtr<UTexture2D> WeatherSunIcon;
     UPROPERTY() TObjectPtr<UTexture2D> WeatherRainIcon;
     UPROPERTY() TObjectPtr<UTexture2D> WeatherFogIcon;
+    UPROPERTY() TObjectPtr<UTexture2D> CompassIcon;
     EBoardWeather PreviousWeather=EBoardWeather::Clear;
     EBoardWeather TargetWeather=EBoardWeather::Clear;
     double WeatherChangeStarted=0.;
     bool bWeatherSeen=false;
     void DrawParchment(FVector2D Position,FVector2D Size,float Corner=24.f);
     void DrawWeatherWheel(EBoardWeather Weather,float Scale);
+    void DrawCompass(float Scale);
     virtual void DrawHUD() override;
     // A HUD belongs to one world; the weak marker cannot retain a travelled-out map.
     TWeakObjectPtr<class ATriggerBox> GraveyardExit;

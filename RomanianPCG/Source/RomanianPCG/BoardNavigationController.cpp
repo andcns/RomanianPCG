@@ -1456,9 +1456,11 @@ ABoardNavigationHUD::ABoardNavigationHUD()
     static ConstructorHelpers::FObjectFinder<UTexture2D> Sun(TEXT("/Game/RomanianPCG/UI/UI_Sun"));
     static ConstructorHelpers::FObjectFinder<UTexture2D> Rain(TEXT("/Game/RomanianPCG/UI/UI_Rain"));
     static ConstructorHelpers::FObjectFinder<UTexture2D> Fog(TEXT("/Game/RomanianPCG/UI/UI_Fog"));
+    static ConstructorHelpers::FObjectFinder<UTexture2D> Compass(TEXT("/Game/RomanianPCG/UI/UI_Compass"));
     ParchmentPanels=Panels.Object;
     HudDisplayFont=DisplayFont.Object;
     WeatherSunIcon=Sun.Object; WeatherRainIcon=Rain.Object; WeatherFogIcon=Fog.Object;
+    CompassIcon=Compass.Object;
 }
 
 void ABoardNavigationHUD::DrawParchment(FVector2D Pos,FVector2D Size,float Corner)
@@ -1555,6 +1557,30 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
     DrawText(Label,FLinearColor(.96f,.93f,.84f),Center.X-TW*.5f,Pos.Y+124.f*Scale,BoardParchmentStyle::CanvasFont(),TextScale);
 }
 
+void ABoardNavigationHUD::DrawCompass(float Scale)
+{
+    if(!Canvas || !CompassIcon) return;
+    // Anchor opposite the centred top weather wheel, at a deliberately smaller scale.
+    const float Side=FMath::Min(140.f*Scale,Canvas->SizeY*.18f);
+    const FVector2D Position((Canvas->SizeX-Side)*.5f,Canvas->SizeY-Side-20.f*Scale);
+    // Rotate the north-up texture to match the board camera's screen-space north.
+    float Rotation=0.f;
+    if(PlayerOwner && PlayerOwner->GetPawn())
+    {
+        const FVector Origin=PlayerOwner->GetPawn()->GetActorLocation();
+        FVector2D ScreenOrigin,ScreenNorth;
+        if(PlayerOwner->ProjectWorldLocationToScreen(Origin,ScreenOrigin)
+            && PlayerOwner->ProjectWorldLocationToScreen(Origin+FVector(0.f,1000.f,0.f),ScreenNorth))
+        {
+            const FVector2D North=ScreenNorth-ScreenOrigin;
+            if(North.SizeSquared()>1.f)
+                Rotation=FMath::RadiansToDegrees(FMath::Atan2(North.X,-North.Y));
+        }
+    }
+    Canvas->K2_DrawTexture(CompassIcon,Position,FVector2D(Side,Side),FVector2D::ZeroVector,
+        FVector2D(1.f,1.f),FLinearColor::White,BLEND_Translucent,Rotation,FVector2D(.5f,.5f));
+}
+
 float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoardTravelTurn& Turn, float Scale)
 {
     // Canvas magnification blurred the imported Marcellus glyph atlas.
@@ -1613,6 +1639,7 @@ void ABoardNavigationHUD::DrawHUD()
                 const float HudScale=FMath::Clamp(Canvas->SizeY / 900.f,.8f,1.5f);
                 InstructionsY = DrawRunPanels(Run->GetState(), Run->GetConditions(), HudScale);
                 DrawWeatherWheel(Run->GetConditions().Weather,HudScale);
+                DrawCompass(HudScale);
             }
             if(Run && Run->IsTutorialActive() && !Run->HasTutorialStep(128))
             {
@@ -1776,6 +1803,7 @@ void ABoardNavigationHUD::DrawHUD()
         const FBoardTravelTurn PanelTurn=Navigation->IsTravelling() ? FBoardRunRules::GetTurn(PanelState) : Navigation->GetTravelTurn();
         DrawRunPanels(PanelState,PanelTurn,BaseScale);
         DrawWeatherWheel(PanelTurn.Weather,BaseScale);
+        DrawCompass(BaseScale);
     }
 }
 
