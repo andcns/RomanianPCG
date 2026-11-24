@@ -82,6 +82,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Graveyard")
     bool CanExitGraveyard() const { return true; }
+    bool HasTutorialWalked() const { return bTutorialWalked; }
+    bool HasTutorialLooked() const { return bTutorialLooked; }
+    bool HasTutorialSprinted() const { return bTutorialSprinted; }
 
 private:
     void PrepareEncounter();
@@ -90,6 +93,10 @@ private:
     FTimerHandle BiomeOneShotTimer;
     bool bEncounterGenerated=false;
     bool bTutorialControlsActive=false;
+    bool bTutorialWalked=false;
+    bool bTutorialLooked=false;
+    bool bTutorialSprinted=false;
+    FVector TutorialLastLocation=FVector::ZeroVector;
     FVector TutorialStartLocation=FVector::ZeroVector;
     FRotator TutorialStartRotation=FRotator::ZeroRotator;
     double EntranceReadyDeadline=0;

@@ -18,6 +18,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
@@ -272,11 +273,15 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
     APlayerController* Controller=GetWorld()->GetFirstPlayerController();
     APawn* Pawn=Controller ? Controller->GetPawn() : nullptr;
     if(!Pawn) return;
-    const bool bMoved=FVector::Dist2D(Pawn->GetActorLocation(),TutorialStartLocation)>120.f;
+    const FVector Current=Pawn->GetActorLocation();
+    const float FrameDistance=FVector::Dist2D(Current,TutorialLastLocation);
+    bTutorialWalked|=FVector::Dist2D(Current,TutorialStartLocation)>120.f;
+    bTutorialSprinted|=FrameDistance>1.5f && Controller->IsInputKeyDown(EKeys::LeftShift);
+    TutorialLastLocation=Current;
     const FRotator Rotation=Controller->GetControlRotation();
-    const bool bLooked=FMath::Abs(FMath::FindDeltaAngleDegrees(Rotation.Yaw,TutorialStartRotation.Yaw))>7.f
+    bTutorialLooked|=FMath::Abs(FMath::FindDeltaAngleDegrees(Rotation.Yaw,TutorialStartRotation.Yaw))>7.f
         || FMath::Abs(FMath::FindDeltaAngleDegrees(Rotation.Pitch,TutorialStartRotation.Pitch))>7.f;
-    if(bMoved && bLooked)
+    if(bTutorialWalked && bTutorialLooked && bTutorialSprinted)
     {
         if(UBoardRunSubsystem* Run=GetGameInstance()->GetSubsystem<UBoardRunSubsystem>())
             Run->MarkTutorialStep(128);
@@ -390,6 +395,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     {
         bTutorialControlsActive=TutorialRun->IsTutorialActive() && !TutorialRun->HasTutorialStep(128);
         TutorialStartLocation=Walker->GetActorLocation();
+        TutorialLastLocation=TutorialStartLocation;
         TutorialStartRotation=Player->GetControlRotation();
     }
 

@@ -3,6 +3,10 @@
 #include "BoardNavigationSettings.h"
 #include "Components/AudioComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/MeshComponent.h"
+#include "Components/PrimitiveComponent.h"
+#include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
 #include "Sound/SoundWave.h"
 #include "Kismet/GameplayStatics.h"
@@ -17,6 +21,10 @@
 #include "HAL/IConsoleManager.h"
 #include "Math/RandomStream.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+#include "UObject/UObjectIterator.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
 
@@ -425,12 +433,16 @@ static bool ApplyBiomePhaseVisuals(AActor& Actor, const FBoardTravelTurn& Condit
     SetFloat(TEXT("ExposureCompensation"), bMorning ? -0.05 : 0.05);
     if (!bMorning)
     {
-        const auto* Sunset = LoadObject<UMaterialInterface>(nullptr,
+        auto* Sunset = LoadObject<UMaterialInterface>(nullptr,
             TEXT("/Game/RomanianPCG/Materials/MI_StylizedSky_Afternoon.MI_StylizedSky_Afternoon"));
         for (TFieldIterator<FProperty> It(Day->Struct); It; ++It)
             if (It->GetName().StartsWith(TEXT("SkyMaterial")))
-                if (auto* Soft = CastField<FSoftObjectProperty>(*It))
-                    if (Sunset) Soft->SetPropertyValue(Soft->ContainerPtrToValuePtr<void>(Original), FSoftObjectPtr(Sunset));
+            {
+                if (auto* Soft=CastField<FSoftObjectProperty>(*It))
+                    if(Sunset) Soft->SetPropertyValue(Soft->ContainerPtrToValuePtr<void>(Original),FSoftObjectPtr(Sunset));
+                if (auto* Hard=CastField<FObjectPropertyBase>(*It))
+                    if(Sunset) Hard->SetObjectPropertyValue(Hard->ContainerPtrToValuePtr<void>(Original),Sunset);
+            }
     }
 
     const bool bApplied = CallVisual(Actor, TEXT("ApplyEnvironmentVisuals"), Conditions);
@@ -496,14 +508,65 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
     // directional sunlight, weather fog and post-process treatment.
     FLinearColor BounceTint = FLinearColor::White;
     if (Conditions.Phase == EBoardTimePhase::Afternoon)
-        BounceTint = bBoard ? FLinearColor(1.0f, 0.64f, 0.37f) : FLinearColor(1.0f, 0.70f, 0.49f);
+        BounceTint = bBoard ? FLinearColor(1.0f, 0.84f, 0.71f) : FLinearColor(1.0f, 0.78f, 0.62f);
     else if (Conditions.Phase == EBoardTimePhase::Evening)
-        BounceTint = bBoard ? FLinearColor(0.36f, 0.58f, 1.0f) : FLinearColor(0.44f, 0.64f, 1.0f);
+        BounceTint = bBoard ? FLinearColor(0.20f, 0.43f, 1.0f) : FLinearColor(0.30f, 0.54f, 1.0f);
     else if (Conditions.Phase == EBoardTimePhase::Morning)
         BounceTint = FLinearColor(1.0f, 0.90f, 0.77f);
     for (TActorIterator<ASkyLight> It(&World); It; ++It)
         if (USkyLightComponent* Sky = It->GetLightComponent())
             Sky->SetLightColor(BounceTint);
+    if (Conditions.Phase == EBoardTimePhase::Evening || (bBoard && Conditions.Phase == EBoardTimePhase::Afternoon))
+        for (TActorIterator<ADirectionalLight> It(&World); It; ++It)
+            if (UDirectionalLightComponent* Sun = It->GetComponent())
+            {
+                if (Conditions.Phase==EBoardTimePhase::Evening)
+                {
+                    Sun->SetLightColor(FLinearColor(.65f,.78f,1.f));
+                    Sun->SetIntensity(FMath::Min(Sun->Intensity,bBoard ? 1.8f : 2.2f));
+                }
+                else Sun->SetLightColor(FLinearColor(1.f,.81f,.68f));
+            }
+
+    if(!bBoard)
+    {
+        // The older biome Blueprint can ignore the DayPreset's sky material field.
+        // Apply the authored material to the actual stylised sky mesh after its call.
+        const TCHAR* SkyName = Conditions.Weather != EBoardWeather::Clear
+            ? (Conditions.Phase==EBoardTimePhase::Evening ? TEXT("MI_StylizedSky_Overcast_Night") : TEXT("MI_StylizedSky_Overcast"))
+            : Conditions.Phase==EBoardTimePhase::Evening ? TEXT("MI_StylizedSky_Night")
+            : Conditions.Phase==EBoardTimePhase::Afternoon ? TEXT("MI_StylizedSky_Afternoon")
+            : TEXT("MI_StylizedSky_Day");
+        const FString AssetPath=FString::Printf(TEXT("/Game/RomanianPCG/Materials/%s.%s"),SkyName,SkyName);
+        if(UMaterialInterface* SkyMaterial=LoadObject<UMaterialInterface>(nullptr,*AssetPath))
+            for(TActorIterator<AActor> It(&World);It;++It)
+            {
+                TArray<UMeshComponent*> Meshes;
+                It->GetComponents<UMeshComponent>(Meshes);
+                for(UMeshComponent* Mesh:Meshes)
+                    for(int32 Slot=0;Mesh && Slot<Mesh->GetNumMaterials();++Slot)
+                        if(UMaterialInterface* Current=Mesh->GetMaterial(Slot))
+                            if(Current->GetName().Contains(TEXT("StylizedSky")))
+                                if(Current!=SkyMaterial) Mesh->SetMaterial(Slot,SkyMaterial);
+            }
+    }
+    // Rain streaks are emissive; in evening their white emission can overpower
+    // the intended blue fill. Apply a softer, translucent rain treatment on the
+    // Niagara renderer without touching the authored weather/forecast rules.
+    for(TObjectIterator<UNiagaraComponent> It;It;++It)
+    {
+        UNiagaraComponent* Rain= *It;
+        if(!Rain || Rain->GetWorld()!=&World || !Rain->GetAsset()
+            || !Rain->GetAsset()->GetName().Contains(TEXT("Rain"))) continue;
+        UMaterialInterface* Existing=Rain->GetMaterial(0);
+        if(!Existing || !Existing->GetName().Contains(TEXT("RainStreak"))) continue;
+        UMaterialInstanceDynamic* Dynamic=Cast<UMaterialInstanceDynamic>(Existing);
+        if(!Dynamic) Dynamic=Rain->CreateDynamicMaterialInstance(0,Existing);
+        if(!Dynamic) continue;
+        const bool bEvening=Conditions.Phase==EBoardTimePhase::Evening;
+        Dynamic->SetScalarParameterValue(TEXT("RainBrightness"),bEvening ? .19f : .42f);
+        Dynamic->SetScalarParameterValue(TEXT("RainOpacity"),bEvening ? .38f : .56f);
+    }
 }
 
 FBoardMoveQuote UBoardRunSubsystem::CommitMove(const FBoardNavigationNode& Node)
