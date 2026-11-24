@@ -114,7 +114,7 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                     FString SpokenRoad(Road);
                     if(!SpokenRoad.IsEmpty()) SpokenRoad[0]=FChar::ToUpper(SpokenRoad[0]);
                     if(!Comparison.IsEmpty()) Comparison[0]=FChar::ToLower(Comparison[0]);
-                    Advice.Text+=FString::Printf(TEXT("%s looks %s. "),*SpokenRoad,*Comparison);
+                    Advice.Text+=FString::Printf(TEXT("%s through %s looks %s. "),*SpokenRoad,VillagerAdviceTerrain(O.FirstTerrain),*Comparison);
                 }
                 Advice.Text+=TEXT("Mind, the weather could change things.");
                 return Advice;

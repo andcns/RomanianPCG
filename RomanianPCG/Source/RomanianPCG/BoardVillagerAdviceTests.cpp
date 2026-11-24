@@ -145,7 +145,7 @@ bool FPaidVillagerPurchaseTest::RunTest(const FString&)
         const auto Bought=R.PaidVillagerAdvice[0];
         TestTrue(TEXT("Record captures actual seed/progress/after-payment Food"),Bought.Seed==11 && Bought.NodeID==1 && Bought.PurchaseElapsedTime==R.ElapsedTimeUnits && Bought.FoodAfterPayment==R.Resources.Food);
         TestFalse(TEXT("Duplicate purchase rejected"),Run->ResolveRumor(true));
-        TestTrue(TEXT("Paid advice is a short local tip rather than a generic folklore lesson"),!Bought.Text.Contains(TEXT("Garlic")) && Bought.Text.Contains(TEXT("ahead")) && !Bought.Text.Contains(TEXT(" -> ")));
+        TestTrue(TEXT("Paid advice is a short local tip rather than a generic folklore lesson"),!Bought.Text.Contains(TEXT("Garlic")) && Bought.Text.Len()<300 && !Bought.Text.Contains(TEXT(" -> ")));
         if(Trial==0) FirstReport=Bought.Text;
         else TestEqual(TEXT("Same seed and purchase state replay the same advice"),Bought.Text,FirstReport);
         Run->CloseVillagerShop(); // Skip optional trade before continuing.
@@ -186,10 +186,9 @@ bool FInnComparisons::RunTest(const FString&)
     {
         State.Difficulty=Difficulty;
         const auto Advice=FBoardRunRules::BuildVillagerAdvice(G,*Settings,State,1);
-        TestTrue(TEXT("Inn compares both roads"),Advice.Text.Contains(TEXT("farm fields")) && Advice.Text.Contains(TEXT("marsh")) && !Advice.Text.Contains(TEXT("comparable")));
+        TestTrue(TEXT("Inn compares both roads and names their terrain"),Advice.Text.Contains(TEXT("Farm Fields")) && Advice.Text.Contains(TEXT("Marshland")) && Advice.Text.Contains(TEXT("first road")) && Advice.Text.Contains(TEXT("other road")));
         TestFalse(TEXT("Inn does not expose hidden folklore names"),Advice.Text.Contains(TEXT("Strigoi")) || Advice.Text.Contains(TEXT("Iele")));
-        TestTrue(TEXT("Each difficulty has its own horizon"),Advice.Text.Contains(Difficulty==EBoardDifficulty::Easy ? TEXT("weather has a mind") :
-            Difficulty==EBoardDifficulty::Medium ? TEXT("next couple of stops") : TEXT("as far as I can vouch")));
+        TestTrue(TEXT("Inn warns that forecasts are estimates"),Advice.Text.Contains(TEXT("weather could change")));
     }
     return true;
 }

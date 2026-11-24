@@ -210,7 +210,9 @@ bool FFolkloreCommit::RunTest(const FString&)
     auto& New=const_cast<FBoardRunState&>(Run->GetState()); New.ElapsedTimeUnits=11;
     New.CurrentDeadline=New.InitialDeadline=1000; New.Resources.Food=0;
     TestTrue(TEXT("Development fixture owns folklore gear"),Run->DebugUnlockInventory());
-    Run->EquipItem(0,EBoardItem::Garlic); Run->EquipItem(1,EBoardItem::Pelin);
+    // Two-item fixture is assigned directly; player swaps are restricted per move.
+    auto& Equipped=const_cast<FBoardRunState&>(Run->GetState()).EquippedItems;
+    Equipped={EBoardItem::Garlic,EBoardItem::Pelin};
     const auto Bless=Run->CommitMove(G.Nodes[1]); Run->Arrive(G.Nodes[1],999,999);
     TestEqual(TEXT("Real two slots produce blessing Food after hungry travel"),Run->GetState().Resources.Food,1);
     TestEqual(TEXT("Midnight departure snapshot remains Evening"),Run->GetState().MovementHistory.Last().Phase,EBoardTimePhase::Evening);

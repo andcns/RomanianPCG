@@ -244,7 +244,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
     // Two columns of equal-sized square tiles. Bind by owned-item index so newly
     // purchased gear immediately fills the next available tile without rebuilding.
     TSharedRef<SVerticalBox> Rows=SNew(SVerticalBox);
-    for(int32 Row=0;Row<3;++Row)
+    for(int32 Row=0;Row<4;++Row)
     {
         TSharedRef<SHorizontalBox> GridRow=SNew(SHorizontalBox);
         for(int32 Col=0;Col<2;++Col)
@@ -252,7 +252,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
             const int32 Index=Row*2+Col;
             GridRow->AddSlot().AutoWidth().Padding(4)
             [SNew(SBox).WidthOverride(170).HeightOverride(170)
-             .Visibility_Lambda([this,Index](){return Index<4 || (Index==4 && Run() && Run()->GetState().OwnedItems.IsValidIndex(Index)) ? EVisibility::Visible : EVisibility::Collapsed;})
+             .Visibility_Lambda([this,Index](){return Index<4 || (Run() && Run()->GetState().bDebugInventoryActive && Run()->GetState().OwnedItems.IsValidIndex(Index)) ? EVisibility::Visible : EVisibility::Collapsed;})
              [SNew(SButton).ButtonStyle(&BoardParchmentStyle::SlotButton()).IsFocusable(false)
               .ButtonColorAndOpacity_Lambda([this,Index](){return Run() && Run()->GetState().OwnedItems.IsValidIndex(Index) ? FLinearColor::White : FLinearColor(.55f,.55f,.55f,.78f);})
               .ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(FMargin(10,8))

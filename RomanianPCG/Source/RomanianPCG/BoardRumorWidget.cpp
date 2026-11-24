@@ -27,7 +27,7 @@ FText UBoardRumorWidget::GetRumorMessage() const
     if(Controller && Controller->IsTutorialInnInfoRequired())
         return FText::Format(LOCTEXT("TutorialInnAdvice","This is a LOCAL INN. Inns sell route information and equipment. First buy the innkeeper's information for {0} Bani. Your tutorial allowance covers the required purchases."),FText::AsNumber(RumorNode.RumorFoodPrice));
     if(Controller && Controller->IsTutorialInnItemRequired() && !IsChoicePending())
-        return LOCTEXT("TutorialInnGear","Good! Now open Trade and buy any equipment item you do not already own. Each item has a Bani price. If your five-slot backpack is full, select an owned item to replace. You cannot leave until the purchase succeeds.");
+        return LOCTEXT("TutorialInnGear","Good! Now open Trade and buy any equipment item you do not already own. Each item has a Bani price. If your four-item backpack is full, select an owned item to replace. You cannot leave until the purchase succeeds.");
     if(RumorNode.RumorFoodPrice>0)
     {
         if(IsChoicePending())

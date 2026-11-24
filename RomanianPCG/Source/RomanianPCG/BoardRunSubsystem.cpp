@@ -286,18 +286,15 @@ void UBoardRunSubsystem::Arrive(const FBoardNavigationNode& Node, int32 Cost, in
     // Runtime arrivals require a valid commitment. Replays/callback duplicates do nothing.
     if(!Rules || !PendingMovement.IsSet()) return;
     const int32 BeforeMoves=State.MovesCompleted,BeforeFood=State.Resources.Food;
-    if(PendingMovement.IsSet())
-    {
-        if(PendingMovement->Destination!=Node.NodeID) return;
-        Cost=PendingMovement->QuotedTime; FoodCost=PendingMovement->FoodSpent;
-    }
-    if (PendingMovement.IsSet() && PendingArrival.IsSet())
+    if(PendingMovement->Destination!=Node.NodeID) return;
+    Cost=PendingMovement->QuotedTime; FoodCost=PendingMovement->FoodSpent;
+    if (PendingArrival.IsSet())
     {
         State = MoveTemp(PendingArrival.GetValue());
         PendingArrival.Reset();
     }
     else FBoardRunRules::Arrive(State,*Rules,Node,Cost,FoodCost);
-    if(State.MovesCompleted==BeforeMoves || !PendingMovement.IsSet()) return;
+    if(State.MovesCompleted==BeforeMoves) return;
     auto Record=PendingMovement.GetValue(); PendingMovement.Reset();
     Record.TimeCharged=State.ElapsedTimeUnits-Record.ElapsedBefore;
     Record.FoodSpent=FMath::Min(BeforeFood,Record.FoodSpent);

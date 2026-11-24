@@ -57,7 +57,7 @@ bool FAllLoadouts::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFailures,"RomanianPCG.Run.Shop.AtomicReplacementFailures",ShopTestFlags)
 bool FFailures::RunTest(const FString&)
 {
-    auto Base=StockFixture();Base.OwnedItems.Add(EBoardItem::Martisor);
+    auto Base=StockFixture();
     auto Refuse=[this](FBoardRunState State,EBoardItem Buy,EBoardItem Give)
     {
         const auto Before=ShopSnapshot(State);
@@ -84,7 +84,7 @@ bool FFailures::RunTest(const FString&)
     // The old item can be bought later after it has actually left ownership.
     Exact.Resources.Bani=3;
     TestTrue(TEXT("Formerly surrendered item can be repurchased"),FBoardRunRules::TryPurchaseItem(Exact,EBoardItem::Boots,EBoardItem::Garlic));
-    TestEqual(TEXT("Repurchase still owns five"),Exact.OwnedItems.Num(),5);
+    TestEqual(TEXT("Repurchase still owns four"),Exact.OwnedItems.Num(),4);
     TestEqual(TEXT("Unequipped surrender leaves existing slots"),Exact.EquippedItems.Slot1,EBoardItem::Lantern);
     return true;
 }

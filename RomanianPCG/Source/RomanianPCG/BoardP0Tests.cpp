@@ -34,24 +34,25 @@ bool FP0Inventory::RunTest(const FString&)
     for(int32 Seed=-256;Seed<256;++Seed)
     {
         FBoardRunState A,B; FBoardRunRules::Initialize(A,*S,Seed,0); FBoardRunRules::Initialize(B,*S,Seed,0);
-        TestEqual(TEXT("Three starting items"),A.OwnedItems.Num(),3);
+        TestEqual(TEXT("One starting item"),A.OwnedItems.Num(),1);
         TestTrue(TEXT("Same seed same ordered inventory"),A.OwnedItems==B.OwnedItems);
-        TestEqual(TEXT("Normal capacity five"),FBoardRunRules::OwnedItemCapacity(A),5);
+        TestEqual(TEXT("Normal capacity four"),FBoardRunRules::OwnedItemCapacity(A),4);
         TestTrue(TEXT("No equipped items or debug flag on New Run"),A.EquippedItems.Slot1==EBoardItem::None && A.EquippedItems.Slot2==EBoardItem::None && !A.bDebugInventoryActive);
         TSet<int32> Unique; FString Key;
         for(auto Item:A.OwnedItems) { Unique.Add(int32(Item)); Seen.Add(int32(Item)); Key+=FString::FromInt(int32(Item)); }
-        TestEqual(TEXT("No duplicate starter units"),Unique.Num(),3); Loadouts.Add(Key);
+        TestEqual(TEXT("No duplicate starter units"),Unique.Num(),1); Loadouts.Add(Key);
         A.NodeID=A.VillagerShopNodeID=A.ActiveLocalInnNodeID=1; A.Resources.Bani=100;
-        A.EquippedItems.Slot1=A.OwnedItems[0]; A.EquippedItems.Slot2=A.OwnedItems[1];
+        A.EquippedItems.Slot1=A.OwnedItems[0];
         const auto Item=Missing(A); const int32 Price=FBoardRunRules::ItemPrice(Item);
-        TestTrue(TEXT("Fourth owned item purchased"),FBoardRunRules::TryPurchaseItem(A,Item));
+        TestTrue(TEXT("Second owned item purchased"),FBoardRunRules::TryPurchaseItem(A,Item));
         TestEqual(TEXT("Exact Bani debit"),A.Resources.Bani,100-Price);
-        TestEqual(TEXT("Exactly four INCLUDING equipped"),A.OwnedItems.Num(),4);
+        TestEqual(TEXT("Exactly two INCLUDING equipped"),A.OwnedItems.Num(),2);
         TestFalse(TEXT("Duplicate click does not charge"),FBoardRunRules::TryPurchaseItem(A,Item));
-        TestTrue(TEXT("Fifth owned item fits"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
-        TestEqual(TEXT("Five units include equipped items"),A.OwnedItems.Num(),5);
+        TestTrue(TEXT("Third owned item fits"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
+        TestTrue(TEXT("Fourth owned item fits"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
+        TestEqual(TEXT("Four units include equipped items"),A.OwnedItems.Num(),4);
         const auto Full=P0StateSnapshot(A);
-        TestFalse(TEXT("Sixth item does not charge"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
+        TestFalse(TEXT("Fifth item does not charge"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
         TestEqual(TEXT("Failures are atomic"),P0StateSnapshot(A),Full);
         A.EquippedItems={};
         TestFalse(TEXT("Unequipping cannot free capacity"),FBoardRunRules::TryPurchaseItem(A,Missing(A)));
@@ -65,7 +66,7 @@ bool FP0Inventory::RunTest(const FString&)
         TestEqual(TEXT("Closed shop failure atomic"),P0StateSnapshot(A),Closed);
     }
     TestEqual(TEXT("All seven types appear across seeds"),Seen.Num(),7);
-    TestTrue(TEXT("Seeded starts vary"),Loadouts.Num()>20);
+    TestTrue(TEXT("Seeded starts vary across seven item types"),Loadouts.Num()>5);
     for(int32 Price:{0,3}) for(bool Pay:{false,true}) for(bool Inn:{false,true})
     {
         FBoardRunState R; FBoardRunRules::Initialize(R,*S,7,0); R.CurrentDeadline=R.InitialDeadline=1000;
@@ -89,8 +90,10 @@ bool FP0Debug::RunTest(const FString&)
     if(!TestTrue(TEXT("Certified fixture"),Run->BeginRun(7,G,*S))) return false;
     const auto Start=Run->GetState(); const auto NotOwned=Missing(Start);
     TestFalse(TEXT("Cannot equip unowned item via API"),Run->EquipItem(0,NotOwned));
-    for(int32 I=0;I<2;++I) TestTrue(TEXT("Owned gear equips"),Run->EquipItem(I,Start.OwnedItems[I]));
-    TestEqual(TEXT("Equipping preserves three units"),Run->GetState().OwnedItems.Num(),3);
+    TestTrue(TEXT("First owned item equips"),Run->EquipItem(0,Start.OwnedItems[0]));
+    TestFalse(TEXT("Moving the same item to another slot uses a second swap"),Run->EquipItem(1,Start.OwnedItems[0]));
+    TestTrue(TEXT("Same-slot no-op remains valid"),Run->EquipItem(0,Start.OwnedItems[0]));
+    TestEqual(TEXT("Equipping preserves one owned unit"),Run->GetState().OwnedItems.Num(),1);
     const auto BeforeDebug=Run->GetState();
     TestTrue(TEXT("Explicit development unlock"),Run->DebugUnlockInventory());
     TestEqual(TEXT("Seven owned"),Run->GetState().OwnedItems.Num(),7);
@@ -110,7 +113,7 @@ bool FP0Debug::RunTest(const FString&)
     TestTrue(TEXT("New Run"),Run->BeginRun(7,G,*S));
     TestTrue(TEXT("New Run restores seeded inventory"),Run->GetState().OwnedItems==Start.OwnedItems);
     TestFalse(TEXT("Debug flag cleared"),Run->GetState().bDebugInventoryActive);
-    TestEqual(TEXT("Capacity reset"),Run->GetOwnedItemCapacity(),5);
+    TestEqual(TEXT("Capacity reset"),Run->GetOwnedItemCapacity(),4);
     TestEqual(TEXT("Bani reset"),Run->GetState().Resources.Bani,Start.Resources.Bani);
     TestEqual(TEXT("Equipment reset"),Run->GetEquippedItem(0),EBoardItem::None);
     return true;

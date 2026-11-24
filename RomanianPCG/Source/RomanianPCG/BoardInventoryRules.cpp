@@ -8,7 +8,7 @@ void FBoardRunRules::GenerateStartingInventory(FBoardRunState& State)
     TArray<EBoardItem> Pool={EBoardItem::Boots,EBoardItem::Staff,EBoardItem::Lantern,
         EBoardItem::Garlic,EBoardItem::Pelin,EBoardItem::IronCross,EBoardItem::Martisor};
     FRandomStream Random(DeriveSeed(State.Seed,0x4954454du,0));
-    for(int32 I=0;I<3;++I)
+    for(int32 I=0;I<1;++I)
     {
         const int32 Pick=Random.RandRange(I,Pool.Num()-1);
         Pool.Swap(I,Pick); State.OwnedItems.Add(Pool[I]);
@@ -23,7 +23,7 @@ int32 FBoardRunRules::OwnedItemCapacity(const FBoardRunState& State)
 }
 int32 FBoardRunRules::ItemPrice(EBoardItem Item)
 {
-    // Fixed authored stock at every villager. Bani prices, no resale or duplicate units.
+    // Fixed authored stock at local inns. Bani prices, no resale or duplicate units.
     switch(Item)
     {
     case EBoardItem::Boots: return 3;
