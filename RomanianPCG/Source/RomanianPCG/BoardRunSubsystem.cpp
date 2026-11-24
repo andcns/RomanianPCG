@@ -2,6 +2,8 @@
 
 #include "BoardNavigationSettings.h"
 #include "Components/AudioComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Engine/SkyLight.h"
 #include "Sound/SoundWave.h"
 #include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
@@ -415,7 +417,7 @@ static bool ApplyBiomePhaseVisuals(AActor& Actor, const FBoardTravelTurn& Condit
     const FRotator SunRotation(bMorning ? -25.0 : -32.0, bMorning ? 180.0 : 0.0, 0.0);
     const FLinearColor SunColor = bMorning
         ? FLinearColor(1.0f, 0.74f, 0.51f, 1.0f)
-        : FLinearColor(1.0f, 0.67f, 0.45f, 1.0f);
+        : FLinearColor(1.0f, 0.61f, 0.34f, 1.0f);
     SetStruct(TEXT("DirectionalRotation"), &SunRotation);
     SetStruct(TEXT("DirectionalColor"), &SunColor);
     SetFloat(TEXT("DirectionalIntensity"), bMorning ? 3.7 : 4.4);
@@ -488,6 +490,20 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
         else bApplied = ApplyBiomePhaseVisuals(**It,Conditions);
         if (!bApplied) UE_LOG(LogBoardRun,Warning,TEXT("Lighting API mismatch on %s."),*It->GetName());
     }
+
+    // Skylight is the broad, shadowless bounce/fill component. Keep its hue
+    // phase-specific in both maps; the Blueprint presets still own intensity,
+    // directional sunlight, weather fog and post-process treatment.
+    FLinearColor BounceTint = FLinearColor::White;
+    if (Conditions.Phase == EBoardTimePhase::Afternoon)
+        BounceTint = bBoard ? FLinearColor(1.0f, 0.64f, 0.37f) : FLinearColor(1.0f, 0.70f, 0.49f);
+    else if (Conditions.Phase == EBoardTimePhase::Evening)
+        BounceTint = bBoard ? FLinearColor(0.36f, 0.58f, 1.0f) : FLinearColor(0.44f, 0.64f, 1.0f);
+    else if (Conditions.Phase == EBoardTimePhase::Morning)
+        BounceTint = FLinearColor(1.0f, 0.90f, 0.77f);
+    for (TActorIterator<ASkyLight> It(&World); It; ++It)
+        if (USkyLightComponent* Sky = It->GetLightComponent())
+            Sky->SetLightColor(BounceTint);
 }
 
 FBoardMoveQuote UBoardRunSubsystem::CommitMove(const FBoardNavigationNode& Node)
