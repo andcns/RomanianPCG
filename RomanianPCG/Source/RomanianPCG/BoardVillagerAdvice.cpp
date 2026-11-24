@@ -67,7 +67,7 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
             Options.Sort([](const FOption& A,const FOption& B){return A.First<B.First;});
             if(Options.Num()>0)
             {
-                Advice.Text=TEXT("Well, you've got a choice up ahead. ");
+                Advice.Text=TEXT("");
                 const FVector Approach=(G.Nodes[Fork].WorldPosition-G.Nodes[VillagerNodeID].WorldPosition).GetSafeNormal2D();
                 for(int32 I=0;I<Options.Num();++I)
                 {
@@ -81,17 +81,17 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                     switch(O.FirstTerrain)
                     {
                         case EBoardTerrain::FarmFields:
-                            Hint=TEXT("you'll pass through farm fields. The old folk say a Martisor worn in the morning brings good luck with your provisions"); break;
+                            Hint=TEXT("farm fields, where a morning Martisor may help your provisions"); break;
                         case EBoardTerrain::Hills:
-                            Hint=TEXT("the hills will give your legs a workout. I'd have a shepherd's staff ready"); break;
+                            Hint=TEXT("hills, where a shepherd's staff may help"); break;
                         case EBoardTerrain::MountainPath:
-                            Hint=TEXT("the mountain path is steep. Take your time and mind your footing"); break;
+                            Hint=TEXT("a steep mountain path"); break;
                         case EBoardTerrain::Marshland:
-                            Hint=TEXT("the marsh can be slow going. A sturdy staff helps on that ground"); break;
+                            Hint=TEXT("marshland, where a staff may help"); break;
                         case EBoardTerrain::Forest:
-                            Hint=TEXT("you'll be heading into the woods. If rain comes, you'll be glad of good boots"); break;
+                            Hint=TEXT("forest, where boots may help in rain"); break;
                         default:
-                            Hint=TEXT("there's a place to rest before the next stretch"); break;
+                            Hint=TEXT("a rest stop"); break;
                     }
                     Advice.Text+=FString::Printf(TEXT("If you take %s, %s. "),Road,*Hint);
                 }

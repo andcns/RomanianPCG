@@ -134,12 +134,28 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
         FString Hint;
         if(bPaid)
         {
-            Hint=FBoardRunPresentation::PaidVillagerText(State,NodeID);
-            // Journal summaries are quick reference, not full dialogue transcripts.
-            Hint.ReplaceInline(TEXT("\n"),TEXT(" "));
-            const int32 SentenceEnd=Hint.Find(TEXT(". "));
-            if(SentenceEnd>12 && SentenceEnd<115) Hint=Hint.Left(SentenceEnd+1);
-            if(Hint.Len()>110) Hint=Hint.Left(107)+TEXT("...");
+            const FBoardVillagerAdvice* Advice=State.PaidVillagerAdvice.FindByPredicate(
+                [NodeID](const FBoardVillagerAdvice& A){return A.NodeID==NodeID;});
+            Hint=Advice ? Advice->Text : FBoardRunPresentation::PaidVillagerText(State,NodeID);
+            if(Advice && Advice->TargetNodeID!=INDEX_NONE)
+            {
+                static const TCHAR* TerrainNames[]={TEXT("Rest stop"),TEXT("Farm fields"),TEXT("Hills"),
+                    TEXT("Mountain path"),TEXT("Marshland"),TEXT("Forest")};
+                Hint=FString::Printf(TEXT("%s ahead"),TerrainNames[FMath::Clamp(int32(Advice->Terrain),0,5)]);
+                if(Advice->Weather==EBoardWeather::Rain) Hint+=TEXT(" in rain");
+                else if(Advice->Weather==EBoardWeather::HeavyFog) Hint+=TEXT(" in heavy fog");
+            }
+            else
+            {
+                // Fork advice is generated from actual outgoing links and turn directions.
+                // Keep the direction and terrain clauses, not the conversational caveat.
+                for(const TCHAR* EndPhrase : {TEXT("That's what I know"),TEXT("I only know"),TEXT("That's as far")})
+                {
+                    const int32 End=Hint.Find(EndPhrase);
+                    if(End!=INDEX_NONE) Hint=Hint.Left(End);
+                }
+                Hint.ReplaceInline(TEXT("If you take "),TEXT(""));
+            }
         }
         else
         {
@@ -151,8 +167,18 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
             else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Hint=Copy->EquipmentHint;
             else Hint=Copy->GeneralHint;
         }
+        // The handwriting font cannot render punctuation or bullets consistently.
+        FString Safe;
+        for(const TCHAR Ch:Hint)
+        {
+            const bool bLetter=(Ch>=TEXT('A') && Ch<=TEXT('Z')) || (Ch>=TEXT('a') && Ch<=TEXT('z'));
+            if(bLetter || (Ch>=TEXT('0') && Ch<=TEXT('9'))) Safe.AppendChar(Ch);
+            else if(!Safe.IsEmpty() && !Safe.EndsWith(TEXT(" "))) Safe.AppendChar(TEXT(' '));
+        }
+        Safe.TrimStartAndEndInline();
+        if(Safe.IsEmpty()) continue;
         if(!Page.IsEmpty()) Page+=TEXT("\n\n");
-        Page+=TEXT("• ")+Hint;
+        Page+=Safe;
     }
     return Page;
 }

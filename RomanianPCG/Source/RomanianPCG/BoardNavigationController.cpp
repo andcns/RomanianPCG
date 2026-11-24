@@ -1579,18 +1579,8 @@ void ABoardNavigationHUD::DrawHUD()
                     Left+24,Top+301,BoardParchmentStyle::CanvasFont(),1.03f);
                 return;
             }
-            DrawRect(FLinearColor(.02f,.03f,.04f,.94f),24,InstructionsY,FMath::Min(760.f,Canvas->SizeX-48.f),78);
-            DrawText(TEXT("Graveyard - follow the path to the wooden exit sign."),FLinearColor::White,36,InstructionsY+12,BoardParchmentStyle::CanvasFont(),1.3f);
-            DrawText(TEXT("Reach the gate marked Exit to return to the road."),FLinearColor::White,36,InstructionsY+42,BoardParchmentStyle::CanvasFont(),1.3f);
-            if(!GraveyardExit.IsValid())
-                for(TActorIterator<ATriggerBox> It(GetWorld());It;++It)
-                    if(It->ActorHasTag(TEXT("Graveyard.EncounterExit"))) {GraveyardExit=*It;break;}
-            if(const auto* ExitActor=GraveyardExit.Get())
-            {
-                FVector2D Exit;
-                if(PlayerOwner->ProjectWorldLocationToScreen(ExitActor->GetActorLocation()+FVector(0,0,220),Exit))
-                { DrawRect(FLinearColor(.02f,.03f,.04f,.94f),Exit.X-55,Exit.Y-5,190,28); DrawText(TEXT("[Exit] Return to the road"),FLinearColor::White,Exit.X-50,Exit.Y,BoardParchmentStyle::CanvasFont()); }
-            }
+            // No debug instruction or projected exit labels in the biome.
+            // The physical exit sign and its trigger remain authoritative.
         }
         return;
     }
