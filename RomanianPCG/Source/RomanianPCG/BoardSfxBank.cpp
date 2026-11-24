@@ -71,7 +71,12 @@ void UBoardSfxBank::Play(const UObject* WorldContext, FName Cue)
     if (!WorldContext) return;
     const UBoardSfxBank* Bank = GetDefault<UBoardSfxBank>();
     if (const TObjectPtr<USoundBase>* Sound = Bank->Cues.Find(Cue))
-        if (*Sound) UGameplayStatics::PlaySound2D(WorldContext, Sound->Get());
+        if (*Sound)
+        {
+            // Frequent hover sounds should sit below clicks, alerts and arrivals.
+            const float Volume=Cue==TEXT("UIHover") ? .65f : Cue==TEXT("UIAccept") ? .85f : 1.f;
+            UGameplayStatics::PlaySound2D(WorldContext,Sound->Get(),Volume);
+        }
 }
 
 UAudioComponent* UBoardSfxBank::PlayTracked(const UObject* WorldContext, FName Cue)

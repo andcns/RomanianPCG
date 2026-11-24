@@ -97,9 +97,6 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
            +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(160,0,0,0)
            [SNew(SBox).WidthOverride(820)
             [SNew(SVerticalBox)
-             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,22)
-             [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Setting","ROMANIAN COUNTRYSIDE"))
-              .Font(BoardParchmentStyle::TitleFont(18)).ColorAndOpacity(Paper)]
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,24)
              [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Title","A Random Road Home"))
               .Font(BoardParchmentStyle::TitleFont(48)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]

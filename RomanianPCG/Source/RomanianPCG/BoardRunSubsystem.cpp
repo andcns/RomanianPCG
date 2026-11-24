@@ -76,7 +76,7 @@ void UBoardRunSubsystem::EnsureMusic(const UObject* Context,bool bMenu)
     if(MusicComponent)
     {
         bMenuMusic=bMenu;
-        MusicComponent->FadeIn(1.5f,bMenu ? .42f : .32f);
+        MusicComponent->FadeIn(1.5f,bMenu ? .36f : .27f);
         UE_LOG(LogBoardRun,Display,TEXT("Music started: %s (%s)"),*Track->GetName(),bMenu ? TEXT("menu") : TEXT("gameplay"));
     }
     else UE_LOG(LogBoardRun,Warning,TEXT("SpawnSound2D failed for music %s"),*Track->GetName());
@@ -87,7 +87,7 @@ void UBoardRunSubsystem::SetInnMusic(bool bInside)
     if(!MusicComponent || bMenuMusic) return;
     MusicComponent->SetLowPassFilterEnabled(bInside);
     MusicComponent->SetLowPassFilterFrequency(bInside ? 1400.f : 20000.f);
-    MusicComponent->AdjustVolume(0.65f,bInside ? .085f : .32f);
+    MusicComponent->AdjustVolume(0.65f,bInside ? .07f : .27f);
 }
 
 void UBoardRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)

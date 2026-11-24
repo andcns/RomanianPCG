@@ -116,7 +116,7 @@ bool UBoardInventoryWidget::BlocksBoardPointer() const
     return Over(Dock) || (bOpen && Over(Panel)) || Over(JournalDock) || (bJournalOpen && Over(JournalPanel));
 }
 void UBoardInventoryWidget::ReleaseSlateResources(bool bReleaseChildren)
-{ Super::ReleaseSlateResources(bReleaseChildren); Dock.Reset(); Panel.Reset(); JournalDock.Reset(); JournalPanel.Reset(); }
+{ Super::ReleaseSlateResources(bReleaseChildren); Dock.Reset(); Panel.Reset(); JournalDock.Reset(); JournalPanel.Reset(); JournalLeftContent.Reset(); JournalRightContent.Reset(); }
 
 FString UBoardInventoryWidget::JournalNotes(int32 Column) const
 {
@@ -126,6 +126,7 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
         return Column==0 ? Copy->NoNotes : FString();
     const auto& State=R->GetState();
     FString Page;
+    TSet<FString> SeenNotes;
     for(int32 NodeID:State.KnownRumorNodeIDs)
     {
         const bool bPaid=State.EventHistory.ContainsByPredicate([NodeID](const auto& E)
@@ -176,9 +177,37 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
             else if(!Safe.IsEmpty() && !Safe.EndsWith(TEXT(" "))) Safe.AppendChar(TEXT(' '));
         }
         Safe.TrimStartAndEndInline();
-        if(Safe.IsEmpty()) continue;
+        // Two villagers can repeat the same clue. Record it only once per page.
+        if(Safe.IsEmpty() || SeenNotes.Contains(Safe)) continue;
+        SeenNotes.Add(Safe);
         if(!Page.IsEmpty()) Page+=TEXT("\n\n");
         Page+=Safe;
+    }
+    return Page;
+}
+
+TSharedRef<SWidget> UBoardInventoryWidget::MakeJournalPage(int32 Column) const
+{
+    static UFont* Handwriting=LoadObject<UFont>(nullptr,
+        TEXT("/Game/RomanianPCG/UI/Fonts/Tomatoes-O8L8_Font.Tomatoes-O8L8_Font"));
+    if(Handwriting && !Handwriting->IsRooted()) Handwriting->AddToRoot();
+    const FSlateFontInfo Font=Handwriting ? FSlateFontInfo(Handwriting,19) : BoardParchmentStyle::Font(19);
+    TArray<FString> Entries;
+    JournalNotes(Column).ParseIntoArray(Entries,TEXT("\n\n"),true);
+    TSharedRef<SVerticalBox> Page=SNew(SVerticalBox);
+    const FSlateBrush* White=FCoreStyle::Get().GetBrush("WhiteBrush");
+    for(int32 I=0;I<Entries.Num();++I)
+    {
+        if(I>0)
+        {
+            Page->AddSlot().AutoHeight().Padding(0,14,0,14)
+            [SNew(SBox).HeightOverride(1)
+             [SNew(SBorder).BorderImage(White)
+              .BorderBackgroundColor(FLinearColor(.10f,.19f,.39f,.45f))]];
+        }
+        Page->AddSlot().AutoHeight()
+        [SNew(STextBlock).Text(FText::FromString(Entries[I]))
+         .AutoWrapText(true).Font(Font).ColorAndOpacity(FLinearColor(.10f,.19f,.39f))];
     }
     return Page;
 }
@@ -208,9 +237,6 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         const auto* T=Textures[I].Get();
         B.ImageSize=T ? FVector2D(T->GetSizeX(),T->GetSizeY()) : FVector2D(48,48);
     }
-    static UFont* JournalFont=LoadObject<UFont>(nullptr,TEXT("/Game/RomanianPCG/UI/Fonts/Tomatoes-O8L8_Font.Tomatoes-O8L8_Font"));
-    if(JournalFont && !JournalFont->IsRooted()) JournalFont->AddToRoot();
-    const auto JournalHand=JournalFont ? FSlateFontInfo(JournalFont,19) : BoardParchmentStyle::Font(19);
     const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
     // Two columns of equal-sized square tiles. Bind by owned-item index so newly
     // purchased gear immediately fills the next available tile without rebuilding.
@@ -310,8 +336,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
          [SNew(SBox).WidthOverride(110).HeightOverride(2)
           [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.09f,.14f,.35f))]]
          +SVerticalBox::Slot().FillHeight(1.f)
-         [SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes(0));})
-          .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(FLinearColor(.10f,.19f,.39f))]]]
+         [SNew(SScrollBox)+SScrollBox::Slot()[SAssignNew(JournalLeftContent,SBox)[MakeJournalPage(0)]]]]
         +SHorizontalBox::Slot().FillWidth(1.f).Padding(24,0,0,0)
         [SNew(SVerticalBox)
          +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -321,13 +346,12 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
          [SNew(SBox).WidthOverride(120).HeightOverride(2)
           [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.09f,.14f,.35f))]]
          +SVerticalBox::Slot().FillHeight(1.f)
-         [SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes(1));})
-          .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(FLinearColor(.10f,.19f,.39f))]]]]]]
+         [SNew(SScrollBox)+SScrollBox::Slot()[SAssignNew(JournalRightContent,SBox)[MakeJournalPage(1)]]]]]]]
      +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
      [SAssignNew(JournalDock,SBox).WidthOverride(245).HeightOverride(245)
       [SNew(SButton).ButtonStyle(&BoardParchmentStyle::IconButton()).ClickMethod(EButtonClickMethod::MouseDown)
        .ContentPadding(1).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
        .OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
-       .OnClicked_Lambda([this](){bJournalOpen=!bJournalOpen;if(bJournalOpen)bTutorialJournalOpened=true;UBoardSfxBank::Play(this,TEXT("UIAccept"));return FReply::Handled();})
+       .OnClicked_Lambda([this](){bJournalOpen=!bJournalOpen;if(bJournalOpen){bTutorialJournalOpened=true;if(JournalLeftContent.IsValid())JournalLeftContent->SetContent(MakeJournalPage(0));if(JournalRightContent.IsValid())JournalRightContent->SetContent(MakeJournalPage(1));}UBoardSfxBank::Play(this,TEXT("UIAccept"));return FReply::Handled();})
        [SNew(SImage).Image(&JournalButtonBrush).ToolTipText(Text(TEXT("Open or close travel journal")))]]]];
 }

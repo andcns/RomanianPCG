@@ -53,7 +53,10 @@ private:
     FSlateBrush JournalButtonBrush;
     FSlateBrush JournalPanelBrush;
     FString JournalNotes(int32 Column) const;
+    TSharedRef<SWidget> MakeJournalPage(int32 Column) const;
     bool bJournalOpen=false;
+    TSharedPtr<class SBox> JournalLeftContent;
+    TSharedPtr<class SBox> JournalRightContent;
     TSharedPtr<SWidget> JournalDock;
     TSharedPtr<SWidget> JournalPanel;
     TSharedPtr<SWidget> Dock;
