@@ -117,7 +117,6 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
                 {
                     const auto* C=GetOwningPlayer<class ABoardNavigationController>();
                     return (FocusPage!=4 || (C && C->IsBackpackExerciseDone()))
-                        && (FocusPage!=7 || (C && C->IsCameraExerciseDone()))
                         && (FocusPage!=5 || (C && C->IsJournalExerciseDone()));
                 })
                 .OnClicked_Lambda([this]()
