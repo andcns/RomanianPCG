@@ -26,9 +26,16 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
         const int32 Fork=G.Links[VillagerNodeID][0].Destination;
         if(G.Links.IsValidIndex(Fork) && G.Links[Fork].Num()>=2)
         {
-            const int32 MaxDepth=State.Difficulty==EBoardDifficulty::Easy ? G.Nodes.Num()
-                : State.Difficulty==EBoardDifficulty::Medium ? 2 : 1;
-            struct FOption { int32 First=INDEX_NONE; int32 Time=0; int32 Food=0; int32 Count=0; EBoardTerrain FirstTerrain=EBoardTerrain::Rest; };
+            // Compare the complete corridor of each branch, stopping at its next
+            // decision point. Difficulty does not change how far the road exists.
+            const int32 MaxDepth=G.Nodes.Num();
+            struct FOption
+            {
+                int32 First=INDEX_NONE,Time=0,Food=0,Count=0;
+                EBoardTerrain FirstTerrain=EBoardTerrain::Rest;
+                TArray<EBoardTerrain> Terrains;
+                bool bNextFork=false,bFinish=false;
+            };
             TArray<FOption> Options;
             for(const auto& Link:G.Links[Fork])
             {
@@ -45,7 +52,11 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                     Option.Time+=Quote.TimeCost;
                     Option.Food+=Quote.FoodCost;
                     ++Option.Count;
-                    if(Node.bIsFinish || !G.Links.IsValidIndex(Next) || G.Links[Next].IsEmpty()) break;
+                    if(Option.Terrains.IsEmpty() || Option.Terrains.Last()!=Node.Terrain)
+                        Option.Terrains.Add(Node.Terrain);
+                    if(Node.bIsFinish) { Option.bFinish=true; break; }
+                    if(!G.Links.IsValidIndex(Next) || G.Links[Next].IsEmpty()) break;
+                    if(G.Links[Next].Num()>1) { Option.bNextFork=true; break; }
                     // Approximate ordinary travel only: do not resolve or expose hidden folklore.
                     Projection.Resources.Food=FMath::Max(0,Projection.Resources.Food-Quote.FoodCost);
                     Projection.ElapsedTimeUnits+=Quote.TimeCost;
@@ -69,7 +80,8 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
             {
                 Advice.Text=TEXT("");
                 const FVector Approach=(G.Nodes[Fork].WorldPosition-G.Nodes[VillagerNodeID].WorldPosition).GetSafeNormal2D();
-                TSet<EBoardTerrain> JournalTerrains;
+                TSet<FString> JournalRouteSignatures;
+                FString SharedRoute;
                 for(int32 I=0;I<Options.Num();++I)
                 {
                     const auto& O=Options[I];
@@ -78,37 +90,35 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                     const TCHAR* Road=Options.Num()==1 ? TEXT("that road")
                         : Turn>.08f ? TEXT("the left") : Turn<-.08f ? TEXT("the right")
                         : I==0 ? TEXT("the first road") : TEXT("the other road");
-                    FString Hint;
-                    switch(O.FirstTerrain)
+                    FString TerrainSummary;
+                    TSet<EBoardTerrain> MentionedTerrains;
+                    for(EBoardTerrain Terrain:O.Terrains)
                     {
-                        case EBoardTerrain::FarmFields:
-                            Hint=TEXT("farm fields, where a morning Martisor may help your provisions"); break;
-                        case EBoardTerrain::Hills:
-                            Hint=TEXT("hills, where a shepherd's staff may help"); break;
-                        case EBoardTerrain::MountainPath:
-                            Hint=TEXT("a steep mountain path"); break;
-                        case EBoardTerrain::Marshland:
-                            Hint=TEXT("marshland, where a staff may help"); break;
-                        case EBoardTerrain::Forest:
-                            Hint=TEXT("forest, where boots may help in rain"); break;
-                        default:
-                            Hint=TEXT("a rest stop"); break;
+                        if(MentionedTerrains.Contains(Terrain)) continue;
+                        MentionedTerrains.Add(Terrain);
+                        if(MentionedTerrains.Num()>3) { TerrainSummary+=TEXT(" and mixed ground"); break; }
+                        if(!TerrainSummary.IsEmpty()) TerrainSummary+=TEXT(" then ");
+                        TerrainSummary+=VillagerAdviceTerrain(Terrain);
                     }
-                    Advice.Text+=FString::Printf(TEXT("If you take %s, %s. "),Road,*Hint);
-                    if(!JournalTerrains.Contains(O.FirstTerrain))
+                    const TCHAR* Endpoint=O.bFinish ? TEXT("the finish")
+                        : O.bNextFork ? TEXT("the next crossroads") : TEXT("the road's end");
+                    Advice.Text+=FString::Printf(
+                        TEXT("Take %s through %s, about %d hours and %d Food to %s. "),
+                        Road,*TerrainSummary,O.Time*2,O.Food,Endpoint);
+                    const FString Short=FString::Printf(TEXT("%s %s %d hours %d food"),
+                        Road,*TerrainSummary,O.Time*2,O.Food);
+                    const FString Signature=FString::Printf(TEXT("%s %d %d"),*TerrainSummary,O.Time,O.Food);
+                    if(!JournalRouteSignatures.Contains(Signature))
                     {
-                        JournalTerrains.Add(O.FirstTerrain);
+                        JournalRouteSignatures.Add(Signature);
+                        SharedRoute=FString::Printf(TEXT("%s %d hours %d food"),*TerrainSummary,O.Time*2,O.Food);
                         if(!Advice.JournalText.IsEmpty()) Advice.JournalText+=TEXT("  ");
-                        Advice.JournalText+=FString::Printf(TEXT("%s %s"),Road,VillagerAdviceTerrain(O.FirstTerrain));
+                        Advice.JournalText+=Short;
                     }
                 }
-                if(JournalTerrains.Num()==1 && Options.Num()>1)
-                    Advice.JournalText=FString::Printf(TEXT("All roads %s"),VillagerAdviceTerrain(Options[0].FirstTerrain));
-                Advice.Text+=State.Difficulty==EBoardDifficulty::Easy
-                    ? TEXT("That's what I know of the roads beyond, though the weather has a mind of its own.")
-                    : State.Difficulty==EBoardDifficulty::Medium
-                    ? TEXT("I only know the next couple of stops well. Ask around farther on.")
-                    : TEXT("That's as far as I can vouch for. Ask someone along the way about the rest.");
+                if(JournalRouteSignatures.Num()==1 && Options.Num()>1)
+                    Advice.JournalText=TEXT("All roads ")+SharedRoute;
+                Advice.Text+=TEXT("These are estimates. Weather can change the cost.");
                 return Advice;
             }
         }
