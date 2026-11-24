@@ -255,9 +255,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
        [SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->BackpackHeading);})
          .Font(BoardParchmentStyle::TitleFont(20)).ColorAndOpacity(BoardParchmentStyle::Ink())]
-        +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,6)[SNew(STextBlock)
-         .Text_Lambda([this](){return Text(Run() ? FString::Printf(TEXT("Items: %d / %d   |   Equipped: 2 slots"),
-             Run()->GetState().OwnedItems.Num(),Run()->GetOwnedItemCapacity()) : TEXT(""));}).ColorAndOpacity(BoardParchmentStyle::Ink())]
+
         +SVerticalBox::Slot().FillHeight(1).MaxHeight(440)[SNew(SScrollBox)+SScrollBox::Slot()[SNew(SBox).HAlign(HAlign_Center)[Rows]]]
         +SVerticalBox::Slot().AutoHeight().Padding(0,6)[Actions]
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this](){return Text(CanEdit() ? Feedback : TEXT("Read only during travel, transitions or pending decisions."));})
@@ -275,7 +273,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
      +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
      [SAssignNew(JournalPanel,SBox).WidthOverride(720).HeightOverride(570)
       .Visibility_Lambda([this](){return bJournalOpen ? EVisibility::Visible : EVisibility::Collapsed;})
-      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(68,72,68,64))
+      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(86,72,68,64))
        [SNew(SHorizontalBox)
         +SHorizontalBox::Slot().FillWidth(1.f).Padding(0,0,24,0)
         [SNew(SVerticalBox)

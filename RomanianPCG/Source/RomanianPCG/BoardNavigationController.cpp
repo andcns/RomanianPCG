@@ -1622,28 +1622,7 @@ void ABoardNavigationHUD::DrawHUD()
         }
     }
 
-    if(Navigation->GetRunStateView().Status==EBoardRunStatus::InProgress
-        && !Navigation->FeedbackText.IsEmpty() && GetWorld()->GetTimeSeconds()<Navigation->FeedbackUntil)
-    {
-        const float Width=FMath::Min(820.f,Canvas->SizeX-48.f);
-        TArray<FString> Paragraphs,Lines; Navigation->FeedbackText.ParseIntoArrayLines(Paragraphs);
-        for(const auto& Paragraph:Paragraphs)
-        {
-            TArray<FString> Words; Paragraph.ParseIntoArrayWS(Words); FString Line;
-            for(const auto& Word:Words)
-            {
-                const FString Candidate=Line.IsEmpty() ? Word : Line+TEXT(" ")+Word;
-                float W,H; GetTextSize(Candidate,W,H,BoardParchmentStyle::CanvasFont());
-                if(W>Width-20 && !Line.IsEmpty()) { Lines.Add(Line); Line=Word; }
-                else Line=Candidate;
-            }
-            if(!Line.IsEmpty()) Lines.Add(Line);
-        }
-        const float Height=Lines.Num()*20.f+16;
-        DrawRect(FLinearColor(.02f,.03f,.04f,.96f),24,DebugY+4,Width,Height);
-        for(int32 I=0;I<Lines.Num();++I) DrawText(Lines[I],FLinearColor::White,34,DebugY+12+I*20,BoardParchmentStyle::CanvasFont());
-        DebugY+=Height+8;
-    }
+    // No transient travel debug banner; the resource HUD and destination cards remain.
     // Camera controls are taught through the guided tutorial; no persistent debug strip.
     TArray<FBox2D> Cards;
     const int32 Hovered = Navigation->GetHoveredNode();
