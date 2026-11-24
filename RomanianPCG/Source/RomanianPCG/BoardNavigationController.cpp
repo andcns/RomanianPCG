@@ -8,6 +8,7 @@
 #include "Animation/AnimSequence.h"
 #include "BoardBiomeTravel.h"
 #include "BoardNavigationSettings.h"
+#include "BoardTextSettings.h"
 #include "BoardRumorWidget.h"
 #include "BoardDecisionWidget.h"
 #include "BoardRunPresentation.h"
@@ -1036,8 +1037,8 @@ void ABoardNavigationController::ShowJournalLesson()
     TutorialWidget=CreateWidget<UBoardTutorialWidget>(this);
     if (!TutorialWidget) return;
     TutorialWidget->AddToViewport(10000);
-    TutorialWidget->Present(TEXT("Your Travel Journal"),
-        TEXT("The villager's advice is now recorded in your journal. Click the book in the bottom-right to open it. Each page collects clues about the road, weather and Romanian folklore. Read the note before continuing."),
+    TutorialWidget->Present(GetDefault<UBoardTextSettings>()->JournalTitle,
+        GetDefault<UBoardTextSettings>()->JournalBody,
         [WeakThis=TWeakObjectPtr<ABoardNavigationController>(this)]()
         {
             if (!WeakThis.IsValid() || !WeakThis->IsJournalExerciseDone()) return;
@@ -1059,24 +1060,11 @@ void ABoardNavigationController::BeginTutorialIfNeeded()
 
 void ABoardNavigationController::ShowTutorialIntro(int32 Page)
 {
-    static const TCHAR* Titles[] = {
-        TEXT("Explore the Board"),
-        TEXT("Your Deadline"),
-        TEXT("The Weather"),
-        TEXT("Food and Bani"),
-        TEXT("Your Backpack"),
-        TEXT("Your Journal"),
-        TEXT("Choose Your Road")
-    };
-    static const TCHAR* Texts[] = {
-        TEXT("Romania, early 1990s. You are lost, and your hosts are waiting. First learn to read the road. Use WASD or arrow keys to pan around your traveller, scroll the wheel to zoom, and hold right mouse button while moving the mouse to orbit. Try both pan AND zoom to continue. These controls do not consume time."),
-        TEXT("The journey panel shows the time you have left, the day, the time of day and your difficulty. Every road takes time. Reaching your hosts before the deadline is your goal."),
-        TEXT("The weather wheel shows today's conditions. Clear skies, rain and heavy fog change the cost of travelling. Look ahead and prepare before setting off."),
-        TEXT("Food keeps you moving efficiently. Each journey requires supplies; travelling hungry takes longer. Bani is the local currency, used to buy useful equipment at local inns."),
-        TEXT("Now try it yourself: open the backpack at the bottom-left, choose an owned item, then press Equip slot 1 or 2. You must equip something before continuing. The backpack holds five items, including the two you wear."),
-        TEXT("Open the journal to revisit what villagers have told you. It keeps short notes about the roads and old folklore. Their words may help later, but not every hint is an instruction."),
-        TEXT("Look for the highlighted arrow on the next road. Click it to travel to the next stop. During this lesson, the path guides you toward a villager, a local inn, and an encounter. In a normal run you choose between branches yourself.")
-    };
+    const UBoardTextSettings* Copy=GetDefault<UBoardTextSettings>();
+    const FString Titles[] = {Copy->CameraTitle,Copy->DeadlineTitle,Copy->WeatherTitle,
+        Copy->ResourcesTitle,Copy->BackpackTitle,Copy->JournalTitle,Copy->RoadTitle};
+    const FString Texts[] = {Copy->CameraBody,Copy->DeadlineBody,Copy->WeatherBody,
+        Copy->ResourcesBody,Copy->BackpackBody,Copy->JournalBody,Copy->RoadBody};
     if(Page<0 || Page>=UE_ARRAY_COUNT(Titles)) return;
     if(!TutorialWidget)
     {
@@ -1107,13 +1095,9 @@ bool ABoardNavigationController::ShowNodeTutorial(const FBoardNavigationNode& No
     const int32 Bit=Node.NodeType==EBoardNodeType::Rumor ? 4
         : Node.NodeType==EBoardNodeType::Graveyard ? 8 : 2;
     if (Run->HasTutorialStep(Bit)) return false;
-    const FString Title=Bit==4 ? TEXT("Villager Interaction")
-        : Bit==8 ? TEXT("Encounter") : TEXT("Travel Stop");
-    const FString Body=Bit==4
-        ? TEXT("Villagers can share advice about roads, weather and old local beliefs. Listen carefully; if you need supplies or equipment, look for a local inn.")
-        : Bit==8
-        ? TEXT("An encounter takes you off the board into a third-person location. Explore, observe clues and solve its puzzle. What happens there affects your journey when you return.")
-        : TEXT("Travel stops are ordinary points along the road. Their terrain, weather and your equipped items influence the time and food the journey will cost. Rest terrain offers a short pause.");
+    const auto* Copy=GetDefault<UBoardTextSettings>();
+    const FString Title=Bit==4 ? Copy->VillagerTitle : Bit==8 ? Copy->EncounterTitle : Copy->TravelTitle;
+    const FString Body=Bit==4 ? Copy->VillagerBody : Bit==8 ? Copy->EncounterBody : Copy->TravelBody;
     TutorialWidget=CreateWidget<UBoardTutorialWidget>(this);
     if(!TutorialWidget) return false;
     TutorialWidget->AddToViewport(10000);

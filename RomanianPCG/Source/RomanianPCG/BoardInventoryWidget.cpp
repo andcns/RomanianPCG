@@ -1,5 +1,6 @@
 #include "BoardInventoryWidget.h"
 #include "BoardParchmentStyle.h"
+#include "BoardTextSettings.h"
 #include "BoardSfxBank.h"
 #include "BoardRunSubsystem.h"
 #include "BoardNavigationController.h"
@@ -120,10 +121,11 @@ void UBoardInventoryWidget::ReleaseSlateResources(bool bReleaseChildren)
 FString UBoardInventoryWidget::JournalNotes(int32 Column) const
 {
     const auto* R=Run();
+    const auto* Copy=GetDefault<UBoardTextSettings>();
     if(!R || R->GetState().KnownRumorNodeIDs.IsEmpty())
-        return Column==0 ? TEXT("No notes yet. Talk to villagers and visit inns to collect their advice.") : FString();
+        return Column==0 ? Copy->NoNotes : FString();
     const auto& State=R->GetState();
-    FString Page=Column==0 ? TEXT("ROADSIDE HINTS") : TEXT("FOLKLORE");
+    FString Page=Column==0 ? Copy->RoadsideHeading : Copy->FolkloreHeading;
     for(int32 NodeID:State.KnownRumorNodeIDs)
     {
         const bool bPaid=State.EventHistory.ContainsByPredicate([NodeID](const auto& E)
@@ -142,12 +144,12 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
         else
         {
             const FString Title=FBoardRunPresentation::VillagerTutorialTitle(State,NodeID);
-            if(Title.Contains(TEXT("garlic"),ESearchCase::IgnoreCase)) Hint=TEXT("Garlic: protects against Strigoi after dark.");
-            else if(Title.Contains(TEXT("crossroads"),ESearchCase::IgnoreCase)) Hint=TEXT("Pelin: guards against Iele at evening crossroads.");
-            else if(Title.Contains(TEXT("fog"),ESearchCase::IgnoreCase)) Hint=TEXT("Iron cross: helps in foggy forests late in the day.");
-            else if(Title.Contains(TEXT("protections"),ESearchCase::IgnoreCase)) Hint=TEXT("Garlic + pelin: a blessing when dangers overlap.");
-            else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Hint=TEXT("Equip charms to activate them; two slots.");
-            else Hint=TEXT("Watch burial grounds, crossroads and foggy woods.");
+            if(Title.Contains(TEXT("garlic"),ESearchCase::IgnoreCase)) Hint=Copy->GarlicHint;
+            else if(Title.Contains(TEXT("crossroads"),ESearchCase::IgnoreCase)) Hint=Copy->PelinHint;
+            else if(Title.Contains(TEXT("fog"),ESearchCase::IgnoreCase)) Hint=Copy->IronCrossHint;
+            else if(Title.Contains(TEXT("protections"),ESearchCase::IgnoreCase)) Hint=Copy->BlessingHint;
+            else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Hint=Copy->EquipmentHint;
+            else Hint=Copy->GeneralHint;
         }
         Page+=TEXT("\n\n• ")+Hint;
     }
@@ -250,7 +252,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
       .Visibility_Lambda([this](){return bOpen ? EVisibility::Visible : EVisibility::Collapsed;})
       [SNew(SBoardPixelPanel).BorderImage(&BoardParchmentStyle::PixelPanelFill()).BorderBackgroundColor(FLinearColor::White).Padding(12)
        [SNew(SVerticalBox)
-        +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(Text(TEXT("Backpack / Equipment")))
+        +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->BackpackHeading);})
          .Font(BoardParchmentStyle::TitleFont(20)).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,6)[SNew(STextBlock)
          .Text_Lambda([this](){return Text(Run() ? FString::Printf(TEXT("%s%d / %d owned (includes equipped) | 2 slots | Free idle swaps"),
@@ -275,7 +277,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
       [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(42,64,42,58))
        [SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,20)
-        [SNew(STextBlock).Text(Text(TEXT("Travel Journal")))
+        [SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->JournalHeading);})
          .Font(BoardParchmentStyle::TitleFont(25)).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().FillHeight(1.f)
         [SNew(SHorizontalBox)

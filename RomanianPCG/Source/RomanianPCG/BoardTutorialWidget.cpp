@@ -1,6 +1,7 @@
 #include "BoardTutorialWidget.h"
 #include "BoardNavigationController.h"
 #include "BoardParchmentStyle.h"
+#include "BoardTextSettings.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
@@ -56,12 +57,13 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
               +SVerticalBox::Slot().AutoHeight().Padding(0,6,0,8)
               [SNew(STextBlock).Text_Lambda([this]()
                {
-                   if(FocusPage==7) return FText::FromString(TEXT("Try WASD or arrow keys, then scroll the mouse wheel."));
-                   if(FocusPage==1) return FText::FromString(TEXT("↑ Look at the deadline panel above"));
-                   if(FocusPage==3) return FText::FromString(TEXT("↑ Check Food and Bani above"));
-                   if(FocusPage==4) return FText::FromString(TEXT("↓ Open your backpack below"));
-                   if(FocusPage==5) return FText::FromString(TEXT("↓ Open the journal below"));
-                   if(FocusPage==2) return FText::FromString(TEXT("↑ Check the weather wheel"));
+                   const auto* Copy=GetDefault<UBoardTextSettings>();
+                   if(FocusPage==7) return FText::FromString(Copy->CameraPrompt);
+                   if(FocusPage==1) return FText::FromString(Copy->DeadlinePrompt);
+                   if(FocusPage==3) return FText::FromString(Copy->ResourcesPrompt);
+                   if(FocusPage==4) return FText::FromString(Copy->BackpackPrompt);
+                   if(FocusPage==5) return FText::FromString(Copy->JournalPrompt);
+                   if(FocusPage==2) return FText::FromString(Copy->WeatherPrompt);
                    return FText::GetEmpty();
                }).Font(BoardParchmentStyle::Font(17,true)).ColorAndOpacity(BoardParchmentStyle::MutedInk())]
               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
@@ -83,7 +85,7 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
                 })
                 [SNew(STextBlock).Text_Lambda([this]()
                  {
-                     return FText::FromString(TEXT("Continue"));
+                     return FText::FromString(GetDefault<UBoardTextSettings>()->ContinueLabel);
                  }).Font(BoardParchmentStyle::Font(20,true))
                   .ColorAndOpacity(FLinearColor(.98f,.93f,.77f))]]]]];
     };
