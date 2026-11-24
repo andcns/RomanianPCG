@@ -1625,6 +1625,9 @@ void ABoardNavigationHUD::DrawHUD()
     // No transient travel debug banner; the resource HUD and destination cards remain.
     // Camera controls are taught through the guided tutorial; no persistent debug strip.
     TArray<FBox2D> Cards;
+    // Upcoming-node labels are background context. Paint them first so the
+    // actionable destination parchment cards always appear above them.
+    DrawUpcomingNodeFloaters(*Navigation,BaseScale,DebugY,Cards);
     const int32 Hovered = Navigation->GetHoveredNode();
     for (const FBoardNavigationNode& Node : Navigation->GetAvailableDestinations())
     {
@@ -1701,8 +1704,6 @@ void ABoardNavigationHUD::DrawHUD()
                 Top.X+(Size.X-LineWidth)*.5f,Top.Y+Pad+I*(LineH+Gap),BoardParchmentStyle::CanvasFont(),FontScale);
         }
     }
-
-    DrawUpcomingNodeFloaters(*Navigation,BaseScale,DebugY,Cards);
 
     if (Navigation->bDebug && Navigation->IsNavigationReady())
     {
