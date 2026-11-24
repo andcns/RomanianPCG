@@ -7,6 +7,7 @@
 #include "BoardNavigationController.generated.h"
 
 class UAudioComponent;
+class UStaticMeshComponent;
 class UAnimMontage;
 class UAnimSequence;
 class UBoardRumorWidget;
@@ -281,6 +282,7 @@ private:
     FBoardNavigationGraph Graph;
     FBoardRoadSnapshot RoadSnapshot;
     TArray<TWeakObjectPtr<AActor>> BlockedRoadSigns;
+    mutable TArray<TWeakObjectPtr<UStaticMeshComponent>> BridgeDeckComponents;
     TSet<FIntPoint> MarkedBlockedRoadLinks;
     const FBoardRoadLink* ActiveLink = nullptr;
     double DistanceTravelled = 0.0;

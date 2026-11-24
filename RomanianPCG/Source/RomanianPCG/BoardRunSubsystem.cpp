@@ -8,6 +8,8 @@
 #include "Components/PrimitiveComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Sound/SoundWave.h"
 #include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
@@ -177,6 +179,11 @@ bool UBoardRunSubsystem::CanEditEquipment() const
         && State.PendingRumorNodeID == INDEX_NONE && State.RecoveryOffer.Status != EBoardRecoveryOfferStatus::Pending;
 }
 
+bool UBoardRunSubsystem::HasEquipmentSwapAvailable() const
+{
+    return LastEquipmentSwapMove!=State.MovesCompleted;
+}
+
 EBoardItem UBoardRunSubsystem::GetEquippedItem(int32 Slot) const
 {
     return Slot == 0 ? State.EquippedItems.Slot1 : Slot == 1 ? State.EquippedItems.Slot2 : EBoardItem::None;
@@ -191,13 +198,21 @@ bool UBoardRunSubsystem::EquipItem(int32 Slot, EBoardItem Item)
             Slot,static_cast<int32>(Item),IsInitialized(),IsMovementCommitted(),static_cast<int32>(State.Status),State.PendingRumorNodeID,static_cast<int32>(State.RecoveryOffer.Status));
         return false;
     }
+    // Re-selecting the identical slot is a harmless no-op, not another swap.
+    if (GetEquippedItem(Slot)==Item) return true;
+    if (!HasEquipmentSwapAvailable())
+    {
+        UE_LOG(LogBoardRun,Display,TEXT("Inventory rejected: one equipment swap already used on board move %d."),State.MovesCompleted);
+        return false;
+    }
     // Moving an already equipped item between slots empties its previous slot.
     EBoardItem& Target = Slot == 0 ? State.EquippedItems.Slot1 : State.EquippedItems.Slot2;
     EBoardItem& Other = Slot == 0 ? State.EquippedItems.Slot2 : State.EquippedItems.Slot1;
     Target = Item;
     if (Item != EBoardItem::None && Other == Item) Other = EBoardItem::None;
+    LastEquipmentSwapMove=State.MovesCompleted;
     const auto Flags = State.GetTravelEquipment();
-    UE_LOG(LogBoardRun,Display,TEXT("Inventory changed: slots=[%s,%s] Boots=%d Staff=%d Lantern=%d node=%d elapsed=%d Food=%d; no swap cost."),
+    UE_LOG(LogBoardRun,Display,TEXT("Inventory changed: slots=[%s,%s] Boots=%d Staff=%d Lantern=%d node=%d elapsed=%d Food=%d; swap used this move."),
         *UEnum::GetValueAsString(State.EquippedItems.Slot1),*UEnum::GetValueAsString(State.EquippedItems.Slot2),
         Flags.bBoots,Flags.bStaff,Flags.bLantern,State.NodeID,State.ElapsedTimeUnits,State.Resources.Food);
     return true;
@@ -214,8 +229,9 @@ bool UBoardRunSubsystem::DebugSetTravelEquipment(bool bBoots, bool bStaff, bool 
     if (bStaff) Items.Add(EBoardItem::Staff);
     if (bLantern) Items.Add(EBoardItem::Lantern);
     for(auto Item:Items) if(!State.OwnedItems.Contains(Item)) return false;
-    EquipItem(0,EBoardItem::None); EquipItem(1,EBoardItem::None);
-    for (int32 I=0;I<Items.Num();++I) EquipItem(I,Items[I]);
+    // Developer override is atomic and intentionally bypasses the player swap allowance.
+    State.EquippedItems.Slot1=Items.IsValidIndex(0) ? Items[0] : EBoardItem::None;
+    State.EquippedItems.Slot2=Items.IsValidIndex(1) ? Items[1] : EBoardItem::None;
     return true;
 #endif
 }
@@ -239,6 +255,7 @@ bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, cons
     }
     Rules = DuplicateObject<UBoardNavigationSettings>(&Settings,this);
     State = MoveTemp(Prepared);
+    LastEquipmentSwapMove=INDEX_NONE;
     MarkedBlockedRoadLinks.Reset();
     RunGraph = Graph;
     PendingMovement.Reset();
@@ -510,12 +527,16 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
     if (Conditions.Phase == EBoardTimePhase::Afternoon)
         BounceTint = bBoard ? FLinearColor(1.0f, 0.84f, 0.71f) : FLinearColor(1.0f, 0.78f, 0.62f);
     else if (Conditions.Phase == EBoardTimePhase::Evening)
-        BounceTint = bBoard ? FLinearColor(0.20f, 0.43f, 1.0f) : FLinearColor(0.30f, 0.54f, 1.0f);
+        BounceTint = bBoard ? FLinearColor(0.045f, 0.085f, 0.25f) : FLinearColor(0.30f, 0.54f, 1.0f);
     else if (Conditions.Phase == EBoardTimePhase::Morning)
         BounceTint = FLinearColor(1.0f, 0.90f, 0.77f);
     for (TActorIterator<ASkyLight> It(&World); It; ++It)
         if (USkyLightComponent* Sky = It->GetLightComponent())
+        {
             Sky->SetLightColor(BounceTint);
+            if (bBoard && Conditions.Phase == EBoardTimePhase::Evening)
+                Sky->SetIntensity(FMath::Min(Sky->Intensity, 0.32f));
+        }
     if (Conditions.Phase == EBoardTimePhase::Evening || (bBoard && Conditions.Phase == EBoardTimePhase::Afternoon))
         for (TActorIterator<ADirectionalLight> It(&World); It; ++It)
             if (UDirectionalLightComponent* Sun = It->GetComponent())
@@ -523,9 +544,19 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
                 if (Conditions.Phase==EBoardTimePhase::Evening)
                 {
                     Sun->SetLightColor(FLinearColor(.65f,.78f,1.f));
-                    Sun->SetIntensity(FMath::Min(Sun->Intensity,bBoard ? 1.8f : 2.2f));
+                    Sun->SetIntensity(FMath::Min(Sun->Intensity,bBoard ? 0.68f : 2.2f));
                 }
                 else Sun->SetLightColor(FLinearColor(1.f,.81f,.68f));
+            }
+
+    // Cool evening haze softens the landscape without adding a separate blue light.
+    // The existing Blueprint remains authoritative for non-evening weather/fog.
+    if (bBoard && Conditions.Phase == EBoardTimePhase::Evening)
+        for (TActorIterator<AExponentialHeightFog> It(&World); It; ++It)
+            if (UExponentialHeightFogComponent* Fog = It->GetComponent())
+            {
+                Fog->SetFogInscatteringColor(FLinearColor(0.018f, 0.038f, 0.16f));
+                Fog->SetFogDensity(FMath::Max(Fog->FogDensity, 0.012f));
             }
 
     if(!bBoard)

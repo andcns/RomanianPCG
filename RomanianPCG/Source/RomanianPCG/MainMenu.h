@@ -38,6 +38,7 @@ private:
     FText FrameLimitText() const;
     // Draft settings are committed only by Apply; Back/Escape discards them.
     bool bSettingsOpen = false;
+    bool bShowTutorialRequired = false;
     int32 PendingDisplayMode = 0;
     int32 PendingQuality = 2;
     float PendingFrameLimit = 60.f;

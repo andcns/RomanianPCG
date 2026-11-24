@@ -75,8 +75,14 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
     const auto Row=[](TSharedRef<SWidget> Content) -> TSharedRef<SWidget>
     { return SNew(SBox).WidthOverride(440).HeightOverride(64)[Content]; };
     const auto NewJourney=Button(NSLOCTEXT("MainMenu","NewJourney","New Journey"),FSimpleDelegate::CreateWeakLambda(this,[this]()
-        {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartNewRun();}),true,
-        TAttribute<bool>::CreateLambda([this](){const auto* C=GetOwningPlayer<AMainMenuController>();return C && C->HasCompletedTutorial();}));
+        {
+            if(auto* C=GetOwningPlayer<AMainMenuController>())
+            {
+                if(!C->HasCompletedTutorial()) { bShowTutorialRequired=true; return; }
+                bShowTutorialRequired=false;
+                C->StartNewRun();
+            }
+        }),true);
     const auto TutorialAction=Button(NSLOCTEXT("MainMenu","Tutorial","Tutorial"),FSimpleDelegate::CreateWeakLambda(this,[this]()
         {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->StartTutorial();}),false,
         TAttribute<bool>::CreateLambda([this](){const auto* C=GetOwningPlayer<AMainMenuController>();return C && C->IsTutorialAvailable();}));
@@ -108,7 +114,11 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
              [SNew(SWidgetSwitcher).WidgetIndex_Lambda([this](){return bSettingsOpen ? 1 : 0;})
               +SWidgetSwitcher::Slot()
               [SNew(SVerticalBox)
-               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)[Row(NewJourney)]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,6)[Row(NewJourney)]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(16,0,0,10)
+               [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","TutorialRequired","COMPLETE TUTORIAL FIRST"))
+                .Font(BoardParchmentStyle::Font(20,true)).ColorAndOpacity(FLinearColor(.94f,.65f,.40f))
+                .Visibility_Lambda([this](){return bShowTutorialRequired ? EVisibility::Visible : EVisibility::Collapsed;})]
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
                [Row(TutorialAction)]
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)

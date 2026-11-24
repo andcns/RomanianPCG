@@ -85,7 +85,8 @@ bool UBoardInventoryWidget::EquipSelected(int32 SlotIndex)
 {
     const bool OK=CanEdit() && Selected!=EBoardItem::None && Run()->EquipItem(SlotIndex,Selected);
     Feedback=OK ? FString::Printf(TEXT("%s equipped in slot %d. Travel quotes updated immediately."),Names[int32(Selected)],SlotIndex+1)
-        : TEXT("Equipment unchanged. Wait for the current movement or decision to finish.");
+        : (Run() && !Run()->HasEquipmentSwapAvailable() ? TEXT("One equipment swap per turn. Travel to another stop before swapping again.")
+            : TEXT("Equipment unchanged. Wait for the current movement or decision to finish."));
 
     if(OK && bOpen) { bTutorialEquipped=true; bOpen=false; }
     // Detailed item effects remain available in item tooltips.
@@ -96,7 +97,8 @@ bool UBoardInventoryWidget::ClearSlot(int32 SlotIndex)
 {
     const bool OK=CanEdit() && Run()->EquipItem(SlotIndex,EBoardItem::None);
     Feedback=OK ? FString::Printf(TEXT("Slot %d cleared. Travel quotes updated immediately."),SlotIndex+1)
-        : TEXT("Equipment unchanged. Wait for the current movement or decision to finish.");
+        : (Run() && !Run()->HasEquipmentSwapAvailable() ? TEXT("One equipment swap per turn. Travel to another stop before swapping again.")
+            : TEXT("Equipment unchanged. Wait for the current movement or decision to finish."));
     return OK;
 }
 const FSlateBrush* UBoardInventoryWidget::Icon(EBoardItem Item) const
@@ -294,7 +296,8 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         [SNew(SBox).HeightOverride(54)
          [SNew(SButton).ButtonStyle(&BoardParchmentStyle::Button()).OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));}).IsFocusable(false).ClickMethod(EButtonClickMethod::MouseDown).ContentPadding(FMargin(12,14))
           .HAlign(HAlign_Center).VAlign(VAlign_Center)
-          .IsEnabled_Lambda([this](){return CanEdit() && Selected!=EBoardItem::None && Run()->GetState().OwnedItems.Contains(Selected);})
+          .IsEnabled_Lambda([this,SlotIndex](){return CanEdit() && Selected!=EBoardItem::None && Run()->GetState().OwnedItems.Contains(Selected)
+              && (Run()->HasEquipmentSwapAvailable() || Run()->GetEquippedItem(SlotIndex)==Selected);})
           .Text(Text(FString::Printf(TEXT("Equip slot %d"),SlotIndex+1)))
           .OnClicked_Lambda([this,SlotIndex](){UBoardSfxBank::Play(this,TEXT("UIAccept"));EquipSelected(SlotIndex);return FReply::Handled();})]];
     }
@@ -310,6 +313,10 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
          .Font(BoardParchmentStyle::TitleFont(20)).ColorAndOpacity(BoardParchmentStyle::Ink())]
 
         +SVerticalBox::Slot().FillHeight(1).MaxHeight(440)[SNew(SScrollBox)+SScrollBox::Slot()[SNew(SBox).HAlign(HAlign_Center)[Rows]]]
+        +SVerticalBox::Slot().AutoHeight().Padding(0,4)[SNew(STextBlock)
+         .Text_Lambda([this](){return Text(Run() && Run()->HasEquipmentSwapAvailable()
+             ? TEXT("Equipment swaps: 1 remaining this turn") : TEXT("Equipment swaps: 0 remaining - travel to refresh"));})
+         .WrapTextAt(330).Font(BoardParchmentStyle::Font(13)).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().AutoHeight().Padding(0,6)[Actions]
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this](){return Text(CanEdit() ? Feedback : TEXT("Read only during travel, transitions or pending decisions."));})
          .WrapTextAt(325).Font(BoardParchmentStyle::Font(13)).ColorAndOpacity(BoardParchmentStyle::Ink())]]]]

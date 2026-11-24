@@ -90,6 +90,7 @@ private:
     void PrepareEncounter();
     void PlayBiomeOneShot();
     TWeakObjectPtr<class UAudioComponent> BiomeAmbience;
+    TWeakObjectPtr<class UAudioComponent> BiomeRainLoop;
     FTimerHandle BiomeOneShotTimer;
     bool bEncounterGenerated=false;
     bool bTutorialControlsActive=false;

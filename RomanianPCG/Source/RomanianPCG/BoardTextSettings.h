@@ -38,7 +38,7 @@ public:
     FString BackpackTitle = TEXT("Your Backpack");
 
     UPROPERTY(Config, EditAnywhere, Category="Tutorial|Board", meta=(MultiLine="true"))
-    FString BackpackBody = TEXT("Now try it yourself: open the backpack at the bottom-left, choose an owned item, then press Equip slot 1 or 2. You must equip something before continuing. The backpack holds five items, including the two you wear.");
+    FString BackpackBody = TEXT("Now try it yourself: open the backpack at the bottom-left, choose an owned item, then press Equip slot 1 or 2. You must equip something before continuing. The backpack holds five items, including the two you wear. You can change equipment only once per turn; travelling to the next stop refreshes your swap.");
 
     UPROPERTY(Config, EditAnywhere, Category="Tutorial|Board", meta=(MultiLine="true"))
     FString RoadTitle = TEXT("Choose Your Road");

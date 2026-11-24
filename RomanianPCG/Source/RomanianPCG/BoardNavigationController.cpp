@@ -365,6 +365,7 @@ void ABoardNavigationController::EnableBridgeDeckQueries()
 {
     // Board travel is scripted (no movement sweep), so query the bridge deck
     // surface explicitly instead of relying on character collision.
+    BridgeDeckComponents.Reset();
     if (!GetWorld()) return;
     for (TActorIterator<AActor> It(GetWorld()); It; ++It)
     {
@@ -373,7 +374,8 @@ void ABoardNavigationController::EnableBridgeDeckQueries()
         for (UStaticMeshComponent* Component : MeshComponents)
         {
             const UStaticMesh* Mesh = Component ? Component->GetStaticMesh() : nullptr;
-            if (!Mesh || !Mesh->GetName().Contains(TEXT("BridgeDeck"))) continue;
+            if (!Mesh || !(Mesh->GetName().Contains(TEXT("BridgeDeck")) || Component->GetName().Contains(TEXT("ISM_Bridges")))) continue;
+            BridgeDeckComponents.Add(Component);
             Component->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
             Component->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
         }
@@ -394,18 +396,69 @@ float ABoardNavigationController::BridgeAdjustedPawnZ(const FVector& RoadPositio
         ECC_Visibility, Params);
 
     float TargetZ = RoadZ;
+    bool bFoundBridge = false;
     for (const FHitResult& Hit : Hits)
     {
         const UStaticMeshComponent* Component = Cast<UStaticMeshComponent>(Hit.GetComponent());
         const UStaticMesh* Mesh = Component ? Component->GetStaticMesh() : nullptr;
-        if (Mesh && Mesh->GetName().Contains(TEXT("BridgeDeck")))
+        if (Mesh && (Mesh->GetName().Contains(TEXT("BridgeDeck")) || Component->GetName().Contains(TEXT("ISM_Bridges"))))
         {
             TargetZ = FMath::Max(TargetZ, Hit.ImpactPoint.Z + PawnHeight);
+            bFoundBridge = true;
+        }
+    }
+
+    // Instanced deck meshes may have no usable simple collision. The scripted pawn
+    // needs their visible deck height regardless of collision settings.
+    if (!bFoundBridge)
+    {
+        // PCG may finish spawning its instanced bridge decks after RefreshBoard.
+        // Recover the component list when the initial registration found none.
+        if (BridgeDeckComponents.IsEmpty())
+        {
+            for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+            {
+                TArray<UStaticMeshComponent*> Components;
+                It->GetComponents<UStaticMeshComponent>(Components);
+                for (UStaticMeshComponent* Component : Components)
+                    if (const UStaticMesh* Mesh = Component ? Component->GetStaticMesh() : nullptr)
+                        if (Mesh->GetName().Contains(TEXT("BridgeDeck")) || Component->GetName().Contains(TEXT("ISM_Bridges"))) BridgeDeckComponents.Add(Component);
+            }
+        }
+        for (const TWeakObjectPtr<UStaticMeshComponent>& WeakComponent : BridgeDeckComponents)
+        {
+                const UStaticMeshComponent* Component = WeakComponent.Get();
+                const UStaticMesh* Mesh = Component ? Component->GetStaticMesh() : nullptr;
+                if (!Mesh) continue;
+                const FBox DeckBounds = Mesh->GetBoundingBox();
+                auto CheckDeck = [&](const FTransform& WorldTransform)
+                {
+                    const FVector Local = WorldTransform.InverseTransformPosition(RoadPosition);
+                    if (Local.X < DeckBounds.Min.X || Local.X > DeckBounds.Max.X ||
+                        Local.Y < DeckBounds.Min.Y || Local.Y > DeckBounds.Max.Y) return;
+                    const float DeckZ = WorldTransform.TransformPosition(
+                        FVector(Local.X, Local.Y, DeckBounds.Max.Z)).Z;
+                    TargetZ = FMath::Max(TargetZ, DeckZ + PawnHeight);
+                };
+                if (const UInstancedStaticMeshComponent* Instances = Cast<UInstancedStaticMeshComponent>(Component))
+                {
+                    for (int32 Index = 0; Index < Instances->GetInstanceCount(); ++Index)
+                    {
+                        FTransform WorldTransform;
+                        if (Instances->GetInstanceTransform(Index, WorldTransform, true))
+                            CheckDeck(WorldTransform);
+                    }
+                }
+                else CheckDeck(Component->GetComponentTransform());
         }
     }
     const APawn* TravelPawn = GetPawn();
     const float CurrentZ = TravelPawn ? TravelPawn->GetActorLocation().Z : RoadZ;
-    return FMath::FInterpTo(CurrentZ, TargetZ, DeltaSeconds, 9.f);
+    // The board character's visual feet sit slightly above its capsule base on
+    // bridge geometry. Correct that visual gap only while over a raised deck.
+    constexpr float BridgeFootInset = 18.f;
+    if (TargetZ > RoadZ + 1.f) return TargetZ - BridgeFootInset;
+    return FMath::FInterpTo(CurrentZ, RoadZ, DeltaSeconds, 9.f);
 }
 
 void ABoardNavigationController::ClearBlockedRoadSigns()

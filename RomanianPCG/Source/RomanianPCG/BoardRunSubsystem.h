@@ -77,6 +77,8 @@ public:
     bool EquipItem(int32 Slot, EBoardItem Item);
     UFUNCTION(BlueprintPure, Category="Board Run|Equipment")
     EBoardItem GetEquippedItem(int32 Slot) const;
+    UFUNCTION(BlueprintPure, Category="Board Run|Equipment")
+    bool HasEquipmentSwapAvailable() const;
     // Legacy debug command bridges to the same two slots. Three items are refused.
     UFUNCTION(BlueprintCallable, Category="Board Run|Debug Equipment")
     bool DebugSetTravelEquipment(bool bBoots, bool bStaff, bool bLantern);
@@ -112,6 +114,8 @@ private:
     FBoardNavigationGraph RunGraph;
     bool bTutorialActive=false;
     int32 TutorialMask=0;
+    // One meaningful slot change per completed board move; survives map transitions.
+    int32 LastEquipmentSwapMove=INDEX_NONE;
     TSet<FIntPoint> MarkedBlockedRoadLinks;
     TOptional<FBoardMovementRecord> PendingMovement;
     TOptional<FBoardRunState> PendingArrival;

@@ -293,7 +293,9 @@ void AGraveyardTravelGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     GetWorldTimerManager().ClearTimer(BiomeOneShotTimer);
     if (UAudioComponent* Ambience = BiomeAmbience.Get()) Ambience->Stop();
+    if (UAudioComponent* Rain = BiomeRainLoop.Get()) Rain->Stop();
     BiomeAmbience.Reset();
+    BiomeRainLoop.Reset();
     Super::EndPlay(EndPlayReason);
 }
 
@@ -431,6 +433,10 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     Run->ApplyConditions(*GetWorld(), false);
     const bool bNight = Run->GetConditions().Phase == EBoardTimePhase::Evening;
     BiomeAmbience = UBoardSfxBank::StartLoop(this, bNight ? TEXT("BiomeNight") : TEXT("BiomeDay"), .14f);
+    // Board time and weather do not advance during the encounter. Reuse the
+    // same rain loop and level as the board, stopping it on biome exit.
+    if (Run->GetConditions().Weather == EBoardWeather::Rain)
+        BiomeRainLoop = UBoardSfxBank::StartLoop(this, TEXT("Rain"), .20f);
     GetWorldTimerManager().SetTimer(BiomeOneShotTimer, this,
         &AGraveyardTravelGameMode::PlayBiomeOneShot, FMath::FRandRange(12.f, 24.f), false);
     Travel->DestinationReady(*GetWorld());

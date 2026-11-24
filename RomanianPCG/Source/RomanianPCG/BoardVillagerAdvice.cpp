@@ -9,7 +9,6 @@ const TCHAR* VillagerAdviceTerrain(EBoardTerrain Terrain)
     const TCHAR* AdviceTerrainNames[]={TEXT("Rest stop"),TEXT("Farm Fields"),TEXT("Hills"),TEXT("Mountain Path"),TEXT("Marshland"),TEXT("Forest")};
     return AdviceTerrainNames[FMath::Clamp(static_cast<int32>(Terrain),0,5)];
 }
-
 }
 
 FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationGraph& G,
@@ -80,8 +79,14 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
             {
                 Advice.Text=TEXT("");
                 const FVector Approach=(G.Nodes[Fork].WorldPosition-G.Nodes[VillagerNodeID].WorldPosition).GetSafeNormal2D();
-                TSet<FString> JournalRouteSignatures;
-                FString SharedRoute;
+                // The handwritten journal font is intentionally text-only. Compare
+                // complete corridors in ordinary language, not numeric glyphs.
+                int32 MinTime=MAX_int32,MaxTime=0,MinFood=MAX_int32,MaxFood=0;
+                for(const FOption& O:Options)
+                {
+                    MinTime=FMath::Min(MinTime,O.Time); MaxTime=FMath::Max(MaxTime,O.Time);
+                    MinFood=FMath::Min(MinFood,O.Food); MaxFood=FMath::Max(MaxFood,O.Food);
+                }
                 for(int32 I=0;I<Options.Num();++I)
                 {
                     const auto& O=Options[I];
@@ -90,35 +95,28 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                     const TCHAR* Road=Options.Num()==1 ? TEXT("that road")
                         : Turn>.08f ? TEXT("the left") : Turn<-.08f ? TEXT("the right")
                         : I==0 ? TEXT("the first road") : TEXT("the other road");
-                    FString TerrainSummary;
-                    TSet<EBoardTerrain> MentionedTerrains;
-                    for(EBoardTerrain Terrain:O.Terrains)
+                    FString Comparison;
+                    if(MinTime!=MaxTime)
+                        Comparison=O.Time==MinTime ? TEXT("Quicker") : O.Time==MaxTime ? TEXT("Longer") : TEXT("Moderate journey");
+                    if(MinFood!=MaxFood)
                     {
-                        if(MentionedTerrains.Contains(Terrain)) continue;
-                        MentionedTerrains.Add(Terrain);
-                        if(MentionedTerrains.Num()>3) { TerrainSummary+=TEXT(" and mixed ground"); break; }
-                        if(!TerrainSummary.IsEmpty()) TerrainSummary+=TEXT(" then ");
-                        TerrainSummary+=VillagerAdviceTerrain(Terrain);
+                        const TCHAR* Provisions=O.Food==MinFood ? TEXT("easier on food")
+                            : O.Food==MaxFood ? TEXT("uses more food") : TEXT("moderate provisions");
+                        if(!Comparison.IsEmpty()) Comparison+=TEXT(", ");
+                        Comparison+=Provisions;
                     }
-                    const TCHAR* Endpoint=O.bFinish ? TEXT("the finish")
-                        : O.bNextFork ? TEXT("the next crossroads") : TEXT("the road's end");
-                    Advice.Text+=FString::Printf(
-                        TEXT("Take %s through %s, about %d hours and %d Food to %s. "),
-                        Road,*TerrainSummary,O.Time*2,O.Food,Endpoint);
-                    const FString Short=FString::Printf(TEXT("%s %s %d hours %d food"),
-                        Road,*TerrainSummary,O.Time*2,O.Food);
-                    const FString Signature=FString::Printf(TEXT("%s %d %d"),*TerrainSummary,O.Time,O.Food);
-                    if(!JournalRouteSignatures.Contains(Signature))
-                    {
-                        JournalRouteSignatures.Add(Signature);
-                        SharedRoute=FString::Printf(TEXT("%s %d hours %d food"),*TerrainSummary,O.Time*2,O.Food);
-                        if(!Advice.JournalText.IsEmpty()) Advice.JournalText+=TEXT("  ");
-                        Advice.JournalText+=Short;
-                    }
+                    if(Comparison.IsEmpty()) Comparison=TEXT("About the same");
+                    FString Label(Road);
+                    Label.RemoveFromStart(TEXT("the "));
+                    if(!Label.IsEmpty()) Label[0]=FChar::ToUpper(Label[0]);
+                    if(!Advice.JournalText.IsEmpty()) Advice.JournalText+=TEXT("  ");
+                    Advice.JournalText+=FString::Printf(TEXT("%s: %s."),*Label,*Comparison);
+                    FString SpokenRoad(Road);
+                    if(!SpokenRoad.IsEmpty()) SpokenRoad[0]=FChar::ToUpper(SpokenRoad[0]);
+                    if(!Comparison.IsEmpty()) Comparison[0]=FChar::ToLower(Comparison[0]);
+                    Advice.Text+=FString::Printf(TEXT("%s looks %s. "),*SpokenRoad,*Comparison);
                 }
-                if(JournalRouteSignatures.Num()==1 && Options.Num()>1)
-                    Advice.JournalText=TEXT("All roads ")+SharedRoute;
-                Advice.Text+=TEXT("These are estimates. Weather can change the cost.");
+                Advice.Text+=TEXT("Mind, the weather could change things.");
                 return Advice;
             }
         }
