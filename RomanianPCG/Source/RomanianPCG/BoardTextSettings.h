@@ -123,4 +123,10 @@ public:
 
     UPROPERTY(Config, EditAnywhere, Category="UI|Headings", meta=(MultiLine="true"))
     FString JournalHeading = TEXT("Travel Journal");
+
+    UPROPERTY(Config, EditAnywhere, Category="UI|Headings")
+    FString JournalLeftTitle = TEXT("TRAVEL");
+
+    UPROPERTY(Config, EditAnywhere, Category="UI|Headings")
+    FString JournalRightTitle = TEXT("JOURNAL");
 };

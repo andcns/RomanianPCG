@@ -79,7 +79,7 @@ void UBoardInventoryWidget::SelectItem(EBoardItem Item)
 {
     if (Item<=EBoardItem::None || Item>EBoardItem::Martisor || !Run() || !Run()->GetState().OwnedItems.Contains(Item)) return;
     Selected=Item;
-    Feedback=FString::Printf(TEXT("Selected %s. Choose slot 1 or 2. %s"),Names[int32(Item)],Effects[int32(Item)]);
+    Feedback=FString::Printf(TEXT("%s selected. Choose an equipment slot."),Names[int32(Item)]);
 }
 bool UBoardInventoryWidget::EquipSelected(int32 SlotIndex)
 {
@@ -88,7 +88,7 @@ bool UBoardInventoryWidget::EquipSelected(int32 SlotIndex)
         : TEXT("Equipment unchanged. Wait for the current movement or decision to finish.");
 
     if(OK && bOpen) bTutorialEquipped=true;
-    if (OK && Selected>=EBoardItem::Garlic) Feedback+=FString(TEXT(" "))+Effects[int32(Selected)];
+    // Detailed item effects remain available in item tooltips.
     UBoardSfxBank::Play(this, OK ? TEXT("ItemEquipped") : TEXT("UIReject"));
     return OK;
 }
@@ -125,7 +125,7 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
     if(!R || R->GetState().KnownRumorNodeIDs.IsEmpty())
         return Column==0 ? Copy->NoNotes : FString();
     const auto& State=R->GetState();
-    FString Page=Column==0 ? Copy->RoadsideHeading : Copy->FolkloreHeading;
+    FString Page;
     for(int32 NodeID:State.KnownRumorNodeIDs)
     {
         const bool bPaid=State.EventHistory.ContainsByPredicate([NodeID](const auto& E)
@@ -151,7 +151,8 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
             else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Hint=Copy->EquipmentHint;
             else Hint=Copy->GeneralHint;
         }
-        Page+=TEXT("\n\n• ")+Hint;
+        if(!Page.IsEmpty()) Page+=TEXT("\n\n");
+        Page+=TEXT("• ")+Hint;
     }
     return Page;
 }
@@ -248,15 +249,15 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
     +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(18)
     [SNew(SVerticalBox)
      +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-     [SAssignNew(Panel,SBox).WidthOverride(384).MinDesiredHeight(620).MaxDesiredHeight(760)
+     [SAssignNew(Panel,SBox).WidthOverride(384).MinDesiredHeight(470).MaxDesiredHeight(620)
       .Visibility_Lambda([this](){return bOpen ? EVisibility::Visible : EVisibility::Collapsed;})
       [SNew(SBoardPixelPanel).BorderImage(&BoardParchmentStyle::PixelPanelFill()).BorderBackgroundColor(FLinearColor::White).Padding(12)
        [SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->BackpackHeading);})
          .Font(BoardParchmentStyle::TitleFont(20)).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,6)[SNew(STextBlock)
-         .Text_Lambda([this](){return Text(Run() ? FString::Printf(TEXT("%s%d / %d owned (includes equipped) | 2 slots | Free idle swaps"),
-             Run()->GetState().bDebugInventoryActive ? TEXT("DEBUG INVENTORY ACTIVE | ") : TEXT(""),Run()->GetState().OwnedItems.Num(),Run()->GetOwnedItemCapacity()) : TEXT(""));}).ColorAndOpacity(BoardParchmentStyle::Ink())]
+         .Text_Lambda([this](){return Text(Run() ? FString::Printf(TEXT("Items: %d / %d   |   Equipped: 2 slots"),
+             Run()->GetState().OwnedItems.Num(),Run()->GetOwnedItemCapacity()) : TEXT(""));}).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().FillHeight(1).MaxHeight(440)[SNew(SScrollBox)+SScrollBox::Slot()[SNew(SBox).HAlign(HAlign_Center)[Rows]]]
         +SVerticalBox::Slot().AutoHeight().Padding(0,6)[Actions]
         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this](){return Text(CanEdit() ? Feedback : TEXT("Read only during travel, transitions or pending decisions."));})
@@ -272,21 +273,32 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
     +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18)
     [SNew(SVerticalBox)
      +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
-     [SAssignNew(JournalPanel,SBox).WidthOverride(610).HeightOverride(560)
+     [SAssignNew(JournalPanel,SBox).WidthOverride(720).HeightOverride(570)
       .Visibility_Lambda([this](){return bJournalOpen ? EVisibility::Visible : EVisibility::Collapsed;})
-      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(42,64,42,58))
-       [SNew(SVerticalBox)
-        +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,20)
-        [SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->JournalHeading);})
-         .Font(BoardParchmentStyle::TitleFont(25)).ColorAndOpacity(BoardParchmentStyle::Ink())]
-        +SVerticalBox::Slot().FillHeight(1.f)
-        [SNew(SHorizontalBox)
-         +SHorizontalBox::Slot().FillWidth(1.f).Padding(0,0,15,0)
+      [SNew(SBorder).BorderImage(&JournalPanelBrush).Padding(FMargin(68,72,68,64))
+       [SNew(SHorizontalBox)
+        +SHorizontalBox::Slot().FillWidth(1.f).Padding(0,0,24,0)
+        [SNew(SVerticalBox)
+         +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+         [SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->JournalLeftTitle);})
+          .Font(BoardParchmentStyle::TitleFont(24)).ColorAndOpacity(FLinearColor(.09f,.14f,.35f))]
+         +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,3,0,16)
+         [SNew(SBox).WidthOverride(110).HeightOverride(2)
+          [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.09f,.14f,.35f))]]
+         +SVerticalBox::Slot().FillHeight(1.f)
          [SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes(0));})
-          .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(BoardParchmentStyle::MutedInk())]]
-         +SHorizontalBox::Slot().FillWidth(1.f).Padding(15,0,0,0)
+          .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(FLinearColor(.10f,.19f,.39f))]]]
+        +SHorizontalBox::Slot().FillWidth(1.f).Padding(24,0,0,0)
+        [SNew(SVerticalBox)
+         +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+         [SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->JournalRightTitle);})
+          .Font(BoardParchmentStyle::TitleFont(24)).ColorAndOpacity(FLinearColor(.09f,.14f,.35f))]
+         +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,3,0,16)
+         [SNew(SBox).WidthOverride(120).HeightOverride(2)
+          [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.09f,.14f,.35f))]]
+         +SVerticalBox::Slot().FillHeight(1.f)
          [SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).Text_Lambda([this](){return Text(JournalNotes(1));})
-          .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(BoardParchmentStyle::MutedInk())]]]]]]
+          .AutoWrapText(true).Font(JournalHand).ColorAndOpacity(FLinearColor(.10f,.19f,.39f))]]]]]]
      +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
      [SAssignNew(JournalDock,SBox).WidthOverride(245).HeightOverride(245)
       [SNew(SButton).ButtonStyle(&BoardParchmentStyle::IconButton()).ClickMethod(EButtonClickMethod::MouseDown)

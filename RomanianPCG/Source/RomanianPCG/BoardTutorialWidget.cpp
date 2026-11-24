@@ -110,8 +110,8 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
          +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill)
          [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
           [SNew(SBox).WidthOverride(4)]]
-         +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top)
-         [SNew(STextBlock).Text(FText::FromString(TEXT("↓"))).Font(BoardParchmentStyle::Font(38,true)).ColorAndOpacity(Red)]];
+         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,-24,-8,0)
+         [SNew(STextBlock).Text(FText::FromString(TEXT("➤"))).Font(BoardParchmentStyle::Font(38,true)).ColorAndOpacity(Red)]];
     };
     // No global dark veil: the referenced HUD panels remain legible while the
     // lesson floats opposite them. The backpack remains clickable underneath.

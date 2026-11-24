@@ -1541,9 +1541,7 @@ float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoa
     Emphasise(Food,RightX+Padding,Margin+Padding,TextScale);
     Emphasise(Bani,RightX+Padding,Margin+Padding+FoodH+Gap,TextScale);
     const float LeftH=PanelH;
-    if(State.bDebugInventoryActive)
-        DrawText(TEXT("DEBUG INVENTORY ACTIVE"),FLinearColor(1,.3f,.1f),Margin,Margin+LeftH+Padding,BoardParchmentStyle::CanvasFont());
-    return Margin + LeftH + Padding + (State.bDebugInventoryActive ? 24.f : 0.f);
+    return Margin + LeftH + Padding;
 }
 
 void ABoardNavigationHUD::DrawHUD()
@@ -1606,45 +1604,26 @@ void ABoardNavigationHUD::DrawHUD()
         const FBoardTravelTurn Turn = Navigation->IsTravelling() ? FBoardRunRules::GetTurn(State) : Navigation->GetTravelTurn();
         if (Navigation->IsTurnResolving()) return;
         DebugY = DrawRunPanels(State, Turn, BaseScale);
-        if(Navigation->TutorialWidget && !Navigation->IsTravelling())
-        {
-            const int32 Page=Navigation->TutorialWidget->GetFocusPage();
-            FVector2D Top=FVector2D::ZeroVector,Size=FVector2D::ZeroVector;
-            const float U=BaseScale;
-            if(Page==1) {Top=FVector2D(20,20);Size=FVector2D(455*U,148*U);}
-            else if(Page==2) {Top=FVector2D(Canvas->SizeX*.5f-145*U,24);Size=FVector2D(290*U,180*U);}
-            else if(Page==3) {Top=FVector2D(Canvas->SizeX-250*U,20);Size=FVector2D(248*U,148*U);}
-            else if(Page==4) {Top=FVector2D(12,Canvas->SizeY-245*U);Size=FVector2D(218*U,226*U);}
-            else if(Page==5) {Top=FVector2D(Canvas->SizeX-225*U,Canvas->SizeY-225*U);Size=FVector2D(220*U,220*U);}
-            if(Page>=1 && Page<=5)
-            {
-                const FLinearColor TutorialRed(1.f,.10f,.08f,1.f);
-                const float X=Top.X,Y=Top.Y,W=Size.X,H=Size.Y;
-                DrawLine(X,Y,X+W,Y,TutorialRed,4.f); DrawLine(X+W,Y,X+W,Y+H,TutorialRed,4.f);
-                DrawLine(X+W,Y+H,X,Y+H,TutorialRed,4.f); DrawLine(X,Y+H,X,Y,TutorialRed,4.f);
-                const FVector2D Target=Top+Size*.5f;
-                const FVector2D Origin=Target+FVector2D(Page==3 || Page==5 ? -130.f : 130.f,
-                    Page==4 || Page==5 ? -125.f : 125.f)*U;
-                const FVector2D Direction=(Target-Origin).GetSafeNormal();
-                const FVector2D Side(-Direction.Y,Direction.X);
-                DrawLine(Origin.X,Origin.Y,Target.X,Target.Y,TutorialRed,3.f);
-                const FVector2D WingA=Target-Direction*24.f*U+Side*10.f*U;
-                const FVector2D WingB=Target-Direction*24.f*U-Side*10.f*U;
-                DrawLine(WingA.X,WingA.Y,Target.X,Target.Y,TutorialRed,3.f);
-                DrawLine(WingB.X,WingB.Y,Target.X,Target.Y,TutorialRed,3.f);
-            }
-        }
+        // Tutorial targeting is rendered exclusively in Slate above every UI layer.
         if (!Navigation->IsTravelling() && State.Status != EBoardRunStatus::InProgress)
         {
-            DrawRect(FLinearColor(.02f,.03f,.04f,.97f),24,DebugY-4,760*BaseScale,52*BaseScale);
-            DrawText(State.Status == EBoardRunStatus::Succeeded ?
-                TEXT("Finish reached! Enter: new run | R: replay") : TEXT("Time is up. Enter: new run | R: replay"),
-                FLinearColor(1.0f, 0.72f, 0.34f), 24, DebugY, BoardParchmentStyle::CanvasFont(),2.f*BaseScale);
-            DebugY += 60*BaseScale;
+            const float PanelW=680.f*BaseScale,PanelH=116.f*BaseScale;
+            const float X=(Canvas->SizeX-PanelW)*.5f,Y=226.f*BaseScale;
+            DrawParchment(FVector2D(X,Y),FVector2D(PanelW,PanelH),19.f*BaseScale);
+            const FString Result=State.Status==EBoardRunStatus::Succeeded
+                ? TEXT("DESTINATION REACHED") : TEXT("JOURNEY FAILED");
+            const FString Action=TEXT("Enter: New Run     |     R: Replay");
+            float TitleW,TitleH,ActionW,ActionH;
+            GetTextSize(Result,TitleW,TitleH,BoardParchmentStyle::CanvasFont(),1.8f*BaseScale);
+            GetTextSize(Action,ActionW,ActionH,BoardParchmentStyle::CanvasFont(),1.25f*BaseScale);
+            const FLinearColor Ink(.24f,.13f,.07f);
+            DrawText(Result,Ink,X+(PanelW-TitleW)*.5f,Y+24.f*BaseScale,BoardParchmentStyle::CanvasFont(),1.8f*BaseScale);
+            DrawText(Action,Ink,X+(PanelW-ActionW)*.5f,Y+70.f*BaseScale,BoardParchmentStyle::CanvasFont(),1.25f*BaseScale);
         }
     }
 
-    if(!Navigation->FeedbackText.IsEmpty() && GetWorld()->GetTimeSeconds()<Navigation->FeedbackUntil)
+    if(Navigation->GetRunStateView().Status==EBoardRunStatus::InProgress
+        && !Navigation->FeedbackText.IsEmpty() && GetWorld()->GetTimeSeconds()<Navigation->FeedbackUntil)
     {
         const float Width=FMath::Min(820.f,Canvas->SizeX-48.f);
         TArray<FString> Paragraphs,Lines; Navigation->FeedbackText.ParseIntoArrayLines(Paragraphs);
@@ -1665,11 +1644,7 @@ void ABoardNavigationHUD::DrawHUD()
         for(int32 I=0;I<Lines.Num();++I) DrawText(Lines[I],FLinearColor::White,34,DebugY+12+I*20,BoardParchmentStyle::CanvasFont());
         DebugY+=Height+8;
     }
-    const float HelpScale=FMath::Clamp(BaseScale,.8f,1.1f);
-    const FString CameraHelp=TEXT("WASD / arrows: pan | Right-drag: orbit | Wheel: zoom | Home: reset");
-    float HelpW,HelpH; GetTextSize(CameraHelp,HelpW,HelpH,BoardParchmentStyle::CanvasFont(),HelpScale);
-    DrawRect(FLinearColor(.022f,.030f,.037f,.94f),Canvas->SizeX-HelpW-30,Canvas->SizeY-HelpH-28,HelpW+20,HelpH+16);
-    DrawText(CameraHelp,FLinearColor(.78f,.88f,1.f),Canvas->SizeX-HelpW-20,Canvas->SizeY-HelpH-20,BoardParchmentStyle::CanvasFont(),HelpScale);
+    // Camera controls are taught through the guided tutorial; no persistent debug strip.
     TArray<FBox2D> Cards;
     const int32 Hovered = Navigation->GetHoveredNode();
     for (const FBoardNavigationNode& Node : Navigation->GetAvailableDestinations())
