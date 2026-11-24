@@ -206,6 +206,9 @@ struct FBoardVillagerAdvice
     bool bSearchComplete = true;
     UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
     FString Text;
+    // Short, route-authored summary for the narrow handwritten journal page.
+    UPROPERTY(BlueprintReadOnly, Category="Villager Advice")
+    FString JournalText;
 };
 
 USTRUCT(BlueprintType)

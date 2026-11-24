@@ -137,7 +137,8 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
         {
             const FBoardVillagerAdvice* Advice=State.PaidVillagerAdvice.FindByPredicate(
                 [NodeID](const FBoardVillagerAdvice& A){return A.NodeID==NodeID;});
-            Hint=Advice ? Advice->Text : FBoardRunPresentation::PaidVillagerText(State,NodeID);
+            Hint=Advice ? (Advice->JournalText.IsEmpty() ? Advice->Text : Advice->JournalText)
+                : FBoardRunPresentation::PaidVillagerText(State,NodeID);
             if(Advice && Advice->TargetNodeID!=INDEX_NONE)
             {
                 static const TCHAR* TerrainNames[]={TEXT("Rest stop"),TEXT("Farm fields"),TEXT("Hills"),

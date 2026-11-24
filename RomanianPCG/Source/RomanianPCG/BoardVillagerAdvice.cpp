@@ -69,6 +69,7 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
             {
                 Advice.Text=TEXT("");
                 const FVector Approach=(G.Nodes[Fork].WorldPosition-G.Nodes[VillagerNodeID].WorldPosition).GetSafeNormal2D();
+                TSet<EBoardTerrain> JournalTerrains;
                 for(int32 I=0;I<Options.Num();++I)
                 {
                     const auto& O=Options[I];
@@ -94,7 +95,15 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                             Hint=TEXT("a rest stop"); break;
                     }
                     Advice.Text+=FString::Printf(TEXT("If you take %s, %s. "),Road,*Hint);
+                    if(!JournalTerrains.Contains(O.FirstTerrain))
+                    {
+                        JournalTerrains.Add(O.FirstTerrain);
+                        if(!Advice.JournalText.IsEmpty()) Advice.JournalText+=TEXT("  ");
+                        Advice.JournalText+=FString::Printf(TEXT("%s %s"),Road,VillagerAdviceTerrain(O.FirstTerrain));
+                    }
                 }
+                if(JournalTerrains.Num()==1 && Options.Num()>1)
+                    Advice.JournalText=FString::Printf(TEXT("All roads %s"),VillagerAdviceTerrain(Options[0].FirstTerrain));
                 Advice.Text+=State.Difficulty==EBoardDifficulty::Easy
                     ? TEXT("That's what I know of the roads beyond, though the weather has a mind of its own.")
                     : State.Difficulty==EBoardDifficulty::Medium
