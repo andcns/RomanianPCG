@@ -14,6 +14,7 @@
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
 #include "Math/RandomStream.h"
+#include "Materials/MaterialInterface.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
 
@@ -377,6 +378,64 @@ bool CallVisual(AActor& Actor, const TCHAR* Name, const FBoardTravelTurn& Condit
 }
 }
 
+// The existing Blueprint applies DayPreset for all non-evening biome phases.
+// Temporarily feed it phase-specific values, then restore the authored DayPreset.
+// This keeps weather overrides and the Blueprint's material/light bindings intact.
+static bool ApplyBiomePhaseVisuals(AActor& Actor, const FBoardTravelTurn& Conditions)
+{
+    if (Conditions.Phase == EBoardTimePhase::Noon || Conditions.Phase == EBoardTimePhase::Evening)
+        return CallVisual(Actor, TEXT("ApplyEnvironmentVisuals"), Conditions);
+
+    const auto* Day = CastField<FStructProperty>(Actor.GetClass()->FindPropertyByName(TEXT("DayPreset")));
+    if (!Day || !Day->Struct) return CallVisual(Actor, TEXT("ApplyEnvironmentVisuals"), Conditions);
+
+    void* Original = Day->ContainerPtrToValuePtr<void>(&Actor);
+    FStructOnScope Backup(Day->Struct);
+    Day->Struct->CopyScriptStruct(Backup.GetStructMemory(), Original);
+
+    const bool bMorning = Conditions.Phase == EBoardTimePhase::Morning;
+    const auto SetFloat = [&](const TCHAR* Name, double Value)
+    {
+        for (TFieldIterator<FProperty> It(Day->Struct); It; ++It)
+            if (It->GetName().StartsWith(Name))
+                if (auto* Numeric = CastField<FNumericProperty>(*It))
+                    Numeric->SetFloatingPointPropertyValue(Numeric->ContainerPtrToValuePtr<void>(Original), Value);
+    };
+    const auto SetStruct = [&](const TCHAR* Name, const void* Value)
+    {
+        for (TFieldIterator<FProperty> It(Day->Struct); It; ++It)
+            if (It->GetName().StartsWith(Name))
+                if (const auto* Struct = CastField<FStructProperty>(*It))
+                    Struct->Struct->CopyScriptStruct(Struct->ContainerPtrToValuePtr<void>(Original), Value);
+    };
+
+    // Unreal +X is east, +Y north. Directional-light forward vectors point
+    // along the rays: east-origin morning => yaw 180; west-origin afternoon => yaw 0.
+    // Negative pitch aims downward. Noon stays the authored high sun.
+    const FRotator SunRotation(bMorning ? -25.0 : -32.0, bMorning ? 180.0 : 0.0, 0.0);
+    const FLinearColor SunColor = bMorning
+        ? FLinearColor(1.0f, 0.74f, 0.51f, 1.0f)
+        : FLinearColor(1.0f, 0.67f, 0.45f, 1.0f);
+    SetStruct(TEXT("DirectionalRotation"), &SunRotation);
+    SetStruct(TEXT("DirectionalColor"), &SunColor);
+    SetFloat(TEXT("DirectionalIntensity"), bMorning ? 3.7 : 4.4);
+    SetFloat(TEXT("SkyLightIntensity"), bMorning ? 0.9 : 1.05);
+    SetFloat(TEXT("ExposureCompensation"), bMorning ? -0.05 : 0.05);
+    if (!bMorning)
+    {
+        const auto* Sunset = LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Game/RomanianPCG/Materials/MI_StylizedSky_Afternoon.MI_StylizedSky_Afternoon"));
+        for (TFieldIterator<FProperty> It(Day->Struct); It; ++It)
+            if (It->GetName().StartsWith(TEXT("SkyMaterial")))
+                if (auto* Soft = CastField<FSoftObjectProperty>(*It))
+                    if (Sunset) Soft->SetPropertyValue(Soft->ContainerPtrToValuePtr<void>(Original), FSoftObjectPtr(Sunset));
+    }
+
+    const bool bApplied = CallVisual(Actor, TEXT("ApplyEnvironmentVisuals"), Conditions);
+    Day->Struct->CopyScriptStruct(Original, Backup.GetStructMemory());
+    return bApplied;
+}
+
 void UBoardRunSubsystem::ApplyConditions(UWorld& World, bool bBoard) const
 {
     if (!IsInitialized()) return;
@@ -396,6 +455,7 @@ FString UBoardRunSubsystem::VisualTimeKey(UWorld& World, bool bBoard, const FBoa
     {
         if (!It->FindFunction(TEXT("ApplyEnvironmentVisuals"))) continue;
         const FName Preset(bBoard ? BoardPresets[Phase] : Phase == 3 ? TEXT("NightPreset") : TEXT("DayPreset"));
+        if (!bBoard) Key += FString::Printf(TEXT("/BiomePhase=%d"), Phase);
         if (const FProperty* Property = It->GetClass()->FindPropertyByName(Preset))
         {
             FString PresetText;
@@ -425,7 +485,7 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
             bApplied &= CallVisual(**It,TEXT("ApplyBoardWeather"),Conditions);
             bApplied &= CallVisual(**It,TEXT("UpdateBoardBackdrop"),Conditions);
         }
-        else bApplied = CallVisual(**It,TEXT("ApplyEnvironmentVisuals"),Conditions);
+        else bApplied = ApplyBiomePhaseVisuals(**It,Conditions);
         if (!bApplied) UE_LOG(LogBoardRun,Warning,TEXT("Lighting API mismatch on %s."),*It->GetName());
     }
 }

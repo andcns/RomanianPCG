@@ -1493,20 +1493,20 @@ void ABoardNavigationHUD::DrawHUD()
             else if(Page==5) {Top=FVector2D(Canvas->SizeX-225*U,Canvas->SizeY-225*U);Size=FVector2D(220*U,220*U);}
             if(Page>=1 && Page<=5)
             {
-                const FLinearColor Gold(1.f,.10f,.08f,1.f);
+                const FLinearColor TutorialRed(1.f,.10f,.08f,1.f);
                 const float X=Top.X,Y=Top.Y,W=Size.X,H=Size.Y;
-                DrawLine(X,Y,X+W,Y,Gold,4.f); DrawLine(X+W,Y,X+W,Y+H,Gold,4.f);
-                DrawLine(X+W,Y+H,X,Y+H,Gold,4.f); DrawLine(X,Y+H,X,Y,Gold,4.f);
+                DrawLine(X,Y,X+W,Y,TutorialRed,4.f); DrawLine(X+W,Y,X+W,Y+H,TutorialRed,4.f);
+                DrawLine(X+W,Y+H,X,Y+H,TutorialRed,4.f); DrawLine(X,Y+H,X,Y,TutorialRed,4.f);
                 const FVector2D Target=Top+Size*.5f;
                 const FVector2D Origin=Target+FVector2D(Page==3 || Page==5 ? -130.f : 130.f,
                     Page==4 || Page==5 ? -125.f : 125.f)*U;
                 const FVector2D Direction=(Target-Origin).GetSafeNormal();
                 const FVector2D Side(-Direction.Y,Direction.X);
-                DrawLine(Origin.X,Origin.Y,Target.X,Target.Y,Gold,3.f);
+                DrawLine(Origin.X,Origin.Y,Target.X,Target.Y,TutorialRed,3.f);
                 const FVector2D WingA=Target-Direction*24.f*U+Side*10.f*U;
                 const FVector2D WingB=Target-Direction*24.f*U-Side*10.f*U;
-                DrawLine(WingA.X,WingA.Y,Target.X,Target.Y,Gold,3.f);
-                DrawLine(WingB.X,WingB.Y,Target.X,Target.Y,Gold,3.f);
+                DrawLine(WingA.X,WingA.Y,Target.X,Target.Y,TutorialRed,3.f);
+                DrawLine(WingB.X,WingB.Y,Target.X,Target.Y,TutorialRed,3.f);
             }
         }
         if (!Navigation->IsTravelling() && State.Status != EBoardRunStatus::InProgress)
