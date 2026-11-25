@@ -36,4 +36,5 @@ protected:
     virtual void SetupInputComponent() override;
 private:
     void OpenPause();
+    void InteractWithGraveyard();
 };

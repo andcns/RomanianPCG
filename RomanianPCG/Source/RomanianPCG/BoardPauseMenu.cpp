@@ -143,5 +143,11 @@ void AGraveyardPauseController::SetupInputComponent()
 {
     Super::SetupInputComponent();
     InputComponent->BindKey(EKeys::Escape,IE_Pressed,this,&AGraveyardPauseController::OpenPause);
+    InputComponent->BindKey(EKeys::E,IE_Pressed,this,&AGraveyardPauseController::InteractWithGraveyard);
 }
 void AGraveyardPauseController::OpenPause(){UBoardPauseMenu::Show(this);}
+void AGraveyardPauseController::InteractWithGraveyard()
+{
+    if(AGraveyardTravelGameMode* Grave=GetWorld() ? GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>() : nullptr)
+        Grave->TryInteractWithLadder();
+}

@@ -82,6 +82,7 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Graveyard")
     bool CanExitGraveyard() const { return true; }
+    void TryInteractWithLadder();
     bool HasTutorialWalked() const { return bTutorialWalked; }
     bool HasTutorialLooked() const { return bTutorialLooked; }
     bool HasTutorialSprinted() const { return bTutorialSprinted; }
@@ -92,6 +93,11 @@ private:
     TWeakObjectPtr<class UAudioComponent> BiomeAmbience;
     TWeakObjectPtr<class UAudioComponent> BiomeRainLoop;
     FTimerHandle BiomeOneShotTimer;
+    TWeakObjectPtr<class AGraveyardBellTowerBlockout> BellTower;
+    bool bLadderClimbing=false;
+    float LadderElapsed=0.f;
+    FVector LadderStart=FVector::ZeroVector;
+    FVector LadderEnd=FVector::ZeroVector;
     bool bEncounterGenerated=false;
     bool bTutorialControlsActive=false;
     bool bTutorialWalked=false;

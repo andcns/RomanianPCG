@@ -17,6 +17,7 @@
 #include "Engine/TriggerBox.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -301,6 +302,26 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
         }
     }
 #endif
+    if(bLadderClimbing)
+    {
+        APlayerController* ClimberController=GetWorld()->GetFirstPlayerController();
+        ACharacter* Climber=ClimberController ? Cast<ACharacter>(ClimberController->GetPawn()) : nullptr;
+        if(!Climber) bLadderClimbing=false;
+        else
+        {
+            LadderElapsed+=DeltaSeconds;
+            const float Alpha=FMath::Clamp(LadderElapsed/2.2f,0.f,1.f);
+            const float Smooth=Alpha*Alpha*(3.f-2.f*Alpha);
+            Climber->SetActorLocation(FMath::Lerp(LadderStart,LadderEnd,Smooth),false);
+            if(Alpha>=1.f)
+            {
+                bLadderClimbing=false;
+                if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement())
+                    Movement->SetMovementMode(MOVE_Walking);
+                ClimberController->SetIgnoreMoveInput(false);
+            }
+        }
+    }
     if(!bTutorialControlsActive) return;
     APlayerController* Controller=GetWorld()->GetFirstPlayerController();
     APawn* Pawn=Controller ? Controller->GetPawn() : nullptr;
@@ -319,6 +340,28 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             Run->MarkTutorialStep(128);
         bTutorialControlsActive=false;
     }
+}
+
+void AGraveyardTravelGameMode::TryInteractWithLadder()
+{
+    if(bLadderClimbing || !BellTower.IsValid()) return;
+    APlayerController* Controller=GetWorld()->GetFirstPlayerController();
+    ACharacter* Traveller=Controller ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
+    if(!Traveller) return;
+    const FVector Position=Traveller->GetActorLocation();
+    const FVector Foot=BellTower->GetLadderFoot();
+    const FVector Top=BellTower->GetLadderTop();
+    const bool bAtFoot=FVector::Dist(Position,Foot)<240.f;
+    const bool bAtTop=FVector::Dist(Position,Top)<260.f;
+    if(!bAtFoot && !bAtTop) return;
+    LadderStart=Position;
+    LadderEnd=bAtTop ? Foot : Top;
+    LadderElapsed=0.f;
+    bLadderClimbing=true;
+    Controller->SetIgnoreMoveInput(true);
+    if(UCharacterMovementComponent* Movement=Traveller->GetCharacterMovement())
+        Movement->SetMovementMode(MOVE_Flying);
+    UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder interaction: %s."),bAtTop ? TEXT("descending") : TEXT("ascending"));
 }
 
 void AGraveyardTravelGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -485,7 +528,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             TowerLocation.Z=Ground.ImpactPoint.Z;
         FActorSpawnParameters Spawn;
         Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        if(!GetWorld()->SpawnActor<AGraveyardBellTowerBlockout>(TowerLocation,BellAnchor->GetComponentRotation(),Spawn))
+        BellTower=GetWorld()->SpawnActor<AGraveyardBellTowerBlockout>(TowerLocation,BellAnchor->GetComponentRotation(),Spawn);
+        if(!BellTower.IsValid())
             UE_LOG(LogBoardBiomeTravel,Error,TEXT("Could not spawn bell tower blockout at authored landmark."));
     }
     else UE_LOG(LogBoardBiomeTravel,Warning,TEXT("Graveyard generator has no unique bell landmark; tower blockout skipped."));
