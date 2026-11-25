@@ -96,12 +96,15 @@ public:
 private:
     void PrepareEncounter();
     void PlayBiomeOneShot();
+    void ResolveBellPeak(uint8 Direction);
     TWeakObjectPtr<class UAudioComponent> BiomeAmbience;
     TWeakObjectPtr<class UAudioComponent> BiomeRainLoop;
     FTimerHandle BiomeOneShotTimer;
     TWeakObjectPtr<class AGraveyardBellTowerBlockout> BellTower;
     TWeakObjectPtr<class ACameraActor> BellCamera;
     TWeakObjectPtr<class AStaticMeshActor> BellGate;
+    bool bGateOpening=false;
+    float GateOpenElapsed=0.f;
     FVector ExitGateLocation=FVector::ZeroVector;
     FRotator ExitGateRotation=FRotator::ZeroRotator;
     UPROPERTY() TObjectPtr<class USoundBase> BellHint;
@@ -116,6 +119,7 @@ private:
     double BellFeedbackUntil=0.;
     bool bLadderClimbing=false;
     float LadderElapsed=0.f;
+    bool bLadderLoopStarted=false;
     FVector LadderStart=FVector::ZeroVector;
     FVector LadderEnd=FVector::ZeroVector;
     bool bEncounterGenerated=false;

@@ -14,6 +14,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSequence.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/TriggerBox.h"
@@ -306,6 +307,19 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
         }
     }
 #endif
+    if(bBellMode && BellTower.IsValid())
+    {
+        uint8 PeakDirection=0;
+        if(BellTower->AdvanceBellSwing(DeltaSeconds,PeakDirection))
+            ResolveBellPeak(PeakDirection);
+    }
+    if(bGateOpening && BellGate.IsValid())
+    {
+        GateOpenElapsed=FMath::Min(1.f,GateOpenElapsed+DeltaSeconds/1.2f);
+        const float Smooth=FMath::InterpEaseInOut(0.f,1.f,GateOpenElapsed,2.f);
+        BellGate->SetActorRotation(ExitGateRotation+FRotator(0.f,90.f*Smooth,0.f));
+        if(GateOpenElapsed>=1.f) bGateOpening=false;
+    }
     if(bLadderClimbing)
     {
         APlayerController* ClimberController=GetWorld()->GetFirstPlayerController();
@@ -314,14 +328,30 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
         else
         {
             LadderElapsed+=DeltaSeconds;
+            if(!bLadderLoopStarted && LadderElapsed>=.40f)
+            {
+                bLadderLoopStarted=true;
+                if(USkeletalMeshComponent* Mesh=Climber->GetMesh())
+                {
+                    UAnimSequence* Loop=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_ClimbingLadder.Anim_Traveller_ClimbingLadder"));
+                    if(Loop && Mesh->GetSkeletalMeshAsset() && Loop->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
+                        Mesh->PlayAnimation(Loop,true);
+                }
+            }
             const float Alpha=FMath::Clamp(LadderElapsed/2.2f,0.f,1.f);
             const float Smooth=Alpha*Alpha*(3.f-2.f*Alpha);
+            if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement()) Movement->StopMovementImmediately();
             Climber->SetActorLocation(FMath::Lerp(LadderStart,LadderEnd,Smooth),false);
             if(Alpha>=1.f)
             {
                 bLadderClimbing=false;
+                if(USkeletalMeshComponent* Mesh=Climber->GetMesh())
+                    Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
                 if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement())
+                {
+                    Movement->StopMovementImmediately();
                     Movement->SetMovementMode(MOVE_Walking);
+                }
                 ClimberController->SetIgnoreMoveInput(false);
             }
         }
@@ -361,10 +391,21 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     LadderStart=Position;
     LadderEnd=bAtTop ? Foot : Top;
     LadderElapsed=0.f;
+    bLadderLoopStarted=false;
     bLadderClimbing=true;
     Controller->SetIgnoreMoveInput(true);
     if(UCharacterMovementComponent* Movement=Traveller->GetCharacterMovement())
-        Movement->SetMovementMode(MOVE_Flying);
+    {
+        Movement->StopMovementImmediately();
+        Movement->DisableMovement();
+    }
+    if(USkeletalMeshComponent* Mesh=Traveller->GetMesh())
+    {
+        UAnimSequence* Enter=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_EnterLadder.Anim_Traveller_EnterLadder"));
+        if(Enter && Mesh->GetSkeletalMeshAsset() && Enter->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
+            Mesh->PlayAnimation(Enter,false);
+        else UE_LOG(LogBoardBiomeTravel,Warning,TEXT("Ladder entry animation unavailable or skeleton mismatch; continuing scripted climb."));
+    }
     UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder interaction: %s."),bAtTop ? TEXT("descending") : TEXT("ascending"));
 }
 
@@ -387,7 +428,7 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     if(FVector::Dist(Position,BellTower->GetBellLocation())>150.f || !bClueHeard || BellSequence.bSolved) return;
     if(!BellCamera.IsValid())
     {
-        const FVector Bell=BellTower->GetBellLocation();
+        const FVector Bell=BellTower->GetBellVisualLocation();
         const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(-340.f,0.f,160.f));
         const FRotator CameraRot=(Bell-CameraPos).Rotation();
         BellCamera=GetWorld()->SpawnActor<ACameraActor>(CameraPos,CameraRot);
@@ -405,6 +446,7 @@ void AGraveyardTravelGameMode::LeaveBellMode()
 {
     if(!bBellMode) return;
     bBellMode=false;
+    if(BellTower.IsValid()) BellTower->CancelBellSwing();
     if(APlayerController* Controller=GetWorld()->GetFirstPlayerController())
     {
         Controller->SetIgnoreMoveInput(false);
@@ -416,6 +458,12 @@ void AGraveyardTravelGameMode::LeaveBellMode()
 void AGraveyardTravelGameMode::StrikeBellDirection(uint8 Direction)
 {
     if(!bBellMode || !bBellPuzzleReady || Direction>3 || BellSequence.bSolved) return;
+    if(BellTower.IsValid()) BellTower->BeginBellSwing(Direction);
+}
+
+void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
+{
+    if(!bBellMode || !bBellPuzzleReady || BellSequence.bSolved) return;
     const int32 SoundIndex=BellSequence.Notes.Find(Direction);
     if(BellNotes.IsValidIndex(SoundIndex) && BellNotes[SoundIndex])
         UGameplayStatics::PlaySound2D(this,BellNotes[SoundIndex]);
@@ -427,21 +475,21 @@ void AGraveyardTravelGameMode::StrikeBellDirection(uint8 Direction)
         if(BellGate.IsValid())
         {
             BellGate->SetActorEnableCollision(false);
-            BellGate->SetActorHiddenInGame(true);
+            bGateOpening=true;
+            GateOpenElapsed=0.f;
         }
+        if(BellTower.IsValid()) BellTower->FlashBell(true);
         LeaveBellMode();
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle solved for this encounter."));
     }
     else if(BellSequence.Progress<PreviousProgress+1)
     {
         if(WrongBellSound) UGameplayStatics::PlaySound2D(this,WrongBellSound);
-        BellFeedback=TEXT("That note was out of order. Try the melody again.");
-        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+4.;
+        if(BellTower.IsValid()) BellTower->FlashBell(false);
     }
     else
     {
-        BellFeedback=FString::Printf(TEXT("Bell note %d of four"),BellSequence.Progress);
-        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+4.;
+        if(BellTower.IsValid()) BellTower->FlashBell(true);
     }
 }
 
@@ -669,7 +717,10 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     else
     {
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle ready: set %d, encounter seed %d."),MelodySet,BellSeed);
-        if(UStaticMesh* Cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")))
+        UStaticMesh* GateAsset=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/fence_gate.fence_gate"));
+        if(!GateAsset) GateAsset=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/arch_gate.arch_gate"));
+        if(!GateAsset) GateAsset=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+        if(GateAsset)
         {
             const FVector GateCenter=ExitGateLocation+FVector(0,0,145.f);
             FActorSpawnParameters GateSpawn;
@@ -678,9 +729,11 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             if(BellGate.IsValid())
             {
                 UStaticMeshComponent* GateMesh=BellGate->GetStaticMeshComponent();
-                GateMesh->SetStaticMesh(Cube);
+                GateMesh->SetMobility(EComponentMobility::Movable);
+                GateMesh->SetStaticMesh(GateAsset);
                 GateMesh->SetCollisionProfileName(TEXT("BlockAll"));
-                BellGate->SetActorScale3D(FVector(.32f,3.5f,2.9f));
+                const FVector Dimensions=GateAsset->GetBounds().BoxExtent*2.f;
+                BellGate->SetActorScale3D(FVector(60.f/FMath::Max(1.f,Dimensions.X),350.f/FMath::Max(1.f,Dimensions.Y),290.f/FMath::Max(1.f,Dimensions.Z)));
                 BellGate->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));
             }
         }
