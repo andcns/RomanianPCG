@@ -3,6 +3,7 @@
 #include "BoardRunRules.h"
 #include "BoardRunSubsystem.h"
 #include "BoardSfxBank.h"
+#include "GraveyardBellTowerBlockout.h"
 #include "Components/AudioComponent.h"
 #include "BoardNavigationController.h"
 #include "BoardVisualTransition.h"
@@ -460,6 +461,35 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         Travel->ReturnToBoard(*GetWorld());
         return;
     }
+    // Replace the generator's undersized bell-tower prototype with a walkable
+    // 6 m box-blockout, using its authored bell landmark in every layout.
+    if(const USceneComponent* BellAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Bell")))
+    {
+        TInlineComponentArray<UPrimitiveComponent*> Parts;
+        Generator->GetComponents(Parts);
+        for(UPrimitiveComponent* Part:Parts)
+        {
+            const FString PartName=Part->GetName();
+            if(PartName.StartsWith(TEXT("BellTower")) || PartName.StartsWith(TEXT("BellPlaceholder")))
+            {
+                Part->SetVisibility(false,true);
+                Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            }
+        }
+        FVector TowerLocation=BellAnchor->GetComponentLocation();
+        FHitResult Ground;
+        const FVector Top=TowerLocation+FVector(0,0,1500);
+        const FVector Bottom=TowerLocation-FVector(0,0,2000);
+        FCollisionQueryParams GroundQuery(SCENE_QUERY_STAT(BellTowerGround),false);
+        if(GetWorld()->LineTraceSingleByChannel(Ground,Top,Bottom,ECC_Visibility,GroundQuery))
+            TowerLocation.Z=Ground.ImpactPoint.Z;
+        FActorSpawnParameters Spawn;
+        Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        if(!GetWorld()->SpawnActor<AGraveyardBellTowerBlockout>(TowerLocation,BellAnchor->GetComponentRotation(),Spawn))
+            UE_LOG(LogBoardBiomeTravel,Error,TEXT("Could not spawn bell tower blockout at authored landmark."));
+    }
+    else UE_LOG(LogBoardBiomeTravel,Warning,TEXT("Graveyard generator has no unique bell landmark; tower blockout skipped."));
+
     UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     Run->ApplyConditions(*GetWorld(), false);
     const bool bNight = Run->GetConditions().Phase == EBoardTimePhase::Evening;
