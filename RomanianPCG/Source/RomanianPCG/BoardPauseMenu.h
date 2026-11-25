@@ -37,6 +37,7 @@ protected:
 private:
     void OpenPause();
     void InteractWithGraveyard();
+    void ClimbGraveyardLadder();
     void BellForward();
     void BellBack();
     void BellLeft();
