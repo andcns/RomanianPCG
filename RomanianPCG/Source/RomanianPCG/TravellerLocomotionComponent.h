@@ -21,6 +21,8 @@ public:
     /** Play the board outcome once, facing the active camera; returns clip duration. */
     float PlayOutcome(bool bWon, const FVector& CameraLocation);
     void ClearOutcome();
+    /** Temporarily yield mesh animation ownership to a scripted traversal. */
+    void SetTraversalAnimationLock(bool bLocked);
 
 private:
     UPROPERTY()
@@ -43,4 +45,5 @@ private:
     int32 BiomeStepIndex = 0;
     FRotator OriginalMeshRotation = FRotator::ZeroRotator;
     bool bOutcomeActive = false;
+    bool bTraversalAnimationLocked = false;
 };

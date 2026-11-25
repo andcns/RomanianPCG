@@ -81,11 +81,24 @@ void UTravellerLocomotionComponent::ClearOutcome()
     PreviousLocation = GetOwner()->GetActorLocation();
 }
 
+void UTravellerLocomotionComponent::SetTraversalAnimationLock(bool bLocked)
+{
+    bTraversalAnimationLocked=bLocked;
+    PreviousLocation=GetOwner()->GetActorLocation();
+    SmoothedSpeed=0.f;
+    BiomeStepDistance=0.f;
+    if(!bLocked)
+    {
+        CurrentSequence=nullptr; // Force idle on the next ordinary locomotion tick.
+        if(TargetMesh && Idle) TargetMesh->PlayAnimation(Idle,true);
+    }
+}
+
 void UTravellerLocomotionComponent::TickComponent(
     float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-    if (!TargetMesh || bOutcomeActive || DeltaTime <= SMALL_NUMBER)
+    if (!TargetMesh || bOutcomeActive || bTraversalAnimationLocked || DeltaTime <= SMALL_NUMBER)
     {
         return;
     }

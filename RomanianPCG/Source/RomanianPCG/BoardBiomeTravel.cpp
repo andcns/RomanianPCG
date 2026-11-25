@@ -4,6 +4,7 @@
 #include "BoardRunSubsystem.h"
 #include "BoardSfxBank.h"
 #include "GraveyardBellTowerBlockout.h"
+#include "TravellerLocomotionComponent.h"
 #include "Components/AudioComponent.h"
 #include "Camera/CameraActor.h"
 #include "Sound/SoundBase.h"
@@ -390,6 +391,8 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                     Movement->bOrientRotationToMovement=bLadderPreviousOrientToMovement;
                 }
                 bLadderClimbing=false;
+                if(UTravellerLocomotionComponent* Locomotion=Climber->FindComponentByClass<UTravellerLocomotionComponent>())
+                    Locomotion->SetTraversalAnimationLock(false);
                 Controller->SetIgnoreMoveInput(false);
                 Controller->SetViewTargetWithBlend(Climber,.12f);
             }
@@ -434,6 +437,8 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     LadderPhase=ELadderPhase::Mount;
     bLadderClimbing=true;
     Controller->SetIgnoreMoveInput(true);
+    if(UTravellerLocomotionComponent* Locomotion=Traveller->FindComponentByClass<UTravellerLocomotionComponent>())
+        Locomotion->SetTraversalAnimationLock(true);
     if(UCharacterMovementComponent* Movement=Traveller->GetCharacterMovement())
     {
         bLadderPreviousOrientToMovement=Movement->bOrientRotationToMovement;
