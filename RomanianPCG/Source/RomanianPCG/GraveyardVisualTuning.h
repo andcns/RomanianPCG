@@ -39,6 +39,10 @@ public:
     TObjectPtr<USceneComponent> ChurchPreviewAnchor;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
     TObjectPtr<USceneComponent> BellTowerPreviewAnchor;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
+    TObjectPtr<UStaticMeshComponent> ChurchPreviewProxy;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
+    TObjectPtr<UStaticMeshComponent> BellTowerPreviewProxy;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
     TArray<TObjectPtr<UStaticMeshComponent>> GateLeaves;
 

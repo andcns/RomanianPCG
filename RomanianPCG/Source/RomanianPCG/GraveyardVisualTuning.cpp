@@ -66,6 +66,20 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     BellTowerPreviewAnchor=CreateDefaultSubobject<USceneComponent>(TEXT("BellTowerMesh_PreviewAnchor"));
     BellTowerPreviewAnchor->SetupAttachment(PreviewRoot);
     BellTowerPreviewAnchor->SetRelativeLocation(FVector(2600,1400,0));
+    // Selectable blockout proxies: these are visual handles, not additional buildings.
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> PreviewCube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    ChurchPreviewProxy=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Church_ViewportProxy"));
+    ChurchPreviewProxy->SetupAttachment(ChurchPreviewAnchor);
+    if(PreviewCube.Succeeded()) ChurchPreviewProxy->SetStaticMesh(PreviewCube.Object);
+    ChurchPreviewProxy->SetRelativeLocation(FVector(0,0,230));
+    ChurchPreviewProxy->SetRelativeScale3D(FVector(3.8f,3.0f,4.6f));
+    ChurchPreviewProxy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    BellTowerPreviewProxy=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BellTower_ViewportProxy"));
+    BellTowerPreviewProxy->SetupAttachment(BellTowerPreviewAnchor);
+    if(PreviewCube.Succeeded()) BellTowerPreviewProxy->SetStaticMesh(PreviewCube.Object);
+    BellTowerPreviewProxy->SetRelativeLocation(FVector(0,0,300));
+    BellTowerPreviewProxy->SetRelativeScale3D(FVector(4.5f,4.5f,6.f));
+    BellTowerPreviewProxy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     for(int32 I=0;I<2;++I)
     {
         UStaticMeshComponent* Leaf=CreateDefaultSubobject<UStaticMeshComponent>(I==0 ? TEXT("Gate_LeftLeaf") : TEXT("Gate_RightLeaf"));
