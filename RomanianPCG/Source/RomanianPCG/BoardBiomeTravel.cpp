@@ -332,7 +332,7 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                 +ExitGateRotation.RotateVector(FVector(0.f,Sign*GateLeafWidths[Side],0.f));
             const FVector CentreOffset=FRotator(0.f,Yaw,0.f).RotateVector(
                 ExitGateRotation.RotateVector(FVector(0.f,-Sign*HalfWidth,0.f)));
-            const FRotator DoorRotation=GateMeshRotation+FRotator(0.f,Yaw,0.f);
+            const FRotator DoorRotation=GateMeshRotation+FRotator(0.f,Yaw+(Side==0 ? 0.f : 180.f),0.f);
             Door->SetActorLocationAndRotation(Hinge+CentreOffset
                 -DoorRotation.RotateVector(GateLeafMeshCenters[Side]),DoorRotation);
         }
@@ -787,7 +787,10 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             TowerLocation.Z=Ground.ImpactPoint.Z;
         FActorSpawnParameters Spawn;
         Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        BellTower=GetWorld()->SpawnActor<AGraveyardBellTowerBlockout>(TowerLocation,BellAnchor->GetComponentRotation(),Spawn);
+        // Face the ladder's negative-X opening toward the graveyard entrance path.
+        const FVector TowardEntrance=(Entrance->GetActorLocation()-TowerLocation).GetSafeNormal2D();
+        const FRotator TowerFacing=TowardEntrance.IsNearlyZero() ? BellAnchor->GetComponentRotation() : FRotator(0,TowardEntrance.Rotation().Yaw-180.f,0);
+        BellTower=GetWorld()->SpawnActor<AGraveyardBellTowerBlockout>(TowerLocation,TowerFacing,Spawn);
         if(!BellTower.IsValid())
             UE_LOG(LogBoardBiomeTravel,Error,TEXT("Could not spawn bell tower blockout at authored landmark."));
     }
@@ -800,7 +803,22 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     const int32 MelodySet=(static_cast<uint32>(BellSeed)%4u)+1;
     BellSequence.Reset(BellSeed);
     const USceneComponent* HintAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Hint"));
-    if(HintAnchor) CryptHintLocation=HintAnchor->GetComponentLocation();
+    if(HintAnchor)
+    {
+        CryptHintLocation=HintAnchor->GetComponentLocation();
+        // The imported crypt doorway faces away from the approach in the generated layout.
+        // Turn only the crypt visual components, keeping the authored clue position unchanged.
+        TInlineComponentArray<UStaticMeshComponent*> CryptParts;
+        Generator->GetComponents(CryptParts);
+        for(UStaticMeshComponent* Part:CryptParts)
+        {
+            if(!Part->GetName().Contains(TEXT("Crypt")) || FVector::Dist2D(Part->GetComponentLocation(),CryptHintLocation)>800.f) continue;
+            const FVector Relative=Part->GetComponentLocation()-CryptHintLocation;
+            Part->SetMobility(EComponentMobility::Movable);
+            Part->SetWorldLocation(CryptHintLocation+FRotator(0,180.f,0).RotateVector(Relative));
+            Part->SetWorldRotation(Part->GetComponentRotation()+FRotator(0,180.f,0));
+        }
+    }
     bHasChurchInteraction=false;
     if(const USceneComponent* ChurchAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church")))
     {
@@ -833,46 +851,73 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     // Fixed authored points of interest in each generated layout. Ground traces adapt
     // the five lantern markers to terrain variation without affecting puzzle logic.
     UStaticMesh* LanternMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/post_lantern.post_lantern"));
-    if(LanternMesh)
+    UStaticMesh* LanternHead=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/post_lantern_lantern.post_lantern_lantern"));
+    if(LanternMesh && LanternHead)
     {
-        const FVector Side=ExitGateRotation.RotateVector(FVector(0,230.f,0));
-        TArray<TPair<FName,FVector>> LanternSites;
-        LanternSites.Emplace(TEXT("Entrance"),Entrance->GetActorLocation()+Entrance->GetActorRightVector()*220.f);
-        LanternSites.Emplace(TEXT("Exit"),ExitGateLocation+Side);
-        if(HintAnchor) LanternSites.Emplace(TEXT("Crypt"),CryptHintLocation+FVector(220.f,0,0));
-        if(BellTower.IsValid()) LanternSites.Emplace(TEXT("BellTower"),BellTower->GetActorLocation()+BellTower->GetActorRightVector()*420.f);
-        if(bHasChurchInteraction) LanternSites.Emplace(TEXT("Church"),ChurchInteractionLocation+FVector(220.f,0,0));
-        for(const auto& Site:LanternSites)
+        struct FGuideSite { FName Name; FVector Position; FVector LookAt; };
+        TArray<FGuideSite> LanternSites;
+        const FVector EntranceForward=Entrance->GetActorForwardVector();
+        const FVector EntranceRight=Entrance->GetActorRightVector();
+        LanternSites.Add({TEXT("Entrance"),Entrance->GetActorLocation()-EntranceForward*190.f-EntranceRight*280.f,Entrance->GetActorLocation()});
+        const FVector ExitRight=ExitGateRotation.RotateVector(FVector(0,1,0));
+        LanternSites.Add({TEXT("Exit"),ExitGateLocation-ExitRight*410.f-ExitGateRotation.Vector()*100.f,ExitGateLocation});
+        if(HintAnchor)
         {
-            FVector Base=Site.Value;
+            const FVector TowardPath=(Entrance->GetActorLocation()-CryptHintLocation).GetSafeNormal2D();
+            LanternSites.Add({TEXT("Crypt"),CryptHintLocation+TowardPath*350.f+FVector(-TowardPath.Y,TowardPath.X,0)*180.f,CryptHintLocation});
+        }
+        if(BellTower.IsValid())
+        {
+            const FVector Foot=BellTower->GetLadderFoot();
+            const FVector TowardPath=(Entrance->GetActorLocation()-Foot).GetSafeNormal2D();
+            LanternSites.Add({TEXT("BellTower"),Foot+TowardPath*270.f+FVector(-TowardPath.Y,TowardPath.X,0)*220.f,Foot});
+        }
+        if(bHasChurchInteraction)
+        {
+            const FVector TowardPath=(Entrance->GetActorLocation()-ChurchInteractionLocation).GetSafeNormal2D();
+            LanternSites.Add({TEXT("Church"),ChurchInteractionLocation+TowardPath*470.f+FVector(-TowardPath.Y,TowardPath.X,0)*230.f,ChurchInteractionLocation});
+        }
+        constexpr float LampScale=1.4f;
+        for(const FGuideSite& Site:LanternSites)
+        {
+            FVector Base=Site.Position;
             FHitResult Floor;
             FCollisionQueryParams Query(SCENE_QUERY_STAT(GraveyardLanternGround),false);
-            if(GetWorld()->LineTraceSingleByChannel(Floor,Base+FVector(0,0,450),Base-FVector(0,0,1100),ECC_Visibility,Query))
+            if(GetWorld()->LineTraceSingleByChannel(Floor,Base+FVector(0,0,800),Base-FVector(0,0,1100),ECC_Visibility,Query))
                 Base.Z=Floor.ImpactPoint.Z;
             const FBoxSphereBounds MeshBounds=LanternMesh->GetBounds();
-            Base.Z-=MeshBounds.Origin.Z-MeshBounds.BoxExtent.Z;
+            Base.Z-=(MeshBounds.Origin.Z-MeshBounds.BoxExtent.Z)*LampScale;
             FActorSpawnParameters Params;
             Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-            AStaticMeshActor* Lamp=GetWorld()->SpawnActor<AStaticMeshActor>(Base,FRotator::ZeroRotator,Params);
+            const FRotator Facing=(Site.LookAt-Base).Rotation();
+            AStaticMeshActor* Lamp=GetWorld()->SpawnActor<AStaticMeshActor>(Base,FRotator(0,Facing.Yaw-90.f,0),Params);
             if(!Lamp) continue;
             UStaticMeshComponent* Mesh=Lamp->GetStaticMeshComponent();
             Mesh->SetMobility(EComponentMobility::Movable);
             Mesh->SetStaticMesh(LanternMesh);
             Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+            Lamp->SetActorScale3D(FVector(LampScale));
             Lamp->Tags.Add(TEXT("Graveyard.GuideLantern"));
-            UPointLightComponent* Light=NewObject<UPointLightComponent>(Lamp,*FString::Printf(TEXT("GuideLight_%s"),*Site.Key.ToString()));
+            UStaticMeshComponent* Hanging=NewObject<UStaticMeshComponent>(Lamp,*FString::Printf(TEXT("HangingLantern_%s"),*Site.Name.ToString()));
+            Lamp->AddInstanceComponent(Hanging);
+            Hanging->SetupAttachment(Mesh);
+            Hanging->SetStaticMesh(LanternHead);
+            Hanging->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Hanging->SetRelativeLocation(FVector(0,100.f,245.f));
+            Hanging->RegisterComponent();
+            UPointLightComponent* Light=NewObject<UPointLightComponent>(Lamp,*FString::Printf(TEXT("GuideLight_%s"),*Site.Name.ToString()));
             Lamp->AddInstanceComponent(Light);
-            Light->SetupAttachment(Mesh);
-            Light->SetRelativeLocation(FVector(0,0,180.f));
-            Light->SetLightColor(FLinearColor(1.f,.62f,.28f));
-            Light->SetIntensity(850.f);
-            Light->SetAttenuationRadius(650.f);
+            Light->SetupAttachment(Hanging);
+            Light->SetRelativeLocation(FVector(0,0,-10.f));
+            Light->SetLightColor(FLinearColor(1.f,.68f,.34f));
+            Light->SetIntensity(4200.f);
+            Light->SetAttenuationRadius(900.f);
             Light->SetCastShadows(false);
             Light->RegisterComponent();
-            UE_LOG(LogBoardBiomeTravel,Display,TEXT("Graveyard lantern %s at %s"),*Site.Key.ToString(),*Base.ToCompactString());
+            UE_LOG(LogBoardBiomeTravel,Display,TEXT("Graveyard lantern %s at %s"),*Site.Name.ToString(),*Base.ToCompactString());
         }
     }
-    else UE_LOG(LogBoardBiomeTravel,Warning,TEXT("KayKit post_lantern mesh missing; guide lights skipped."));
+    else UE_LOG(LogBoardBiomeTravel,Warning,TEXT("KayKit lantern post/head meshes missing; guide lights skipped."));
     const TCHAR* NoteFiles[4][4]={
         {TEXT("1-A_c4"),TEXT("1-B_a4"),TEXT("1-C_e4"),TEXT("1-D_g4")},
         {TEXT("2-A_d4"),TEXT("2-B_g4"),TEXT("2-C_ad4"),TEXT("2-D_fd4")},
@@ -921,7 +966,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             // The mesh's long axis is X: one quarter-turn places it along the fence.
             // Left/right assets are swapped so the tall arch tips meet at the seam.
             // Keep the leaf plane aligned with the fence, but face its decorative front toward the exit approach.
-            if(Side==0) GateMeshRotation=ExitGateRotation+FRotator(0.f,(bWidthAlongX ? 90.f : 0.f)+180.f,0.f);
+            const FRotator LeafRotation=ExitGateRotation+FRotator(0.f,(bWidthAlongX ? 90.f : 0.f)+(Side==0 ? 180.f : 0.f),0.f);
+            if(Side==0) GateMeshRotation=LeafRotation;
             const float Width=(bWidthAlongX ? Size.X : Size.Y)*UniformScale;
             GateLeafWidths[Side]=Width;
             GateLeafBaseOffsets[Side]=Size.Z*UniformScale*.5f;
@@ -929,7 +975,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             const FVector Offset=ExitGateRotation.RotateVector(FVector(0.f,Sign*Width*.5f,0.f));
             AStaticMeshActor* Door=GetWorld()->SpawnActor<AStaticMeshActor>(
                 ExitGateLocation+Offset+FVector(0,0,GateLeafBaseOffsets[Side])
-                    -GateMeshRotation.RotateVector(GateLeafMeshCenters[Side]),GateMeshRotation,GateSpawn);
+                    -LeafRotation.RotateVector(GateLeafMeshCenters[Side]),LeafRotation,GateSpawn);
             if(!Door) continue;
             UStaticMeshComponent* DoorMesh=Door->GetStaticMeshComponent();
             DoorMesh->SetMobility(EComponentMobility::Movable);
