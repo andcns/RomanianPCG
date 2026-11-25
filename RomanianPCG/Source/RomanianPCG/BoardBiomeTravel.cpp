@@ -323,9 +323,12 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             if(!Door) continue;
             const float Sign=Side==0 ? -1.f : 1.f;
             const float Yaw=Sign*95.f*Smooth;
-            const FVector Hinge=ExitGateLocation+FVector(0,0,145.f)+ExitGateRotation.RotateVector(FVector(0.f,Sign*175.f,0.f));
-            const FVector CentreOffset=FRotator(0.f,Yaw,0.f).RotateVector(ExitGateRotation.RotateVector(FVector(0.f,-Sign*87.5f,0.f)));
-            Door->SetActorLocationAndRotation(Hinge+CentreOffset,ExitGateRotation+FRotator(0.f,Yaw,0.f));
+            const float HalfWidth=GateLeafWidths[Side]*.5f;
+            const FVector Hinge=ExitGateLocation+FVector(0,0,GateLeafBaseOffsets[Side])
+                +ExitGateRotation.RotateVector(FVector(0.f,Sign*GateLeafWidths[Side],0.f));
+            const FVector CentreOffset=FRotator(0.f,Yaw,0.f).RotateVector(
+                ExitGateRotation.RotateVector(FVector(0.f,-Sign*HalfWidth,0.f)));
+            Door->SetActorLocationAndRotation(Hinge+CentreOffset,GateMeshRotation+FRotator(0.f,Yaw,0.f));
         }
         if(GateOpenElapsed>=1.f) bGateOpening=false;
     }
@@ -360,12 +363,20 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                     if(ExitAnim && Mesh->GetSkeletalMeshAsset() && ExitAnim->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
                     {
                         Mesh->PlayAnimation(ExitAnim,false);
-                        GetWorldTimerManager().SetTimer(LadderAnimRestoreTimer,FTimerDelegate::CreateWeakLambda(this,[WeakMesh=TWeakObjectPtr<USkeletalMeshComponent>(Mesh)]()
+                        GetWorldTimerManager().SetTimer(LadderAnimRestoreTimer,FTimerDelegate::CreateWeakLambda(this,[WeakMesh=TWeakObjectPtr<USkeletalMeshComponent>(Mesh),RestRotation=LadderMeshRestRotation]()
                         {
-                            if(WeakMesh.IsValid()) WeakMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-                        }),.65f,false);
+                            if(WeakMesh.IsValid())
+                            {
+                                WeakMesh->SetRelativeRotation(RestRotation);
+                                WeakMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                            }
+                        }),FMath::Max(.08f,ExitAnim->GetPlayLength()-.08f),false);
                     }
-                    else Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                    else
+                    {
+                        Mesh->SetRelativeRotation(LadderMeshRestRotation);
+                        Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                    }
                 }
                 if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement())
                 {
@@ -425,6 +436,10 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     }
     if(USkeletalMeshComponent* Mesh=Traveller->GetMesh())
     {
+        LadderMeshRestRotation=Mesh->GetRelativeRotation();
+        // The traveller's normal locomotion mesh has a -90 degree facing offset.
+        // Neutralise it only during the ladder animations, then restore it.
+        Mesh->SetRelativeRotation(LadderMeshRestRotation+FRotator(0.f,90.f,0.f));
         UAnimSequence* Enter=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_EnterLadder.Anim_Traveller_EnterLadder"));
         if(Enter && Mesh->GetSkeletalMeshAsset() && Enter->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
             Mesh->PlayAnimation(Enter,false);
@@ -752,17 +767,24 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         {
             if(!Leaves[Side]) continue;
             const float Sign=Side==0 ? -1.f : 1.f;
-            const FVector Offset=ExitGateRotation.RotateVector(FVector(0.f,Sign*87.5f,0.f));
+            const FBoxSphereBounds Bounds=Leaves[Side]->GetBounds();
+            const FVector Size=Bounds.BoxExtent*2.f;
+            // Preserve the artist's proportions; never stretch the mesh per-axis.
+            const float UniformScale=290.f/FMath::Max(1.f,Size.Z);
+            const bool bWidthAlongX=Size.X>Size.Y;
+            if(Side==0) GateMeshRotation=ExitGateRotation+FRotator(0.f,bWidthAlongX ? 90.f : 0.f,0.f);
+            const float Width=(bWidthAlongX ? Size.X : Size.Y)*UniformScale;
+            GateLeafWidths[Side]=Width;
+            GateLeafBaseOffsets[Side]=-((Bounds.Origin.Z-Bounds.BoxExtent.Z)*UniformScale);
+            const FVector Offset=ExitGateRotation.RotateVector(FVector(0.f,Sign*Width*.5f,0.f));
             AStaticMeshActor* Door=GetWorld()->SpawnActor<AStaticMeshActor>(
-                ExitGateLocation+Offset+FVector(0,0,145.f),ExitGateRotation,GateSpawn);
+                ExitGateLocation+Offset+FVector(0,0,GateLeafBaseOffsets[Side]),GateMeshRotation,GateSpawn);
             if(!Door) continue;
             UStaticMeshComponent* DoorMesh=Door->GetStaticMeshComponent();
             DoorMesh->SetMobility(EComponentMobility::Movable);
             DoorMesh->SetStaticMesh(Leaves[Side]);
             DoorMesh->SetCollisionProfileName(TEXT("BlockAll"));
-            const FVector Size=Leaves[Side]->GetBounds().BoxExtent*2.f;
-            Door->SetActorScale3D(FVector(60.f/FMath::Max(1.f,Size.X),
-                175.f/FMath::Max(1.f,Size.Y),290.f/FMath::Max(1.f,Size.Z)));
+            Door->SetActorScale3D(FVector(UniformScale));
             Door->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));
             if(Side==0) BellGate=Door; else BellGateRight=Door;
         }

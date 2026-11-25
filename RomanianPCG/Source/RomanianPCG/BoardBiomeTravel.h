@@ -106,8 +106,11 @@ private:
     TWeakObjectPtr<class AStaticMeshActor> BellGateRight;
     bool bGateOpening=false;
     float GateOpenElapsed=0.f;
+    float GateLeafWidths[2]={175.f,175.f};
+    float GateLeafBaseOffsets[2]={145.f,145.f};
     FVector ExitGateLocation=FVector::ZeroVector;
     FRotator ExitGateRotation=FRotator::ZeroRotator;
+    FRotator GateMeshRotation=FRotator::ZeroRotator;
     UPROPERTY() TObjectPtr<class USoundBase> BellHint;
     UPROPERTY() TObjectPtr<class USoundBase> WrongBellSound;
     UPROPERTY() TArray<TObjectPtr<class USoundBase>> BellNotes;
@@ -122,6 +125,7 @@ private:
     float LadderElapsed=0.f;
     FTimerHandle LadderAnimRestoreTimer;
     bool bLadderLoopStarted=false;
+    FRotator LadderMeshRestRotation=FRotator::ZeroRotator;
     FVector LadderStart=FVector::ZeroVector;
     FVector LadderEnd=FVector::ZeroVector;
     bool bEncounterGenerated=false;
