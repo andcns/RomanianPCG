@@ -363,7 +363,7 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             else if(LadderPhase==ELadderPhase::Ascend)
             {
                 const float Alpha=FMath::Clamp(LadderElapsed/AscendDuration,0.f,1.f);
-                Climber->SetActorLocation(FMath::Lerp(LadderStart,LadderEnd,Alpha),false,nullptr,ETeleportType::TeleportPhysics);
+                Climber->SetActorLocation(FMath::Lerp(LadderStart,LadderClimbEnd,Alpha),false,nullptr,ETeleportType::TeleportPhysics);
                 if(Alpha>=1.f)
                 {
                     LadderPhase=ELadderPhase::Dismount;
@@ -377,7 +377,15 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                 }
             }
             else if(LadderPhase==ELadderPhase::Dismount &&
-                LadderElapsed >= (bLadderDescending ? .75f : ExitDuration))
+                LadderElapsed < (bLadderDescending ? .75f : ExitDuration))
+            {
+                if(!bLadderDescending)
+                {
+                    const float Alpha=FMath::InterpEaseInOut(0.f,1.f,FMath::Clamp(LadderElapsed/ExitDuration,0.f,1.f),2.f);
+                    Climber->SetActorLocation(FMath::Lerp(LadderClimbEnd,LadderEnd,Alpha),false,nullptr,ETeleportType::TeleportPhysics);
+                }
+            }
+            else if(LadderPhase==ELadderPhase::Dismount)
             {
                 Climber->SetActorLocation(LadderEnd,false,nullptr,ETeleportType::TeleportPhysics);
                 Mesh->SetRelativeLocation(LadderMeshRestLocation);
@@ -432,6 +440,9 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     if(!bAtFoot && !bAtTop) return;
     bLadderDescending=bAtTop;
     LadderStart=bAtTop ? Top : Foot;
+    // Stay on the outside of the rungs while climbing. The final step onto
+    // the deck is a separate movement during the exit animation.
+    LadderClimbEnd=bAtTop ? Foot : BellTower->GetActorTransform().TransformPosition(FVector(-420.f,0.f,555.f));
     LadderEnd=bAtTop ? Foot : Top;
     LadderElapsed=0.f;
     LadderPhase=ELadderPhase::Mount;
@@ -452,6 +463,8 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     {
         LadderMeshRestLocation=Mesh->GetRelativeLocation();
         LadderMeshRestRotation=Mesh->GetRelativeRotation();
+        // Imported climbing poses face opposite the traveller's usual forward.
+        Mesh->SetRelativeRotation(LadderMeshRestRotation+FRotator(0.f,180.f,0.f));
         LadderAnimClass=Mesh->GetAnimClass();
         // The pawn's normal locomotion AnimBP otherwise immediately takes back
         // control of the mesh during capsule-driven ladder travel.

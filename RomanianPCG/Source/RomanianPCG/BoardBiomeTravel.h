@@ -136,6 +136,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UAnimSequence> LadderLoopAnimation;
     UPROPERTY(Transient) TObjectPtr<class UAnimSequence> LadderExitAnimation;
     FVector LadderStart=FVector::ZeroVector;
+    FVector LadderClimbEnd=FVector::ZeroVector;
     FVector LadderEnd=FVector::ZeroVector;
     bool bEncounterGenerated=false;
     bool bTutorialControlsActive=false;
