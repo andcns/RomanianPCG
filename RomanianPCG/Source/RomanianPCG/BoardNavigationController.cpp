@@ -1623,14 +1623,12 @@ void ABoardNavigationHUD::DrawCompass(float Scale)
     if(!bHasObjective) return;
     const FVector NorthWorld=BoardObjectiveDirections::NorthVector(Origin,Objective);
     if(NorthWorld.IsNearlyZero()) return;
-    FVector2D ScreenOrigin,ScreenNorth;
-    if(!PlayerOwner->ProjectWorldLocationToScreen(Origin,ScreenOrigin)
-        || !PlayerOwner->ProjectWorldLocationToScreen(Origin+NorthWorld*1000.f,ScreenNorth)) return;
-    const FVector2D North=ScreenNorth-ScreenOrigin;
-    if(North.SizeSquared()<=1.f) return;
-    // The imported artwork's native orientation matches this canvas rotation.
-    // No fixed offset: dynamically aim its N mark at the projected objective.
-    const float Rotation=FMath::RadiansToDegrees(FMath::Atan2(North.X,-North.Y));
+    // Projecting a distant target fails when it is behind the camera, making
+    // the compass disappear. Use camera-relative horizontal bearing instead.
+    const FRotator Heading(0.f,PlayerOwner->GetControlRotation().Yaw,0.f);
+    const float Right=FVector::DotProduct(NorthWorld,FRotationMatrix(Heading).GetUnitAxis(EAxis::Y));
+    const float Forward=FVector::DotProduct(NorthWorld,Heading.Vector());
+    const float Rotation=FMath::RadiansToDegrees(FMath::Atan2(Right,Forward));
     Canvas->K2_DrawTexture(CompassIcon,Position,FVector2D(Side,Side),FVector2D::ZeroVector,
         FVector2D(1.f,1.f),FLinearColor::White,BLEND_Translucent,Rotation,FVector2D(.5f,.5f));
 }
