@@ -101,7 +101,11 @@ private:
     FTimerHandle BiomeOneShotTimer;
     TWeakObjectPtr<class AGraveyardBellTowerBlockout> BellTower;
     TWeakObjectPtr<class ACameraActor> BellCamera;
+    TWeakObjectPtr<class AStaticMeshActor> BellGate;
+    FVector ExitGateLocation=FVector::ZeroVector;
+    FRotator ExitGateRotation=FRotator::ZeroRotator;
     UPROPERTY() TObjectPtr<class USoundBase> BellHint;
+    UPROPERTY() TObjectPtr<class USoundBase> WrongBellSound;
     UPROPERTY() TArray<TObjectPtr<class USoundBase>> BellNotes;
     FGraveyardBellSequence BellSequence;
     FVector CryptHintLocation=FVector::ZeroVector;

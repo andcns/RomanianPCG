@@ -17,6 +17,8 @@
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/TriggerBox.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -422,11 +424,17 @@ void AGraveyardTravelGameMode::StrikeBellDirection(uint8 Direction)
     {
         BellFeedback=TEXT("The four notes ring true! The exit gate is open.");
         BellFeedbackUntil=GetWorld()->GetTimeSeconds()+8.;
+        if(BellGate.IsValid())
+        {
+            BellGate->SetActorEnableCollision(false);
+            BellGate->SetActorHiddenInGame(true);
+        }
         LeaveBellMode();
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle solved for this encounter."));
     }
     else if(BellSequence.Progress<PreviousProgress+1)
     {
+        if(WrongBellSound) UGameplayStatics::PlaySound2D(this,WrongBellSound);
         BellFeedback=TEXT("That note was out of order. Try the melody again.");
         BellFeedbackUntil=GetWorld()->GetTimeSeconds()+4.;
     }
@@ -576,6 +584,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     }
 
     const FVector ExitCenter = Exit->GetComponentLocation() + FVector(0, 0, HalfHeight);
+    ExitGateLocation=Exit->GetComponentLocation();
+    ExitGateRotation=Exit->GetComponentRotation();
     ATriggerBox* ExitTrigger = GetWorld()->SpawnActor<ATriggerBox>(ExitCenter, Exit->GetComponentRotation());
     if (ExitTrigger)
     {
@@ -640,6 +650,10 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     const FString MelodyFolder=FString::Printf(TEXT("/Game/RomanianPCG/Encounters/Bells/%d/"),MelodySet);
     const FString HintName=FString::Printf(TEXT("%d-hint"),MelodySet);
     BellHint=LoadObject<USoundBase>(nullptr,*(MelodyFolder+HintName+TEXT(".")+HintName));
+    static const TCHAR* WrongNames[]={TEXT("ad3"),TEXT("b3"),TEXT("c5"),TEXT("cd5")};
+    const FString WrongName=WrongNames[static_cast<uint32>(BellSeed)%4u];
+    const FString WrongPath=FString(TEXT("/Game/RomanianPCG/Encounters/Bells/wrong_notes/"))+WrongName+TEXT(".")+WrongName;
+    WrongBellSound=LoadObject<USoundBase>(nullptr,*WrongPath);
     BellNotes.Reset(4);
     for(int32 I=0;I<4;++I)
     {
@@ -655,6 +669,26 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     else
     {
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle ready: set %d, encounter seed %d."),MelodySet,BellSeed);
+        if(UStaticMesh* Cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")))
+        {
+            const FVector GateCenter=ExitGateLocation+FVector(0,0,145.f);
+            FActorSpawnParameters GateSpawn;
+            GateSpawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+            BellGate=GetWorld()->SpawnActor<AStaticMeshActor>(GateCenter,ExitGateRotation,GateSpawn);
+            if(BellGate.IsValid())
+            {
+                UStaticMeshComponent* GateMesh=BellGate->GetStaticMeshComponent();
+                GateMesh->SetStaticMesh(Cube);
+                GateMesh->SetCollisionProfileName(TEXT("BlockAll"));
+                BellGate->SetActorScale3D(FVector(.32f,3.5f,2.9f));
+                BellGate->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));
+            }
+        }
+        if(!BellGate.IsValid())
+        {
+            UE_LOG(LogBoardBiomeTravel,Error,TEXT("Bell gate could not spawn; leaving exit unlocked for safety."));
+            bBellPuzzleReady=false;
+        }
     }
 
     UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
