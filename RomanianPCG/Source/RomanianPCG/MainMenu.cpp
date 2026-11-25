@@ -6,7 +6,7 @@
 #include "Engine/Texture2D.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
-#include "GameFramework/SaveGame.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "BoardNavigationSettings.h"
 #include "GameFramework/GameUserSettings.h"
@@ -255,7 +255,11 @@ bool AMainMenuController::IsTutorialAvailable() const
 { return GetDefault<UBoardNavigationSettings>()->TutorialSeed>=0; }
 
 bool AMainMenuController::HasCompletedTutorial() const
-{ return UGameplayStatics::DoesSaveGameExist(TEXT("ARRH_TutorialComplete"),0); }
+{
+    bool bCompleted = false;
+    if (GConfig) GConfig->GetBool(TEXT("ARRH.Tutorial"), TEXT("Completed"), bCompleted, GGameUserSettingsIni);
+    return bCompleted;
+}
 
 void AMainMenuController::StartTutorial()
 {

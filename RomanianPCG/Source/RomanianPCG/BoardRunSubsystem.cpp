@@ -76,12 +76,15 @@ void UBoardRunSubsystem::EnsureMusic(const UObject* Context,bool bMenu)
     Track->bLooping=true;
     // Persist the currently selected gameplay song through Board <-> Graveyard.
     UBoardAudioSettings* Audio=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardAudioSettings>() : nullptr;
-    MusicComponent=UGameplayStatics::SpawnSound2D(Context,Track,1.0f,1.0f,0.0f,nullptr,true,false);
+    const float AuthoredVolume=bMenu ? .36f : .27f;
+    const float UserVolume=Audio ? Audio->GetVolume(EBoardAudioCategory::Music) : 1.f;
+    MusicComponent=UGameplayStatics::SpawnSound2D(Context,Track,AuthoredVolume*UserVolume,1.0f,0.0f,nullptr,true,false);
     if(MusicComponent)
     {
         bMenuMusic=bMenu;
-        const float AuthoredVolume=bMenu ? .36f : .27f;
-        MusicComponent->FadeIn(1.5f,AuthoredVolume*(Audio ? Audio->GetVolume(EBoardAudioCategory::Music) : 1.f));
+        // The fade level is a separate multiplier. Keep it at 1 so a slider
+        // returning to 100% restores the exact authored gain, not gain squared.
+        MusicComponent->FadeIn(1.5f,1.f);
         if(Audio) Audio->RegisterComponent(MusicComponent,EBoardAudioCategory::Music,AuthoredVolume);
         UE_LOG(LogBoardRun,Display,TEXT("Music started: %s (%s)"),*Track->GetName(),bMenu ? TEXT("menu") : TEXT("gameplay"));
     }
@@ -93,10 +96,11 @@ void UBoardRunSubsystem::SetInnMusic(bool bInside)
     if(!MusicComponent || bMenuMusic) return;
     MusicComponent->SetLowPassFilterEnabled(bInside);
     MusicComponent->SetLowPassFilterFrequency(bInside ? 1400.f : 20000.f);
-    const float AuthoredVolume=bInside ? .07f : .27f;
-    UBoardAudioSettings* Audio=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardAudioSettings>() : nullptr;
-    if(Audio) Audio->UpdateAuthoredVolume(MusicComponent,AuthoredVolume);
-    MusicComponent->AdjustVolume(0.65f,AuthoredVolume*(Audio ? Audio->GetVolume(EBoardAudioCategory::Music) : 1.f));
+    // The inn attenuation is a fade factor relative to the regular .27 music
+    // gain; the user's slider is applied independently by BoardAudioSettings.
+    constexpr float RegularVolume=.27f;
+    constexpr float InnVolume=.07f;
+    MusicComponent->AdjustVolume(.65f,bInside ? InnVolume/RegularVolume : 1.f);
 }
 
 void UBoardRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)

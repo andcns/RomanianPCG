@@ -117,7 +117,7 @@ bool UBoardBiomeTravel::EnterGraveyard(UWorld& World, const FBoardReturnState& S
 
 void UBoardBiomeTravel::ReturnToBoard(UWorld& World)
 {
-    if (IsInGraveyard() && (Stage == EStage::Idle || Stage == EStage::Loading))
+    if (IsInGraveyard() && Stage == EStage::Idle)
     {
         bReturning = true;
         BeginTransition(World, BoardMap, FString(), NSLOCTEXT("BiomeTravel", "SafeTravels", "Safe travels"));
@@ -131,9 +131,10 @@ const FBoardReturnState* UBoardBiomeTravel::GetBoardReturn() const
 
 void UBoardBiomeTravel::CompleteBoardReturn()
 {
+    UE_LOG(LogBoardBiomeTravel, Display, TEXT("Board return restored; resuming the transition."));
     BoardState.Reset();
     bReturning = false;
-    DestinationReady(*GetWorld());
+    if (UWorld* World = GetWorld()) DestinationReady(*World);
 }
 
 UWorld* UBoardBiomeTravel::GetWorld() const
@@ -169,7 +170,8 @@ void UBoardBiomeTravel::ReleasePlayer()
 
 void UBoardBiomeTravel::BeginTransition(UWorld& World, FName Map, const FString& Options, const FText& Message)
 {
-    World.GetSubsystem<UBoardVisualTransition>()->CancelForTravel();
+    UE_LOG(LogBoardBiomeTravel, Display, TEXT("Beginning transition to %s (returning=%d, stage=%d)."), *Map.ToString(), bReturning ? 1 : 0, int32(Stage));
+    if (UBoardVisualTransition* Visual = World.GetSubsystem<UBoardVisualTransition>()) Visual->CancelForTravel();
     DestinationMap = Map;
     DestinationOptions = Options;
     TransitionMessage = Message;
@@ -215,9 +217,23 @@ void UBoardBiomeTravel::Tick(float DeltaTime)
         if (OpenFraction == 0.f) Stage = EStage::Covered;
         break;
     case EStage::Covered:
+    {
+        UWorld* World = GetWorld();
+        if (!IsValid(World))
+        {
+            UE_LOG(LogBoardBiomeTravel, Error, TEXT("Transition aborted: no valid source world."));
+            Stage = EStage::Idle;
+            ReleasePlayer();
+            RemoveOverlay();
+            return;
+        }
         Stage = EStage::Loading;
-        UGameplayStatics::OpenLevel(GetWorld(), DestinationMap, true, DestinationOptions);
-        break;
+        UE_LOG(LogBoardBiomeTravel, Display, TEXT("Opening destination level %s."), *DestinationMap.ToString());
+        UGameplayStatics::OpenLevel(World, DestinationMap, true, DestinationOptions);
+        // OpenLevel can tear down the source world immediately. Do not continue
+        // this tick or touch its viewport/widget state after the travel request.
+        return;
+    }
     case EStage::Holding:
         if (Now >= HoldUntil) Stage = EStage::Opening;
         break;
@@ -271,6 +287,19 @@ void AGraveyardTravelGameMode::StartPlay()
 void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+#if !UE_BUILD_SHIPPING
+    if (DeltaSeconds >= .10f)
+    {
+        static double LastHitchReport = -100.0;
+        const double Now = FPlatformTime::Seconds();
+        if (Now - LastHitchReport >= 5.0)
+        {
+            LastHitchReport = Now;
+            UE_LOG(LogBoardBiomeTravel, Warning, TEXT("Graveyard hitch: %.1f ms, generated=%d."),
+                DeltaSeconds * 1000.f, bEncounterGenerated ? 1 : 0);
+        }
+    }
+#endif
     if(!bTutorialControlsActive) return;
     APlayerController* Controller=GetWorld()->GetFirstPlayerController();
     APawn* Pawn=Controller ? Controller->GetPawn() : nullptr;

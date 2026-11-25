@@ -1,4 +1,5 @@
 #include "BoardNavigationController.h"
+#include "Misc/ConfigCacheIni.h"
 #include "BoardPauseMenu.h"
 #include "BoardParchmentStyle.h"
 #include "BoardSfxBank.h"
@@ -813,6 +814,20 @@ bool ABoardNavigationController::SelectDestination(int32 NodeID)
 void ABoardNavigationController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
+#if !UE_BUILD_SHIPPING
+    // Rate-limited field diagnostics for notebook frame hitches.
+    if (DeltaSeconds >= .10f)
+    {
+        static double LastHitchReport = -100.0;
+        const double Now = FPlatformTime::Seconds();
+        if (Now - LastHitchReport >= 5.0)
+        {
+            LastHitchReport = Now;
+            UE_LOG(LogBoardNavigation, Warning, TEXT("Board hitch: %.1f ms, travelling=%d, transition=%d."),
+                DeltaSeconds * 1000.f, IsTravelling() ? 1 : 0, bBiomeTravelPending ? 1 : 0);
+        }
+    }
+#endif
     TickBoardCamera(DeltaSeconds);
     BeginTutorialIfNeeded();
     if (bRefreshPending)
@@ -1180,11 +1195,17 @@ void ABoardNavigationController::FinishTutorialIfReady()
         || !Run->HasTutorialStep(4) || !Run->HasTutorialStep(8)
         || !Run->HasTutorialStep(16) || !Run->HasTutorialStep(32)
         || !Run->HasTutorialStep(64) || !Run->HasTutorialStep(128)) return;
-    if(!UGameplayStatics::DoesSaveGameExist(TEXT("ARRH_TutorialComplete"),0))
+    // A tutorial-completed preference is not a game save. USaveGame is abstract
+    // and cannot be instantiated in packaged builds; persist the flag in user settings.
+    if (GConfig)
     {
-        USaveGame* Marker=NewObject<USaveGame>(this);
-        if(!UGameplayStatics::SaveGameToSlot(Marker,TEXT("ARRH_TutorialComplete"),0))
-            UE_LOG(LogBoardNavigation,Warning,TEXT("Could not save tutorial completion."));
+        bool bCompleted = false;
+        GConfig->GetBool(TEXT("ARRH.Tutorial"), TEXT("Completed"), bCompleted, GGameUserSettingsIni);
+        if (!bCompleted)
+        {
+            GConfig->SetBool(TEXT("ARRH.Tutorial"), TEXT("Completed"), true, GGameUserSettingsIni);
+            GConfig->Flush(false, GGameUserSettingsIni);
+        }
     }
 }
 
