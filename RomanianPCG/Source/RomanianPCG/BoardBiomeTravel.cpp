@@ -495,6 +495,18 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     if(!Walker) return;
     if(bBellMode) { LeaveBellMode(); return; }
     const FVector Position=Walker->GetActorLocation();
+    if(!BellSequence.bSolved && BellGate.IsValid() && FVector::Dist2D(Position,ExitGateLocation)<300.f)
+    {
+        BellFeedback=TEXT("The gate is closed. Perhaps the church holds a clue to opening it.");
+        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+7.;
+        return;
+    }
+    if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<400.f)
+    {
+        BellFeedback=TEXT("In small Romanian villages, graveyards often have no warden: people trust one another. The gates stay closed so spirits cannot wander out. Villagers ring a melody on the bell to open them. Look elsewhere for the rhythm.");
+        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+12.;
+        return;
+    }
     if(FVector::Dist2D(Position,CryptHintLocation)<350.f)
     {
         bClueHeard=true;
@@ -594,6 +606,8 @@ FString AGraveyardTravelGameMode::GetBellPrompt() const
     const APawn* Walker=Controller ? Controller->GetPawn() : nullptr;
     if(!Walker || !BellTower.IsValid()) return {};
     const FVector Position=Walker->GetActorLocation();
+    if(!BellSequence.bSolved && BellGate.IsValid() && FVector::Dist2D(Position,ExitGateLocation)<300.f)
+        return TEXT("E - Examine the closed graveyard gate");
     if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<400.f)
         return TEXT("E - Read about the graveyard bell tradition");
     if(FVector::Dist2D(Position,CryptHintLocation)<350.f) return TEXT("E — Listen to the crypt's bell melody");
