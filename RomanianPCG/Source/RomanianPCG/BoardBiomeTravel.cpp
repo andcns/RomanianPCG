@@ -353,12 +353,21 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             const float MountDuration=.8f;
             const float AscendDuration=2.3f;
             const float ExitDuration=1.6f;
-            if(LadderPhase==ELadderPhase::Mount && LadderElapsed>=MountDuration)
+            if(LadderPhase==ELadderPhase::Mount)
             {
-                LadderPhase=ELadderPhase::Ascend;
-                LadderElapsed=0.f;
-                if(IsValid(LadderLoopAnimation.Get()))
-                    Mesh->PlayAnimation(LadderLoopAnimation.Get(),true);
+                // Descending starts on the deck: align with the rung lane before moving vertically.
+                if(bLadderDescending)
+                {
+                    const float Alpha=FMath::InterpEaseInOut(0.f,1.f,FMath::Clamp(LadderElapsed/MountDuration,0.f,1.f),2.f);
+                    Climber->SetActorLocation(FMath::Lerp(BellTower->GetLadderTop(),LadderStart,Alpha),false,nullptr,ETeleportType::TeleportPhysics);
+                }
+                if(LadderElapsed>=MountDuration)
+                {
+                    LadderPhase=ELadderPhase::Ascend;
+                    LadderElapsed=0.f;
+                    if(IsValid(LadderLoopAnimation.Get()))
+                        Mesh->PlayAnimation(LadderLoopAnimation.Get(),true);
+                }
             }
             else if(LadderPhase==ELadderPhase::Ascend)
             {
@@ -369,7 +378,11 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                     LadderPhase=ELadderPhase::Dismount;
                     LadderElapsed=0.f;
                     if(!bLadderDescending && IsValid(LadderExitAnimation.Get()))
+                    {
+                        // ClimbUp has the normal forward-facing pose; the ladder loop is reversed.
+                        Mesh->SetRelativeRotation(LadderMeshRestRotation);
                         Mesh->PlayAnimation(LadderExitAnimation.Get(),false);
+                    }
                     else if(IsValid(LadderLoopAnimation.Get()))
                         Mesh->PlayAnimation(LadderLoopAnimation.Get(),false);
                     if(UAnimSingleNodeInstance* SingleNode=Mesh->GetSingleNodeInstance())
@@ -439,10 +452,11 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     const bool bAtTop=FVector::Dist(Position,Top)<260.f;
     if(!bAtFoot && !bAtTop) return;
     bLadderDescending=bAtTop;
-    LadderStart=bAtTop ? Top : Foot;
-    // Stay on the outside of the rungs while climbing. The final step onto
-    // the deck is a separate movement during the exit animation.
-    LadderClimbEnd=bAtTop ? Foot : BellTower->GetActorTransform().TransformPosition(FVector(-420.f,0.f,555.f));
+    // Keep both directions on the same vertical line, just outside the rungs.
+    // The top entry first moves from the deck onto this line during Mount.
+    const FVector RungTop=BellTower->GetActorTransform().TransformPosition(FVector(-380.f,0.f,555.f));
+    LadderStart=bAtTop ? RungTop : Foot;
+    LadderClimbEnd=bAtTop ? Foot : RungTop;
     LadderEnd=bAtTop ? Foot : Top;
     LadderElapsed=0.f;
     LadderPhase=ELadderPhase::Mount;
@@ -458,7 +472,7 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
         Movement->bOrientRotationToMovement=false;
     }
     // Attach to the authored ladder axis, facing into the tower.
-    Traveller->SetActorLocationAndRotation(LadderStart,BellTower->GetActorRotation(),false,nullptr,ETeleportType::TeleportPhysics);
+    Traveller->SetActorLocationAndRotation(bAtTop ? Top : LadderStart,BellTower->GetActorRotation(),false,nullptr,ETeleportType::TeleportPhysics);
     if(USkeletalMeshComponent* Mesh=Traveller->GetMesh())
     {
         LadderMeshRestLocation=Mesh->GetRelativeLocation();

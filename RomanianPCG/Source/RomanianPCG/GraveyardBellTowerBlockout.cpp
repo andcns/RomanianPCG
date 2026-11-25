@@ -73,7 +73,7 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
 
 FVector AGraveyardBellTowerBlockout::GetLadderFoot() const
 {
-    return GetActorTransform().TransformPosition(FVector(-420,0,95));
+    return GetActorTransform().TransformPosition(FVector(-380,0,95));
 }
 FVector AGraveyardBellTowerBlockout::GetLadderTop() const
 {
