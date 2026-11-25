@@ -10,6 +10,9 @@
 AGraveyardVisualTuning::AGraveyardVisualTuning()
 {
     PrimaryActorTick.bCanEverTick=false;
+    // The tuning meshes are viewport guides, never duplicate runtime geometry.
+    SetActorHiddenInGame(true);
+    SetActorEnableCollision(false);
     PreviewRoot=CreateDefaultSubobject<USceneComponent>(TEXT("VisualTuningRoot"));
     RootComponent=PreviewRoot;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> PostAsset(TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/post_lantern.post_lantern"));
@@ -57,6 +60,12 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     GatesPreviewAnchor=CreateDefaultSubobject<USceneComponent>(TEXT("Gates_PreviewAnchor"));
     GatesPreviewAnchor->SetupAttachment(PreviewRoot);
     GatesPreviewAnchor->SetRelativeLocation(FVector(1000,1400,0));
+    ChurchPreviewAnchor=CreateDefaultSubobject<USceneComponent>(TEXT("ChurchMesh_PreviewAnchor"));
+    ChurchPreviewAnchor->SetupAttachment(PreviewRoot);
+    ChurchPreviewAnchor->SetRelativeLocation(FVector(1800,1400,0));
+    BellTowerPreviewAnchor=CreateDefaultSubobject<USceneComponent>(TEXT("BellTowerMesh_PreviewAnchor"));
+    BellTowerPreviewAnchor->SetupAttachment(PreviewRoot);
+    BellTowerPreviewAnchor->SetRelativeLocation(FVector(2600,1400,0));
     for(int32 I=0;I<2;++I)
     {
         UStaticMeshComponent* Leaf=CreateDefaultSubobject<UStaticMeshComponent>(I==0 ? TEXT("Gate_LeftLeaf") : TEXT("Gate_RightLeaf"));
@@ -134,5 +143,52 @@ void AGraveyardVisualTuning::CapturePreviewLampPlacements()
     bCapturedLampPlacement=true;
     MarkPackageDirty();
     UE_LOG(LogTemp,Display,TEXT("Captured all five graveyard lamp placements. Save the graveyard level now."));
+#endif
+}
+
+void AGraveyardVisualTuning::CapturePreviewObjectPlacements()
+{
+#if WITH_EDITOR
+    AActor* Generator=nullptr;
+    for(TActorIterator<AActor> It(GetWorld());It;++It)
+        if(It->FindFunction(TEXT("RegenerateTerrain")) && FindFProperty<FIntProperty>(It->GetClass(),TEXT("Seed")))
+        { Generator=*It; break; }
+    if(!Generator || !CryptPreviewAnchor || !GatesPreviewAnchor || !ChurchPreviewAnchor || !BellTowerPreviewAnchor)
+    {
+        UE_LOG(LogTemp,Error,TEXT("Object capture: missing generator, crypt or gate preview."));
+        return;
+    }
+    auto FindUnique=[Generator](FName Tag)->const USceneComponent*
+    {
+        const USceneComponent* Match=nullptr;
+        TInlineComponentArray<USceneComponent*> Components;
+        Generator->GetComponents(Components);
+        for(const USceneComponent* Component:Components)
+            if(Component->ComponentHasTag(Tag))
+            {
+                if(Match) return nullptr;
+                Match=Component;
+            }
+        return Match;
+    };
+    const USceneComponent* Hint=FindUnique(TEXT("Biome.Landmark.Hint"));
+    const USceneComponent* Exit=FindUnique(TEXT("Biome.Landmark.Exit"));
+    const USceneComponent* Church=FindUnique(TEXT("Biome.Landmark.Church"));
+    if(!Church) Church=FindUnique(TEXT("Biome.Landmark.Chapel"));
+    const USceneComponent* Bell=FindUnique(TEXT("Biome.Landmark.Bell"));
+    if(!Hint || !Exit || !Church || !Bell)
+    {
+        UE_LOG(LogTemp,Error,TEXT("Object capture: unique hint/exit/church/bell landmarks not found; no changes saved."));
+        return;
+    }
+    Modify();
+    CapturedCryptOffset=CryptPreviewAnchor->GetComponentTransform().GetRelativeTransform(Hint->GetComponentTransform());
+    CapturedGateOffset=GatesPreviewAnchor->GetComponentTransform().GetRelativeTransform(Exit->GetComponentTransform());
+    CapturedChurchOffset=ChurchPreviewAnchor->GetComponentTransform().GetRelativeTransform(Church->GetComponentTransform());
+    CapturedBellTowerOffset=BellTowerPreviewAnchor->GetComponentTransform().GetRelativeTransform(Bell->GetComponentTransform());
+    bCapturedObjectPlacement=true;
+    MarkPackageDirty();
+    UE_LOG(LogTemp,Display,TEXT("Captured crypt offset %s and gate offset %s. Save the graveyard level."),
+        *CapturedCryptOffset.ToHumanReadableString(),*CapturedGateOffset.ToHumanReadableString());
 #endif
 }

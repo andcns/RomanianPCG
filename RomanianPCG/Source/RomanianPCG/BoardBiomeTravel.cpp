@@ -754,6 +754,12 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     const FVector ExitCenter = Exit->GetComponentLocation() + FVector(0, 0, HalfHeight);
     ExitGateLocation=Exit->GetComponentLocation();
     ExitGateRotation=Exit->GetComponentRotation();
+    if(VisualTuning && VisualTuning->bCapturedObjectPlacement)
+    {
+        const FTransform GateFrame=VisualTuning->CapturedGateOffset*Exit->GetComponentTransform();
+        ExitGateLocation=GateFrame.GetLocation();
+        ExitGateRotation=GateFrame.GetRotation().Rotator();
+    }
     ATriggerBox* ExitTrigger = GetWorld()->SpawnActor<ATriggerBox>(ExitCenter, Exit->GetComponentRotation());
     if (ExitTrigger)
     {
@@ -797,8 +803,17 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
         // Face the ladder's negative-X opening toward the graveyard entrance path.
         const FVector TowardEntrance=(Entrance->GetActorLocation()-TowerLocation).GetSafeNormal2D();
-        const FRotator TowerFacing=TowardEntrance.IsNearlyZero() ? BellAnchor->GetComponentRotation() : FRotator(0,TowardEntrance.Rotation().Yaw-180.f,0);
+        FRotator TowerFacing=TowardEntrance.IsNearlyZero() ? BellAnchor->GetComponentRotation() : FRotator(0,TowardEntrance.Rotation().Yaw-180.f,0);
+        FVector TowerScale=FVector::OneVector;
+        if(VisualTuning && VisualTuning->bCapturedObjectPlacement)
+        {
+            const FTransform Desired=VisualTuning->CapturedBellTowerOffset*BellAnchor->GetComponentTransform();
+            TowerLocation+=Desired.GetLocation()-BellAnchor->GetComponentLocation();
+            TowerFacing=(Desired.GetRotation()*BellAnchor->GetComponentQuat().Inverse()*TowerFacing.Quaternion()).Rotator();
+            TowerScale=Desired.GetScale3D();
+        }
         BellTower=GetWorld()->SpawnActor<AGraveyardBellTowerBlockout>(TowerLocation,TowerFacing,Spawn);
+        if(BellTower.IsValid()) BellTower->SetActorScale3D(TowerScale);
         if(!BellTower.IsValid())
             UE_LOG(LogBoardBiomeTravel,Error,TEXT("Could not spawn bell tower blockout at authored landmark."));
     }
@@ -814,6 +829,10 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     if(HintAnchor)
     {
         CryptHintLocation=HintAnchor->GetComponentLocation();
+        const FTransform HintFrame=HintAnchor->GetComponentTransform();
+        const FTransform CryptFrame=(VisualTuning && VisualTuning->bCapturedObjectPlacement)
+            ? VisualTuning->CapturedCryptOffset*HintFrame : HintFrame;
+        const FQuat CryptFrameRotation=CryptFrame.GetRotation()*HintFrame.GetRotation().Inverse();
         // The imported crypt doorway faces away from the approach in the generated layout.
         // Turn only the crypt visual components, keeping the authored clue position unchanged.
         TInlineComponentArray<UStaticMeshComponent*> CryptParts;
@@ -825,9 +844,30 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             const FTransform Correction=(VisualTuning && VisualTuning->CryptPreview)
                 ? VisualTuning->CryptPreview->GetRelativeTransform() : FTransform(FRotator(0,180.f,0));
             Part->SetMobility(EComponentMobility::Movable);
-            Part->SetWorldLocation(CryptHintLocation+Correction.TransformPosition(Relative));
-            Part->SetWorldRotation(Correction.GetRotation()*Part->GetComponentQuat());
-            Part->SetWorldScale3D(Part->GetComponentScale()*Correction.GetScale3D());
+            const FVector Adjusted=Correction.TransformPosition(Relative);
+            Part->SetWorldLocation(CryptFrame.GetLocation()+CryptFrameRotation.RotateVector(Adjusted));
+            Part->SetWorldRotation(CryptFrameRotation*Correction.GetRotation()*Part->GetComponentQuat());
+            Part->SetWorldScale3D(Part->GetComponentScale()*Correction.GetScale3D()*CryptFrame.GetScale3D());
+        }
+        CryptHintLocation=CryptFrame.GetLocation();
+    }
+    // Move the existing generated church pieces, rather than spawning a duplicate.
+    const USceneComponent* ChurchVisualAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church"));
+    if(!ChurchVisualAnchor) ChurchVisualAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Chapel"));
+    if(ChurchVisualAnchor && VisualTuning && VisualTuning->bCapturedObjectPlacement)
+    {
+        const FTransform Source=ChurchVisualAnchor->GetComponentTransform();
+        const FTransform Target=VisualTuning->CapturedChurchOffset*Source;
+        const FQuat Delta=Target.GetRotation()*Source.GetRotation().Inverse();
+        TInlineComponentArray<UStaticMeshComponent*> Parts;
+        Generator->GetComponents(Parts);
+        for(UStaticMeshComponent* Part:Parts)
+        {
+            if(!Part->GetName().Contains(TEXT("Church")) && !Part->GetName().Contains(TEXT("Chapel"))) continue;
+            Part->SetMobility(EComponentMobility::Movable);
+            Part->SetWorldLocation(Target.GetLocation()+Delta.RotateVector(Part->GetComponentLocation()-Source.GetLocation()));
+            Part->SetWorldRotation(Delta*Part->GetComponentQuat());
+            Part->SetWorldScale3D(Part->GetComponentScale()*Target.GetScale3D());
         }
     }
     bHasChurchInteraction=false;
@@ -856,6 +896,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             }
         }
     }
+    if(ChurchVisualAnchor && VisualTuning && VisualTuning->bCapturedObjectPlacement)
+        ChurchInteractionLocation=(VisualTuning->CapturedChurchOffset*ChurchVisualAnchor->GetComponentTransform()).GetLocation();
     UE_LOG(LogBoardBiomeTravel,Display,TEXT("Graveyard church interaction: %s at %s"),
         bHasChurchInteraction ? TEXT("located") : TEXT("no church component found"),*ChurchInteractionLocation.ToCompactString());
 
@@ -1008,6 +1050,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             // Preserve the artist's proportions; never stretch the mesh per-axis.
             GateLeafTuning[Side]=(VisualTuning && VisualTuning->GetGateLeaf(Side))
                 ? VisualTuning->GetGateLeaf(Side)->GetRelativeTransform() : FTransform::Identity;
+            if(VisualTuning && VisualTuning->bCapturedObjectPlacement)
+                GateLeafTuning[Side].SetScale3D(GateLeafTuning[Side].GetScale3D()*VisualTuning->CapturedGateOffset.GetScale3D());
             const float UniformScale=290.f/FMath::Max(1.f,Size.Z);
             const bool bWidthAlongX=Size.X>Size.Y;
             // The mesh's long axis is X: one quarter-turn places it along the fence.
@@ -1015,9 +1059,9 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             // Keep the leaf plane aligned with the fence, but face its decorative front toward the exit approach.
             const FRotator LeafRotation=ExitGateRotation+FRotator(0.f,(bWidthAlongX ? 90.f : 0.f)+(Side==0 ? 180.f : 0.f),0.f);
             if(Side==0) GateMeshRotation=LeafRotation;
-            const float Width=(bWidthAlongX ? Size.X : Size.Y)*UniformScale;
+            const float Width=(bWidthAlongX ? Size.X*GateLeafTuning[Side].GetScale3D().X : Size.Y*GateLeafTuning[Side].GetScale3D().Y)*UniformScale;
             GateLeafWidths[Side]=Width;
-            GateLeafBaseOffsets[Side]=Size.Z*UniformScale*.5f;
+            GateLeafBaseOffsets[Side]=Size.Z*UniformScale*GateLeafTuning[Side].GetScale3D().Z*.5f;
             GateLeafMeshCenters[Side]=Bounds.Origin*UniformScale;
             const FVector Offset=ExitGateRotation.RotateVector(FVector(0.f,Sign*Width*.5f,0.f));
             const FRotator AdjustedRotation=(LeafRotation.Quaternion()*GateLeafTuning[Side].GetRotation()).Rotator();

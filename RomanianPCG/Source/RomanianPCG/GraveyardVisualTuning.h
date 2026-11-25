@@ -35,6 +35,10 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
     TObjectPtr<USceneComponent> GatesPreviewAnchor;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
+    TObjectPtr<USceneComponent> ChurchPreviewAnchor;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
+    TObjectPtr<USceneComponent> BellTowerPreviewAnchor;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
     TArray<TObjectPtr<UStaticMeshComponent>> GateLeaves;
 
@@ -46,6 +50,20 @@ public:
     TArray<FTransform> CapturedLampOffsets;
     UFUNCTION(CallInEditor, Category="Captured Placement")
     void CapturePreviewLampPlacements();
+
+    // Captured relative to the procedural hint and exit landmarks, not world coordinates.
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Captured Placement")
+    bool bCapturedObjectPlacement=false;
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Captured Placement")
+    FTransform CapturedCryptOffset=FTransform::Identity;
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Captured Placement")
+    FTransform CapturedGateOffset=FTransform::Identity;
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Captured Placement")
+    FTransform CapturedChurchOffset=FTransform::Identity;
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Captured Placement")
+    FTransform CapturedBellTowerOffset=FTransform::Identity;
+    UFUNCTION(CallInEditor, Category="Captured Placement")
+    void CapturePreviewObjectPlacements();
 
     // 0 entrance, 1 exit, 2 crypt, 3 bell tower, 4 church.
     UStaticMeshComponent* GetPost(int32 Index) const;
