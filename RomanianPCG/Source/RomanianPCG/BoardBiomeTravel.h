@@ -117,6 +117,8 @@ private:
     UPROPERTY() TArray<TObjectPtr<class USoundBase>> BellNotes;
     FGraveyardBellSequence BellSequence;
     FVector CryptHintLocation=FVector::ZeroVector;
+    FVector ChurchInteractionLocation=FVector::ZeroVector;
+    bool bHasChurchInteraction=false;
     bool bBellPuzzleReady=false;
     bool bBellMode=false;
     FTimerHandle BellCompletionTimer;

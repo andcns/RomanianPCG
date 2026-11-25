@@ -13,6 +13,7 @@
 
 #include "CollisionQueryParams.h"
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimSequence.h"
@@ -593,6 +594,8 @@ FString AGraveyardTravelGameMode::GetBellPrompt() const
     const APawn* Walker=Controller ? Controller->GetPawn() : nullptr;
     if(!Walker || !BellTower.IsValid()) return {};
     const FVector Position=Walker->GetActorLocation();
+    if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<400.f)
+        return TEXT("E - Read about the graveyard bell tradition");
     if(FVector::Dist2D(Position,CryptHintLocation)<350.f) return TEXT("E — Listen to the crypt's bell melody");
     if(FVector::Dist(Position,BellTower->GetLadderFoot())<240.f) return TEXT("Space - Climb the bell tower ladder");
     if(FVector::Dist(Position,BellTower->GetLadderTop())<260.f)
@@ -784,6 +787,78 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     BellSequence.Reset(BellSeed);
     const USceneComponent* HintAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Hint"));
     if(HintAnchor) CryptHintLocation=HintAnchor->GetComponentLocation();
+    bHasChurchInteraction=false;
+    if(const USceneComponent* ChurchAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church")))
+    {
+        ChurchInteractionLocation=ChurchAnchor->GetComponentLocation();
+        bHasChurchInteraction=true;
+    }
+    else if(const USceneComponent* ChapelAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Chapel")))
+    {
+        ChurchInteractionLocation=ChapelAnchor->GetComponentLocation();
+        bHasChurchInteraction=true;
+    }
+    else
+    {
+        TInlineComponentArray<UPrimitiveComponent*> ChurchParts;
+        Generator->GetComponents(ChurchParts);
+        for(const UPrimitiveComponent* Part:ChurchParts)
+        {
+            const FString Name=Part->GetName();
+            if(Name.Contains(TEXT("Church")) || Name.Contains(TEXT("Chapel")))
+            {
+                ChurchInteractionLocation=Part->Bounds.Origin;
+                bHasChurchInteraction=true;
+                break;
+            }
+        }
+    }
+    UE_LOG(LogBoardBiomeTravel,Display,TEXT("Graveyard church interaction: %s at %s"),
+        bHasChurchInteraction ? TEXT("located") : TEXT("no church component found"),*ChurchInteractionLocation.ToCompactString());
+
+    // Fixed authored points of interest in each generated layout. Ground traces adapt
+    // the five lantern markers to terrain variation without affecting puzzle logic.
+    UStaticMesh* LanternMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/post_lantern.post_lantern"));
+    if(LanternMesh)
+    {
+        const FVector Side=ExitGateRotation.RotateVector(FVector(0,230.f,0));
+        TArray<TPair<FName,FVector>> LanternSites;
+        LanternSites.Emplace(TEXT("Entrance"),Entrance->GetActorLocation()+Entrance->GetActorRightVector()*220.f);
+        LanternSites.Emplace(TEXT("Exit"),ExitGateLocation+Side);
+        if(HintAnchor) LanternSites.Emplace(TEXT("Crypt"),CryptHintLocation+FVector(220.f,0,0));
+        if(BellTower.IsValid()) LanternSites.Emplace(TEXT("BellTower"),BellTower->GetActorLocation()+BellTower->GetActorRightVector()*420.f);
+        if(bHasChurchInteraction) LanternSites.Emplace(TEXT("Church"),ChurchInteractionLocation+FVector(220.f,0,0));
+        for(const auto& Site:LanternSites)
+        {
+            FVector Base=Site.Value;
+            FHitResult Floor;
+            FCollisionQueryParams Query(SCENE_QUERY_STAT(GraveyardLanternGround),false);
+            if(GetWorld()->LineTraceSingleByChannel(Floor,Base+FVector(0,0,450),Base-FVector(0,0,1100),ECC_Visibility,Query))
+                Base.Z=Floor.ImpactPoint.Z;
+            const FBoxSphereBounds MeshBounds=LanternMesh->GetBounds();
+            Base.Z-=MeshBounds.Origin.Z-MeshBounds.BoxExtent.Z;
+            FActorSpawnParameters Params;
+            Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+            AStaticMeshActor* Lamp=GetWorld()->SpawnActor<AStaticMeshActor>(Base,FRotator::ZeroRotator,Params);
+            if(!Lamp) continue;
+            UStaticMeshComponent* Mesh=Lamp->GetStaticMeshComponent();
+            Mesh->SetMobility(EComponentMobility::Movable);
+            Mesh->SetStaticMesh(LanternMesh);
+            Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+            Lamp->Tags.Add(TEXT("Graveyard.GuideLantern"));
+            UPointLightComponent* Light=NewObject<UPointLightComponent>(Lamp,*FString::Printf(TEXT("GuideLight_%s"),*Site.Key.ToString()));
+            Lamp->AddInstanceComponent(Light);
+            Light->SetupAttachment(Mesh);
+            Light->SetRelativeLocation(FVector(0,0,180.f));
+            Light->SetLightColor(FLinearColor(1.f,.62f,.28f));
+            Light->SetIntensity(850.f);
+            Light->SetAttenuationRadius(650.f);
+            Light->SetCastShadows(false);
+            Light->RegisterComponent();
+            UE_LOG(LogBoardBiomeTravel,Display,TEXT("Graveyard lantern %s at %s"),*Site.Key.ToString(),*Base.ToCompactString());
+        }
+    }
+    else UE_LOG(LogBoardBiomeTravel,Warning,TEXT("KayKit post_lantern mesh missing; guide lights skipped."));
     const TCHAR* NoteFiles[4][4]={
         {TEXT("1-A_c4"),TEXT("1-B_a4"),TEXT("1-C_e4"),TEXT("1-D_g4")},
         {TEXT("2-A_d4"),TEXT("2-B_g4"),TEXT("2-C_ad4"),TEXT("2-D_fd4")},
