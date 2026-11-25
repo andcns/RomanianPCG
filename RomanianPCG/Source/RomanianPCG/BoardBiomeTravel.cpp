@@ -15,6 +15,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/AnimSingleNodeInstance.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/TriggerBox.h"
@@ -348,9 +349,9 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             LadderElapsed+=DeltaSeconds;
             // The imported ladder clips have Hips as their skeleton root. Move the
             // capsule explicitly; never add root-motion displacement a second time.
-            const float MountDuration=1.13f;
-            const float AscendDuration=3.0f;
-            const float ExitDuration=4.0f;
+            const float MountDuration=.8f;
+            const float AscendDuration=2.3f;
+            const float ExitDuration=1.6f;
             if(LadderPhase==ELadderPhase::Mount && LadderElapsed>=MountDuration)
             {
                 LadderPhase=ELadderPhase::Ascend;
@@ -370,6 +371,8 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                         Mesh->PlayAnimation(LadderExitAnimation.Get(),false);
                     else if(IsValid(LadderLoopAnimation.Get()))
                         Mesh->PlayAnimation(LadderLoopAnimation.Get(),false);
+                    if(UAnimSingleNodeInstance* SingleNode=Mesh->GetSingleNodeInstance())
+                        SingleNode->SetPlayRate(bLadderDescending ? 1.4f : 2.5f);
                 }
             }
             else if(LadderPhase==ELadderPhase::Dismount &&
@@ -388,7 +391,7 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                 }
                 bLadderClimbing=false;
                 Controller->SetIgnoreMoveInput(false);
-                Controller->SetViewTargetWithBlend(Climber,.35f);
+                Controller->SetViewTargetWithBlend(Climber,.12f);
             }
         }
     }
@@ -445,6 +448,9 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
         LadderMeshRestLocation=Mesh->GetRelativeLocation();
         LadderMeshRestRotation=Mesh->GetRelativeRotation();
         LadderAnimClass=Mesh->GetAnimClass();
+        // The pawn's normal locomotion AnimBP otherwise immediately takes back
+        // control of the mesh during capsule-driven ladder travel.
+        Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
         if(!IsValid(LadderEnterAnimation.Get()))
             LadderEnterAnimation=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_EnterLadder.Anim_Traveller_EnterLadder"));
         if(!IsValid(LadderLoopAnimation.Get()))
@@ -455,10 +461,12 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
             Mesh->PlayAnimation(LadderEnterAnimation.Get(),false);
         else if(IsValid(LadderLoopAnimation.Get()))
             Mesh->PlayAnimation(LadderLoopAnimation.Get(),true);
+        if(UAnimSingleNodeInstance* SingleNode=Mesh->GetSingleNodeInstance())
+            SingleNode->SetPlayRate(1.4f);
     }
     const FTransform TowerTransform=BellTower->GetActorTransform();
     const FVector Midpoint=(Foot+Top)*.5f;
-    const FVector SideCameraPosition=TowerTransform.TransformPosition(FVector(-580.f,-850.f,455.f));
+    const FVector SideCameraPosition=TowerTransform.TransformPosition(FVector(-580.f,850.f,455.f));
     const FRotator SideCameraRotation=(Midpoint-SideCameraPosition).Rotation();
     if(!LadderSideCamera.IsValid())
         LadderSideCamera=GetWorld()->SpawnActor<ACameraActor>(SideCameraPosition,SideCameraRotation);
@@ -569,7 +577,7 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
 
 FString AGraveyardTravelGameMode::GetBellPrompt() const
 {
-    if(!bBellPuzzleReady) return {};
+    if(!bBellPuzzleReady || bLadderClimbing) return {};
     if(BellSequence.bSolved) return TEXT("Bell puzzle solved — the exit is open.");
     if(bBellMode || (GetWorld() && GetWorld()->GetTimeSeconds()<BellFeedbackUntil)) return BellFeedback;
     const APlayerController* Controller=GetWorld()->GetFirstPlayerController();

@@ -102,8 +102,9 @@ bool AGraveyardBellTowerBlockout::BeginBellSwing(uint8 Direction)
 
 void AGraveyardBellTowerBlockout::HoldBellUntilNoteEnds(float Seconds)
 {
-    // Bell movement and input remain locked until the ringing sample has ended.
-    SwingMinimumDuration=FMath::Max(1.f,SwingElapsed+FMath::Clamp(Seconds,0.f,8.f));
+    // Keep the next strike behind the physical swing and the note attack, but
+    // do not gate on the full recorded reverb tail (some samples ring for seconds).
+    SwingMinimumDuration=FMath::Max(1.f,SwingElapsed+FMath::Clamp(Seconds*.3f,.15f,.65f));
 }
 
 bool AGraveyardBellTowerBlockout::AdvanceBellSwing(float DeltaSeconds,uint8& PeakDirection)
