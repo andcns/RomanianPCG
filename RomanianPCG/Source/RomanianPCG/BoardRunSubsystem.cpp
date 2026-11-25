@@ -76,7 +76,7 @@ void UBoardRunSubsystem::EnsureMusic(const UObject* Context,bool bMenu)
     Track->bLooping=true;
     // Persist the currently selected gameplay song through Board <-> Graveyard.
     UBoardAudioSettings* Audio=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardAudioSettings>() : nullptr;
-    const float AuthoredVolume=bMenu ? .36f : .27f;
+    const float AuthoredVolume=bMenu ? .36f : .23f;
     const float UserVolume=Audio ? Audio->GetVolume(EBoardAudioCategory::Music) : 1.f;
     MusicComponent=UGameplayStatics::SpawnSound2D(Context,Track,AuthoredVolume*UserVolume,1.0f,0.0f,nullptr,true,false);
     if(MusicComponent)

@@ -420,7 +420,7 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     if(FVector::Dist2D(Position,CryptHintLocation)<350.f)
     {
         bClueHeard=true;
-        UGameplayStatics::PlaySound2D(this,BellHint);
+        UGameplayStatics::PlaySound2D(this,BellHint,1.15f);
         BellFeedback=TEXT("Listen carefully. Remember the four bell notes.");
         BellFeedbackUntil=GetWorld()->GetTimeSeconds()+8.;
         return;
@@ -466,7 +466,7 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
     if(!bBellMode || !bBellPuzzleReady || BellSequence.bSolved) return;
     const int32 SoundIndex=BellSequence.Notes.Find(Direction);
     if(BellNotes.IsValidIndex(SoundIndex) && BellNotes[SoundIndex])
-        UGameplayStatics::PlaySound2D(this,BellNotes[SoundIndex]);
+        UGameplayStatics::PlaySound2D(this,BellNotes[SoundIndex],1.25f);
     const int32 PreviousProgress=BellSequence.Progress;
     if(BellSequence.Strike(Direction))
     {
