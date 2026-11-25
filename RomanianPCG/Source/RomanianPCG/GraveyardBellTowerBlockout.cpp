@@ -12,6 +12,12 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     TowerRoot=CreateDefaultSubobject<USceneComponent>(TEXT("TowerRoot"));
     RootComponent=TowerRoot;
     Tags.Add(TEXT("Graveyard.BellTower"));
+    LadderBottomStart=CreateDefaultSubobject<USceneComponent>(TEXT("LadderBottomStart"));
+    LadderBottomStart->SetupAttachment(TowerRoot);
+    LadderBottomStart->SetRelativeLocation(FVector(-380.f,0.f,95.f));
+    LadderTopStart=CreateDefaultSubobject<USceneComponent>(TEXT("LadderTopStart"));
+    LadderTopStart->SetupAttachment(TowerRoot);
+    LadderTopStart->SetRelativeLocation(FVector(-380.f,0.f,555.f));
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto AddBlock=[this](const TCHAR* Name,const FVector& Position,const FVector& Dimensions,bool bSolid=true)
@@ -73,7 +79,11 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
 
 FVector AGraveyardBellTowerBlockout::GetLadderFoot() const
 {
-    return GetActorTransform().TransformPosition(FVector(-380,0,95));
+    return LadderBottomStart->GetComponentLocation();
+}
+FVector AGraveyardBellTowerBlockout::GetLadderClimbStart(bool bDescending) const
+{
+    return (bDescending ? LadderTopStart : LadderBottomStart)->GetComponentLocation();
 }
 FVector AGraveyardBellTowerBlockout::GetLadderTop() const
 {

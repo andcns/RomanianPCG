@@ -355,10 +355,9 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             const float ExitDuration=.35f;
             if(LadderPhase==ELadderPhase::Mount)
             {
-                // Let the side-camera blend conceal the snap to the rung line.
+                // The pawn was snapped to its entry socket before the sequence began.
                 if(LadderElapsed>=MountDuration)
                 {
-                    Climber->SetActorLocation(LadderStart,false,nullptr,ETeleportType::TeleportPhysics);
                     LadderPhase=ELadderPhase::Ascend;
                     LadderElapsed=0.f;
                 }
@@ -435,9 +434,9 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     bLadderDescending=bAtTop;
     // Keep both directions on the same vertical line, just outside the rungs.
     // The top entry first moves from the deck onto this line during Mount.
-    const FVector RungTop=BellTower->GetActorTransform().TransformPosition(FVector(-380.f,0.f,555.f));
-    LadderStart=bAtTop ? RungTop : Foot;
-    LadderClimbEnd=bAtTop ? Foot : RungTop;
+    const FVector RungTop=BellTower->GetLadderClimbStart(true);
+    LadderStart=BellTower->GetLadderClimbStart(bAtTop);
+    LadderClimbEnd=bAtTop ? BellTower->GetLadderClimbStart(false) : RungTop;
     LadderEnd=bAtTop ? Foot : Top;
     LadderElapsed=0.f;
     LadderPhase=ELadderPhase::Mount;
@@ -452,8 +451,9 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
         Movement->DisableMovement();
         Movement->bOrientRotationToMovement=false;
     }
-    // Attach to the authored ladder axis, facing into the tower.
-    Traveller->SetActorRotation(BellTower->GetActorRotation(),ETeleportType::TeleportPhysics);
+    // Snap to the authored start socket before playing any ladder animation.
+    // Both entry directions begin centered on the same rung plane.
+    Traveller->SetActorLocationAndRotation(LadderStart,BellTower->GetActorRotation(),false,nullptr,ETeleportType::TeleportPhysics);
     if(USkeletalMeshComponent* Mesh=Traveller->GetMesh())
     {
         LadderMeshRestLocation=Mesh->GetRelativeLocation();

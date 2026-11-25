@@ -17,6 +17,7 @@ public:
     AGraveyardBellTowerBlockout();
     FVector GetLadderFoot() const;
     FVector GetLadderTop() const;
+    FVector GetLadderClimbStart(bool bDescending) const;
     FVector GetBellLocation() const; // Deck-level interaction point.
     FVector GetBellVisualLocation() const;
     bool BeginBellSwing(uint8 Direction);
@@ -29,6 +30,9 @@ public:
 
 private:
     UPROPERTY() TObjectPtr<USceneComponent> TowerRoot;
+    // Authored snap anchors, visible/tunable in the tower actor's component tree.
+    UPROPERTY(VisibleAnywhere,Category="Ladder") TObjectPtr<USceneComponent> LadderBottomStart;
+    UPROPERTY(VisibleAnywhere,Category="Ladder") TObjectPtr<USceneComponent> LadderTopStart;
     UPROPERTY() TObjectPtr<USceneComponent> BellPivot;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> BellCylinder;
     UPROPERTY() TObjectPtr<class UPointLightComponent> BellFeedbackLight;
