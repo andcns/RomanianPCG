@@ -21,7 +21,7 @@ inline FString Bearing(const FVector& Origin,const FVector& Destination,const FV
     const float ClockwiseCross=North.Y*Road.X-North.X*Road.Y;
     const float Degrees=FMath::RadiansToDegrees(FMath::Atan2(ClockwiseCross,Dot));
     const int32 Sector=(FMath::RoundToInt(Degrees/45.f)%8+8)%8;
-    static const TCHAR* Names[]={TEXT("North"),TEXT("North-east"),TEXT("East"),TEXT("South-east"),TEXT("South"),TEXT("South-west"),TEXT("West"),TEXT("North-west")};
-    return Names[Sector];
+    static const TCHAR* BearingNames[]={TEXT("North"),TEXT("North-east"),TEXT("East"),TEXT("South-east"),TEXT("South"),TEXT("South-west"),TEXT("West"),TEXT("North-west")};
+    return BearingNames[Sector];
 }
 }
