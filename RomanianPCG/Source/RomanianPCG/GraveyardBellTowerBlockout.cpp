@@ -114,7 +114,7 @@ bool AGraveyardBellTowerBlockout::AdvanceBellSwing(float DeltaSeconds,uint8& Pea
     if(bAtPeak) { bPeakPlayed=true; PeakDirection=SwingDirection; }
     // Forward/back use pitch, left/right use roll.
     const float Pitch=SwingDirection==0 ? Angle : SwingDirection==1 ? -Angle : 0.f;
-    const float Roll=SwingDirection==2 ? -Angle : SwingDirection==3 ? Angle : 0.f;
+    const float Roll=SwingDirection==2 ? Angle : SwingDirection==3 ? -Angle : 0.f;
     BellPivot->SetRelativeRotation(FRotator(Pitch,0.f,Roll));
     if(SwingElapsed>=1.f)
     {
