@@ -831,7 +831,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             const bool bWidthAlongX=Size.X>Size.Y;
             // The mesh's long axis is X: one quarter-turn places it along the fence.
             // Left/right assets are swapped so the tall arch tips meet at the seam.
-            if(Side==0) GateMeshRotation=ExitGateRotation+FRotator(0.f,bWidthAlongX ? 90.f : 0.f,0.f);
+            // Keep the leaf plane aligned with the fence, but face its decorative front toward the exit approach.
+            if(Side==0) GateMeshRotation=ExitGateRotation+FRotator(0.f,(bWidthAlongX ? 90.f : 0.f)+180.f,0.f);
             const float Width=(bWidthAlongX ? Size.X : Size.Y)*UniformScale;
             GateLeafWidths[Side]=Width;
             GateLeafBaseOffsets[Side]=Size.Z*UniformScale*.5f;
