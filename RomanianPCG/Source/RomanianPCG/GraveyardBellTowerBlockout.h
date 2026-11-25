@@ -30,6 +30,7 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> TowerRoot;
     UPROPERTY() TObjectPtr<USceneComponent> BellPivot;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> BellCylinder;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> BellFeedbackLight;
     UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> BellMaterial;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Blocks;
     bool bSwinging=false;

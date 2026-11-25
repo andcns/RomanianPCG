@@ -2,6 +2,7 @@
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -60,13 +61,19 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     BellCylinder->ComponentTags.Add(TEXT("Graveyard.Bell.Interact"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     if(Cylinder.Succeeded()) BellCylinder->SetStaticMesh(Cylinder.Object);
+    BellFeedbackLight=CreateDefaultSubobject<UPointLightComponent>(TEXT("BellFeedbackLight"));
+    BellFeedbackLight->SetupAttachment(BellPivot);
+    BellFeedbackLight->SetRelativeLocation(FVector(0,0,-125.f));
+    BellFeedbackLight->SetIntensity(0.f);
+    BellFeedbackLight->SetAttenuationRadius(350.f);
+    BellFeedbackLight->SetCastShadows(false);
     if(Cube.Succeeded())
         for(UStaticMeshComponent* Block:Blocks) Block->SetStaticMesh(Cube.Object);
 }
 
 FVector AGraveyardBellTowerBlockout::GetLadderFoot() const
 {
-    return GetActorTransform().TransformPosition(FVector(-455,0,95));
+    return GetActorTransform().TransformPosition(FVector(-355,0,95));
 }
 FVector AGraveyardBellTowerBlockout::GetLadderTop() const
 {
@@ -127,6 +134,11 @@ void AGraveyardBellTowerBlockout::FlashBell(bool bCorrect)
 {
     TintColor=bCorrect ? FLinearColor(.15f,1.f,.23f) : FLinearColor(1.f,.12f,.09f);
     TintElapsed=1.1f;
+    if(BellFeedbackLight)
+    {
+        BellFeedbackLight->SetLightColor(TintColor);
+        BellFeedbackLight->SetIntensity(26000.f);
+    }
 }
 
 void AGraveyardBellTowerBlockout::Tick(float DeltaSeconds)
@@ -137,6 +149,7 @@ void AGraveyardBellTowerBlockout::Tick(float DeltaSeconds)
         BellMaterial=BellCylinder->CreateAndSetMaterialInstanceDynamic(0);
     if(!BellMaterial) return;
     TintElapsed=FMath::Max(0.f,TintElapsed-DeltaSeconds);
+    if(BellFeedbackLight) BellFeedbackLight->SetIntensity(26000.f*FMath::Clamp(TintElapsed/.65f,0.f,1.f));
     const float Blend=FMath::Clamp(TintElapsed/.6f,0.f,1.f);
     const FLinearColor Neutral(.74f,.63f,.37f);
     BellMaterial->SetVectorParameterValue(TEXT("Color"),FMath::Lerp(Neutral,TintColor,Blend));
