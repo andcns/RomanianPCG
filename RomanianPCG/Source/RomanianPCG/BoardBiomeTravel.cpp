@@ -829,9 +829,9 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             // Preserve the artist's proportions; never stretch the mesh per-axis.
             const float UniformScale=290.f/FMath::Max(1.f,Size.Z);
             const bool bWidthAlongX=Size.X>Size.Y;
-            // Rotate the KayKit leaf plane a further quarter-turn to match the fence.
-            // Using the opposite leaf on each side puts the tall arch ends at the meeting seam.
-            if(Side==0) GateMeshRotation=ExitGateRotation+FRotator(0.f,(bWidthAlongX ? 90.f : 0.f)+90.f,0.f);
+            // The mesh's long axis is X: one quarter-turn places it along the fence.
+            // Left/right assets are swapped so the tall arch tips meet at the seam.
+            if(Side==0) GateMeshRotation=ExitGateRotation+FRotator(0.f,bWidthAlongX ? 90.f : 0.f,0.f);
             const float Width=(bWidthAlongX ? Size.X : Size.Y)*UniformScale;
             GateLeafWidths[Side]=Width;
             GateLeafBaseOffsets[Side]=Size.Z*UniformScale*.5f;
