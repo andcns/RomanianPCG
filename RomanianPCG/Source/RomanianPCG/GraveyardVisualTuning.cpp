@@ -31,7 +31,8 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
         UStaticMeshComponent* Lantern=CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("%s_HangingLantern"),*Prefix));
         Lantern->SetupAttachment(Post);
         if(LanternAsset.Succeeded()) Lantern->SetStaticMesh(LanternAsset.Object);
-        Lantern->SetRelativeLocation(FVector(0,100.f,245.f));
+        // Keep the separate KayKit lantern tucked beneath the wooden arm.
+        Lantern->SetRelativeLocation(FVector(0,70.f,170.f));
         Lantern->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         LampLanterns.Add(Lantern);
         UPointLightComponent* Light=CreateDefaultSubobject<UPointLightComponent>(*FString::Printf(TEXT("%s_Light"),*Prefix));

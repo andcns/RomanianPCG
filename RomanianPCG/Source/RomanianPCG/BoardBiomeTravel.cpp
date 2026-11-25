@@ -923,7 +923,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             Hanging->SetupAttachment(Mesh);
             Hanging->SetStaticMesh(LanternHead);
             Hanging->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            Hanging->SetRelativeTransform(HeadTemplate ? HeadTemplate->GetRelativeTransform() : FTransform(FRotator::ZeroRotator,FVector(0,100.f,245.f)));
+            Hanging->SetRelativeTransform(HeadTemplate ? HeadTemplate->GetRelativeTransform() : FTransform(FRotator::ZeroRotator,FVector(0,70.f,170.f)));
             Hanging->RegisterComponent();
             UPointLightComponent* Light=NewObject<UPointLightComponent>(Lamp,*FString::Printf(TEXT("GuideLight_%s"),*Site.Name.ToString()));
             Lamp->AddInstanceComponent(Light);
