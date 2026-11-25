@@ -17,9 +17,25 @@ public:
     AGraveyardBellTowerBlockout();
     FVector GetLadderFoot() const;
     FVector GetLadderTop() const;
-    FVector GetBellLocation() const;
+    FVector GetBellLocation() const; // Deck-level interaction point.
+    FVector GetBellVisualLocation() const;
+    bool BeginBellSwing(uint8 Direction);
+    bool AdvanceBellSwing(float DeltaSeconds,uint8& PeakDirection);
+    void CancelBellSwing();
+    bool IsBellSwinging() const { return bSwinging; }
+    void FlashBell(bool bCorrect);
+    virtual void Tick(float DeltaSeconds) override;
 
 private:
     UPROPERTY() TObjectPtr<USceneComponent> TowerRoot;
+    UPROPERTY() TObjectPtr<USceneComponent> BellPivot;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> BellCylinder;
+    UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> BellMaterial;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Blocks;
+    bool bSwinging=false;
+    bool bPeakPlayed=false;
+    uint8 SwingDirection=0;
+    float SwingElapsed=0.f;
+    float TintElapsed=0.f;
+    FLinearColor TintColor=FLinearColor::White;
 };

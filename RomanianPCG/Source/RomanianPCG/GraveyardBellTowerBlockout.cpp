@@ -2,11 +2,12 @@
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
 AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
 {
-    PrimaryActorTick.bCanEverTick=false;
+    PrimaryActorTick.bCanEverTick=true;
     TowerRoot=CreateDefaultSubobject<USceneComponent>(TEXT("TowerRoot"));
     RootComponent=TowerRoot;
     Tags.Add(TEXT("Graveyard.BellTower"));
@@ -22,45 +23,121 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
         Blocks.Add(Block);
         return Block;
     };
-    // 6 m footprint and 10.7 m roof, with ample player headroom above the deck.
-    AddBlock(TEXT("Foundation"),FVector(0,0,25),FVector(600,600,50));
-    AddBlock(TEXT("UpperDeck"),FVector(0,0,635),FVector(540,540,45));
-    AddBlock(TEXT("Roof"),FVector(0,0,1050),FVector(600,600,35));
+    // Slightly wider 6.6 m footprint, with the roof raised to 12.7 m.
+    AddBlock(TEXT("Foundation"),FVector(0,0,25),FVector(660,660,50));
+    AddBlock(TEXT("UpperDeck"),FVector(0,0,635),FVector(600,600,45));
+    AddBlock(TEXT("Roof"),FVector(0,0,1250),FVector(690,690,40));
     for(int32 X=-1;X<=1;X+=2)
         for(int32 Y=-1;Y<=1;Y+=2)
         {
             const FString Name=FString::Printf(TEXT("Post_%d_%d"),X,Y);
-            AddBlock(*Name,FVector(X*248.f,Y*248.f,540.f),FVector(44,44,1080));
+            AddBlock(*Name,FVector(X*277.f,Y*277.f,640.f),FVector(48,48,1280));
         }
     // Open ladder-facing (negative X) side; rails on the other three sides.
-    AddBlock(TEXT("RailBack"),FVector(0,270,705),FVector(540,28,105));
-    AddBlock(TEXT("RailLeft"),FVector(270,0,705),FVector(28,540,105));
-    AddBlock(TEXT("RailRight"),FVector(0,-270,705),FVector(540,28,105));
-    AddBlock(TEXT("LadderRailNear"),FVector(-305,-62,345),FVector(22,24,630),false);
-    AddBlock(TEXT("LadderRailFar"),FVector(-305,62,345),FVector(22,24,630),false);
+    AddBlock(TEXT("RailBack"),FVector(0,300,705),FVector(600,28,105));
+    AddBlock(TEXT("RailLeft"),FVector(300,0,705),FVector(28,600,105));
+    AddBlock(TEXT("RailRight"),FVector(0,-300,705),FVector(600,28,105));
+    AddBlock(TEXT("LadderRailNear"),FVector(-338,-62,345),FVector(22,24,630),false);
+    AddBlock(TEXT("LadderRailFar"),FVector(-338,62,345),FVector(22,24,630),false);
     for(int32 I=0;I<11;++I)
     {
         const FString Name=FString::Printf(TEXT("LadderRung_%02d"),I);
-        AddBlock(*Name,FVector(-305,0,76.f+I*52.f),FVector(23,128,17),false);
+        AddBlock(*Name,FVector(-338,0,76.f+I*52.f),FVector(23,128,17),false);
     }
-    // A simple bell silhouette marks the interactable position above the deck.
-    AddBlock(TEXT("BellFrameLeft"),FVector(0,-70,695),FVector(30,26,120));
-    AddBlock(TEXT("BellFrameRight"),FVector(0,70,695),FVector(30,26,120));
-    AddBlock(TEXT("BellBeam"),FVector(0,0,765),FVector(30,160,22));
-    AddBlock(TEXT("BellPlaceholder"),FVector(0,0,708),FVector(95,90,85),false)->ComponentTags.Add(TEXT("Graveyard.Bell.Interact"));
+    // Bell hangs from its own pivot and swings under a higher timber beam.
+    AddBlock(TEXT("BellFrameLeft"),FVector(0,-110,1000),FVector(32,30,250));
+    AddBlock(TEXT("BellFrameRight"),FVector(0,110,1000),FVector(32,30,250));
+    AddBlock(TEXT("BellBeam"),FVector(0,0,1120),FVector(32,250,28));
+    BellPivot=CreateDefaultSubobject<USceneComponent>(TEXT("BellSwingPivot"));
+    BellPivot->SetupAttachment(TowerRoot);
+    BellPivot->SetRelativeLocation(FVector(0,0,1050));
+    BellCylinder=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BellCylinder"));
+    BellCylinder->SetupAttachment(BellPivot);
+    BellCylinder->SetMobility(EComponentMobility::Movable);
+    BellCylinder->SetRelativeLocation(FVector(0,0,-102));
+    BellCylinder->SetRelativeScale3D(FVector(1.35f,1.35f,1.7f));
+    BellCylinder->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    BellCylinder->ComponentTags.Add(TEXT("Graveyard.Bell.Interact"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    if(Cylinder.Succeeded()) BellCylinder->SetStaticMesh(Cylinder.Object);
     if(Cube.Succeeded())
         for(UStaticMeshComponent* Block:Blocks) Block->SetStaticMesh(Cube.Object);
 }
 
 FVector AGraveyardBellTowerBlockout::GetLadderFoot() const
 {
-    return GetActorTransform().TransformPosition(FVector(-420,0,95));
+    return GetActorTransform().TransformPosition(FVector(-455,0,95));
 }
 FVector AGraveyardBellTowerBlockout::GetLadderTop() const
 {
-    return GetActorTransform().TransformPosition(FVector(-170,0,735));
+    return GetActorTransform().TransformPosition(FVector(-200,0,735));
 }
 FVector AGraveyardBellTowerBlockout::GetBellLocation() const
 {
-    return GetActorTransform().TransformPosition(FVector(0,0,705));
+    return GetActorTransform().TransformPosition(FVector(0,0,735));
+}
+
+FVector AGraveyardBellTowerBlockout::GetBellVisualLocation() const
+{
+    return GetActorTransform().TransformPosition(FVector(0,0,950));
+}
+
+bool AGraveyardBellTowerBlockout::BeginBellSwing(uint8 Direction)
+{
+    if(bSwinging || Direction>3) return false;
+    bSwinging=true;
+    bPeakPlayed=false;
+    SwingDirection=Direction;
+    SwingElapsed=0.f;
+    return true;
+}
+
+bool AGraveyardBellTowerBlockout::AdvanceBellSwing(float DeltaSeconds,uint8& PeakDirection)
+{
+    if(!bSwinging || !BellPivot) return false;
+    SwingElapsed+=DeltaSeconds;
+    float Angle=0.f;
+    if(SwingElapsed<.34f)
+        Angle=28.f*FMath::Sin((SwingElapsed/.34f)*HALF_PI);
+    else if(SwingElapsed<.70f)
+        Angle=28.f*FMath::Cos(((SwingElapsed-.34f)/.36f)*HALF_PI);
+    else if(SwingElapsed<1.f)
+        Angle=-7.f*FMath::Sin(((SwingElapsed-.70f)/.30f)*PI);
+    const bool bAtPeak=!bPeakPlayed && SwingElapsed>=.34f;
+    if(bAtPeak) { bPeakPlayed=true; PeakDirection=SwingDirection; }
+    // Forward/back use pitch, left/right use roll.
+    const float Pitch=SwingDirection==0 ? Angle : SwingDirection==1 ? -Angle : 0.f;
+    const float Roll=SwingDirection==2 ? -Angle : SwingDirection==3 ? Angle : 0.f;
+    BellPivot->SetRelativeRotation(FRotator(Pitch,0.f,Roll));
+    if(SwingElapsed>=1.f)
+    {
+        bSwinging=false;
+        BellPivot->SetRelativeRotation(FRotator::ZeroRotator);
+    }
+    return bAtPeak;
+}
+
+void AGraveyardBellTowerBlockout::CancelBellSwing()
+{
+    bSwinging=false;
+    if(BellPivot) BellPivot->SetRelativeRotation(FRotator::ZeroRotator);
+}
+
+void AGraveyardBellTowerBlockout::FlashBell(bool bCorrect)
+{
+    TintColor=bCorrect ? FLinearColor(.15f,1.f,.23f) : FLinearColor(1.f,.12f,.09f);
+    TintElapsed=1.1f;
+}
+
+void AGraveyardBellTowerBlockout::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if(!BellCylinder) return;
+    if(!BellMaterial)
+        BellMaterial=BellCylinder->CreateAndSetMaterialInstanceDynamic(0);
+    if(!BellMaterial) return;
+    TintElapsed=FMath::Max(0.f,TintElapsed-DeltaSeconds);
+    const float Blend=FMath::Clamp(TintElapsed/.6f,0.f,1.f);
+    const FLinearColor Neutral(.74f,.63f,.37f);
+    BellMaterial->SetVectorParameterValue(TEXT("Color"),FMath::Lerp(Neutral,TintColor,Blend));
 }
