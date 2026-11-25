@@ -1326,6 +1326,25 @@ void ABoardNavigationController::BoardGrantDay()
 #endif
 }
 
+void ABoardNavigationController::BoardGraveyard()
+{
+#if !UE_BUILD_SHIPPING
+    UBoardRunSubsystem* Run=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardRunSubsystem>() : nullptr;
+    UBoardBiomeTravel* Travel=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardBiomeTravel>() : nullptr;
+    APawn* BoardPawn=GetPawn();
+    if(!Run || !Travel || !Run->IsInitialized() || !IsValid(BoardPawn) || !IsNavigationReady()
+        || IsTravelling() || bNotifying || bBiomeTravelPending)
+    {
+        UE_LOG(LogTemp,Warning,TEXT("BoardGraveyard: start a run and wait until the board is idle."));
+        return;
+    }
+    // Use the current run/node identity so the existing transition and return contracts stay intact.
+    bBiomeTravelPending=Travel->EnterGraveyard(*GetWorld(),
+        {Run->GetState().Seed,Run->GetState().NodeID,BoardPawn->GetActorRotation()});
+    UE_LOG(LogTemp,Display,TEXT("BoardGraveyard: %s"),bBiomeTravelPending ? TEXT("entering Graveyard") : TEXT("blocked by pending board decision or transition"));
+#endif
+}
+
 void ABoardNavigationController::DismissRumor()
 {
     if(GetRunStateView().PendingRumorNodeID!=INDEX_NONE

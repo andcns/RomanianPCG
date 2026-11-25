@@ -135,6 +135,9 @@ public:
     // Development console only. No player control or normal recovery event is added.
     UFUNCTION(Exec)
     void BoardGrantDay();
+    // PIE/Development console shortcut for testing Graveyard puzzles from any idle board node.
+    UFUNCTION(Exec)
+    void BoardGraveyard();
     UFUNCTION(BlueprintPure, Category="Board UI")
     FString GetJourneyReport() const;
     UFUNCTION(BlueprintPure, Category="Board UI")
