@@ -889,6 +889,28 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             const FVector TowardPath=(Entrance->GetActorLocation()-ChurchInteractionLocation).GetSafeNormal2D();
             LanternSites.Add({TEXT("Church"),ChurchInteractionLocation+TowardPath*470.f+FVector(-TowardPath.Y,TowardPath.X,0)*230.f,ChurchInteractionLocation});
         }
+        // A saved editor preview supplies landmark-relative transforms for all seeds.
+        // Fall back to calculated locations until the artist presses Capture Preview Lamp Placements.
+        const bool bUseCapturedLamps=VisualTuning && VisualTuning->bCapturedLampPlacement && VisualTuning->CapturedLampOffsets.Num()==5;
+        FTransform LandmarkFrames[5]={
+            Entrance->GetActorTransform(),Exit->GetComponentTransform(),
+            HintAnchor ? HintAnchor->GetComponentTransform() : FTransform::Identity,
+            FTransform::Identity,FTransform::Identity
+        };
+        if(const USceneComponent* BellReference=FindLandmark(*Generator,TEXT("Biome.Landmark.Bell")))
+            LandmarkFrames[3]=BellReference->GetComponentTransform();
+        if(const USceneComponent* ChurchReference=FindLandmark(*Generator,TEXT("Biome.Landmark.Church")))
+            LandmarkFrames[4]=ChurchReference->GetComponentTransform();
+        else if(const USceneComponent* ChapelReference=FindLandmark(*Generator,TEXT("Biome.Landmark.Chapel")))
+            LandmarkFrames[4]=ChapelReference->GetComponentTransform();
+        else
+        {
+            TInlineComponentArray<USceneComponent*> Parts;
+            Generator->GetComponents(Parts);
+            for(const USceneComponent* Part:Parts)
+                if(Part->GetName().Contains(TEXT("Church")) || Part->GetName().Contains(TEXT("Chapel")))
+                { LandmarkFrames[4]=Part->GetComponentTransform(); break; }
+        }
         constexpr float LampScale=1.4f;
         for(int32 SiteIndex=0;SiteIndex<LanternSites.Num();++SiteIndex)
         {
@@ -897,17 +919,20 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             UStaticMeshComponent* HeadTemplate=VisualTuning ? VisualTuning->GetLantern(SiteIndex) : nullptr;
             UPointLightComponent* LightTemplate=VisualTuning ? VisualTuning->GetLight(SiteIndex) : nullptr;
             const FTransform PostAdjustment=PostTemplate ? PostTemplate->GetRelativeTransform() : FTransform(FRotator::ZeroRotator,FVector::ZeroVector,FVector(LampScale));
-            FVector Base=Site.Position;
+            const FTransform CapturedPlacement=bUseCapturedLamps
+                ? VisualTuning->CapturedLampOffsets[SiteIndex]*LandmarkFrames[SiteIndex] : FTransform::Identity;
+            FVector Base=bUseCapturedLamps ? CapturedPlacement.GetLocation() : Site.Position;
             FHitResult Floor;
             FCollisionQueryParams Query(SCENE_QUERY_STAT(GraveyardLanternGround),false);
             if(GetWorld()->LineTraceSingleByChannel(Floor,Base+FVector(0,0,800),Base-FVector(0,0,1100),ECC_Visibility,Query))
                 Base.Z=Floor.ImpactPoint.Z;
             const FBoxSphereBounds MeshBounds=LanternMesh->GetBounds();
-            Base.Z-=(MeshBounds.Origin.Z-MeshBounds.BoxExtent.Z)*PostAdjustment.GetScale3D().Z;
+            const FVector FinalPostScale=PostAdjustment.GetScale3D()*(bUseCapturedLamps ? CapturedPlacement.GetScale3D() : FVector::OneVector);
+            Base.Z-=(MeshBounds.Origin.Z-MeshBounds.BoxExtent.Z)*FinalPostScale.Z;
             FActorSpawnParameters Params;
             Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
             const FRotator Facing=(Site.LookAt-Base).Rotation();
-            const FRotator SiteRotation(0,Facing.Yaw-90.f,0);
+            const FRotator SiteRotation=bUseCapturedLamps ? CapturedPlacement.GetRotation().Rotator() : FRotator(0,Facing.Yaw-90.f,0);
             Base+=SiteRotation.RotateVector(PostAdjustment.GetLocation());
             const FRotator LampRotation=(SiteRotation.Quaternion()*PostAdjustment.GetRotation()).Rotator();
             AStaticMeshActor* Lamp=GetWorld()->SpawnActor<AStaticMeshActor>(Base,LampRotation,Params);
@@ -916,7 +941,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             Mesh->SetMobility(EComponentMobility::Movable);
             Mesh->SetStaticMesh(LanternMesh);
             Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-            Lamp->SetActorScale3D(PostAdjustment.GetScale3D());
+            Lamp->SetActorScale3D(FinalPostScale);
             Lamp->Tags.Add(TEXT("Graveyard.GuideLantern"));
             UStaticMeshComponent* Hanging=NewObject<UStaticMeshComponent>(Lamp,*FString::Printf(TEXT("HangingLantern_%s"),*Site.Name.ToString()));
             Lamp->AddInstanceComponent(Hanging);

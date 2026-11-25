@@ -38,6 +38,15 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
     TArray<TObjectPtr<UStaticMeshComponent>> GateLeaves;
 
+    // Capture once after positioning the five preview anchors in the editor.
+    // Each offset is relative to its corresponding procedural landmark.
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Captured Placement")
+    bool bCapturedLampPlacement=false;
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Captured Placement")
+    TArray<FTransform> CapturedLampOffsets;
+    UFUNCTION(CallInEditor, Category="Captured Placement")
+    void CapturePreviewLampPlacements();
+
     // 0 entrance, 1 exit, 2 crypt, 3 bell tower, 4 church.
     UStaticMeshComponent* GetPost(int32 Index) const;
     UStaticMeshComponent* GetLantern(int32 Index) const;

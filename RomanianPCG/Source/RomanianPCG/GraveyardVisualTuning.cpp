@@ -3,6 +3,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "UObject/ConstructorHelpers.h"
+#include "UObject/UnrealType.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerStart.h"
 
 AGraveyardVisualTuning::AGraveyardVisualTuning()
 {
@@ -68,3 +71,68 @@ UStaticMeshComponent* AGraveyardVisualTuning::GetPost(int32 I) const { return La
 UStaticMeshComponent* AGraveyardVisualTuning::GetLantern(int32 I) const { return LampLanterns.IsValidIndex(I) ? LampLanterns[I].Get() : nullptr; }
 UPointLightComponent* AGraveyardVisualTuning::GetLight(int32 I) const { return LampLights.IsValidIndex(I) ? LampLights[I].Get() : nullptr; }
 UStaticMeshComponent* AGraveyardVisualTuning::GetGateLeaf(int32 I) const { return GateLeaves.IsValidIndex(I) ? GateLeaves[I].Get() : nullptr; }
+
+void AGraveyardVisualTuning::CapturePreviewLampPlacements()
+{
+#if WITH_EDITOR
+    AActor* Generator=nullptr;
+    for(TActorIterator<AActor> It(GetWorld());It;++It)
+    {
+        if(It->FindFunction(TEXT("RegenerateTerrain")) && FindFProperty<FIntProperty>(It->GetClass(),TEXT("Seed")))
+        { Generator=*It; break; }
+    }
+    if(!Generator)
+    {
+        UE_LOG(LogTemp,Error,TEXT("Visual tuning capture: graveyard generator not found."));
+        return;
+    }
+    auto Landmark=[Generator](FName Tag)->const USceneComponent*
+    {
+        const USceneComponent* Found=nullptr;
+        TInlineComponentArray<USceneComponent*> Components;
+        Generator->GetComponents(Components);
+        for(const USceneComponent* Component:Components)
+            if(Component->ComponentHasTag(Tag))
+            {
+                if(Found) return nullptr;
+                Found=Component;
+            }
+        return Found;
+    };
+    const FObjectPropertyBase* SpawnProperty=FindFProperty<FObjectPropertyBase>(Generator->GetClass(),TEXT("PreviewPlayerStart"));
+    const APlayerStart* Entrance=SpawnProperty
+        ? Cast<APlayerStart>(SpawnProperty->GetObjectPropertyValue_InContainer(Generator)) : nullptr;
+    const USceneComponent* Exit=Landmark(TEXT("Biome.Landmark.Exit"));
+    const USceneComponent* Hint=Landmark(TEXT("Biome.Landmark.Hint"));
+    const USceneComponent* Bell=Landmark(TEXT("Biome.Landmark.Bell"));
+    const USceneComponent* Church=Landmark(TEXT("Biome.Landmark.Church"));
+    if(!Church) Church=Landmark(TEXT("Biome.Landmark.Chapel"));
+    if(!Church)
+    {
+        TInlineComponentArray<USceneComponent*> Parts;
+        Generator->GetComponents(Parts);
+        for(const USceneComponent* Part:Parts)
+            if(Part->GetName().Contains(TEXT("Church")) || Part->GetName().Contains(TEXT("Chapel")))
+            { Church=Part; break; }
+    }
+    if(!Entrance || !Exit || !Hint || !Bell || !Church || LampPreviewAnchors.Num()!=5)
+    {
+        UE_LOG(LogTemp,Error,TEXT("Visual tuning capture: missing one or more preview landmarks (entrance/exit/hint/bell/church). No offsets saved."));
+        return;
+    }
+    const FTransform Reference[5]={
+        Entrance->GetActorTransform(),Exit->GetComponentTransform(),Hint->GetComponentTransform(),
+        Bell->GetComponentTransform(),Church->GetComponentTransform()
+    };
+    Modify();
+    CapturedLampOffsets.SetNum(5);
+    for(int32 I=0;I<5;++I)
+    {
+        CapturedLampOffsets[I]=LampPreviewAnchors[I]->GetComponentTransform().GetRelativeTransform(Reference[I]);
+        UE_LOG(LogTemp,Display,TEXT("Captured graveyard lamp %d relative offset %s"),I,*CapturedLampOffsets[I].ToHumanReadableString());
+    }
+    bCapturedLampPlacement=true;
+    MarkPackageDirty();
+    UE_LOG(LogTemp,Display,TEXT("Captured all five graveyard lamp placements. Save the graveyard level now."));
+#endif
+}
