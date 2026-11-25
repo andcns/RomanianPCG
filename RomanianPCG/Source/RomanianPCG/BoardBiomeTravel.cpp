@@ -363,19 +363,21 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                     if(ExitAnim && Mesh->GetSkeletalMeshAsset() && ExitAnim->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
                     {
                         Mesh->PlayAnimation(ExitAnim,false);
-                        GetWorldTimerManager().SetTimer(LadderAnimRestoreTimer,FTimerDelegate::CreateWeakLambda(this,[WeakMesh=TWeakObjectPtr<USkeletalMeshComponent>(Mesh),RestRotation=LadderMeshRestRotation]()
+                        GetWorldTimerManager().SetTimer(LadderAnimRestoreTimer,FTimerDelegate::CreateWeakLambda(this,[WeakMesh=TWeakObjectPtr<USkeletalMeshComponent>(Mesh),RestRotation=LadderMeshRestRotation,RestClass=LadderAnimClass]()
                         {
                             if(WeakMesh.IsValid())
                             {
                                 WeakMesh->SetRelativeRotation(RestRotation);
-                                WeakMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                                if(RestClass) WeakMesh->SetAnimInstanceClass(RestClass);
+                                else WeakMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
                             }
-                        }),FMath::Max(.08f,ExitAnim->GetPlayLength()-.08f),false);
+                        }),FMath::Max(.08f,ExitAnim->GetPlayLength()*.8f),false);
                     }
                     else
                     {
                         Mesh->SetRelativeRotation(LadderMeshRestRotation);
-                        Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                        if(LadderAnimClass) Mesh->SetAnimInstanceClass(LadderAnimClass);
+                        else Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
                     }
                 }
                 if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement())
@@ -437,9 +439,10 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     if(USkeletalMeshComponent* Mesh=Traveller->GetMesh())
     {
         LadderMeshRestRotation=Mesh->GetRelativeRotation();
+        LadderAnimClass=Mesh->GetAnimClass();
         // The traveller's normal locomotion mesh has a -90 degree facing offset.
         // Neutralise it only during the ladder animations, then restore it.
-        Mesh->SetRelativeRotation(LadderMeshRestRotation+FRotator(0.f,90.f,0.f));
+        Mesh->SetRelativeRotation(LadderMeshRestRotation+FRotator(0.f,-90.f,0.f));
         UAnimSequence* Enter=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_EnterLadder.Anim_Traveller_EnterLadder"));
         if(Enter && Mesh->GetSkeletalMeshAsset() && Enter->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
             Mesh->PlayAnimation(Enter,false);
@@ -543,9 +546,9 @@ FString AGraveyardTravelGameMode::GetBellPrompt() const
     if(!Walker || !BellTower.IsValid()) return {};
     const FVector Position=Walker->GetActorLocation();
     if(FVector::Dist2D(Position,CryptHintLocation)<350.f) return TEXT("E — Listen to the crypt's bell melody");
-    if(FVector::Dist(Position,BellTower->GetLadderFoot())<240.f) return TEXT("E — Climb the bell tower ladder");
+    if(FVector::Dist(Position,BellTower->GetLadderFoot())<240.f) return TEXT("Space - Climb the bell tower ladder");
     if(FVector::Dist(Position,BellTower->GetLadderTop())<260.f)
-        return bClueHeard ? TEXT("E — Enter bell mode (or use the ladder to descend)") : TEXT("Find the crypt clue before ringing the bell");
+        return bClueHeard ? TEXT("E - Enter bell mode / Space - Descend ladder") : TEXT("Find the crypt clue before ringing the bell");
     return {};
 }
 
@@ -783,6 +786,9 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             UStaticMeshComponent* DoorMesh=Door->GetStaticMeshComponent();
             DoorMesh->SetMobility(EComponentMobility::Movable);
             DoorMesh->SetStaticMesh(Leaves[Side]);
+            // KayKit leaf pivots are not at the visible centre. Centre the mesh
+            // on this actor so the two doors occupy opposite halves of the gap.
+            DoorMesh->SetRelativeLocation(FVector(-Bounds.Origin.X,-Bounds.Origin.Y,0.f));
             DoorMesh->SetCollisionProfileName(TEXT("BlockAll"));
             Door->SetActorScale3D(FVector(UniformScale));
             Door->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));

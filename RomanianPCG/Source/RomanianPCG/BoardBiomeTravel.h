@@ -126,6 +126,7 @@ private:
     FTimerHandle LadderAnimRestoreTimer;
     bool bLadderLoopStarted=false;
     FRotator LadderMeshRestRotation=FRotator::ZeroRotator;
+    TSubclassOf<class UAnimInstance> LadderAnimClass;
     FVector LadderStart=FVector::ZeroVector;
     FVector LadderEnd=FVector::ZeroVector;
     bool bEncounterGenerated=false;
