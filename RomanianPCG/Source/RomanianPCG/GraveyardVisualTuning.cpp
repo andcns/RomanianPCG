@@ -43,7 +43,7 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
         Light->SetCastShadows(false);
         LampLights.Add(Light);
     }
-    CryptPreviewAnchor=CreateDefaultSubobject<USceneComponent>(TEXT("Crypt_PreviewAnchor"));
+    CryptPreviewAnchor=CreateDefaultSubobject<USceneComponent>(TEXT("CryptMesh_PreviewAnchor"));
     CryptPreviewAnchor->SetupAttachment(PreviewRoot);
     CryptPreviewAnchor->SetRelativeLocation(FVector(0,1400,0));
     CryptPreview=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Crypt_Visual"));
