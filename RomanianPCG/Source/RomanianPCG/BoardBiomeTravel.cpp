@@ -331,7 +331,9 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                 +ExitGateRotation.RotateVector(FVector(0.f,Sign*GateLeafWidths[Side],0.f));
             const FVector CentreOffset=FRotator(0.f,Yaw,0.f).RotateVector(
                 ExitGateRotation.RotateVector(FVector(0.f,-Sign*HalfWidth,0.f)));
-            Door->SetActorLocationAndRotation(Hinge+CentreOffset,GateMeshRotation+FRotator(0.f,Yaw,0.f));
+            const FRotator DoorRotation=GateMeshRotation+FRotator(0.f,Yaw,0.f);
+            Door->SetActorLocationAndRotation(Hinge+CentreOffset
+                -DoorRotation.RotateVector(GateLeafMeshCenters[Side]),DoorRotation);
         }
         if(GateOpenElapsed>=1.f) bGateOpening=false;
     }
@@ -830,17 +832,19 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             if(Side==0) GateMeshRotation=ExitGateRotation+FRotator(0.f,bWidthAlongX ? 90.f : 0.f,0.f);
             const float Width=(bWidthAlongX ? Size.X : Size.Y)*UniformScale;
             GateLeafWidths[Side]=Width;
-            GateLeafBaseOffsets[Side]=-((Bounds.Origin.Z-Bounds.BoxExtent.Z)*UniformScale);
+            GateLeafBaseOffsets[Side]=Size.Z*UniformScale*.5f;
+            GateLeafMeshCenters[Side]=Bounds.Origin*UniformScale;
             const FVector Offset=ExitGateRotation.RotateVector(FVector(0.f,Sign*Width*.5f,0.f));
             AStaticMeshActor* Door=GetWorld()->SpawnActor<AStaticMeshActor>(
-                ExitGateLocation+Offset+FVector(0,0,GateLeafBaseOffsets[Side]),GateMeshRotation,GateSpawn);
+                ExitGateLocation+Offset+FVector(0,0,GateLeafBaseOffsets[Side])
+                    -GateMeshRotation.RotateVector(GateLeafMeshCenters[Side]),GateMeshRotation,GateSpawn);
             if(!Door) continue;
             UStaticMeshComponent* DoorMesh=Door->GetStaticMeshComponent();
             DoorMesh->SetMobility(EComponentMobility::Movable);
             DoorMesh->SetStaticMesh(Leaves[Side]);
-            // KayKit leaf pivots are not at the visible centre. Centre the mesh
-            // on this actor so the two doors occupy opposite halves of the gap.
-            DoorMesh->SetRelativeLocation(FVector(-Bounds.Origin.X,-Bounds.Origin.Y,0.f));
+            // AStaticMeshActor's mesh IS its root. Never apply a relative offset here:
+            // that moves the actor itself and breaks the door placement/hinge math.
+            // The mesh bounds origin is accounted for in the actor world transform.
             DoorMesh->SetCollisionProfileName(TEXT("BlockAll"));
             DoorMesh->SetVisibility(true);
             Door->SetActorScale3D(FVector(UniformScale));

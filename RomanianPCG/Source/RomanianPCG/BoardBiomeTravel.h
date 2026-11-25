@@ -108,6 +108,7 @@ private:
     float GateOpenElapsed=0.f;
     float GateLeafWidths[2]={175.f,175.f};
     float GateLeafBaseOffsets[2]={145.f,145.f};
+    FVector GateLeafMeshCenters[2]={FVector::ZeroVector,FVector::ZeroVector};
     FVector ExitGateLocation=FVector::ZeroVector;
     FRotator ExitGateRotation=FRotator::ZeroRotator;
     FRotator GateMeshRotation=FRotator::ZeroRotator;
