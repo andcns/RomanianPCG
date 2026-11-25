@@ -44,6 +44,18 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     AddBlock(TEXT("RailBack"),FVector(0,300,705),FVector(600,28,105));
     AddBlock(TEXT("RailLeft"),FVector(300,0,705),FVector(28,600,105));
     AddBlock(TEXT("RailRight"),FVector(0,-300,705),FVector(600,28,105));
+    // Invisible player blockers protect the open-sided prototype deck.
+    // The negative-X side also covers the ladder opening: only Space traversal passes it.
+    for(int32 Side=0;Side<4;++Side)
+    {
+        const bool bXAxis=Side<2;
+        const float Sign=(Side%2==0) ? -1.f : 1.f;
+        UStaticMeshComponent* Barrier=AddBlock(
+            *FString::Printf(TEXT("DeckSafetyBarrier_%d"),Side),
+            bXAxis ? FVector(Sign*298.f,0.f,785.f) : FVector(0.f,Sign*298.f,785.f),
+            bXAxis ? FVector(30.f,600.f,260.f) : FVector(600.f,30.f,260.f));
+        Barrier->SetVisibility(false);
+    }
     AddBlock(TEXT("LadderRailNear"),FVector(-338,-62,345),FVector(22,24,630),false);
     AddBlock(TEXT("LadderRailFar"),FVector(-338,62,345),FVector(22,24,630),false);
     for(int32 I=0;I<11;++I)

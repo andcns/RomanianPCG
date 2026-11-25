@@ -698,8 +698,11 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     // Keep the capsule grounded by the entrance sweep; lower only the imported
     // traveller visuals to correct the apparent gap above the graveyard paving.
     if (ACharacter* Traveller=Cast<ACharacter>(Walker))
+    {
+        Traveller->JumpMaxCount=0; // No jumping over the tower's safety edge in this encounter.
         if (USkeletalMeshComponent* Mesh=Traveller->GetMesh())
             Mesh->AddLocalOffset(FVector(0,0,-10.f));
+    }
     Player->SetControlRotation(EntranceRotation);
     Player->bShowMouseCursor = false;
     Player->SetInputMode(FInputModeGameOnly());
@@ -804,9 +807,11 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     {
         UE_LOG(LogBoardBiomeTravel,Error,TEXT("Bell puzzle unavailable; encounter exit remains unlocked to avoid a softlock."));
     }
-    else
     {
-        UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle ready: set %d, encounter seed %d."),MelodySet,BellSeed);
+        if(bBellPuzzleReady)
+            UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle ready: set %d, encounter seed %d."),MelodySet,BellSeed);
+        // Spawn the visible gate regardless of audio availability; collision is locked only
+        // when the bell puzzle is available, so an asset failure cannot softlock a run.
         // Two independent KayKit arch leaves, hinged outwards like double doors.
         UStaticMesh* Leaves[2]={
             LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/arch_gate_left.arch_gate_left")),
@@ -837,7 +842,11 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             // on this actor so the two doors occupy opposite halves of the gap.
             DoorMesh->SetRelativeLocation(FVector(-Bounds.Origin.X,-Bounds.Origin.Y,0.f));
             DoorMesh->SetCollisionProfileName(TEXT("BlockAll"));
+            DoorMesh->SetVisibility(true);
             Door->SetActorScale3D(FVector(UniformScale));
+            if(!bBellPuzzleReady) Door->SetActorEnableCollision(false);
+            UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell gate leaf %d at %s, dimensions %s, mesh %s"),
+                Side,*Door->GetActorLocation().ToCompactString(),*(Size*UniformScale).ToCompactString(),*Leaves[Side]->GetPathName());
             Door->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));
             if(Side==0) BellGate=Door; else BellGateRight=Door;
         }
@@ -845,6 +854,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         {
             UE_LOG(LogBoardBiomeTravel,Error,TEXT("Bell gate could not spawn; leaving exit unlocked for safety."));
             bBellPuzzleReady=false;
+            if(BellGate.IsValid()) BellGate->SetActorEnableCollision(false);
+            if(BellGateRight.IsValid()) BellGateRight->SetActorEnableCollision(false);
         }
     }
 
