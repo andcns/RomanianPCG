@@ -10,6 +10,7 @@
 #include "Animation/AnimSequence.h"
 #include "BoardBiomeTravel.h"
 #include "BoardNavigationSettings.h"
+#include "BoardObjectiveDirections.h"
 #include "BoardTextSettings.h"
 #include "BoardRumorWidget.h"
 #include "BoardDecisionWidget.h"
@@ -1588,20 +1589,48 @@ void ABoardNavigationHUD::DrawCompass(float Scale)
     // Anchor opposite the centred top weather wheel, at a deliberately smaller scale.
     const float Side=FMath::Min(140.f*Scale,Canvas->SizeY*.18f);
     const FVector2D Position((Canvas->SizeX-Side)*.5f,Canvas->SizeY-Side-20.f*Scale);
-    // Rotate the north-up texture to match the board camera's screen-space north.
-    float Rotation=0.f;
-    if(PlayerOwner && PlayerOwner->GetPawn())
+    // North is the objective from the player's present location, never world +Y.
+    // The same convention is used by innkeeper advice at its referenced fork.
+    if(!PlayerOwner || !PlayerOwner->GetPawn()) return;
+    const FVector Origin=PlayerOwner->GetPawn()->GetActorLocation();
+    FVector Objective=FVector::ZeroVector;
+    bool bHasObjective=false;
+    if(const ABoardNavigationController* Navigation=Cast<ABoardNavigationController>(PlayerOwner))
     {
-        const FVector Origin=PlayerOwner->GetPawn()->GetActorLocation();
-        FVector2D ScreenOrigin,ScreenNorth;
-        if(PlayerOwner->ProjectWorldLocationToScreen(Origin,ScreenOrigin)
-            && PlayerOwner->ProjectWorldLocationToScreen(Origin+FVector(0.f,1000.f,0.f),ScreenNorth))
+        if(Navigation->Graph.Nodes.IsValidIndex(Navigation->Graph.Finish))
         {
-            const FVector2D North=ScreenNorth-ScreenOrigin;
-            if(North.SizeSquared()>1.f)
-                Rotation=FMath::RadiansToDegrees(FMath::Atan2(North.X,-North.Y));
+            Objective=Navigation->Graph.Nodes[Navigation->Graph.Finish].WorldPosition;
+            bHasObjective=true;
         }
     }
+    else if(GetWorld() && GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>())
+    {
+        if(!GraveyardExit.IsValid())
+        {
+            for(TActorIterator<ATriggerBox> It(GetWorld());It;++It)
+                if(It->ActorHasTag(TEXT("Graveyard.EncounterExit")))
+                {
+                    GraveyardExit=*It;
+                    break;
+                }
+        }
+        if(GraveyardExit.IsValid())
+        {
+            Objective=GraveyardExit->GetActorLocation();
+            bHasObjective=true;
+        }
+    }
+    if(!bHasObjective) return;
+    const FVector NorthWorld=BoardObjectiveDirections::NorthVector(Origin,Objective);
+    if(NorthWorld.IsNearlyZero()) return;
+    FVector2D ScreenOrigin,ScreenNorth;
+    if(!PlayerOwner->ProjectWorldLocationToScreen(Origin,ScreenOrigin)
+        || !PlayerOwner->ProjectWorldLocationToScreen(Origin+NorthWorld*1000.f,ScreenNorth)) return;
+    const FVector2D North=ScreenNorth-ScreenOrigin;
+    if(North.SizeSquared()<=1.f) return;
+    // The imported artwork's native orientation matches this canvas rotation.
+    // No fixed offset: dynamically aim its N mark at the projected objective.
+    const float Rotation=FMath::RadiansToDegrees(FMath::Atan2(North.X,-North.Y));
     Canvas->K2_DrawTexture(CompassIcon,Position,FVector2D(Side,Side),FVector2D::ZeroVector,
         FVector2D(1.f,1.f),FLinearColor::White,BLEND_Translucent,Rotation,FVector2D(.5f,.5f));
 }

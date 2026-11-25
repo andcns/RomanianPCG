@@ -1,5 +1,6 @@
 #include "BoardRunRules.h"
 #include "BoardNavigationGraph.h"
+#include "BoardObjectiveDirections.h"
 #include "BoardNavigationSettings.h"
 
 namespace
@@ -78,16 +79,20 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
             if(Options.Num()>0)
             {
                 Advice.Text=TEXT("");
-                const TCHAR* Bearings[]={TEXT("East"),TEXT("North-east"),TEXT("North"),TEXT("North-west"),TEXT("West"),TEXT("South-west"),TEXT("South"),TEXT("South-east")};
-                // All directions are absolute world bearings (+Y is north), matching the HUD compass.
+                // Directions are relative to the finish as seen from this fork.
+                // A purchased report keeps its original labels even after travelling.
                 TArray<FString> RoadNames;
                 for(int32 I=0;I<Options.Num();++I)
                 {
-                    const FVector Delta=G.Nodes[Options[I].First].WorldPosition-G.Nodes[Fork].WorldPosition;
-                    if(Delta.SizeSquared2D()<1.f) { RoadNames.Add(FString::Printf(TEXT("Route %d"),I+1)); continue; }
-                    const float Degrees=FMath::RadiansToDegrees(FMath::Atan2(Delta.Y,Delta.X));
-                    const int32 Sector=FMath::RoundToInt(Degrees/45.f);
-                    RoadNames.Add(Bearings[(Sector%8+8)%8]);
+                    if(!G.Nodes.IsValidIndex(G.Finish))
+                    {
+                        RoadNames.Add(FString::Printf(TEXT("Route %d"),I+1));
+                        continue;
+                    }
+                    const FString Bearing=BoardObjectiveDirections::Bearing(
+                        G.Nodes[Fork].WorldPosition,G.Nodes[Options[I].First].WorldPosition,
+                        G.Nodes[G.Finish].WorldPosition);
+                    RoadNames.Add(Bearing==TEXT("Route") ? FString::Printf(TEXT("Route %d"),I+1) : Bearing);
                 }
                 const TArray<FString> BaseNames=RoadNames;
                 for(int32 I=0;I<RoadNames.Num();++I)
@@ -116,17 +121,33 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                         Comparison+=Provisions;
                     }
                     if(Comparison.IsEmpty()) Comparison=TEXT("About the same");
+                    // Add a route-specific warning from authored terrain only. These
+                    // conditional risks do not predict future weather or reveal folklore.
+                    FString Caution;
+                    if(O.Terrains.Contains(EBoardTerrain::Marshland))
+                        Caution=TEXT("Marshland ahead; rain can make the crossing slower and cost more food");
+                    else if(O.Terrains.Contains(EBoardTerrain::Forest))
+                        Caution=TEXT("Forest ahead; rain or heavy fog can raise the time and food needed");
+                    else if(O.Terrains.Contains(EBoardTerrain::MountainPath))
+                        Caution=TEXT("Mountain paths ahead; poor weather can make the climb slower and more costly");
+                    else if(O.Terrains.Contains(EBoardTerrain::Hills))
+                        Caution=TEXT("Hilly ground ahead; rain or fog can increase the journey's cost");
+                    else if(O.Terrains.Contains(EBoardTerrain::FarmFields))
+                        Caution=TEXT("Mostly fields ahead; rainy afternoons can still demand extra time and food");
+                    else
+                        Caution=TEXT("Rest stops ahead; these do not consume travel food");
                     FString Label(Road);
                     Label.RemoveFromStart(TEXT("the "));
                     if(!Label.IsEmpty()) Label[0]=FChar::ToUpper(Label[0]);
                     if(!Advice.JournalText.IsEmpty()) Advice.JournalText+=TEXT("  ");
-                    Advice.JournalText+=FString::Printf(TEXT("%s: %s."),*Label,*Comparison);
+                    Advice.JournalText+=FString::Printf(TEXT("%s: %s. %s."),*Label,*Comparison,*Caution);
                     FString SpokenRoad(Road);
                     if(!SpokenRoad.IsEmpty()) SpokenRoad[0]=FChar::ToUpper(SpokenRoad[0]);
                     if(!Comparison.IsEmpty()) Comparison[0]=FChar::ToLower(Comparison[0]);
-                    Advice.Text+=FString::Printf(TEXT("%s through %s looks %s. "),*SpokenRoad,VillagerAdviceTerrain(O.FirstTerrain),*Comparison);
+                    if(!Caution.IsEmpty()) Caution[0]=FChar::ToLower(Caution[0]);
+                    Advice.Text+=FString::Printf(TEXT("%s through %s looks %s, but %s. "),*SpokenRoad,VillagerAdviceTerrain(O.FirstTerrain),*Comparison,*Caution);
                 }
-                Advice.Text+=TEXT("Mind, the weather could change things.");
+                Advice.Text+=TEXT("These are estimates; the weather may change.");
                 return Advice;
             }
         }

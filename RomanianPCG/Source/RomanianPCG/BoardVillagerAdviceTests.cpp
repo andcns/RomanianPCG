@@ -180,6 +180,7 @@ bool FInnComparisons::RunTest(const FString&)
     G.Nodes[2].WorldPosition=FVector(100,0,0);
     G.Nodes[3].WorldPosition=FVector(100,100,0); // North branch from fork.
     G.Nodes[4].WorldPosition=FVector(200,0,0); // East branch from fork.
+    G.Nodes[6].WorldPosition=FVector(100,300,0); // Finish defines North from the fork.
     G.Nodes[6].bIsFinish=true;G.Nodes[6].Terrain=EBoardTerrain::Rest;
     for(const auto& Pair:TArray<FIntPoint>{{0,1},{1,2},{2,3},{2,4},{3,5},{4,5},{5,6}})
         G.Links[Pair.X].Add({Pair.Y,{}});
@@ -191,7 +192,10 @@ bool FInnComparisons::RunTest(const FString&)
         const auto Advice=FBoardRunRules::BuildVillagerAdvice(G,*Settings,State,1);
         TestTrue(TEXT("Inn compares both roads and names their terrain"),Advice.Text.Contains(TEXT("Farm Fields")) && Advice.Text.Contains(TEXT("Marshland")) && Advice.Text.Contains(TEXT("North")) && Advice.Text.Contains(TEXT("East")));
         TestFalse(TEXT("Inn does not expose hidden folklore names"),Advice.Text.Contains(TEXT("Strigoi")) || Advice.Text.Contains(TEXT("Iele")));
-        TestTrue(TEXT("Inn warns that forecasts are estimates"),Advice.Text.Contains(TEXT("weather could change")));
+        TestTrue(TEXT("Inn warns that forecasts are estimates"),Advice.Text.Contains(TEXT("weather may change")));
+        TestTrue(TEXT("Paid advice warns about actual marshland and rain risk"),Advice.JournalText.Contains(TEXT("Marshland ahead")) && Advice.JournalText.Contains(TEXT("rain can")));
+        TestTrue(TEXT("Every branch includes actionable terrain context"),Advice.JournalText.Contains(TEXT("Mostly fields")) && Advice.JournalText.Contains(TEXT("Quicker")));
+        TestFalse(TEXT("Terrain warnings disclose no folklore"),Advice.JournalText.Contains(TEXT("Strigoi")) || Advice.JournalText.Contains(TEXT("Iele")));
     }
     return true;
 }
