@@ -1,0 +1,46 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "GraveyardVisualTuning.generated.h"
+
+class USceneComponent;
+class UStaticMeshComponent;
+class UPointLightComponent;
+
+// Place one actor in LVL_Biome_Graveyard. Each preview group is a local
+// assembly: move the mesh components with viewport gizmos, then save the map.
+// The preview staging locations are ignored by runtime procedural placement.
+UCLASS(Blueprintable)
+class AGraveyardVisualTuning : public AActor
+{
+    GENERATED_BODY()
+public:
+    AGraveyardVisualTuning();
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Preview")
+    TObjectPtr<USceneComponent> PreviewRoot;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Preview")
+    TArray<TObjectPtr<USceneComponent>> LampPreviewAnchors;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Preview")
+    TArray<TObjectPtr<UStaticMeshComponent>> LampPosts;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Preview")
+    TArray<TObjectPtr<UStaticMeshComponent>> LampLanterns;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Preview")
+    TArray<TObjectPtr<UPointLightComponent>> LampLights;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crypt")
+    TObjectPtr<USceneComponent> CryptPreviewAnchor;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crypt")
+    TObjectPtr<UStaticMeshComponent> CryptPreview;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
+    TObjectPtr<USceneComponent> GatesPreviewAnchor;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
+    TArray<TObjectPtr<UStaticMeshComponent>> GateLeaves;
+
+    // 0 entrance, 1 exit, 2 crypt, 3 bell tower, 4 church.
+    UStaticMeshComponent* GetPost(int32 Index) const;
+    UStaticMeshComponent* GetLantern(int32 Index) const;
+    UPointLightComponent* GetLight(int32 Index) const;
+    UStaticMeshComponent* GetGateLeaf(int32 Index) const;
+};
