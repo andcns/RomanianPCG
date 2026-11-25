@@ -317,7 +317,16 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
     {
         GateOpenElapsed=FMath::Min(1.f,GateOpenElapsed+DeltaSeconds/1.2f);
         const float Smooth=FMath::InterpEaseInOut(0.f,1.f,GateOpenElapsed,2.f);
-        BellGate->SetActorRotation(ExitGateRotation+FRotator(0.f,90.f*Smooth,0.f));
+        for(int32 Side=0;Side<2;++Side)
+        {
+            AStaticMeshActor* Door=Side==0 ? BellGate.Get() : BellGateRight.Get();
+            if(!Door) continue;
+            const float Sign=Side==0 ? -1.f : 1.f;
+            const float Yaw=Sign*95.f*Smooth;
+            const FVector Hinge=ExitGateLocation+FVector(0,0,145.f)+ExitGateRotation.RotateVector(FVector(0.f,Sign*175.f,0.f));
+            const FVector CentreOffset=FRotator(0.f,Yaw,0.f).RotateVector(ExitGateRotation.RotateVector(FVector(0.f,-Sign*87.5f,0.f)));
+            Door->SetActorLocationAndRotation(Hinge+CentreOffset,ExitGateRotation+FRotator(0.f,Yaw,0.f));
+        }
         if(GateOpenElapsed>=1.f) bGateOpening=false;
     }
     if(bLadderClimbing)
@@ -338,7 +347,7 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                         Mesh->PlayAnimation(Loop,true);
                 }
             }
-            const float Alpha=FMath::Clamp(LadderElapsed/2.2f,0.f,1.f);
+            const float Alpha=FMath::Clamp(LadderElapsed/2.6f,0.f,1.f);
             const float Smooth=Alpha*Alpha*(3.f-2.f*Alpha);
             if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement()) Movement->StopMovementImmediately();
             Climber->SetActorLocation(FMath::Lerp(LadderStart,LadderEnd,Smooth),false);
@@ -346,7 +355,18 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             {
                 bLadderClimbing=false;
                 if(USkeletalMeshComponent* Mesh=Climber->GetMesh())
-                    Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                {
+                    UAnimSequence* ExitAnim=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_ClimbUp.Anim_Traveller_ClimbUp"));
+                    if(ExitAnim && Mesh->GetSkeletalMeshAsset() && ExitAnim->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
+                    {
+                        Mesh->PlayAnimation(ExitAnim,false);
+                        GetWorldTimerManager().SetTimer(LadderAnimRestoreTimer,FTimerDelegate::CreateWeakLambda(this,[WeakMesh=TWeakObjectPtr<USkeletalMeshComponent>(Mesh)]()
+                        {
+                            if(WeakMesh.IsValid()) WeakMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                        }),.65f,false);
+                    }
+                    else Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                }
                 if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement())
                 {
                     Movement->StopMovementImmediately();
@@ -388,8 +408,12 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     const bool bAtFoot=FVector::Dist(Position,Foot)<240.f;
     const bool bAtTop=FVector::Dist(Position,Top)<260.f;
     if(!bAtFoot && !bAtTop) return;
-    LadderStart=Position;
+    LadderStart=bAtTop ? Top : Foot;
     LadderEnd=bAtTop ? Foot : Top;
+    // Face the ladder and centre the capsule on the rung axis for both directions.
+    const FRotator LadderFacing=BellTower->GetActorRotation()+FRotator(0.f,bAtTop ? 180.f : 0.f,0.f);
+    Traveller->SetActorRotation(LadderFacing);
+    Traveller->SetActorLocation(LadderStart,false);
     LadderElapsed=0.f;
     bLadderLoopStarted=false;
     bLadderClimbing=true;
@@ -475,6 +499,7 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
         if(BellGate.IsValid())
         {
             BellGate->SetActorEnableCollision(false);
+            if(BellGateRight.IsValid()) BellGateRight->SetActorEnableCollision(false);
             bGateOpening=true;
             GateOpenElapsed=0.f;
         }
@@ -717,27 +742,31 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     else
     {
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle ready: set %d, encounter seed %d."),MelodySet,BellSeed);
-        UStaticMesh* GateAsset=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/fence_gate.fence_gate"));
-        if(!GateAsset) GateAsset=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/arch_gate.arch_gate"));
-        if(!GateAsset) GateAsset=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
-        if(GateAsset)
+        // Two independent KayKit arch leaves, hinged outwards like double doors.
+        UStaticMesh* Leaves[2]={
+            LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/arch_gate_left.arch_gate_left")),
+            LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/arch_gate_right.arch_gate_right"))};
+        FActorSpawnParameters GateSpawn;
+        GateSpawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        for(int32 Side=0;Side<2;++Side)
         {
-            const FVector GateCenter=ExitGateLocation+FVector(0,0,145.f);
-            FActorSpawnParameters GateSpawn;
-            GateSpawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-            BellGate=GetWorld()->SpawnActor<AStaticMeshActor>(GateCenter,ExitGateRotation,GateSpawn);
-            if(BellGate.IsValid())
-            {
-                UStaticMeshComponent* GateMesh=BellGate->GetStaticMeshComponent();
-                GateMesh->SetMobility(EComponentMobility::Movable);
-                GateMesh->SetStaticMesh(GateAsset);
-                GateMesh->SetCollisionProfileName(TEXT("BlockAll"));
-                const FVector Dimensions=GateAsset->GetBounds().BoxExtent*2.f;
-                BellGate->SetActorScale3D(FVector(60.f/FMath::Max(1.f,Dimensions.X),350.f/FMath::Max(1.f,Dimensions.Y),290.f/FMath::Max(1.f,Dimensions.Z)));
-                BellGate->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));
-            }
+            if(!Leaves[Side]) continue;
+            const float Sign=Side==0 ? -1.f : 1.f;
+            const FVector Offset=ExitGateRotation.RotateVector(FVector(0.f,Sign*87.5f,0.f));
+            AStaticMeshActor* Door=GetWorld()->SpawnActor<AStaticMeshActor>(
+                ExitGateLocation+Offset+FVector(0,0,145.f),ExitGateRotation,GateSpawn);
+            if(!Door) continue;
+            UStaticMeshComponent* DoorMesh=Door->GetStaticMeshComponent();
+            DoorMesh->SetMobility(EComponentMobility::Movable);
+            DoorMesh->SetStaticMesh(Leaves[Side]);
+            DoorMesh->SetCollisionProfileName(TEXT("BlockAll"));
+            const FVector Size=Leaves[Side]->GetBounds().BoxExtent*2.f;
+            Door->SetActorScale3D(FVector(60.f/FMath::Max(1.f,Size.X),
+                175.f/FMath::Max(1.f,Size.Y),290.f/FMath::Max(1.f,Size.Z)));
+            Door->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));
+            if(Side==0) BellGate=Door; else BellGateRight=Door;
         }
-        if(!BellGate.IsValid())
+        if(!BellGate.IsValid() || !BellGateRight.IsValid())
         {
             UE_LOG(LogBoardBiomeTravel,Error,TEXT("Bell gate could not spawn; leaving exit unlocked for safety."));
             bBellPuzzleReady=false;

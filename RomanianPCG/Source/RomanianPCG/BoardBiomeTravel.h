@@ -103,6 +103,7 @@ private:
     TWeakObjectPtr<class AGraveyardBellTowerBlockout> BellTower;
     TWeakObjectPtr<class ACameraActor> BellCamera;
     TWeakObjectPtr<class AStaticMeshActor> BellGate;
+    TWeakObjectPtr<class AStaticMeshActor> BellGateRight;
     bool bGateOpening=false;
     float GateOpenElapsed=0.f;
     FVector ExitGateLocation=FVector::ZeroVector;
@@ -119,6 +120,7 @@ private:
     double BellFeedbackUntil=0.;
     bool bLadderClimbing=false;
     float LadderElapsed=0.f;
+    FTimerHandle LadderAnimRestoreTimer;
     bool bLadderLoopStarted=false;
     FVector LadderStart=FVector::ZeroVector;
     FVector LadderEnd=FVector::ZeroVector;
