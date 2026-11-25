@@ -26,6 +26,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
 #include "InputCoreTypes.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
@@ -334,58 +335,33 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
     }
     if(bLadderClimbing)
     {
-        APlayerController* ClimberController=GetWorld()->GetFirstPlayerController();
-        ACharacter* Climber=ClimberController ? Cast<ACharacter>(ClimberController->GetPawn()) : nullptr;
-        if(!Climber) bLadderClimbing=false;
+        APlayerController* Controller=GetWorld()->GetFirstPlayerController();
+        ACharacter* Climber=Controller ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
+        if(!Climber)
+        {
+            bLadderClimbing=false;
+            if(Controller) Controller->SetIgnoreMoveInput(false);
+        }
         else
         {
             LadderElapsed+=DeltaSeconds;
-            if(!bLadderLoopStarted && LadderElapsed>=.40f)
+            if(!bLadderFadeReturning && LadderElapsed>=.25f)
             {
-                bLadderLoopStarted=true;
-                if(USkeletalMeshComponent* Mesh=Climber->GetMesh())
-                {
-                    UAnimSequence* Loop=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_ClimbingLadder.Anim_Traveller_ClimbingLadder"));
-                    if(Loop && Mesh->GetSkeletalMeshAsset() && Loop->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
-                        Mesh->PlayAnimation(Loop,true);
-                }
+                bLadderFadeReturning=true;
+                // Move only while the view is fully covered; no root-motion or T-pose.
+                Climber->SetActorLocation(LadderEnd,false,nullptr,ETeleportType::TeleportPhysics);
+                if(Controller->PlayerCameraManager)
+                    Controller->PlayerCameraManager->StartCameraFade(1.f,0.f,.30f,FLinearColor::Black,false,true);
             }
-            const float Alpha=FMath::Clamp(LadderElapsed/2.6f,0.f,1.f);
-            const float Smooth=Alpha*Alpha*(3.f-2.f*Alpha);
-            if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement()) Movement->StopMovementImmediately();
-            Climber->SetActorLocation(FMath::Lerp(LadderStart,LadderEnd,Smooth),false);
-            if(Alpha>=1.f)
+            if(LadderElapsed>=.58f)
             {
                 bLadderClimbing=false;
-                if(USkeletalMeshComponent* Mesh=Climber->GetMesh())
-                {
-                    UAnimSequence* ExitAnim=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_ClimbUp.Anim_Traveller_ClimbUp"));
-                    if(ExitAnim && Mesh->GetSkeletalMeshAsset() && ExitAnim->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
-                    {
-                        Mesh->PlayAnimation(ExitAnim,false);
-                        GetWorldTimerManager().SetTimer(LadderAnimRestoreTimer,FTimerDelegate::CreateWeakLambda(this,[WeakMesh=TWeakObjectPtr<USkeletalMeshComponent>(Mesh),RestRotation=LadderMeshRestRotation,RestClass=LadderAnimClass]()
-                        {
-                            if(WeakMesh.IsValid())
-                            {
-                                WeakMesh->SetRelativeRotation(RestRotation);
-                                if(RestClass) WeakMesh->SetAnimInstanceClass(RestClass);
-                                else WeakMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-                            }
-                        }),FMath::Max(.08f,ExitAnim->GetPlayLength()*.8f),false);
-                    }
-                    else
-                    {
-                        Mesh->SetRelativeRotation(LadderMeshRestRotation);
-                        if(LadderAnimClass) Mesh->SetAnimInstanceClass(LadderAnimClass);
-                        else Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-                    }
-                }
                 if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement())
                 {
                     Movement->StopMovementImmediately();
                     Movement->SetMovementMode(MOVE_Walking);
                 }
-                ClimberController->SetIgnoreMoveInput(false);
+                Controller->SetIgnoreMoveInput(false);
             }
         }
     }
@@ -421,14 +397,10 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     const bool bAtFoot=FVector::Dist(Position,Foot)<240.f;
     const bool bAtTop=FVector::Dist(Position,Top)<260.f;
     if(!bAtFoot && !bAtTop) return;
-    LadderStart=bAtTop ? Top : Foot;
+    LadderStart=Position;
     LadderEnd=bAtTop ? Foot : Top;
-    // Face the ladder and centre the capsule on the rung axis for both directions.
-    const FRotator LadderFacing=BellTower->GetActorRotation()+FRotator(0.f,bAtTop ? 180.f : 0.f,0.f);
-    Traveller->SetActorRotation(LadderFacing);
-    Traveller->SetActorLocation(LadderStart,false);
     LadderElapsed=0.f;
-    bLadderLoopStarted=false;
+    bLadderFadeReturning=false;
     bLadderClimbing=true;
     Controller->SetIgnoreMoveInput(true);
     if(UCharacterMovementComponent* Movement=Traveller->GetCharacterMovement())
@@ -436,18 +408,10 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
         Movement->StopMovementImmediately();
         Movement->DisableMovement();
     }
-    if(USkeletalMeshComponent* Mesh=Traveller->GetMesh())
-    {
-        LadderMeshRestRotation=Mesh->GetRelativeRotation();
-        LadderAnimClass=Mesh->GetAnimClass();
-        // The traveller's normal locomotion mesh has a -90 degree facing offset.
-        // Neutralise it only during the ladder animations, then restore it.
-        Mesh->SetRelativeRotation(LadderMeshRestRotation+FRotator(0.f,-90.f,0.f));
-        UAnimSequence* Enter=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_EnterLadder.Anim_Traveller_EnterLadder"));
-        if(Enter && Mesh->GetSkeletalMeshAsset() && Enter->GetSkeleton()==Mesh->GetSkeletalMeshAsset()->GetSkeleton())
-            Mesh->PlayAnimation(Enter,false);
-        else UE_LOG(LogBoardBiomeTravel,Warning,TEXT("Ladder entry animation unavailable or skeleton mismatch; continuing scripted climb."));
-    }
+    // Use a controlled camera transition until the imported climb clips have
+    // correct root orientation. Keep the traveller's normal animation active.
+    if(Controller->PlayerCameraManager)
+        Controller->PlayerCameraManager->StartCameraFade(0.f,1.f,.25f,FLinearColor::Black,true,true);
     UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder interaction: %s."),bAtTop ? TEXT("descending") : TEXT("ascending"));
 }
 
@@ -507,8 +471,14 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
 {
     if(!bBellMode || !bBellPuzzleReady || BellSequence.bSolved) return;
     const int32 SoundIndex=BellSequence.Notes.Find(Direction);
+    float NoteSeconds=1.f;
     if(BellNotes.IsValidIndex(SoundIndex) && BellNotes[SoundIndex])
+    {
         UGameplayStatics::PlaySound2D(this,BellNotes[SoundIndex],1.25f);
+        const float Duration=BellNotes[SoundIndex]->GetDuration();
+        if(FMath::IsFinite(Duration) && Duration>0.f) NoteSeconds=FMath::Clamp(Duration,.2f,8.f);
+    }
+    if(BellTower.IsValid()) BellTower->HoldBellUntilNoteEnds(NoteSeconds);
     const int32 PreviousProgress=BellSequence.Progress;
     if(BellSequence.Strike(Direction))
     {
@@ -522,12 +492,19 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
             GateOpenElapsed=0.f;
         }
         if(BellTower.IsValid()) BellTower->FlashBell(true);
-        LeaveBellMode();
+        GetWorldTimerManager().SetTimer(BellCompletionTimer,this,
+            &AGraveyardTravelGameMode::LeaveBellMode,FMath::Max(.2f,NoteSeconds),false);
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle solved for this encounter."));
     }
     else if(BellSequence.Progress<PreviousProgress+1)
     {
-        if(WrongBellSound) UGameplayStatics::PlaySound2D(this,WrongBellSound);
+        if(WrongBellSound)
+        {
+            UGameplayStatics::PlaySound2D(this,WrongBellSound);
+            const float Duration=WrongBellSound->GetDuration();
+            if(BellTower.IsValid() && FMath::IsFinite(Duration) && Duration>0.f)
+                BellTower->HoldBellUntilNoteEnds(FMath::Max(NoteSeconds,FMath::Clamp(Duration,.2f,8.f)));
+        }
         if(BellTower.IsValid()) BellTower->FlashBell(false);
     }
     else
@@ -555,6 +532,7 @@ FString AGraveyardTravelGameMode::GetBellPrompt() const
 void AGraveyardTravelGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     GetWorldTimerManager().ClearTimer(BiomeOneShotTimer);
+    GetWorldTimerManager().ClearTimer(BellCompletionTimer);
     if (UAudioComponent* Ambience = BiomeAmbience.Get()) Ambience->Stop();
     if (UAudioComponent* Rain = BiomeRainLoop.Get()) Rain->Stop();
     BiomeAmbience.Reset();

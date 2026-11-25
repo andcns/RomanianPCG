@@ -118,6 +118,7 @@ private:
     FVector CryptHintLocation=FVector::ZeroVector;
     bool bBellPuzzleReady=false;
     bool bBellMode=false;
+    FTimerHandle BellCompletionTimer;
     bool bClueHeard=false;
     FString BellFeedback;
     double BellFeedbackUntil=0.;
@@ -125,6 +126,7 @@ private:
     float LadderElapsed=0.f;
     FTimerHandle LadderAnimRestoreTimer;
     bool bLadderLoopStarted=false;
+    bool bLadderFadeReturning=false;
     FRotator LadderMeshRestRotation=FRotator::ZeroRotator;
     TSubclassOf<class UAnimInstance> LadderAnimClass;
     FVector LadderStart=FVector::ZeroVector;

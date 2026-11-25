@@ -96,7 +96,14 @@ bool AGraveyardBellTowerBlockout::BeginBellSwing(uint8 Direction)
     bPeakPlayed=false;
     SwingDirection=Direction;
     SwingElapsed=0.f;
+    SwingMinimumDuration=1.f;
     return true;
+}
+
+void AGraveyardBellTowerBlockout::HoldBellUntilNoteEnds(float Seconds)
+{
+    // Bell movement and input remain locked until the ringing sample has ended.
+    SwingMinimumDuration=FMath::Max(1.f,SwingElapsed+FMath::Clamp(Seconds,0.f,8.f));
 }
 
 bool AGraveyardBellTowerBlockout::AdvanceBellSwing(float DeltaSeconds,uint8& PeakDirection)
@@ -116,7 +123,7 @@ bool AGraveyardBellTowerBlockout::AdvanceBellSwing(float DeltaSeconds,uint8& Pea
     const float Pitch=SwingDirection==0 ? Angle : SwingDirection==1 ? -Angle : 0.f;
     const float Roll=SwingDirection==2 ? Angle : SwingDirection==3 ? -Angle : 0.f;
     BellPivot->SetRelativeRotation(FRotator(Pitch,0.f,Roll));
-    if(SwingElapsed>=1.f)
+    if(SwingElapsed>=SwingMinimumDuration)
     {
         bSwinging=false;
         BellPivot->SetRelativeRotation(FRotator::ZeroRotator);
