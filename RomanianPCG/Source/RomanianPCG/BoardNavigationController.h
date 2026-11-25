@@ -28,6 +28,7 @@ class ABoardNavigationController : public APlayerController
 
 public:
     ABoardNavigationController();
+    void OpenPauseMenu();
 
     UPROPERTY(BlueprintAssignable, Category="Board Navigation")
     FBoardNavigationReady OnNavigationReady;

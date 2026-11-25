@@ -1,4 +1,5 @@
 #include "BoardRunSubsystem.h"
+#include "BoardAudioSettings.h"
 
 #include "BoardNavigationSettings.h"
 #include "Components/AudioComponent.h"
@@ -74,11 +75,14 @@ void UBoardRunSubsystem::EnsureMusic(const UObject* Context,bool bMenu)
     if(MusicComponent) { MusicComponent->Stop();MusicComponent->DestroyComponent();MusicComponent=nullptr; }
     Track->bLooping=true;
     // Persist the currently selected gameplay song through Board <-> Graveyard.
+    UBoardAudioSettings* Audio=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardAudioSettings>() : nullptr;
     MusicComponent=UGameplayStatics::SpawnSound2D(Context,Track,1.0f,1.0f,0.0f,nullptr,true,false);
     if(MusicComponent)
     {
         bMenuMusic=bMenu;
-        MusicComponent->FadeIn(1.5f,bMenu ? .36f : .27f);
+        const float AuthoredVolume=bMenu ? .36f : .27f;
+        MusicComponent->FadeIn(1.5f,AuthoredVolume*(Audio ? Audio->GetVolume(EBoardAudioCategory::Music) : 1.f));
+        if(Audio) Audio->RegisterComponent(MusicComponent,EBoardAudioCategory::Music,AuthoredVolume);
         UE_LOG(LogBoardRun,Display,TEXT("Music started: %s (%s)"),*Track->GetName(),bMenu ? TEXT("menu") : TEXT("gameplay"));
     }
     else UE_LOG(LogBoardRun,Warning,TEXT("SpawnSound2D failed for music %s"),*Track->GetName());
@@ -89,7 +93,10 @@ void UBoardRunSubsystem::SetInnMusic(bool bInside)
     if(!MusicComponent || bMenuMusic) return;
     MusicComponent->SetLowPassFilterEnabled(bInside);
     MusicComponent->SetLowPassFilterFrequency(bInside ? 1400.f : 20000.f);
-    MusicComponent->AdjustVolume(0.65f,bInside ? .07f : .27f);
+    const float AuthoredVolume=bInside ? .07f : .27f;
+    UBoardAudioSettings* Audio=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardAudioSettings>() : nullptr;
+    if(Audio) Audio->UpdateAuthoredVolume(MusicComponent,AuthoredVolume);
+    MusicComponent->AdjustVolume(0.65f,AuthoredVolume*(Audio ? Audio->GetVolume(EBoardAudioCategory::Music) : 1.f));
 }
 
 void UBoardRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -536,7 +543,7 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
         }
     if (Conditions.Phase == EBoardTimePhase::Evening || (bBoard && Conditions.Phase == EBoardTimePhase::Afternoon))
         for (TActorIterator<ADirectionalLight> It(&World); It; ++It)
-            if (UDirectionalLightComponent* Sun = It->GetComponent())
+            if (UDirectionalLightComponent* Sun = It->FindComponentByClass<UDirectionalLightComponent>())
             {
                 if (Conditions.Phase==EBoardTimePhase::Evening)
                 {

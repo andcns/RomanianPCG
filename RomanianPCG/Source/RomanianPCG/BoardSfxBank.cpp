@@ -1,9 +1,30 @@
 #include "BoardSfxBank.h"
+#include "BoardAudioSettings.h"
+#include "Engine/GameInstance.h"
 #include "Sound/SoundBase.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundWave.h"
 #include "UObject/ConstructorHelpers.h"
+
+namespace
+{
+UBoardAudioSettings* GetAudioSettings(const UObject* Context)
+{
+    const UWorld* World=Context ? Context->GetWorld() : nullptr;
+    UGameInstance* Game=World ? World->GetGameInstance() : nullptr;
+    return Game ? Game->GetSubsystem<UBoardAudioSettings>() : nullptr;
+}
+EBoardAudioCategory CategoryForCue(FName Cue)
+{
+    const FString Name=Cue.ToString();
+    return Name.StartsWith(TEXT("Ambience")) || Name.StartsWith(TEXT("BiomeWind"))
+        || Name.StartsWith(TEXT("BiomeCrickets")) || Name.StartsWith(TEXT("BiomeDay"))
+        || Name.StartsWith(TEXT("BiomeNight")) || Cue==TEXT("Rain") || Cue==TEXT("InnAmbience")
+        ? EBoardAudioCategory::Ambience : EBoardAudioCategory::Sfx;
+}
+}
+
 
 UBoardSfxBank::UBoardSfxBank()
 {
@@ -75,7 +96,9 @@ void UBoardSfxBank::Play(const UObject* WorldContext, FName Cue)
         {
             // Frequent hover sounds should sit below clicks, alerts and arrivals.
             const float Volume=Cue==TEXT("UIHover") ? .65f : Cue==TEXT("UIAccept") ? .85f : 1.f;
-            UGameplayStatics::PlaySound2D(WorldContext,Sound->Get(),Volume);
+            const UBoardAudioSettings* Audio=GetAudioSettings(WorldContext);
+            const float UserVolume=Audio ? Audio->GetVolume(CategoryForCue(Cue)) : 1.f;
+            UGameplayStatics::PlaySound2D(WorldContext,Sound->Get(),Volume*UserVolume);
         }
 }
 
@@ -85,7 +108,12 @@ UAudioComponent* UBoardSfxBank::PlayTracked(const UObject* WorldContext, FName C
     const UBoardSfxBank* Bank=GetDefault<UBoardSfxBank>();
     const TObjectPtr<USoundBase>* Sound=Bank->Cues.Find(Cue);
     if (!Sound || !*Sound) return nullptr;
-    return UGameplayStatics::SpawnSound2D(WorldContext,Sound->Get(),1.f,1.f,0.f,nullptr,false,true);
+    UBoardAudioSettings* Audio=GetAudioSettings(WorldContext);
+    const EBoardAudioCategory Category=CategoryForCue(Cue);
+    const float UserVolume=Audio ? Audio->GetVolume(Category) : 1.f;
+    UAudioComponent* Component=UGameplayStatics::SpawnSound2D(WorldContext,Sound->Get(),UserVolume,1.f,0.f,nullptr,false,true);
+    if(Audio) Audio->RegisterComponent(Component,Category,1.f);
+    return Component;
 }
 
 UAudioComponent* UBoardSfxBank::StartLoop(const UObject* WorldContext, FName Cue, float Volume)
@@ -95,8 +123,12 @@ UAudioComponent* UBoardSfxBank::StartLoop(const UObject* WorldContext, FName Cue
     const TObjectPtr<USoundBase>* Found = Bank->Cues.Find(Cue);
     USoundWave* Wave = Found ? Cast<USoundWave>(Found->Get()) : nullptr;
     if (!Wave) return nullptr;
+    UBoardAudioSettings* Audio=GetAudioSettings(WorldContext);
     Wave->bLooping = true;
-    return UGameplayStatics::SpawnSound2D(WorldContext, Wave, Volume, 1.f, 0.f, nullptr, true, true);
+    UAudioComponent* Component=UGameplayStatics::SpawnSound2D(WorldContext,Wave,
+        Volume*(Audio ? Audio->GetVolume(EBoardAudioCategory::Ambience) : 1.f),1.f,0.f,nullptr,true,true);
+    if(Audio) Audio->RegisterComponent(Component,EBoardAudioCategory::Ambience,Volume);
+    return Component;
 }
 
 UAudioComponent* UBoardSfxBank::StartFootsteps(const UObject* WorldContext)
@@ -107,6 +139,11 @@ UAudioComponent* UBoardSfxBank::StartFootsteps(const UObject* WorldContext)
     USoundWave* Footsteps = Found ? Cast<USoundWave>(Found->Get()) : nullptr;
     if (!Footsteps) return nullptr;
     // Loop only while the board pawn is moving. The controller stops the audio component at arrival.
+    UBoardAudioSettings* Audio=GetAudioSettings(WorldContext);
     Footsteps->bLooping = true;
-    return UGameplayStatics::SpawnSound2D(WorldContext, Footsteps, 0.55f, 1.0f, 0.0f, nullptr, true, true);
+    constexpr float AuthoredVolume=.55f;
+    UAudioComponent* Component=UGameplayStatics::SpawnSound2D(WorldContext,Footsteps,
+        AuthoredVolume*(Audio ? Audio->GetVolume(EBoardAudioCategory::Sfx) : 1.f),1.f,0.f,nullptr,true,true);
+    if(Audio) Audio->RegisterComponent(Component,EBoardAudioCategory::Sfx,AuthoredVolume);
+    return Component;
 }

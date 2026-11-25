@@ -1,4 +1,5 @@
 #include "BoardNavigationController.h"
+#include "BoardPauseMenu.h"
 #include "BoardParchmentStyle.h"
 #include "BoardSfxBank.h"
 #include "TravellerLocomotionComponent.h"
@@ -252,9 +253,12 @@ void ABoardNavigationController::OnUnPossess()
     Super::OnUnPossess();
 }
 
+void ABoardNavigationController::OpenPauseMenu() { UBoardPauseMenu::Show(this); }
+
 void ABoardNavigationController::SetupInputComponent()
 {
     Super::SetupInputComponent();
+    InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ABoardNavigationController::OpenPauseMenu);
     InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &ABoardNavigationController::NewRun);
     InputComponent->BindKey(EKeys::R, IE_Pressed, this, &ABoardNavigationController::ReplayCurrentRun);
     InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &ABoardNavigationController::ClickArrow);

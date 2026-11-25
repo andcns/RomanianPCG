@@ -1,4 +1,5 @@
 #include "BoardBiomeTravel.h"
+#include "BoardPauseMenu.h"
 #include "BoardRunRules.h"
 #include "BoardRunSubsystem.h"
 #include "BoardSfxBank.h"
@@ -255,6 +256,7 @@ AGraveyardTravelGameMode::AGraveyardTravelGameMode()
         TEXT("/Game/RomanianPCG/Characters/Player/BP_GraveyardTraveller_Test"));
     DefaultPawnClass = GraveyardPawn.Class;
     HUDClass = ABoardNavigationHUD::StaticClass();
+    PlayerControllerClass = AGraveyardPauseController::StaticClass();
     PrimaryActorTick.bCanEverTick = true;
 }
 
