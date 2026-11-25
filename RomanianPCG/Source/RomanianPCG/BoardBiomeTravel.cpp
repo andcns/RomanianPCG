@@ -5,6 +5,8 @@
 #include "BoardSfxBank.h"
 #include "GraveyardBellTowerBlockout.h"
 #include "Components/AudioComponent.h"
+#include "Camera/CameraActor.h"
+#include "Sound/SoundBase.h"
 #include "BoardNavigationController.h"
 #include "BoardVisualTransition.h"
 
@@ -364,6 +366,93 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder interaction: %s."),bAtTop ? TEXT("descending") : TEXT("ascending"));
 }
 
+void AGraveyardTravelGameMode::InteractWithBellPuzzle()
+{
+    if(!bBellPuzzleReady || bLadderClimbing) return;
+    APlayerController* Controller=GetWorld()->GetFirstPlayerController();
+    APawn* Walker=Controller ? Controller->GetPawn() : nullptr;
+    if(!Walker) return;
+    if(bBellMode) { LeaveBellMode(); return; }
+    const FVector Position=Walker->GetActorLocation();
+    if(FVector::Dist2D(Position,CryptHintLocation)<350.f)
+    {
+        bClueHeard=true;
+        UGameplayStatics::PlaySound2D(this,BellHint);
+        BellFeedback=TEXT("Listen carefully. Remember the four bell notes.");
+        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+8.;
+        return;
+    }
+    if(FVector::Dist(Position,BellTower->GetBellLocation())>150.f || !bClueHeard || BellSequence.bSolved) return;
+    if(!BellCamera.IsValid())
+    {
+        const FVector Bell=BellTower->GetBellLocation();
+        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(-340.f,0.f,160.f));
+        const FRotator CameraRot=(Bell-CameraPos).Rotation();
+        BellCamera=GetWorld()->SpawnActor<ACameraActor>(CameraPos,CameraRot);
+    }
+    if(!BellCamera.IsValid()) return;
+    bBellMode=true;
+    Controller->SetIgnoreMoveInput(true);
+    Controller->SetIgnoreLookInput(true);
+    Controller->SetViewTargetWithBlend(BellCamera.Get(),.35f);
+    BellFeedback=TEXT("Match the crypt melody: Up / Down / Left / Right. E to leave.");
+    BellFeedbackUntil=GetWorld()->GetTimeSeconds()+3600.;
+}
+
+void AGraveyardTravelGameMode::LeaveBellMode()
+{
+    if(!bBellMode) return;
+    bBellMode=false;
+    if(APlayerController* Controller=GetWorld()->GetFirstPlayerController())
+    {
+        Controller->SetIgnoreMoveInput(false);
+        Controller->SetIgnoreLookInput(false);
+        if(Controller->GetPawn()) Controller->SetViewTargetWithBlend(Controller->GetPawn(),.3f);
+    }
+}
+
+void AGraveyardTravelGameMode::StrikeBellDirection(uint8 Direction)
+{
+    if(!bBellMode || !bBellPuzzleReady || Direction>3 || BellSequence.bSolved) return;
+    const int32 SoundIndex=BellSequence.Notes.Find(Direction);
+    if(BellNotes.IsValidIndex(SoundIndex) && BellNotes[SoundIndex])
+        UGameplayStatics::PlaySound2D(this,BellNotes[SoundIndex]);
+    const int32 PreviousProgress=BellSequence.Progress;
+    if(BellSequence.Strike(Direction))
+    {
+        BellFeedback=TEXT("The four notes ring true! The exit gate is open.");
+        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+8.;
+        LeaveBellMode();
+        UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle solved for this encounter."));
+    }
+    else if(BellSequence.Progress<PreviousProgress+1)
+    {
+        BellFeedback=TEXT("That note was out of order. Try the melody again.");
+        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+4.;
+    }
+    else
+    {
+        BellFeedback=FString::Printf(TEXT("Bell note %d of four"),BellSequence.Progress);
+        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+4.;
+    }
+}
+
+FString AGraveyardTravelGameMode::GetBellPrompt() const
+{
+    if(!bBellPuzzleReady) return {};
+    if(BellSequence.bSolved) return TEXT("Bell puzzle solved — the exit is open.");
+    if(bBellMode || (GetWorld() && GetWorld()->GetTimeSeconds()<BellFeedbackUntil)) return BellFeedback;
+    const APlayerController* Controller=GetWorld()->GetFirstPlayerController();
+    const APawn* Walker=Controller ? Controller->GetPawn() : nullptr;
+    if(!Walker || !BellTower.IsValid()) return {};
+    const FVector Position=Walker->GetActorLocation();
+    if(FVector::Dist2D(Position,CryptHintLocation)<350.f) return TEXT("E — Listen to the crypt's bell melody");
+    if(FVector::Dist(Position,BellTower->GetLadderFoot())<240.f) return TEXT("E — Climb the bell tower ladder");
+    if(FVector::Dist(Position,BellTower->GetLadderTop())<260.f)
+        return bClueHeard ? TEXT("E — Enter bell mode (or use the ladder to descend)") : TEXT("Find the crypt clue before ringing the bell");
+    return {};
+}
+
 void AGraveyardTravelGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     GetWorldTimerManager().ClearTimer(BiomeOneShotTimer);
@@ -533,6 +622,40 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             UE_LOG(LogBoardBiomeTravel,Error,TEXT("Could not spawn bell tower blockout at authored landmark."));
     }
     else UE_LOG(LogBoardBiomeTravel,Warning,TEXT("Graveyard generator has no unique bell landmark; tower blockout skipped."));
+
+    // Four authored melody sets, selected deterministically from this encounter.
+    // Each clue plays its A-B-C-D melody; the seed shuffles which direction
+    // strikes each of those four notes, so the player must match by ear.
+    const int32 BellSeed=Travel->GetGraveyardSeed();
+    const int32 MelodySet=(static_cast<uint32>(BellSeed)%4u)+1;
+    BellSequence.Reset(BellSeed);
+    const USceneComponent* HintAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Hint"));
+    if(HintAnchor) CryptHintLocation=HintAnchor->GetComponentLocation();
+    const TCHAR* NoteFiles[4][4]={
+        {TEXT("1-A_c4"),TEXT("1-B_a4"),TEXT("1-C_e4"),TEXT("1-D_g4")},
+        {TEXT("2-A_d4"),TEXT("2-B_g4"),TEXT("2-C_ad4"),TEXT("2-D_fd4")},
+        {TEXT("3-A_f4"),TEXT("3-B_cd4"),TEXT("3-C_gd4"),TEXT("3-D_fd4")},
+        {TEXT("4-A_gd4"),TEXT("4-B_dd4"),TEXT("4-C_b4"),TEXT("4-D_f4")}
+    };
+    const FString MelodyFolder=FString::Printf(TEXT("/Game/RomanianPCG/Encounters/Bells/%d/"),MelodySet);
+    const FString HintName=FString::Printf(TEXT("%d-hint"),MelodySet);
+    BellHint=LoadObject<USoundBase>(nullptr,*(MelodyFolder+HintName+TEXT(".")+HintName));
+    BellNotes.Reset(4);
+    for(int32 I=0;I<4;++I)
+    {
+        const FString Name=NoteFiles[MelodySet-1][I];
+        BellNotes.Add(LoadObject<USoundBase>(nullptr,*(MelodyFolder+Name+TEXT(".")+Name)));
+    }
+    bBellPuzzleReady=BellTower.IsValid() && HintAnchor && BellHint && BellNotes.Num()==4;
+    for(const USoundBase* Note:BellNotes) bBellPuzzleReady&=Note!=nullptr;
+    if(!bBellPuzzleReady)
+    {
+        UE_LOG(LogBoardBiomeTravel,Error,TEXT("Bell puzzle unavailable; encounter exit remains unlocked to avoid a softlock."));
+    }
+    else
+    {
+        UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle ready: set %d, encounter seed %d."),MelodySet,BellSeed);
+    }
 
     UBoardRunSubsystem* Run = GetGameInstance()->GetSubsystem<UBoardRunSubsystem>();
     Run->ApplyConditions(*GetWorld(), false);

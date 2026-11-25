@@ -1694,6 +1694,21 @@ void ABoardNavigationHUD::DrawHUD()
                 InstructionsY = DrawRunPanels(Run->GetState(), Run->GetConditions(), HudScale);
                 DrawWeatherWheel(Run->GetConditions().Weather,HudScale);
                 DrawCompass(HudScale);
+                const AGraveyardTravelGameMode* Grave=GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>();
+                const FString BellPrompt=Grave ? Grave->GetBellPrompt() : FString();
+                if(!BellPrompt.IsEmpty())
+                {
+                    const float Width=FMath::Min(690.f*HudScale,Canvas->SizeX*.7f);
+                    const float Height=85.f*HudScale;
+                    const float X=(Canvas->SizeX-Width)*.5f;
+                    const float Y=Canvas->SizeY-260.f*HudScale;
+                    DrawParchment(FVector2D(X,Y),FVector2D(Width,Height),14.f*HudScale);
+                    float TextW,TextH;
+                    const float PromptScale=1.15f*HudScale;
+                    GetTextSize(BellPrompt,TextW,TextH,BoardParchmentStyle::CanvasFont(),PromptScale);
+                    DrawText(BellPrompt,FLinearColor(.30f,.20f,.12f),X+(Width-TextW)*.5f,Y+(Height-TextH)*.5f,
+                        BoardParchmentStyle::CanvasFont(),PromptScale);
+                }
             }
             if(Run && Run->IsTutorialActive() && !Run->HasTutorialStep(128))
             {

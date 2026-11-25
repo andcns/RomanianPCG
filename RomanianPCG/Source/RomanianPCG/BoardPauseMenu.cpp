@@ -144,10 +144,27 @@ void AGraveyardPauseController::SetupInputComponent()
     Super::SetupInputComponent();
     InputComponent->BindKey(EKeys::Escape,IE_Pressed,this,&AGraveyardPauseController::OpenPause);
     InputComponent->BindKey(EKeys::E,IE_Pressed,this,&AGraveyardPauseController::InteractWithGraveyard);
+    InputComponent->BindKey(EKeys::Up,IE_Pressed,this,&AGraveyardPauseController::BellForward);
+    InputComponent->BindKey(EKeys::Down,IE_Pressed,this,&AGraveyardPauseController::BellBack);
+    InputComponent->BindKey(EKeys::Left,IE_Pressed,this,&AGraveyardPauseController::BellLeft);
+    InputComponent->BindKey(EKeys::Right,IE_Pressed,this,&AGraveyardPauseController::BellRight);
 }
-void AGraveyardPauseController::OpenPause(){UBoardPauseMenu::Show(this);}
+void AGraveyardPauseController::OpenPause()
+{
+    if(AGraveyardTravelGameMode* Grave=GetWorld() ? GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>() : nullptr)
+        if(Grave->IsBellMode()) { Grave->LeaveBellMode(); return; }
+    UBoardPauseMenu::Show(this);
+}
 void AGraveyardPauseController::InteractWithGraveyard()
 {
     if(AGraveyardTravelGameMode* Grave=GetWorld() ? GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>() : nullptr)
-        Grave->TryInteractWithLadder();
+    {
+        const bool bWasInBellMode=Grave->IsBellMode();
+        Grave->InteractWithBellPuzzle();
+        if(!bWasInBellMode && !Grave->IsBellMode()) Grave->TryInteractWithLadder();
+    }
 }
+void AGraveyardPauseController::BellForward(){if(auto* Grave=GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>()) Grave->StrikeBellDirection(0);}
+void AGraveyardPauseController::BellBack(){if(auto* Grave=GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>()) Grave->StrikeBellDirection(1);}
+void AGraveyardPauseController::BellLeft(){if(auto* Grave=GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>()) Grave->StrikeBellDirection(2);}
+void AGraveyardPauseController::BellRight(){if(auto* Grave=GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>()) Grave->StrikeBellDirection(3);}

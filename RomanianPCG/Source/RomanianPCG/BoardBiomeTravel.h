@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "BoardNavigationTypes.h"
+#include "GraveyardBellSequence.h"
 #include "GameFramework/GameModeBase.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Tickable.h"
@@ -81,8 +82,13 @@ public:
     virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
 
     UFUNCTION(BlueprintPure, Category="Graveyard")
-    bool CanExitGraveyard() const { return true; }
+    bool CanExitGraveyard() const { return !bBellPuzzleReady || BellSequence.bSolved; }
     void TryInteractWithLadder();
+    void InteractWithBellPuzzle();
+    void StrikeBellDirection(uint8 Direction);
+    void LeaveBellMode();
+    bool IsBellMode() const { return bBellMode; }
+    FString GetBellPrompt() const;
     bool HasTutorialWalked() const { return bTutorialWalked; }
     bool HasTutorialLooked() const { return bTutorialLooked; }
     bool HasTutorialSprinted() const { return bTutorialSprinted; }
@@ -94,6 +100,16 @@ private:
     TWeakObjectPtr<class UAudioComponent> BiomeRainLoop;
     FTimerHandle BiomeOneShotTimer;
     TWeakObjectPtr<class AGraveyardBellTowerBlockout> BellTower;
+    TWeakObjectPtr<class ACameraActor> BellCamera;
+    UPROPERTY() TObjectPtr<class USoundBase> BellHint;
+    UPROPERTY() TArray<TObjectPtr<class USoundBase>> BellNotes;
+    FGraveyardBellSequence BellSequence;
+    FVector CryptHintLocation=FVector::ZeroVector;
+    bool bBellPuzzleReady=false;
+    bool bBellMode=false;
+    bool bClueHeard=false;
+    FString BellFeedback;
+    double BellFeedbackUntil=0.;
     bool bLadderClimbing=false;
     float LadderElapsed=0.f;
     FVector LadderStart=FVector::ZeroVector;
