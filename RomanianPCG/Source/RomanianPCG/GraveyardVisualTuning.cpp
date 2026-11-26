@@ -21,10 +21,10 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CryptAsset(TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/crypt.crypt"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> LeftAsset(TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/arch_gate_right.arch_gate_right"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> RightAsset(TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/arch_gate_left.arch_gate_left"));
-    static const TCHAR* Names[]={TEXT("Entrance"),TEXT("Exit"),TEXT("Crypt"),TEXT("BellTower"),TEXT("Church")};
+    static const TCHAR* GuideSiteNames[]={TEXT("Entrance"),TEXT("Exit"),TEXT("Crypt"),TEXT("BellTower"),TEXT("Church")};
     for(int32 I=0;I<5;++I)
     {
-        const FString Prefix=Names[I];
+        const FString Prefix=GuideSiteNames[I];
         USceneComponent* Anchor=CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("%s_PreviewAnchor"),*Prefix));
         Anchor->SetupAttachment(PreviewRoot);
         Anchor->SetRelativeLocation(FVector(I*750.f,0,0));
@@ -103,6 +103,18 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
         Leaf->SetupAttachment(GatesPreviewAnchor);
         if(I==0 && LeftAsset.Succeeded()) Leaf->SetStaticMesh(LeftAsset.Object);
         if(I==1 && RightAsset.Succeeded()) Leaf->SetStaticMesh(RightAsset.Object);
+        if(UStaticMesh* Mesh=Leaf->GetStaticMesh())
+        {
+            const FVector Size=Mesh->GetBounds().BoxExtent*2.f;
+            const float Scale=290.f/FMath::Max(1.f,Size.Z);
+            const bool bWidthX=Size.X>Size.Y;
+            const float HalfWidth=(bWidthX ? Size.X : Size.Y)*Scale*.5f;
+            const float Sign=I==0 ? -1.f : 1.f;
+            Leaf->SetRelativeRotation(FRotator(0,(bWidthX ? 90.f : 0.f)+(I==0 ? 180.f : 0.f),0));
+            Leaf->SetRelativeScale3D(FVector(Scale));
+            Leaf->SetRelativeLocation(FVector(0,Sign*HalfWidth,Size.Z*Scale*.5f)
+                -Leaf->GetRelativeRotation().RotateVector(Mesh->GetBounds().Origin*Scale));
+        }
         Leaf->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         GateLeaves.Add(Leaf);
     }

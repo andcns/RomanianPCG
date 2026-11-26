@@ -110,6 +110,9 @@ private:
     float GateLeafBaseOffsets[2]={145.f,145.f};
     FVector GateLeafMeshCenters[2]={FVector::ZeroVector,FVector::ZeroVector};
     FTransform GateLeafTuning[2]={FTransform::Identity,FTransform::Identity};
+    FTransform GateClosedTransforms[2]={FTransform::Identity,FTransform::Identity};
+    FVector GateHingeLocations[2]={FVector::ZeroVector,FVector::ZeroVector};
+    bool bGateUsesCapturedAssembly=false;
     FVector ExitGateLocation=FVector::ZeroVector;
     FRotator ExitGateRotation=FRotator::ZeroRotator;
     FRotator GateMeshRotation=FRotator::ZeroRotator;
