@@ -934,7 +934,27 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         if(bTunedObjects &&
             VisualTuning->CryptPreview && VisualTuning->CryptPreview->GetStaticMesh())
         {
-            // Use the actual tuned crypt asset, not the generator's old assembly.
+            // The generator can own its crypt as separate spawned actors, not just
+            // components on the generator itself. Remove all nearby old crypt
+            // render/collision before spawning the larger tuned mesh.
+            int32 RemovedOldCrypts=0;
+            for(TActorIterator<AActor> It(GetWorld());It;++It)
+            {
+                AActor* Actor=*It;
+                if(!Actor || Actor==Generator || Actor==VisualTuning) continue;
+                TInlineComponentArray<UStaticMeshComponent*> ActorMeshes;
+                Actor->GetComponents(ActorMeshes);
+                for(UStaticMeshComponent* Part:ActorMeshes)
+                {
+                    const UStaticMesh* Mesh=Part->GetStaticMesh();
+                    if(!Mesh || !Mesh->GetName().Equals(TEXT("crypt"),ESearchCase::IgnoreCase) ||
+                       FVector::Dist2D(Part->GetComponentLocation(),CryptHintLocation)>1800.f) continue;
+                    Part->SetVisibility(false,true);
+                    Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    ++RemovedOldCrypts;
+                }
+            }
+            UE_LOG(LogBoardBiomeTravel,Display,TEXT("Disabled %d old standalone crypt meshes"),RemovedOldCrypts);
             // Keep the gameplay hint at the same landmark-relative position.
             for(UStaticMeshComponent* Part:CryptParts)
                 if((Part->GetName().Contains(TEXT("Crypt")) ||
@@ -1006,6 +1026,9 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         const FTransform Source=ChurchVisualAnchor->GetComponentTransform();
         const FTransform Target=bTunedObjects ? ChurchOffset*Source : Source;
         ChurchMesh->SetWorldTransform(Target);
+        // Imported church forward is opposite the tuning preview's forward arrow.
+        // This is a local mesh correction; the captured landmark yaw remains authored.
+        ChurchMesh->SetWorldRotation(Target.GetRotation()*FQuat(FRotator(0.f,180.f,0.f)));
         // The static mesh uses its own imported collision. No invisible placeholder hulls.
         ChurchMesh->SetCollisionProfileName(TEXT("BlockAll"));
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Authored church at %s; disabled %d generated components"),

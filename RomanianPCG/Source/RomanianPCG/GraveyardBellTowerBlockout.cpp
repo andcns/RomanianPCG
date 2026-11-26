@@ -38,13 +38,13 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     LadderMesh->SetupAttachment(TowerRoot);
     // Exported mesh origin in Blender: (-0.836, 0.878, 0.014) metres.
     // Blender -Y forward maps to UE +X; use the same position for rung sockets.
-    LadderMesh->SetRelativeLocation(FVector(-87.8f,-83.6f,1.4f));
+    LadderMesh->SetRelativeLocation(FVector(52.f,88.f,0.f));
     if(AuthoredLadder.Succeeded()) LadderMesh->SetStaticMesh(AuthoredLadder.Object);
     LadderMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
     BellHolderMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredBellHolder"));
     BellHolderMesh->SetupAttachment(TowerRoot);
-    BellHolderMesh->SetRelativeLocation(FVector(.7f,.4f,1410.7f));
+    // The imported holder vertices are already positioned in tower-local coordinates.
     if(AuthoredHolder.Succeeded()) BellHolderMesh->SetStaticMesh(AuthoredHolder.Object);
     BellHolderMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
@@ -53,6 +53,7 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     BellPivot->SetRelativeLocation(FVector(2.2f,.4f,1341.5f));
     BellCylinder=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredBellBody"));
     BellCylinder->SetupAttachment(BellPivot);
+    BellCylinder->SetRelativeLocation(FVector(0.f,0.f,-1341.5f));
     BellCylinder->SetMobility(EComponentMobility::Movable);
     if(AuthoredBell.Succeeded()) BellCylinder->SetStaticMesh(AuthoredBell.Object);
     BellCylinder->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -63,6 +64,7 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     ClapperPivot->SetRelativeLocation(FVector(1.5f,-.3f,-166.f));
     ClapperMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredClapper"));
     ClapperMesh->SetupAttachment(ClapperPivot);
+    ClapperMesh->SetRelativeLocation(FVector(0.f,0.f,-1175.5f));
     ClapperMesh->SetMobility(EComponentMobility::Movable);
     if(AuthoredClapper.Succeeded()) ClapperMesh->SetStaticMesh(AuthoredClapper.Object);
     ClapperMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -74,19 +76,20 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     RopeMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredRope"));
     RopeMesh->SetupAttachment(RopePivot);
     RopeMesh->SetMobility(EComponentMobility::Movable);
-    RopeMesh->SetRelativeScale3D(FVector(1.f,1.f,.5f));
+    RopeMesh->SetRelativeScale3D(FVector(1.f,1.f,.55f));
+    RopeMesh->SetRelativeLocation(FVector(0.f,0.f,-714.5f));
     if(AuthoredRope.Succeeded()) RopeMesh->SetStaticMesh(AuthoredRope.Object);
     RopeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
     LadderBottomStart=CreateDefaultSubobject<USceneComponent>(TEXT("LadderBottomStart"));
     LadderBottomStart->SetupAttachment(TowerRoot);
-    LadderBottomStart->SetRelativeLocation(FVector(-90.f,-84.f,95.f));
+    LadderBottomStart->SetRelativeLocation(FVector(0.f,0.f,95.f));
     LadderTopStart=CreateDefaultSubobject<USceneComponent>(TEXT("LadderTopStart"));
     LadderTopStart->SetupAttachment(TowerRoot);
-    LadderTopStart->SetRelativeLocation(FVector(-90.f,-84.f,700.f));
+    LadderTopStart->SetRelativeLocation(FVector(0.f,0.f,700.f));
     LadderTopLanding=CreateDefaultSubobject<USceneComponent>(TEXT("LadderTopLanding"));
     LadderTopLanding->SetupAttachment(TowerRoot);
-    LadderTopLanding->SetRelativeLocation(FVector(80.f,-84.f,785.f));
+    LadderTopLanding->SetRelativeLocation(FVector(170.f,0.f,785.f));
 
     // Use fitted primitive collision, NOT the imported one-piece convex hull.
     // Four columns leave the ground-level passage walkable; deck is traversable.
@@ -99,11 +102,15 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
         Box->SetCollisionProfileName(TEXT("BlockAll"));
         CollisionPieces.Add(Box);
     };
-    AddCollider(TEXT("TowerColumn_00"),FVector(-385,-385,340),FVector(100,100,340));
-    AddCollider(TEXT("TowerColumn_01"),FVector(-385,385,340),FVector(100,100,340));
-    AddCollider(TEXT("TowerColumn_10"),FVector(385,-385,340),FVector(100,100,340));
-    AddCollider(TEXT("TowerColumn_11"),FVector(385,385,340),FVector(100,100,340));
-    AddCollider(TEXT("UpperPlatformCollision"),FVector(0,0,680),FVector(455,455,20));
+    AddCollider(TEXT("TowerColumn_00"),FVector(-430,-430,340),FVector(70,70,340));
+    AddCollider(TEXT("TowerColumn_01"),FVector(-430,430,340),FVector(70,70,340));
+    AddCollider(TEXT("TowerColumn_10"),FVector(430,-430,340),FVector(70,70,340));
+    AddCollider(TEXT("TowerColumn_11"),FVector(430,430,340),FVector(70,70,340));
+    // Four strips leave a real central opening for the ladder (no invisible lid).
+    AddCollider(TEXT("UpperDeck_North"),FVector(0,335,680),FVector(455,120,20));
+    AddCollider(TEXT("UpperDeck_South"),FVector(0,-335,680),FVector(455,120,20));
+    AddCollider(TEXT("UpperDeck_East"),FVector(335,0,680),FVector(120,215,20));
+    AddCollider(TEXT("UpperDeck_West"),FVector(-335,0,680),FVector(120,215,20));
     // The player is already placed above deck level after the ladder traversal.
 
     BellFeedbackLight=CreateDefaultSubobject<UPointLightComponent>(TEXT("BellFeedbackLight"));

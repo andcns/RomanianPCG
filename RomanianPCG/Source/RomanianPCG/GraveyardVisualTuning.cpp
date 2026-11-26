@@ -74,7 +74,11 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     ChurchPreviewProxy->SetupAttachment(ChurchPreviewAnchor);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredChurchPreview(
         TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/SM_Church.SM_Church"));
-    if(AuthoredChurchPreview.Succeeded()) ChurchPreviewProxy->SetStaticMesh(AuthoredChurchPreview.Object);
+    if(AuthoredChurchPreview.Succeeded())
+    {
+        ChurchPreviewProxy->SetStaticMesh(AuthoredChurchPreview.Object);
+        ChurchPreviewProxy->SetRelativeRotation(FRotator(0.f,180.f,0.f));
+    }
     else if(PreviewCube.Succeeded()) ChurchPreviewProxy->SetStaticMesh(PreviewCube.Object);
     if(!AuthoredChurchPreview.Succeeded())
     {
