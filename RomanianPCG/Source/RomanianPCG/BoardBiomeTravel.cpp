@@ -852,7 +852,15 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         if(bTunedObjects)
         {
             const FTransform Desired=BellOffset*BellAnchor->GetComponentTransform();
-            TowerLocation+=Desired.GetLocation()-BellAnchor->GetComponentLocation();
+            // The viewport bell-tower anchor represents the blockout's floor-level root.
+            // The source landmark may be elevated; combining its ground snap with this
+            // offset applied the height correction twice and buried the ladder.
+            TowerLocation=Desired.GetLocation();
+            // Never let an artist offset put the foundation below the walkable floor.
+            FHitResult TunedGround;
+            if(GetWorld()->LineTraceSingleByChannel(TunedGround,TowerLocation+FVector(0,0,500),
+                TowerLocation-FVector(0,0,1500),ECC_Visibility,GroundQuery))
+                TowerLocation.Z=FMath::Max(TowerLocation.Z,TunedGround.ImpactPoint.Z);
             TowerFacing=Desired.GetRotation().Rotator();
             TowerScale=Desired.GetScale3D();
         }
@@ -931,21 +939,32 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         const FQuat Delta=Target.GetRotation()*Source.GetRotation().Inverse();
         TInlineComponentArray<UStaticMeshComponent*> Parts;
         Generator->GetComponents(Parts);
-        int32 MovedChurchPieces=0;
+        TArray<UStaticMeshComponent*> ChurchParts;
+        FBox ChurchBounds(EForceInit::ForceInit);
         for(UStaticMeshComponent* Part:Parts)
         {
             const UStaticMesh* StaticMesh=Part->GetStaticMesh();
             const FString MeshName=StaticMesh ? StaticMesh->GetName() : FString();
             if(!Part->GetName().Contains(TEXT("Church")) && !Part->GetName().Contains(TEXT("Chapel")) &&
                !MeshName.Contains(TEXT("Church")) && !MeshName.Contains(TEXT("Chapel"))) continue;
-            ++MovedChurchPieces;
+            ChurchParts.Add(Part);
+            ChurchBounds+=Part->Bounds.GetBox();
+        }
+        // The source marker is not guaranteed to be at the church mesh pivot.
+        // The preview cube, by contrast, is authored from the footprint's floor.
+        const FVector SourceFloorPivot=ChurchBounds.IsValid
+            ? FVector(ChurchBounds.GetCenter().X,ChurchBounds.GetCenter().Y,ChurchBounds.Min.Z)
+            : Source.GetLocation();
+        for(UStaticMeshComponent* Part:ChurchParts)
+        {
+            const FVector Relative=Part->GetComponentLocation()-SourceFloorPivot;
             Part->SetMobility(EComponentMobility::Movable);
-            Part->SetWorldLocation(Target.GetLocation()+Delta.RotateVector(Part->GetComponentLocation()-Source.GetLocation()));
+            Part->SetWorldLocation(Target.GetLocation()+Delta.RotateVector(Relative*Target.GetScale3D()));
             Part->SetWorldRotation(Delta*Part->GetComponentQuat());
             Part->SetWorldScale3D(Part->GetComponentScale()*Target.GetScale3D());
         }
-        UE_LOG(LogBoardBiomeTravel,Display,TEXT("Church tuning moved %d existing mesh components; target %s"),
-            MovedChurchPieces,*Target.ToHumanReadableString());
+        UE_LOG(LogBoardBiomeTravel,Display,TEXT("Church tuning moved %d pieces from floor pivot %s to preview anchor %s"),
+            ChurchParts.Num(),*SourceFloorPivot.ToCompactString(),*Target.GetLocation().ToCompactString());
     }
     bHasChurchInteraction=false;
     if(const USceneComponent* ChurchAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church")))
