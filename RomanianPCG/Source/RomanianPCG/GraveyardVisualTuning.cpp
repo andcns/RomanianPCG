@@ -1,4 +1,5 @@
 #include "GraveyardVisualTuning.h"
+#include "BoardRunRules.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -124,6 +125,110 @@ UStaticMeshComponent* AGraveyardVisualTuning::GetLantern(int32 I) const { return
 UPointLightComponent* AGraveyardVisualTuning::GetLight(int32 I) const { return LampLights.IsValidIndex(I) ? LampLights[I].Get() : nullptr; }
 UStaticMeshComponent* AGraveyardVisualTuning::GetGateLeaf(int32 I) const { return GateLeaves.IsValidIndex(I) ? GateLeaves[I].Get() : nullptr; }
 
+const FGraveyardLayoutTuning* AGraveyardVisualTuning::GetLayoutProfile(int32 Layout) const
+{
+    return LayoutProfiles.IsValidIndex(Layout) ? &LayoutProfiles[Layout] : nullptr;
+}
+
+void AGraveyardVisualTuning::ShowSelectedLayout()
+{
+#if WITH_EDITOR
+    AActor* Generator=nullptr;
+    for(TActorIterator<AActor> It(GetWorld());It;++It)
+        if(It->FindFunction(TEXT("RegenerateTerrain")) && FindFProperty<FIntProperty>(It->GetClass(),TEXT("Seed")))
+        { Generator=*It; break; }
+    if(!Generator) { UE_LOG(LogTemp,Error,TEXT("Layout preview: generator not found.")); return; }
+    FIntProperty* SeedProperty=FindFProperty<FIntProperty>(Generator->GetClass(),TEXT("Seed"));
+    FIntProperty* LayoutProperty=FindFProperty<FIntProperty>(Generator->GetClass(),TEXT("LayoutVariant"));
+    if(!SeedProperty || !LayoutProperty) { UE_LOG(LogTemp,Error,TEXT("Layout preview: generator seed/layout properties missing.")); return; }
+
+    const int32 CurrentLayout=LayoutProperty->GetPropertyValue_InContainer(Generator);
+    // Preserve the viewport edits of the layout currently visible before switching.
+    if(CurrentLayout>=0 && CurrentLayout<8)
+    {
+        CapturePreviewLampPlacements();
+        CapturePreviewObjectPlacements();
+    }
+    const int32 TargetLayout=FMath::Clamp(PreviewLayout,0,7);
+    int32 TargetSeed=INDEX_NONE;
+    for(int32 Candidate=0;Candidate<4096;++Candidate)
+        if(FBoardRunRules::GraveyardLayoutForSeed(Candidate)==TargetLayout)
+        { TargetSeed=Candidate; break; }
+    if(TargetSeed==INDEX_NONE) { UE_LOG(LogTemp,Error,TEXT("Layout preview: no representative seed found.")); return; }
+
+    Generator->Modify();
+    SeedProperty->SetPropertyValue_InContainer(Generator,TargetSeed);
+    Generator->ProcessEvent(Generator->FindFunction(TEXT("RegenerateTerrain")),nullptr);
+    const int32 ActualLayout=LayoutProperty->GetPropertyValue_InContainer(Generator);
+    if(ActualLayout!=TargetLayout)
+    {
+        UE_LOG(LogTemp,Error,TEXT("Layout preview: seed %d generated layout %d instead of %d."),
+            TargetSeed,ActualLayout,TargetLayout);
+        return;
+    }
+
+    auto Landmark=[Generator](FName Tag)->const USceneComponent*
+    {
+        const USceneComponent* Match=nullptr;
+        TInlineComponentArray<USceneComponent*> Components;
+        Generator->GetComponents(Components);
+        for(const USceneComponent* Component:Components)
+            if(Component->ComponentHasTag(Tag))
+            {
+                if(Match) return nullptr;
+                Match=Component;
+            }
+        return Match;
+    };
+    const FObjectPropertyBase* SpawnProperty=FindFProperty<FObjectPropertyBase>(Generator->GetClass(),TEXT("PreviewPlayerStart"));
+    const APlayerStart* Entrance=SpawnProperty
+        ? Cast<APlayerStart>(SpawnProperty->GetObjectPropertyValue_InContainer(Generator)) : nullptr;
+    const USceneComponent* Exit=Landmark(TEXT("Biome.Landmark.Exit"));
+    const USceneComponent* Hint=Landmark(TEXT("Biome.Landmark.Hint"));
+    const USceneComponent* Bell=Landmark(TEXT("Biome.Landmark.Bell"));
+    const USceneComponent* Church=Landmark(TEXT("Biome.Landmark.Church"));
+    if(!Church) Church=Landmark(TEXT("Biome.Landmark.Chapel"));
+    if(!Entrance || !Exit || !Hint || !Bell || !Church)
+    {
+        UE_LOG(LogTemp,Error,TEXT("Layout preview: some landmarks missing; anchors were not moved."));
+        return;
+    }
+    const FTransform Frames[5]={
+        Entrance->GetActorTransform(),Exit->GetComponentTransform(),Hint->GetComponentTransform(),
+        Bell->GetComponentTransform(),Church->GetComponentTransform()
+    };
+    const FGraveyardLayoutTuning* Profile=GetLayoutProfile(TargetLayout);
+    Modify();
+    for(int32 I=0;I<5 && I<LampPreviewAnchors.Num();++I)
+        if(LampPreviewAnchors[I])
+        {
+            LampPreviewAnchors[I]->Modify();
+            const bool bSaved=Profile && Profile->bLampsCaptured && Profile->LampOffsets.IsValidIndex(I);
+            LampPreviewAnchors[I]->SetWorldTransform(bSaved ? Profile->LampOffsets[I]*Frames[I] : Frames[I]);
+        }
+    USceneComponent* ObjectAnchors[4]={CryptPreviewAnchor,GatesPreviewAnchor,ChurchPreviewAnchor,BellTowerPreviewAnchor};
+    const FTransform ObjectFrames[4]={Frames[2],Frames[1],Frames[4],Frames[3]};
+    for(int32 I=0;I<4;++I)
+        if(ObjectAnchors[I])
+        {
+            ObjectAnchors[I]->Modify();
+            const bool bSaved=Profile && Profile->bObjectsCaptured;
+            FTransform Offset=FTransform::Identity;
+            if(bSaved)
+                switch(I)
+                {
+                case 0: Offset=Profile->CryptOffset; break;
+                case 1: Offset=Profile->GateOffset; break;
+                case 2: Offset=Profile->ChurchOffset; break;
+                case 3: Offset=Profile->BellOffset; break;
+                }
+            ObjectAnchors[I]->SetWorldTransform(Offset*ObjectFrames[I]);
+        }
+    MarkPackageDirty();
+    UE_LOG(LogTemp,Display,TEXT("Showing graveyard layout %d with seed %d. Move anchors, then capture both placement groups and save the level."),TargetLayout,TargetSeed);
+#endif
+}
+
 void AGraveyardVisualTuning::CapturePreviewLampPlacements()
 {
 #if WITH_EDITOR
@@ -184,6 +289,17 @@ void AGraveyardVisualTuning::CapturePreviewLampPlacements()
         UE_LOG(LogTemp,Display,TEXT("Captured graveyard lamp %d relative offset %s"),I,*CapturedLampOffsets[I].ToHumanReadableString());
     }
     bCapturedLampPlacement=true;
+    if(const FIntProperty* LayoutProperty=FindFProperty<FIntProperty>(Generator->GetClass(),TEXT("LayoutVariant")))
+    {
+        const int32 Layout=LayoutProperty->GetPropertyValue_InContainer(Generator);
+        if(Layout>=0 && Layout<8)
+        {
+            LayoutProfiles.SetNum(8);
+            LayoutProfiles[Layout].LampOffsets=CapturedLampOffsets;
+            LayoutProfiles[Layout].bLampsCaptured=true;
+            UE_LOG(LogTemp,Display,TEXT("Saved lamp positions for graveyard layout %d."),Layout);
+        }
+    }
     MarkPackageDirty();
     UE_LOG(LogTemp,Display,TEXT("Captured all five graveyard lamp placements. Save the graveyard level now."));
 #endif
@@ -230,6 +346,21 @@ void AGraveyardVisualTuning::CapturePreviewObjectPlacements()
     CapturedChurchOffset=ChurchPreviewAnchor->GetComponentTransform().GetRelativeTransform(Church->GetComponentTransform());
     CapturedBellTowerOffset=BellTowerPreviewAnchor->GetComponentTransform().GetRelativeTransform(Bell->GetComponentTransform());
     bCapturedObjectPlacement=true;
+    if(const FIntProperty* LayoutProperty=FindFProperty<FIntProperty>(Generator->GetClass(),TEXT("LayoutVariant")))
+    {
+        const int32 Layout=LayoutProperty->GetPropertyValue_InContainer(Generator);
+        if(Layout>=0 && Layout<8)
+        {
+            LayoutProfiles.SetNum(8);
+            FGraveyardLayoutTuning& Profile=LayoutProfiles[Layout];
+            Profile.CryptOffset=CapturedCryptOffset;
+            Profile.GateOffset=CapturedGateOffset;
+            Profile.ChurchOffset=CapturedChurchOffset;
+            Profile.BellOffset=CapturedBellTowerOffset;
+            Profile.bObjectsCaptured=true;
+            UE_LOG(LogTemp,Display,TEXT("Saved object positions for graveyard layout %d."),Layout);
+        }
+    }
     MarkPackageDirty();
     UE_LOG(LogTemp,Display,TEXT("Captured crypt offset %s and gate offset %s. Save the graveyard level."),
         *CapturedCryptOffset.ToHumanReadableString(),*CapturedGateOffset.ToHumanReadableString());

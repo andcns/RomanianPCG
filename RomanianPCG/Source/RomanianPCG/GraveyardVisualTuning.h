@@ -8,6 +8,19 @@ class UStaticMeshComponent;
 class UPointLightComponent;
 class UArrowComponent;
 
+USTRUCT(BlueprintType)
+struct FGraveyardLayoutTuning
+{
+    GENERATED_BODY()
+    UPROPERTY(VisibleAnywhere, Category="Layout") bool bLampsCaptured=false;
+    UPROPERTY(VisibleAnywhere, Category="Layout") bool bObjectsCaptured=false;
+    UPROPERTY(VisibleAnywhere, Category="Layout") TArray<FTransform> LampOffsets;
+    UPROPERTY(VisibleAnywhere, Category="Layout") FTransform CryptOffset=FTransform::Identity;
+    UPROPERTY(VisibleAnywhere, Category="Layout") FTransform GateOffset=FTransform::Identity;
+    UPROPERTY(VisibleAnywhere, Category="Layout") FTransform ChurchOffset=FTransform::Identity;
+    UPROPERTY(VisibleAnywhere, Category="Layout") FTransform BellOffset=FTransform::Identity;
+};
+
 // Place one actor in LVL_Biome_Graveyard. Each preview group is a local
 // assembly: move the mesh components with viewport gizmos, then save the map.
 // The preview staging locations are ignored by runtime procedural placement.
@@ -73,6 +86,14 @@ public:
     FTransform CapturedBellTowerOffset=FTransform::Identity;
     UFUNCTION(CallInEditor, Category="Captured Placement")
     void CapturePreviewObjectPlacements();
+
+    UPROPERTY(EditInstanceOnly, Category="Layout Presets", meta=(ClampMin="0",ClampMax="7",UIMin="0",UIMax="7"))
+    int32 PreviewLayout=0;
+    UPROPERTY(VisibleInstanceOnly, Category="Layout Presets")
+    TArray<FGraveyardLayoutTuning> LayoutProfiles;
+    UFUNCTION(CallInEditor, Category="Layout Presets")
+    void ShowSelectedLayout();
+    const FGraveyardLayoutTuning* GetLayoutProfile(int32 Layout) const;
 
     // 0 entrance, 1 exit, 2 crypt, 3 bell tower, 4 church.
     UStaticMeshComponent* GetPost(int32 Index) const;

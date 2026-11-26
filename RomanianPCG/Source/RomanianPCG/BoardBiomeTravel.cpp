@@ -695,6 +695,23 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     AGraveyardVisualTuning* VisualTuning=nullptr;
     for(TActorIterator<AGraveyardVisualTuning> It(GetWorld());It;++It) { VisualTuning=*It; break; }
     if(VisualTuning) VisualTuning->SetActorHiddenInGame(true);
+    const FGraveyardLayoutTuning* LayoutTuning=nullptr;
+    if(VisualTuning && Generator)
+        if(const FIntProperty* LayoutProperty=FindFProperty<FIntProperty>(Generator->GetClass(),TEXT("LayoutVariant")))
+            LayoutTuning=VisualTuning->GetLayoutProfile(LayoutProperty->GetPropertyValue_InContainer(Generator));
+    // Each seeded layout owns its offsets. Uncaptured variants use generator defaults.
+    const bool bTunedObjects=LayoutTuning ? LayoutTuning->bObjectsCaptured
+        : VisualTuning && VisualTuning->bCapturedObjectPlacement;
+    const bool bTunedLamps=LayoutTuning ? LayoutTuning->bLampsCaptured
+        : VisualTuning && VisualTuning->bCapturedLampPlacement;
+    const FTransform CryptOffset=LayoutTuning ? LayoutTuning->CryptOffset
+        : (VisualTuning ? VisualTuning->CapturedCryptOffset : FTransform::Identity);
+    const FTransform GateOffset=LayoutTuning ? LayoutTuning->GateOffset
+        : (VisualTuning ? VisualTuning->CapturedGateOffset : FTransform::Identity);
+    const FTransform ChurchOffset=LayoutTuning ? LayoutTuning->ChurchOffset
+        : (VisualTuning ? VisualTuning->CapturedChurchOffset : FTransform::Identity);
+    const FTransform BellOffset=LayoutTuning ? LayoutTuning->BellOffset
+        : (VisualTuning ? VisualTuning->CapturedBellTowerOffset : FTransform::Identity);
     APlayerController* Player = GetWorld()->GetFirstPlayerController();
     const UClass* PawnClass = Player ? GetDefaultPawnClassForController(Player) : nullptr;
     const ACharacter* PawnDefaults = PawnClass ? PawnClass->GetDefaultObject<ACharacter>() : nullptr;
@@ -764,9 +781,9 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     const FVector ExitCenter = Exit->GetComponentLocation() + FVector(0, 0, HalfHeight);
     ExitGateLocation=Exit->GetComponentLocation();
     ExitGateRotation=Exit->GetComponentRotation();
-    if(VisualTuning && VisualTuning->bCapturedObjectPlacement)
+    if(bTunedObjects)
     {
-        const FTransform GateFrame=VisualTuning->CapturedGateOffset*Exit->GetComponentTransform();
+        const FTransform GateFrame=GateOffset*Exit->GetComponentTransform();
         ExitGateLocation=GateFrame.GetLocation();
         ExitGateRotation=GateFrame.GetRotation().Rotator();
     }
@@ -815,9 +832,9 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         // Do not auto-face the entrance: the artist rotates the tower manually.
         FRotator TowerFacing=BellAnchor->GetComponentRotation();
         FVector TowerScale=FVector::OneVector;
-        if(VisualTuning && VisualTuning->bCapturedObjectPlacement)
+        if(bTunedObjects)
         {
-            const FTransform Desired=VisualTuning->CapturedBellTowerOffset*BellAnchor->GetComponentTransform();
+            const FTransform Desired=BellOffset*BellAnchor->GetComponentTransform();
             TowerLocation+=Desired.GetLocation()-BellAnchor->GetComponentLocation();
             TowerFacing=Desired.GetRotation().Rotator();
             TowerScale=Desired.GetScale3D();
@@ -840,11 +857,11 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     {
         CryptHintLocation=HintAnchor->GetComponentLocation();
         const FTransform HintFrame=HintAnchor->GetComponentTransform();
-        const FTransform CryptFrame=(VisualTuning && VisualTuning->bCapturedObjectPlacement)
-            ? VisualTuning->CapturedCryptOffset*HintFrame : HintFrame;
+        const FTransform CryptFrame=(bTunedObjects)
+            ? CryptOffset*HintFrame : HintFrame;
         TInlineComponentArray<UStaticMeshComponent*> CryptParts;
         Generator->GetComponents(CryptParts);
-        if(VisualTuning && VisualTuning->bCapturedObjectPlacement &&
+        if(bTunedObjects &&
             VisualTuning->CryptPreview && VisualTuning->CryptPreview->GetStaticMesh())
         {
             // Use the actual tuned crypt asset, not the generator's old assembly.
@@ -890,10 +907,10 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     // Move the existing generated church pieces, rather than spawning a duplicate.
     const USceneComponent* ChurchVisualAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church"));
     if(!ChurchVisualAnchor) ChurchVisualAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Chapel"));
-    if(ChurchVisualAnchor && VisualTuning && VisualTuning->bCapturedObjectPlacement)
+    if(ChurchVisualAnchor && bTunedObjects)
     {
         const FTransform Source=ChurchVisualAnchor->GetComponentTransform();
-        const FTransform Target=VisualTuning->CapturedChurchOffset*Source;
+        const FTransform Target=ChurchOffset*Source;
         const FQuat Delta=Target.GetRotation()*Source.GetRotation().Inverse();
         TInlineComponentArray<UStaticMeshComponent*> Parts;
         Generator->GetComponents(Parts);
@@ -939,8 +956,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             }
         }
     }
-    if(ChurchVisualAnchor && VisualTuning && VisualTuning->bCapturedObjectPlacement)
-        ChurchInteractionLocation=(VisualTuning->CapturedChurchOffset*ChurchVisualAnchor->GetComponentTransform()).GetLocation();
+    if(ChurchVisualAnchor && bTunedObjects)
+        ChurchInteractionLocation=(ChurchOffset*ChurchVisualAnchor->GetComponentTransform()).GetLocation();
     UE_LOG(LogBoardBiomeTravel,Display,TEXT("Graveyard church interaction: %s at %s"),
         bHasChurchInteraction ? TEXT("located") : TEXT("no church component found"),*ChurchInteractionLocation.ToCompactString());
 
@@ -976,7 +993,9 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         }
         // A saved editor preview supplies landmark-relative transforms for all seeds.
         // Fall back to calculated locations until the artist presses Capture Preview Lamp Placements.
-        const bool bUseCapturedLamps=VisualTuning && VisualTuning->bCapturedLampPlacement && VisualTuning->CapturedLampOffsets.Num()==5;
+        const TArray<FTransform>* ActiveLampOffsets=LayoutTuning ? &LayoutTuning->LampOffsets
+            : (VisualTuning ? &VisualTuning->CapturedLampOffsets : nullptr);
+        const bool bUseCapturedLamps=bTunedLamps && ActiveLampOffsets && ActiveLampOffsets->Num()==5;
         FTransform LandmarkFrames[5]={
             Entrance->GetActorTransform(),Exit->GetComponentTransform(),
             HintAnchor ? HintAnchor->GetComponentTransform() : FTransform::Identity,
@@ -1005,7 +1024,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             UPointLightComponent* LightTemplate=VisualTuning ? VisualTuning->GetLight(SiteIndex) : nullptr;
             const FTransform PostAdjustment=PostTemplate ? PostTemplate->GetRelativeTransform() : FTransform(FRotator::ZeroRotator,FVector::ZeroVector,FVector(LampScale));
             const FTransform CapturedPlacement=bUseCapturedLamps
-                ? VisualTuning->CapturedLampOffsets[SiteIndex]*LandmarkFrames[SiteIndex] : FTransform::Identity;
+                ? (*ActiveLampOffsets)[SiteIndex]*LandmarkFrames[SiteIndex] : FTransform::Identity;
             FVector Base=bUseCapturedLamps ? CapturedPlacement.GetLocation() : Site.Position;
             FHitResult Floor;
             FCollisionQueryParams Query(SCENE_QUERY_STAT(GraveyardLanternGround),false);
@@ -1084,7 +1103,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             LoadObject<UStaticMesh>(nullptr,TEXT("/Game/RomanianPCG/Art/ThirdParty/KayKit/graveyard/fbx/arch_gate_left.arch_gate_left"))};
         FActorSpawnParameters GateSpawn;
         GateSpawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        bGateUsesCapturedAssembly=VisualTuning && VisualTuning->bCapturedObjectPlacement && VisualTuning->GatesPreviewAnchor;
+        bGateUsesCapturedAssembly=bTunedObjects && VisualTuning->GatesPreviewAnchor;
         for(int32 Side=0;Side<2;++Side)
         {
             if(!Leaves[Side]) continue;
@@ -1094,7 +1113,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
                 // No implicit 90/180 degree rotation or automatic centering.
                 const FTransform LeafLocal=VisualTuning->GetGateLeaf(Side)->GetRelativeTransform();
                 const FTransform LeafWorld=LeafLocal*FTransform(ExitGateRotation,ExitGateLocation,
-                    VisualTuning->CapturedGateOffset.GetScale3D());
+                    GateOffset.GetScale3D());
                 AStaticMeshActor* Door=GetWorld()->SpawnActor<AStaticMeshActor>(
                     LeafWorld.GetLocation(),LeafWorld.GetRotation().Rotator(),GateSpawn);
                 if(!Door) continue;
@@ -1120,8 +1139,8 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             // Preserve the artist's proportions; never stretch the mesh per-axis.
             GateLeafTuning[Side]=(VisualTuning && VisualTuning->GetGateLeaf(Side))
                 ? VisualTuning->GetGateLeaf(Side)->GetRelativeTransform() : FTransform::Identity;
-            if(VisualTuning && VisualTuning->bCapturedObjectPlacement)
-                GateLeafTuning[Side].SetScale3D(GateLeafTuning[Side].GetScale3D()*VisualTuning->CapturedGateOffset.GetScale3D());
+            if(bTunedObjects)
+                GateLeafTuning[Side].SetScale3D(GateLeafTuning[Side].GetScale3D()*GateOffset.GetScale3D());
             const float UniformScale=290.f/FMath::Max(1.f,Size.Z);
             const bool bWidthAlongX=Size.X>Size.Y;
             // The mesh's long axis is X: one quarter-turn places it along the fence.
