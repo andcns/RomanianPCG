@@ -52,10 +52,7 @@ static FAutoConsoleCommandWithWorldAndArgs BoardTravelEquipmentCommand(
 
 // Usage: Board.Visuals Rain Evening | Board.Visuals Keep Noon | Board.Visuals Reset
 // Overrides are visual only; the authoritative run weather/phase are unchanged.
-static FAutoConsoleCommandWithWorldAndArgs BoardVisualsCommand(
-    TEXT("Board.Visuals"),
-    TEXT("Preview: Board.Visuals <Clear|Rain|Fog|Keep|Reset> <Morning|Noon|Afternoon|Evening|Keep|Reset>. Board.Visuals Reset clears both."),
-    FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+static const auto VisualsCheatHandler = [](const TArray<FString>& Args, UWorld* World)
     {
         auto* Game=World ? World->GetGameInstance() : nullptr;
         auto* Run=Game ? Game->GetSubsystem<UBoardRunSubsystem>() : nullptr;
@@ -89,12 +86,26 @@ static FAutoConsoleCommandWithWorldAndArgs BoardVisualsCommand(
             Run->SetVisualCheat(Weather,Phase);
         }
         auto* Travel=Game->GetSubsystem<UBoardBiomeTravel>();
-        const bool bBoard=!(Travel && Travel->IsInGraveyard());
+        // A direct graveyard PIE launch may not have the travel subsystem's
+        // BoardState populated. The actual loaded world is the safer signal.
+        const bool bBiomeWorld=World->GetMapName().Contains(TEXT("LVL_Biome_Graveyard"))
+            || (World->GetAuthGameMode() && World->GetAuthGameMode()->IsA<AGraveyardTravelGameMode>());
+        const bool bBoard=!bBiomeWorld && !(Travel && Travel->IsInGraveyard());
         const auto Preview=Run->GetVisualConditions(Run->GetConditions());
         UBoardRunSubsystem::ApplyVisualSnapshot(*World,bBoard,Preview);
-        UE_LOG(LogBoardRun,Display,TEXT("Visual preview: weather=%s phase=%s (gameplay clock and forecast unchanged)."),
-            *UEnum::GetValueAsString(Preview.Weather),*UEnum::GetValueAsString(Preview.Phase));
-    }));
+        UE_LOG(LogBoardRun,Display,TEXT("%s visual preview: weather=%s phase=%s (gameplay clock and forecast unchanged)."),
+            bBoard ? TEXT("Board") : TEXT("Biome"),*UEnum::GetValueAsString(Preview.Weather),*UEnum::GetValueAsString(Preview.Phase));
+    };
+
+static FAutoConsoleCommandWithWorldAndArgs BoardVisualsCommand(
+    TEXT("Board.Visuals"),
+    TEXT("Preview weather and phase on the board OR biome. Example: Board.Visuals Rain Evening. Reset clears both."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateLambda(VisualsCheatHandler));
+
+static FAutoConsoleCommandWithWorldAndArgs BiomeVisualsCommand(
+    TEXT("Biome.Visuals"),
+    TEXT("Same visual-only preview as Board.Visuals, for use in the graveyard. Example: Biome.Visuals Fog Morning."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateLambda(VisualsCheatHandler));
 #endif
 
 UBoardRunSubsystem::UBoardRunSubsystem()
