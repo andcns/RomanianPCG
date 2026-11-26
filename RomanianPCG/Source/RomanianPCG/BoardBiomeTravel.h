@@ -91,6 +91,8 @@ public:
     void LeaveBellMode();
     bool IsBellMode() const { return bBellMode; }
     FString GetBellPrompt() const;
+    bool IsChurchMessageOpen() const { return bChurchMessageOpen; }
+    FString GetChurchMessage() const;
     bool HasTutorialWalked() const { return bTutorialWalked; }
     bool HasTutorialLooked() const { return bTutorialLooked; }
     bool HasTutorialSprinted() const { return bTutorialSprinted; }
@@ -104,6 +106,7 @@ private:
     FTimerHandle BiomeOneShotTimer;
     TWeakObjectPtr<class AGraveyardBellTowerBlockout> BellTower;
     TWeakObjectPtr<class ACameraActor> BellCamera;
+    TWeakObjectPtr<class ACameraActor> GateRevealCamera;
     TWeakObjectPtr<class AStaticMeshActor> BellGate;
     TWeakObjectPtr<class AStaticMeshActor> BellGateRight;
     bool bGateOpening=false;
@@ -125,6 +128,7 @@ private:
     FVector CryptHintLocation=FVector::ZeroVector;
     FVector ChurchInteractionLocation=FVector::ZeroVector;
     bool bHasChurchInteraction=false;
+    bool bChurchMessageOpen=false;
     bool bBellPuzzleReady=false;
     bool bBellMode=false;
     FTimerHandle BellCompletionTimer;
@@ -136,6 +140,9 @@ private:
     enum class ELadderPhase : uint8 { Mount, Ascend, Dismount };
     ELadderPhase LadderPhase=ELadderPhase::Mount;
     bool bLadderDescending=false;
+    float LadderPreviousCameraArmLength=0.f;
+    bool bLadderPreviousCameraCollision=true;
+    bool bLadderCameraAdjusted=false;
     bool bLadderPreviousOrientToMovement=false;
     FRotator LadderMeshRestRotation=FRotator::ZeroRotator;
     FVector LadderMeshRestLocation=FVector::ZeroVector;

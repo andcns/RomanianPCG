@@ -1736,6 +1736,27 @@ void ABoardNavigationHUD::DrawHUD()
                 DrawWeatherWheel(Run->GetConditions().Weather,HudScale);
                 DrawCompass(HudScale);
                 const AGraveyardTravelGameMode* Grave=GetWorld()->GetAuthGameMode<AGraveyardTravelGameMode>();
+                if(Grave && Grave->IsChurchMessageOpen())
+                {
+                    const float Width=FMath::Min(980.f*HudScale,Canvas->SizeX*.84f);
+                    const float Height=FMath::Min(410.f*HudScale,Canvas->SizeY*.65f);
+                    const float X=(Canvas->SizeX-Width)*.5f;
+                    const float Y=(Canvas->SizeY-Height)*.5f;
+                    DrawParchment(FVector2D(X,Y),FVector2D(Width,Height),22.f*HudScale);
+                    const FString Message=Grave->GetChurchMessage();
+                    TArray<FString> Lines;
+                    Message.ParseIntoArrayLines(Lines,false);
+                    const float Scale=1.25f*HudScale;
+                    const float Step=47.f*HudScale;
+                    float TextY=Y+34.f*HudScale;
+                    for(const FString& Line:Lines)
+                    {
+                        // Each authored line is deliberately short enough for this panel.
+                        DrawText(Line,FLinearColor(.30f,.20f,.12f),X+36.f*HudScale,TextY,
+                            BoardParchmentStyle::CanvasFont(),Scale);
+                        TextY+=Line.IsEmpty() ? Step*.55f : Step;
+                    }
+                }
                 const FString BellPrompt=Grave ? Grave->GetBellPrompt() : FString();
                 if(!BellPrompt.IsEmpty())
                 {

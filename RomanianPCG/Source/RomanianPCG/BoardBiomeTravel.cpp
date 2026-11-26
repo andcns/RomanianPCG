@@ -8,6 +8,7 @@
 #include "TravellerLocomotionComponent.h"
 #include "Components/AudioComponent.h"
 #include "Camera/CameraActor.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "Sound/SoundBase.h"
 #include "BoardNavigationController.h"
 #include "BoardVisualTransition.h"
@@ -344,11 +345,16 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
         {
             AStaticMeshActor* Door=Side==0 ? BellGate.Get() : BellGateRight.Get();
             if(!Door) continue;
-            const float Sign=Side==0 ? -1.f : 1.f;
+            // Choose the swing direction from the cemetery interior to the exit,
+            // regardless of how an artist rotated or swapped the two leaf meshes.
+            const FVector Inward=(Door->GetStaticMeshComponent()->Bounds.Origin-GateHingeLocations[Side]).GetSafeNormal2D();
+            const FVector PositiveMotion=FVector(-Inward.Y,Inward.X,0.f);
+            const FVector Outward=(ExitGateLocation-BellTower->GetActorLocation()).GetSafeNormal2D();
+            const float Sign=FVector::DotProduct(PositiveMotion,Outward)>=0.f ? 1.f : -1.f;
             const float Yaw=Sign*95.f*Smooth;
-            if(bGateUsesCapturedAssembly)
+            if(Door)
             {
-                // Rotate from the authored closed pose, without snapping back to legacy alignment.
+                // Swing the leaf around its far bottom corner, not the mesh pivot.
                 const FTransform& Closed=GateClosedTransforms[Side];
                 const FQuat OpenRotation(FVector::UpVector,FMath::DegreesToRadians(Yaw));
                 const FVector Hinge=GateHingeLocations[Side];
@@ -416,6 +422,28 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             else if(LadderPhase==ELadderPhase::Dismount)
             {
                 Climber->SetActorLocation(LadderEnd,false,nullptr,ETeleportType::TeleportPhysics);
+                // Keep the camera behind the player on the cramped upper deck.
+                // The normal spring-arm collision test was pushing it into their back.
+                if(USpringArmComponent* Arm=Climber->FindComponentByClass<USpringArmComponent>())
+                {
+                    if(!bLadderDescending)
+                    {
+                        if(!bLadderCameraAdjusted)
+                        {
+                            LadderPreviousCameraArmLength=Arm->TargetArmLength;
+                            bLadderPreviousCameraCollision=Arm->bDoCollisionTest;
+                        }
+                        Arm->TargetArmLength=FMath::Max(Arm->TargetArmLength,460.f);
+                        Arm->bDoCollisionTest=false;
+                        bLadderCameraAdjusted=true;
+                    }
+                    else if(bLadderCameraAdjusted)
+                    {
+                        Arm->TargetArmLength=LadderPreviousCameraArmLength;
+                        Arm->bDoCollisionTest=bLadderPreviousCameraCollision;
+                        bLadderCameraAdjusted=false;
+                    }
+                }
                 Mesh->SetRelativeLocation(LadderMeshRestLocation);
                 Mesh->SetRelativeRotation(LadderMeshRestRotation);
                 if(LadderAnimClass)
@@ -522,6 +550,7 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
 void AGraveyardTravelGameMode::InteractWithBellPuzzle()
 {
     if(!bBellPuzzleReady || bLadderClimbing) return;
+    if(bChurchMessageOpen) { bChurchMessageOpen=false; return; }
     APlayerController* Controller=GetWorld()->GetFirstPlayerController();
     APawn* Walker=Controller ? Controller->GetPawn() : nullptr;
     if(!Walker) return;
@@ -535,11 +564,10 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     }
     if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<400.f)
     {
-        BellFeedback=TEXT("In small Romanian villages, graveyards often have no warden: people trust one another. The gates stay closed so spirits cannot wander out. Villagers ring a melody on the bell to open them. Look elsewhere for the rhythm.");
-        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+12.;
+        bChurchMessageOpen=true;
         return;
     }
-    if(FVector::Dist2D(Position,CryptHintLocation)<350.f)
+    if(FVector::Dist2D(Position,CryptHintLocation)<750.f)
     {
         bClueHeard=true;
         UGameplayStatics::PlaySound2D(this,BellHint,1.15f);
@@ -606,10 +634,22 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
             if(BellGateRight.IsValid()) BellGateRight->SetActorEnableCollision(false);
             bGateOpening=true;
             GateOpenElapsed=0.f;
+            // Let the player watch both leaves swing outward from their hinges.
+            if(APlayerController* Controller=GetWorld()->GetFirstPlayerController())
+            {
+                const FVector TowardBell=(BellTower->GetActorLocation()-ExitGateLocation).GetSafeNormal2D();
+                const FVector CameraPos=ExitGateLocation+TowardBell*630.f+
+                    FVector(-TowardBell.Y,TowardBell.X,0.f)*130.f+FVector(0,0,270.f);
+                const FRotator CameraRot=(ExitGateLocation+FVector(0,0,155.f)-CameraPos).Rotation();
+                if(!GateRevealCamera.IsValid())
+                    GateRevealCamera=GetWorld()->SpawnActor<ACameraActor>(CameraPos,CameraRot);
+                else GateRevealCamera->SetActorLocationAndRotation(CameraPos,CameraRot);
+                if(GateRevealCamera.IsValid()) Controller->SetViewTargetWithBlend(GateRevealCamera.Get(),.25f);
+            }
         }
         if(BellTower.IsValid()) BellTower->FlashBell(true);
         GetWorldTimerManager().SetTimer(BellCompletionTimer,this,
-            &AGraveyardTravelGameMode::LeaveBellMode,FMath::Max(.2f,NoteSeconds),false);
+            &AGraveyardTravelGameMode::LeaveBellMode,FMath::Max(1.65f,NoteSeconds),false);
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle solved for this encounter."));
     }
     else if(BellSequence.Progress<PreviousProgress+1)
@@ -629,9 +669,14 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
     }
 }
 
+FString AGraveyardTravelGameMode::GetChurchMessage() const
+{
+    return TEXT("In small Romanian villages, graveyards often have no warden.\nPeople trust one another.\n\nThe gates stay closed to keep wandering spirits inside.\nVillagers ring a melody on the bell to open them.\n\nLook elsewhere for the rhythm.\n\nPress E to close.");
+}
+
 FString AGraveyardTravelGameMode::GetBellPrompt() const
 {
-    if(!bBellPuzzleReady || bLadderClimbing) return {};
+    if(!bBellPuzzleReady || bLadderClimbing || bChurchMessageOpen) return {};
     if(BellSequence.bSolved) return TEXT("Bell puzzle solved — the exit is open.");
     if(bBellMode || (GetWorld() && GetWorld()->GetTimeSeconds()<BellFeedbackUntil)) return BellFeedback;
     const APlayerController* Controller=GetWorld()->GetFirstPlayerController();
@@ -642,7 +687,7 @@ FString AGraveyardTravelGameMode::GetBellPrompt() const
         return TEXT("E - Examine the closed graveyard gate");
     if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<400.f)
         return TEXT("E - Read about the graveyard bell tradition");
-    if(FVector::Dist2D(Position,CryptHintLocation)<350.f) return TEXT("E — Listen to the crypt's bell melody");
+    if(FVector::Dist2D(Position,CryptHintLocation)<750.f) return TEXT("E — Listen to the crypt's bell melody");
     if(FVector::Dist(Position,BellTower->GetLadderFoot())<240.f) return TEXT("Space - Climb the bell tower ladder");
     if(FVector::Dist(Position,BellTower->GetLadderTop())<260.f)
         return bClueHeard ? TEXT("E - Enter bell mode / Space - Descend ladder") : TEXT("Find the crypt clue before ringing the bell");
@@ -892,8 +937,9 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             // Use the actual tuned crypt asset, not the generator's old assembly.
             // Keep the gameplay hint at the same landmark-relative position.
             for(UStaticMeshComponent* Part:CryptParts)
-                if(Part->GetName().Contains(TEXT("Crypt")) &&
-                   FVector::Dist2D(Part->GetComponentLocation(),CryptHintLocation)<1000.f)
+                if((Part->GetName().Contains(TEXT("Crypt")) ||
+                    (Part->GetStaticMesh() && Part->GetStaticMesh()->GetName().Contains(TEXT("crypt"),ESearchCase::IgnoreCase))) &&
+                   FVector::Dist2D(Part->GetComponentLocation(),CryptHintLocation)<1800.f)
                 {
                     Part->SetVisibility(false,true);
                     Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -1080,8 +1126,17 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             UStaticMeshComponent* Mesh=Lamp->GetStaticMeshComponent();
             Mesh->SetMobility(EComponentMobility::Movable);
             Mesh->SetStaticMesh(LanternMesh);
-            Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+            // The asset's simple collision includes the horizontal arm. Only the narrow
+            // upright shaft should obstruct a walking character.
+            Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Lamp->SetActorScale3D(FinalPostScale);
+            UBoxComponent* PostCollision=NewObject<UBoxComponent>(Lamp,*FString::Printf(TEXT("PostCollision_%s"),*Site.Name.ToString()));
+            Lamp->AddInstanceComponent(PostCollision);
+            PostCollision->SetupAttachment(Mesh);
+            PostCollision->SetBoxExtent(FVector(17.f,17.f,125.f));
+            PostCollision->SetRelativeLocation(FVector(0.f,0.f,125.f));
+            PostCollision->SetCollisionProfileName(TEXT("BlockAll"));
+            PostCollision->RegisterComponent();
             Lamp->Tags.Add(TEXT("Graveyard.GuideLantern"));
             UStaticMeshComponent* Hanging=NewObject<UStaticMeshComponent>(Lamp,*FString::Printf(TEXT("HangingLantern_%s"),*Site.Name.ToString()));
             Lamp->AddInstanceComponent(Hanging);
@@ -1161,11 +1216,19 @@ void AGraveyardTravelGameMode::PrepareEncounter()
                 Door->SetActorEnableCollision(bBellPuzzleReady);
                 Door->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));
                 GateClosedTransforms[Side]=Door->GetActorTransform();
-                const float Sign=Side==0 ? -1.f : 1.f;
-                const FBoxSphereBounds Bounds=Leaves[Side]->GetBounds();
-                const FVector Size=Bounds.BoxExtent*2.f*LeafWorld.GetScale3D();
-                const float HalfWidth=FMath::Max(Size.X,Size.Y)*.5f;
-                GateHingeLocations[Side]=LeafWorld.GetLocation()+ExitGateRotation.RotateVector(FVector(0,Sign*HalfWidth,0));
+                // Find the outer bottom corner in the leaf's own mesh bounds.
+                // Its pivot is not guaranteed to lie at the centre or align with world Y.
+                const FBox MeshBox=Leaves[Side]->GetBoundingBox();
+                const bool bAlongX=MeshBox.GetSize().X>MeshBox.GetSize().Y;
+                FVector Low=MeshBox.GetCenter(),High=Low;
+                if(bAlongX) { Low.X=MeshBox.Min.X; High.X=MeshBox.Max.X; }
+                else { Low.Y=MeshBox.Min.Y; High.Y=MeshBox.Max.Y; }
+                Low.Z=MeshBox.Min.Z;
+                High.Z=MeshBox.Min.Z;
+                const FVector CornerA=LeafWorld.TransformPosition(Low);
+                const FVector CornerB=LeafWorld.TransformPosition(High);
+                GateHingeLocations[Side]=FVector::DistSquared2D(CornerA,ExitGateLocation)>
+                    FVector::DistSquared2D(CornerB,ExitGateLocation) ? CornerA : CornerB;
                 if(Side==0) BellGate=Door; else BellGateRight=Door;
                 continue;
             }
@@ -1208,6 +1271,19 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell gate leaf %d at %s, dimensions %s, mesh %s"),
                 Side,*Door->GetActorLocation().ToCompactString(),*(Size*UniformScale).ToCompactString(),*Leaves[Side]->GetPathName());
             Door->Tags.Add(TEXT("Graveyard.Bell.LockedGate"));
+            // The closed pose and farthest bottom mesh corner define the real hinge.
+            GateClosedTransforms[Side]=Door->GetActorTransform();
+            const FBox MeshBox=Leaves[Side]->GetBoundingBox();
+            const bool bAlongX=MeshBox.GetSize().X>MeshBox.GetSize().Y;
+            FVector Low=MeshBox.GetCenter(),High=Low;
+            if(bAlongX) { Low.X=MeshBox.Min.X; High.X=MeshBox.Max.X; }
+            else { Low.Y=MeshBox.Min.Y; High.Y=MeshBox.Max.Y; }
+            Low.Z=MeshBox.Min.Z;
+            High.Z=MeshBox.Min.Z;
+            const FVector CornerA=GateClosedTransforms[Side].TransformPosition(Low);
+            const FVector CornerB=GateClosedTransforms[Side].TransformPosition(High);
+            GateHingeLocations[Side]=FVector::DistSquared2D(CornerA,ExitGateLocation)>
+                FVector::DistSquared2D(CornerB,ExitGateLocation) ? CornerA : CornerB;
             if(Side==0) BellGate=Door; else BellGateRight=Door;
         }
         if(!BellGate.IsValid() || !BellGateRight.IsValid())
