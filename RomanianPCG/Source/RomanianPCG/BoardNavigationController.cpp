@@ -1345,6 +1345,30 @@ void ABoardNavigationController::BoardGraveyard()
 #endif
 }
 
+void ABoardNavigationController::BoardGraveyardLayout(int32 Layout)
+{
+#if !UE_BUILD_SHIPPING
+    if(Layout<0 || Layout>=8)
+    {
+        UE_LOG(LogTemp,Warning,TEXT("BoardGraveyardLayout: choose a layout from 0 to 7."));
+        return;
+    }
+    UBoardRunSubsystem* Run=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardRunSubsystem>() : nullptr;
+    UBoardBiomeTravel* Travel=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardBiomeTravel>() : nullptr;
+    APawn* BoardPawn=GetPawn();
+    if(!Run || !Travel || !Run->IsInitialized() || !IsValid(BoardPawn) || !IsNavigationReady()
+        || IsTravelling() || bNotifying || bBiomeTravelPending || bTimeTransitionPaused)
+    {
+        UE_LOG(LogTemp,Warning,TEXT("BoardGraveyardLayout: start a run and wait until the board is idle."));
+        return;
+    }
+    bBiomeTravelPending=Travel->DebugEnterGraveyardLayout(*GetWorld(),
+        {Run->GetState().Seed,Run->GetState().NodeID,BoardPawn->GetActorRotation()},Layout);
+    UE_LOG(LogTemp,Display,TEXT("BoardGraveyardLayout %d: %s"),Layout,
+        bBiomeTravelPending ? TEXT("entering Graveyard") : TEXT("transition blocked"));
+#endif
+}
+
 void ABoardNavigationController::DismissRumor()
 {
     if(GetRunStateView().PendingRumorNodeID!=INDEX_NONE

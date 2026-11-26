@@ -128,6 +128,23 @@ bool UBoardBiomeTravel::EnterGraveyard(UWorld& World, const FBoardReturnState& S
     return true;
 }
 
+bool UBoardBiomeTravel::DebugEnterGraveyardLayout(UWorld& World, const FBoardReturnState& State, int32 Layout)
+{
+#if !UE_BUILD_SHIPPING
+    if(Layout<0 || Layout>=8) return false;
+    int32 SelectedSeed=INDEX_NONE;
+    for(int32 Candidate=0;Candidate<4096;++Candidate)
+        if(FBoardRunRules::GraveyardLayoutForSeed(Candidate)==Layout)
+        { SelectedSeed=Candidate; break; }
+    if(SelectedSeed==INDEX_NONE || !EnterGraveyard(World,State)) return false;
+    GraveyardSeed=SelectedSeed;
+    UE_LOG(LogBoardBiomeTravel,Display,TEXT("Debug graveyard layout %d: seed %d"),Layout,GraveyardSeed);
+    return true;
+#else
+    return false;
+#endif
+}
+
 void UBoardBiomeTravel::ReturnToBoard(UWorld& World)
 {
     if (IsInGraveyard() && Stage == EStage::Idle)

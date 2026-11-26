@@ -138,6 +138,9 @@ public:
     // PIE/Development console shortcut for testing Graveyard puzzles from any idle board node.
     UFUNCTION(Exec)
     void BoardGraveyard();
+    // Console: BoardGraveyardLayout 0..7 (development builds only).
+    UFUNCTION(Exec)
+    void BoardGraveyardLayout(int32 Layout);
     UFUNCTION(BlueprintPure, Category="Board UI")
     FString GetJourneyReport() const;
     UFUNCTION(BlueprintPure, Category="Board UI")

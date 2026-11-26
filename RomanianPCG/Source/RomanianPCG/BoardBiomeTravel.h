@@ -25,6 +25,8 @@ class UBoardBiomeTravel : public UGameInstanceSubsystem, public FTickableGameObj
 
 public:
     bool EnterGraveyard(UWorld& World, const FBoardReturnState& State);
+    // Development-only entry point: keep the board return state, but select a specific visual layout.
+    bool DebugEnterGraveyardLayout(UWorld& World, const FBoardReturnState& State, int32 Layout);
     void ReturnToBoard(UWorld& World);
     const FBoardReturnState* GetBoardReturn() const;
     void CompleteBoardReturn();
