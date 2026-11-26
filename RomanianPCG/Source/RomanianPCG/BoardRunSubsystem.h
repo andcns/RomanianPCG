@@ -103,6 +103,9 @@ public:
     // Presentation snapshots only: the iris never delays or modifies the run clock.
     static void ApplyVisualSnapshot(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions);
     static FString VisualTimeKey(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions);
+    // Non-shipping art preview only; never changes travel costs, time or the forecast.
+    void SetVisualCheat(TOptional<EBoardWeather> Weather, TOptional<EBoardTimePhase> Phase);
+    FBoardTravelTurn GetVisualConditions(const FBoardTravelTurn& Authored) const;
 
 private:
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> MusicComponent;
@@ -111,6 +114,8 @@ private:
     UPROPERTY() TObjectPtr<USoundWave> PlaySongB;
     int32 PlaySongIndex=INDEX_NONE;
     bool bMenuMusic=false;
+    TOptional<EBoardWeather> VisualCheatWeather;
+    TOptional<EBoardTimePhase> VisualCheatPhase;
     FBoardNavigationGraph RunGraph;
     bool bTutorialActive=false;
     int32 TutorialMask=0;

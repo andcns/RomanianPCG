@@ -49,6 +49,52 @@ static FAutoConsoleCommandWithWorldAndArgs BoardTravelEquipmentCommand(
         if (!Run || !Run->DebugSetTravelEquipment(Args[0] == TEXT("1"), Args[1] == TEXT("1"), Args[2] == TEXT("1")))
             UE_LOG(LogBoardRun,Display,TEXT("Equipment unchanged: use an active, idle run with no pending decision."));
     }));
+
+// Usage: Board.Visuals Rain Evening | Board.Visuals Keep Noon | Board.Visuals Reset
+// Overrides are visual only; the authoritative run weather/phase are unchanged.
+static FAutoConsoleCommandWithWorldAndArgs BoardVisualsCommand(
+    TEXT("Board.Visuals"),
+    TEXT("Preview: Board.Visuals <Clear|Rain|Fog|Keep|Reset> <Morning|Noon|Afternoon|Evening|Keep|Reset>. Board.Visuals Reset clears both."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+    {
+        auto* Game=World ? World->GetGameInstance() : nullptr;
+        auto* Run=Game ? Game->GetSubsystem<UBoardRunSubsystem>() : nullptr;
+        if(!Run || !Run->IsInitialized()) { UE_LOG(LogBoardRun,Warning,TEXT("Board.Visuals requires an active run.")); return; }
+        if(Args.Num()==1 && Args[0].Equals(TEXT("Reset"),ESearchCase::IgnoreCase))
+        {
+            Run->SetVisualCheat({}, {});
+        }
+        else
+        {
+            if(Args.Num()!=2)
+            {
+                UE_LOG(LogBoardRun,Display,TEXT("Usage: Board.Visuals Rain Evening | Board.Visuals Keep Noon | Board.Visuals Reset"));
+                return;
+            }
+            auto Same=[](const FString& A,const TCHAR* B){return A.Equals(B,ESearchCase::IgnoreCase);};
+            TOptional<EBoardWeather> Weather;
+            TOptional<EBoardTimePhase> Phase;
+            if(Same(Args[0],TEXT("Clear"))) Weather=EBoardWeather::Clear;
+            else if(Same(Args[0],TEXT("Rain"))) Weather=EBoardWeather::Rain;
+            else if(Same(Args[0],TEXT("Fog")) || Same(Args[0],TEXT("HeavyFog"))) Weather=EBoardWeather::HeavyFog;
+            else if(!Same(Args[0],TEXT("Keep")) && !Same(Args[0],TEXT("Reset"))) { UE_LOG(LogBoardRun,Warning,TEXT("Unknown weather: %s"),*Args[0]); return; }
+            if(Same(Args[1],TEXT("Morning"))) Phase=EBoardTimePhase::Morning;
+            else if(Same(Args[1],TEXT("Noon"))) Phase=EBoardTimePhase::Noon;
+            else if(Same(Args[1],TEXT("Afternoon"))) Phase=EBoardTimePhase::Afternoon;
+            else if(Same(Args[1],TEXT("Evening"))) Phase=EBoardTimePhase::Evening;
+            else if(!Same(Args[1],TEXT("Keep")) && !Same(Args[1],TEXT("Reset"))) { UE_LOG(LogBoardRun,Warning,TEXT("Unknown phase: %s"),*Args[1]); return; }
+            const auto Previous=Run->GetVisualConditions(Run->GetConditions());
+            if(Same(Args[0],TEXT("Keep"))) Weather=Previous.Weather;
+            if(Same(Args[1],TEXT("Keep"))) Phase=Previous.Phase;
+            Run->SetVisualCheat(Weather,Phase);
+        }
+        auto* Travel=Game->GetSubsystem<UBoardBiomeTravel>();
+        const bool bBoard=!(Travel && Travel->IsInGraveyard());
+        const auto Preview=Run->GetVisualConditions(Run->GetConditions());
+        UBoardRunSubsystem::ApplyVisualSnapshot(*World,bBoard,Preview);
+        UE_LOG(LogBoardRun,Display,TEXT("Visual preview: weather=%s phase=%s (gameplay clock and forecast unchanged)."),
+            *UEnum::GetValueAsString(Preview.Weather),*UEnum::GetValueAsString(Preview.Phase));
+    }));
 #endif
 
 UBoardRunSubsystem::UBoardRunSubsystem()
@@ -270,6 +316,8 @@ bool UBoardRunSubsystem::BeginRun(int32 Seed, FBoardNavigationGraph& Graph, cons
     Rules = DuplicateObject<UBoardNavigationSettings>(&Settings,this);
     State = MoveTemp(Prepared);
     LastEquipmentSwapMove=INDEX_NONE;
+    VisualCheatWeather.Reset();
+    VisualCheatPhase.Reset();
     MarkedBlockedRoadLinks.Reset();
     RunGraph = Graph;
     PendingMovement.Reset();
@@ -478,13 +526,31 @@ static bool ApplyBiomePhaseVisuals(AActor& Actor, const FBoardTravelTurn& Condit
     return bApplied;
 }
 
+void UBoardRunSubsystem::SetVisualCheat(TOptional<EBoardWeather> Weather,TOptional<EBoardTimePhase> Phase)
+{
+#if !UE_BUILD_SHIPPING
+    VisualCheatWeather=Weather;
+    VisualCheatPhase=Phase;
+#endif
+}
+
+FBoardTravelTurn UBoardRunSubsystem::GetVisualConditions(const FBoardTravelTurn& Authored) const
+{
+    FBoardTravelTurn Visual=Authored;
+#if !UE_BUILD_SHIPPING
+    if(VisualCheatWeather.IsSet()) Visual.Weather=VisualCheatWeather.GetValue();
+    if(VisualCheatPhase.IsSet()) Visual.Phase=VisualCheatPhase.GetValue();
+#endif
+    return Visual;
+}
+
 void UBoardRunSubsystem::ApplyConditions(UWorld& World, bool bBoard) const
 {
     if (!IsInitialized()) return;
     // A deferred startup/refresh request must not retarget a committed turn back
     // to departure conditions while its presentation (or road walk) is active.
     const auto Conditions=bBoard && PendingArrival.IsSet() ? FBoardRunRules::GetTurn(PendingArrival.GetValue()) : GetConditions();
-    World.GetSubsystem<UBoardVisualTransition>()->Request(Conditions, bBoard);
+    World.GetSubsystem<UBoardVisualTransition>()->Request(GetVisualConditions(Conditions), bBoard);
 }
 
 FString UBoardRunSubsystem::VisualTimeKey(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions)
@@ -512,8 +578,12 @@ FString UBoardRunSubsystem::VisualTimeKey(UWorld& World, bool bBoard, const FBoa
     return Key;
 }
 
-void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions)
+void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const FBoardTravelTurn& AuthoredConditions)
 {
+    // Also cover pending iris snapshots initiated before a visual cheat was entered.
+    UGameInstance* Game=World.GetGameInstance();
+    const UBoardRunSubsystem* Run=Game ? Game->GetSubsystem<UBoardRunSubsystem>() : nullptr;
+    const FBoardTravelTurn Conditions=Run ? Run->GetVisualConditions(AuthoredConditions) : AuthoredConditions;
     for (TActorIterator<AActor> It(&World); It; ++It)
     {
         if (!It->FindFunction(TEXT("ApplyEnvironmentVisuals"))) continue;
