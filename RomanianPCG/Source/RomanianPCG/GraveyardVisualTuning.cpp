@@ -2,6 +2,7 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/ArrowComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
 #include "EngineUtils.h"
@@ -80,6 +81,22 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     BellTowerPreviewProxy->SetRelativeLocation(FVector(0,0,300));
     BellTowerPreviewProxy->SetRelativeScale3D(FVector(4.5f,4.5f,6.f));
     BellTowerPreviewProxy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    // Arrows sit on the FRONT faces, pointing outwards toward the approach.
+    ChurchFrontArrow=CreateDefaultSubobject<UArrowComponent>(TEXT("Church_FRONT_EntranceSide"));
+    ChurchFrontArrow->SetupAttachment(ChurchPreviewAnchor);
+    ChurchFrontArrow->SetRelativeLocation(FVector(200,0,150));
+    ChurchFrontArrow->SetArrowColor(FColor::Green);
+    ChurchFrontArrow->SetArrowSize(4.f);
+    ChurchFrontArrow->SetArrowLength(150.f);
+    ChurchFrontArrow->bIsScreenSizeScaled=false;
+    BellTowerLadderArrow=CreateDefaultSubobject<UArrowComponent>(TEXT("BellTower_FRONT_LadderSide"));
+    BellTowerLadderArrow->SetupAttachment(BellTowerPreviewAnchor);
+    BellTowerLadderArrow->SetRelativeLocation(FVector(-235,0,180));
+    BellTowerLadderArrow->SetRelativeRotation(FRotator(0,180,0));
+    BellTowerLadderArrow->SetArrowColor(FColor::Yellow);
+    BellTowerLadderArrow->SetArrowSize(4.f);
+    BellTowerLadderArrow->SetArrowLength(150.f);
+    BellTowerLadderArrow->bIsScreenSizeScaled=false;
     for(int32 I=0;I<2;++I)
     {
         UStaticMeshComponent* Leaf=CreateDefaultSubobject<UStaticMeshComponent>(I==0 ? TEXT("Gate_LeftLeaf") : TEXT("Gate_RightLeaf"));

@@ -6,6 +6,7 @@
 class USceneComponent;
 class UStaticMeshComponent;
 class UPointLightComponent;
+class UArrowComponent;
 
 // Place one actor in LVL_Biome_Graveyard. Each preview group is a local
 // assembly: move the mesh components with viewport gizmos, then save the map.
@@ -43,6 +44,10 @@ public:
     TObjectPtr<UStaticMeshComponent> ChurchPreviewProxy;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
     TObjectPtr<UStaticMeshComponent> BellTowerPreviewProxy;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
+    TObjectPtr<UArrowComponent> ChurchFrontArrow;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
+    TObjectPtr<UArrowComponent> BellTowerLadderArrow;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
     TArray<TObjectPtr<UStaticMeshComponent>> GateLeaves;
 
