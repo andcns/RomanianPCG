@@ -6,9 +6,11 @@
 
 class USceneComponent;
 class UStaticMeshComponent;
+class UBoxComponent;
+class UPointLightComponent;
+class UMaterialInstanceDynamic;
 
-// Temporary large, climbable tower silhouette. Everything is built from the
-// engine cube mesh and can be replaced by an authored bell tower later.
+// Gameplay tower retained for existing puzzle contracts, now with authored meshes.
 UCLASS()
 class AGraveyardBellTowerBlockout : public AActor
 {
@@ -18,7 +20,7 @@ public:
     FVector GetLadderFoot() const;
     FVector GetLadderTop() const;
     FVector GetLadderClimbStart(bool bDescending) const;
-    FVector GetBellLocation() const; // Deck-level interaction point.
+    FVector GetBellLocation() const;
     FVector GetBellVisualLocation() const;
     bool BeginBellSwing(uint8 Direction);
     bool AdvanceBellSwing(float DeltaSeconds,uint8& PeakDirection);
@@ -30,14 +32,21 @@ public:
 
 private:
     UPROPERTY() TObjectPtr<USceneComponent> TowerRoot;
-    // Authored snap anchors, visible/tunable in the tower actor's component tree.
+    UPROPERTY(VisibleAnywhere,Category="Authored Tower") TObjectPtr<UStaticMeshComponent> TowerMesh;
+    UPROPERTY(VisibleAnywhere,Category="Authored Tower") TObjectPtr<UStaticMeshComponent> LadderMesh;
+    UPROPERTY(VisibleAnywhere,Category="Authored Tower") TObjectPtr<UStaticMeshComponent> BellHolderMesh;
     UPROPERTY(VisibleAnywhere,Category="Ladder") TObjectPtr<USceneComponent> LadderBottomStart;
     UPROPERTY(VisibleAnywhere,Category="Ladder") TObjectPtr<USceneComponent> LadderTopStart;
-    UPROPERTY() TObjectPtr<USceneComponent> BellPivot;
-    UPROPERTY() TObjectPtr<UStaticMeshComponent> BellCylinder;
-    UPROPERTY() TObjectPtr<class UPointLightComponent> BellFeedbackLight;
-    UPROPERTY() TObjectPtr<class UMaterialInstanceDynamic> BellMaterial;
-    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Blocks;
+    UPROPERTY(VisibleAnywhere,Category="Ladder") TObjectPtr<USceneComponent> LadderTopLanding;
+    UPROPERTY(VisibleAnywhere,Category="Bell") TObjectPtr<USceneComponent> BellPivot;
+    UPROPERTY(VisibleAnywhere,Category="Bell") TObjectPtr<UStaticMeshComponent> BellCylinder;
+    UPROPERTY(VisibleAnywhere,Category="Bell") TObjectPtr<USceneComponent> ClapperPivot;
+    UPROPERTY(VisibleAnywhere,Category="Bell") TObjectPtr<UStaticMeshComponent> ClapperMesh;
+    UPROPERTY(VisibleAnywhere,Category="Bell") TObjectPtr<USceneComponent> RopePivot;
+    UPROPERTY(VisibleAnywhere,Category="Bell") TObjectPtr<UStaticMeshComponent> RopeMesh;
+    UPROPERTY() TObjectPtr<UPointLightComponent> BellFeedbackLight;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> BellMaterial;
+    UPROPERTY() TArray<TObjectPtr<UBoxComponent>> CollisionPieces;
     bool bSwinging=false;
     bool bPeakPlayed=false;
     uint8 SwingDirection=0;

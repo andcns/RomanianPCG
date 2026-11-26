@@ -975,43 +975,44 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         }
         CryptHintLocation=CryptFrame.GetLocation();
     }
-    // Move the existing generated church pieces, rather than spawning a duplicate.
+    // Authored church replaces the generator's placeholder, keeping the per-layout
+    // landmark and the artist-captured transform as the source of truth.
     const USceneComponent* ChurchVisualAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church"));
     if(!ChurchVisualAnchor) ChurchVisualAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Chapel"));
-    if(ChurchVisualAnchor && bTunedObjects)
+    UStaticMesh* AuthoredChurch=LoadObject<UStaticMesh>(nullptr,
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/SM_Church.SM_Church"));
+    if(ChurchVisualAnchor && AuthoredChurch)
     {
-        const FTransform Source=ChurchVisualAnchor->GetComponentTransform();
-        const FTransform Target=ChurchOffset*Source;
-        const FQuat Delta=Target.GetRotation()*Source.GetRotation().Inverse();
         TInlineComponentArray<UStaticMeshComponent*> Parts;
         Generator->GetComponents(Parts);
-        TArray<UStaticMeshComponent*> ChurchParts;
-        FBox ChurchBounds(EForceInit::ForceInit);
+        int32 HiddenParts=0;
         for(UStaticMeshComponent* Part:Parts)
         {
-            const UStaticMesh* StaticMesh=Part->GetStaticMesh();
-            const FString MeshName=StaticMesh ? StaticMesh->GetName() : FString();
+            const UStaticMesh* Mesh=Part->GetStaticMesh();
+            const FString MeshName=Mesh ? Mesh->GetName() : FString();
             if(!Part->GetName().Contains(TEXT("Church")) && !Part->GetName().Contains(TEXT("Chapel")) &&
                !MeshName.Contains(TEXT("Church")) && !MeshName.Contains(TEXT("Chapel"))) continue;
-            ChurchParts.Add(Part);
-            ChurchBounds+=Part->Bounds.GetBox();
+            Part->SetVisibility(false,true);
+            Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            ++HiddenParts;
         }
-        // The source marker is not guaranteed to be at the church mesh pivot.
-        // The preview cube, by contrast, is authored from the footprint's floor.
-        const FVector SourceFloorPivot=ChurchBounds.IsValid
-            ? FVector(ChurchBounds.GetCenter().X,ChurchBounds.GetCenter().Y,ChurchBounds.Min.Z)
-            : Source.GetLocation();
-        for(UStaticMeshComponent* Part:ChurchParts)
-        {
-            const FVector Relative=Part->GetComponentLocation()-SourceFloorPivot;
-            Part->SetMobility(EComponentMobility::Movable);
-            Part->SetWorldLocation(Target.GetLocation()+Delta.RotateVector(Relative*Target.GetScale3D()));
-            Part->SetWorldRotation(Delta*Part->GetComponentQuat());
-            Part->SetWorldScale3D(Part->GetComponentScale()*Target.GetScale3D());
-        }
-        UE_LOG(LogBoardBiomeTravel,Display,TEXT("Church tuning moved %d pieces from floor pivot %s to preview anchor %s"),
-            ChurchParts.Num(),*SourceFloorPivot.ToCompactString(),*Target.GetLocation().ToCompactString());
+        UStaticMeshComponent* ChurchMesh=NewObject<UStaticMeshComponent>(
+            Generator,TEXT("AuthoredChurchMesh"));
+        ChurchMesh->SetStaticMesh(AuthoredChurch);
+        ChurchMesh->SetMobility(EComponentMobility::Movable);
+        ChurchMesh->SetupAttachment(Generator->GetRootComponent());
+        Generator->AddInstanceComponent(ChurchMesh);
+        ChurchMesh->RegisterComponent();
+        const FTransform Source=ChurchVisualAnchor->GetComponentTransform();
+        const FTransform Target=bTunedObjects ? ChurchOffset*Source : Source;
+        ChurchMesh->SetWorldTransform(Target);
+        // The static mesh uses its own imported collision. No invisible placeholder hulls.
+        ChurchMesh->SetCollisionProfileName(TEXT("BlockAll"));
+        UE_LOG(LogBoardBiomeTravel,Display,TEXT("Authored church at %s; disabled %d generated components"),
+            *Target.GetLocation().ToCompactString(),HiddenParts);
     }
+    else if(!AuthoredChurch)
+        UE_LOG(LogBoardBiomeTravel,Warning,TEXT("Authored SM_Church missing; generator placeholder retained."));
     bHasChurchInteraction=false;
     if(const USceneComponent* ChurchAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church")))
     {

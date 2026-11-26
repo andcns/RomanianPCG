@@ -1,5 +1,6 @@
 #include "GraveyardBellTowerBlockout.h"
 
+#include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -12,103 +13,130 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     TowerRoot=CreateDefaultSubobject<USceneComponent>(TEXT("TowerRoot"));
     RootComponent=TowerRoot;
     Tags.Add(TEXT("Graveyard.BellTower"));
-    LadderBottomStart=CreateDefaultSubobject<USceneComponent>(TEXT("LadderBottomStart"));
-    LadderBottomStart->SetupAttachment(TowerRoot);
-    LadderBottomStart->SetRelativeLocation(FVector(-380.f,0.f,95.f));
-    LadderTopStart=CreateDefaultSubobject<USceneComponent>(TEXT("LadderTopStart"));
-    LadderTopStart->SetupAttachment(TowerRoot);
-    LadderTopStart->SetRelativeLocation(FVector(-380.f,0.f,555.f));
 
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-    auto AddBlock=[this](const TCHAR* Name,const FVector& Position,const FVector& Dimensions,bool bSolid=true)
-    {
-        UStaticMeshComponent* Block=CreateDefaultSubobject<UStaticMeshComponent>(Name);
-        Block->SetupAttachment(TowerRoot);
-        Block->SetRelativeLocation(Position);
-        Block->SetRelativeScale3D(Dimensions/100.f);
-        Block->SetCollisionProfileName(bSolid ? TEXT("BlockAll") : TEXT("NoCollision"));
-        Blocks.Add(Block);
-        return Block;
-    };
-    // Slightly wider 6.6 m footprint, with the roof raised to 12.7 m.
-    AddBlock(TEXT("Foundation"),FVector(0,0,25),FVector(660,660,50));
-    AddBlock(TEXT("UpperDeck"),FVector(0,0,635),FVector(600,600,45));
-    AddBlock(TEXT("Roof"),FVector(0,0,1250),FVector(690,690,40));
-    for(int32 X=-1;X<=1;X+=2)
-        for(int32 Y=-1;Y<=1;Y+=2)
-        {
-            const FString Name=FString::Printf(TEXT("Post_%d_%d"),X,Y);
-            AddBlock(*Name,FVector(X*277.f,Y*277.f,640.f),FVector(48,48,1280));
-        }
-    // Open ladder-facing (negative X) side; rails on the other three sides.
-    AddBlock(TEXT("RailBack"),FVector(0,300,705),FVector(600,28,105));
-    AddBlock(TEXT("RailLeft"),FVector(300,0,705),FVector(28,600,105));
-    AddBlock(TEXT("RailRight"),FVector(0,-300,705),FVector(600,28,105));
-    // Invisible player blockers protect the open-sided prototype deck.
-    // The negative-X side also covers the ladder opening: only Space traversal passes it.
-    for(int32 Side=0;Side<4;++Side)
-    {
-        const bool bXAxis=Side<2;
-        const float Sign=(Side%2==0) ? -1.f : 1.f;
-        UStaticMeshComponent* Barrier=AddBlock(
-            *FString::Printf(TEXT("DeckSafetyBarrier_%d"),Side),
-            bXAxis ? FVector(Sign*298.f,0.f,785.f) : FVector(0.f,Sign*298.f,785.f),
-            bXAxis ? FVector(30.f,600.f,260.f) : FVector(600.f,30.f,260.f));
-        Barrier->SetVisibility(false);
-    }
-    AddBlock(TEXT("LadderRailNear"),FVector(-338,-62,345),FVector(22,24,630),false);
-    AddBlock(TEXT("LadderRailFar"),FVector(-338,62,345),FVector(22,24,630),false);
-    for(int32 I=0;I<11;++I)
-    {
-        const FString Name=FString::Printf(TEXT("LadderRung_%02d"),I);
-        AddBlock(*Name,FVector(-338,0,76.f+I*52.f),FVector(23,128,17),false);
-    }
-    // Bell hangs from its own pivot and swings under a higher timber beam.
-    AddBlock(TEXT("BellFrameLeft"),FVector(0,-110,1000),FVector(32,30,250));
-    AddBlock(TEXT("BellFrameRight"),FVector(0,110,1000),FVector(32,30,250));
-    AddBlock(TEXT("BellBeam"),FVector(0,0,1120),FVector(32,250,28));
+    // All imported objects were exported together at the approved Blender size.
+    // Individual FBX mesh pivots are kept so the three moving parts animate independently.
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredTower(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/bellTower_Tower.bellTower_Tower"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredLadder(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/bellTower_Ladder.bellTower_Ladder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredHolder(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/bellTower_bellHolder.bellTower_bellHolder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredBell(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/bellTower_BellBody.bellTower_BellBody"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredClapper(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/bellTower_bellClapper.bellTower_bellClapper"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredRope(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/bellTower_bellRope.bellTower_bellRope"));
+
+    TowerMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredTower"));
+    TowerMesh->SetupAttachment(TowerRoot);
+    if(AuthoredTower.Succeeded()) TowerMesh->SetStaticMesh(AuthoredTower.Object);
+    TowerMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    LadderMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredLadder"));
+    LadderMesh->SetupAttachment(TowerRoot);
+    // Exported mesh origin in Blender: (-0.836, 0.878, 0.014) metres.
+    // Blender -Y forward maps to UE +X; use the same position for rung sockets.
+    LadderMesh->SetRelativeLocation(FVector(-87.8f,-83.6f,1.4f));
+    if(AuthoredLadder.Succeeded()) LadderMesh->SetStaticMesh(AuthoredLadder.Object);
+    LadderMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    BellHolderMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredBellHolder"));
+    BellHolderMesh->SetupAttachment(TowerRoot);
+    BellHolderMesh->SetRelativeLocation(FVector(.7f,.4f,1410.7f));
+    if(AuthoredHolder.Succeeded()) BellHolderMesh->SetStaticMesh(AuthoredHolder.Object);
+    BellHolderMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
     BellPivot=CreateDefaultSubobject<USceneComponent>(TEXT("BellSwingPivot"));
     BellPivot->SetupAttachment(TowerRoot);
-    BellPivot->SetRelativeLocation(FVector(0,0,1050));
-    BellCylinder=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BellCylinder"));
+    BellPivot->SetRelativeLocation(FVector(2.2f,.4f,1341.5f));
+    BellCylinder=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredBellBody"));
     BellCylinder->SetupAttachment(BellPivot);
     BellCylinder->SetMobility(EComponentMobility::Movable);
-    BellCylinder->SetRelativeLocation(FVector(0,0,-102));
-    BellCylinder->SetRelativeScale3D(FVector(1.35f,1.35f,1.7f));
+    if(AuthoredBell.Succeeded()) BellCylinder->SetStaticMesh(AuthoredBell.Object);
     BellCylinder->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BellCylinder->ComponentTags.Add(TEXT("Graveyard.Bell.Interact"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    if(Cylinder.Succeeded()) BellCylinder->SetStaticMesh(Cylinder.Object);
+
+    ClapperPivot=CreateDefaultSubobject<USceneComponent>(TEXT("ClapperLagPivot"));
+    ClapperPivot->SetupAttachment(BellPivot);
+    ClapperPivot->SetRelativeLocation(FVector(1.5f,-.3f,-166.f));
+    ClapperMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredClapper"));
+    ClapperMesh->SetupAttachment(ClapperPivot);
+    ClapperMesh->SetMobility(EComponentMobility::Movable);
+    if(AuthoredClapper.Succeeded()) ClapperMesh->SetStaticMesh(AuthoredClapper.Object);
+    ClapperMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    RopePivot=CreateDefaultSubobject<USceneComponent>(TEXT("RopeLagPivot"));
+    RopePivot->SetupAttachment(ClapperPivot);
+    // Start the flexible-looking rope at the bottom of the clapper, not inside the bell.
+    RopePivot->SetRelativeLocation(FVector(0.f,0.f,-146.5f));
+    RopeMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AuthoredRope"));
+    RopeMesh->SetupAttachment(RopePivot);
+    RopeMesh->SetMobility(EComponentMobility::Movable);
+    RopeMesh->SetRelativeScale3D(FVector(1.f,1.f,.5f));
+    if(AuthoredRope.Succeeded()) RopeMesh->SetStaticMesh(AuthoredRope.Object);
+    RopeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    LadderBottomStart=CreateDefaultSubobject<USceneComponent>(TEXT("LadderBottomStart"));
+    LadderBottomStart->SetupAttachment(TowerRoot);
+    LadderBottomStart->SetRelativeLocation(FVector(-90.f,-84.f,95.f));
+    LadderTopStart=CreateDefaultSubobject<USceneComponent>(TEXT("LadderTopStart"));
+    LadderTopStart->SetupAttachment(TowerRoot);
+    LadderTopStart->SetRelativeLocation(FVector(-90.f,-84.f,700.f));
+    LadderTopLanding=CreateDefaultSubobject<USceneComponent>(TEXT("LadderTopLanding"));
+    LadderTopLanding->SetupAttachment(TowerRoot);
+    LadderTopLanding->SetRelativeLocation(FVector(80.f,-84.f,785.f));
+
+    // Use fitted primitive collision, NOT the imported one-piece convex hull.
+    // Four columns leave the ground-level passage walkable; deck is traversable.
+    auto AddCollider=[this](const TCHAR* Name,const FVector& Center,const FVector& HalfSize)
+    {
+        UBoxComponent* Box=CreateDefaultSubobject<UBoxComponent>(Name);
+        Box->SetupAttachment(TowerRoot);
+        Box->SetRelativeLocation(Center);
+        Box->SetBoxExtent(HalfSize);
+        Box->SetCollisionProfileName(TEXT("BlockAll"));
+        CollisionPieces.Add(Box);
+    };
+    AddCollider(TEXT("TowerColumn_00"),FVector(-385,-385,340),FVector(100,100,340));
+    AddCollider(TEXT("TowerColumn_01"),FVector(-385,385,340),FVector(100,100,340));
+    AddCollider(TEXT("TowerColumn_10"),FVector(385,-385,340),FVector(100,100,340));
+    AddCollider(TEXT("TowerColumn_11"),FVector(385,385,340),FVector(100,100,340));
+    AddCollider(TEXT("UpperPlatformCollision"),FVector(0,0,680),FVector(455,455,20));
+    // The player is already placed above deck level after the ladder traversal.
+
     BellFeedbackLight=CreateDefaultSubobject<UPointLightComponent>(TEXT("BellFeedbackLight"));
     BellFeedbackLight->SetupAttachment(BellPivot);
     BellFeedbackLight->SetRelativeLocation(FVector(0,0,-125.f));
     BellFeedbackLight->SetIntensity(0.f);
     BellFeedbackLight->SetAttenuationRadius(350.f);
     BellFeedbackLight->SetCastShadows(false);
-    if(Cube.Succeeded())
-        for(UStaticMeshComponent* Block:Blocks) Block->SetStaticMesh(Cube.Object);
 }
 
 FVector AGraveyardBellTowerBlockout::GetLadderFoot() const
 {
     return LadderBottomStart->GetComponentLocation();
 }
+
 FVector AGraveyardBellTowerBlockout::GetLadderClimbStart(bool bDescending) const
 {
     return (bDescending ? LadderTopStart : LadderBottomStart)->GetComponentLocation();
 }
+
 FVector AGraveyardBellTowerBlockout::GetLadderTop() const
 {
-    return GetActorTransform().TransformPosition(FVector(-200,0,735));
+    return LadderTopLanding->GetComponentLocation();
 }
+
 FVector AGraveyardBellTowerBlockout::GetBellLocation() const
 {
-    return GetActorTransform().TransformPosition(FVector(0,0,735));
+    return GetActorTransform().TransformPosition(FVector(0,0,785));
 }
 
 FVector AGraveyardBellTowerBlockout::GetBellVisualLocation() const
 {
-    return GetActorTransform().TransformPosition(FVector(0,0,950));
+    return BellPivot->GetComponentLocation()+FVector(0,0,-160.f);
 }
 
 bool AGraveyardBellTowerBlockout::BeginBellSwing(uint8 Direction)
@@ -124,8 +152,6 @@ bool AGraveyardBellTowerBlockout::BeginBellSwing(uint8 Direction)
 
 void AGraveyardBellTowerBlockout::HoldBellUntilNoteEnds(float Seconds)
 {
-    // Keep the next strike behind the physical swing and the note attack, but
-    // do not gate on the full recorded reverb tail (some samples ring for seconds).
     SwingMinimumDuration=FMath::Max(1.2f,SwingElapsed+FMath::Clamp(Seconds*.35f,.2f,.8f));
 }
 
@@ -142,14 +168,18 @@ bool AGraveyardBellTowerBlockout::AdvanceBellSwing(float DeltaSeconds,uint8& Pea
         Angle=-7.f*FMath::Sin(((SwingElapsed-.70f)/.30f)*PI);
     const bool bAtPeak=!bPeakPlayed && SwingElapsed>=.34f;
     if(bAtPeak) { bPeakPlayed=true; PeakDirection=SwingDirection; }
-    // Forward/back use pitch, left/right use roll.
     const float Pitch=SwingDirection==0 ? Angle : SwingDirection==1 ? -Angle : 0.f;
     const float Roll=SwingDirection==2 ? Angle : SwingDirection==3 ? -Angle : 0.f;
     BellPivot->SetRelativeRotation(FRotator(Pitch,0.f,Roll));
+    // The clapper moves with a delay and briefly counter-swings. The rope
+    // is a separate rigid segment with lighter lag; a deforming rig can follow later.
+    const float Lag=-Angle*.55f+FMath::Sin(SwingElapsed*12.f)*5.f*FMath::Clamp(1.f-SwingElapsed,0.f,1.f);
+    if(ClapperPivot) ClapperPivot->SetRelativeRotation(FRotator(Pitch!=0.f ? Lag : 0.f,0.f,Roll!=0.f ? Lag : 0.f));
+    if(RopePivot) RopePivot->SetRelativeRotation(FRotator(Pitch!=0.f ? -Lag*.25f : 0.f,0.f,Roll!=0.f ? -Lag*.25f : 0.f));
     if(SwingElapsed>=SwingMinimumDuration)
     {
         bSwinging=false;
-        BellPivot->SetRelativeRotation(FRotator::ZeroRotator);
+        CancelBellSwing();
     }
     return bAtPeak;
 }
@@ -158,6 +188,8 @@ void AGraveyardBellTowerBlockout::CancelBellSwing()
 {
     bSwinging=false;
     if(BellPivot) BellPivot->SetRelativeRotation(FRotator::ZeroRotator);
+    if(ClapperPivot) ClapperPivot->SetRelativeRotation(FRotator::ZeroRotator);
+    if(RopePivot) RopePivot->SetRelativeRotation(FRotator::ZeroRotator);
 }
 
 void AGraveyardBellTowerBlockout::FlashBell(bool bCorrect)
@@ -174,12 +206,11 @@ void AGraveyardBellTowerBlockout::FlashBell(bool bCorrect)
 void AGraveyardBellTowerBlockout::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if(!BellCylinder) return;
-    if(!BellMaterial)
-        BellMaterial=BellCylinder->CreateAndSetMaterialInstanceDynamic(0);
-    if(!BellMaterial) return;
     TintElapsed=FMath::Max(0.f,TintElapsed-DeltaSeconds);
     if(BellFeedbackLight) BellFeedbackLight->SetIntensity(26000.f*FMath::Clamp(TintElapsed/.65f,0.f,1.f));
+    if(!BellCylinder) return;
+    if(!BellMaterial) BellMaterial=BellCylinder->CreateAndSetMaterialInstanceDynamic(0);
+    if(!BellMaterial) return;
     const float Blend=FMath::Clamp(TintElapsed/.6f,0.f,1.f);
     const FLinearColor Neutral(.74f,.63f,.37f);
     BellMaterial->SetVectorParameterValue(TEXT("Color"),FMath::Lerp(Neutral,TintColor,Blend));

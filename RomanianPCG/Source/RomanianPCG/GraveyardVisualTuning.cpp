@@ -72,9 +72,15 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> PreviewCube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     ChurchPreviewProxy=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Church_ViewportProxy"));
     ChurchPreviewProxy->SetupAttachment(ChurchPreviewAnchor);
-    if(PreviewCube.Succeeded()) ChurchPreviewProxy->SetStaticMesh(PreviewCube.Object);
-    ChurchPreviewProxy->SetRelativeLocation(FVector(0,0,230));
-    ChurchPreviewProxy->SetRelativeScale3D(FVector(3.8f,3.0f,4.6f));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredChurchPreview(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/SM_Church.SM_Church"));
+    if(AuthoredChurchPreview.Succeeded()) ChurchPreviewProxy->SetStaticMesh(AuthoredChurchPreview.Object);
+    else if(PreviewCube.Succeeded()) ChurchPreviewProxy->SetStaticMesh(PreviewCube.Object);
+    if(!AuthoredChurchPreview.Succeeded())
+    {
+        ChurchPreviewProxy->SetRelativeLocation(FVector(0,0,230));
+        ChurchPreviewProxy->SetRelativeScale3D(FVector(3.8f,3.0f,4.6f));
+    }
     ChurchPreviewProxy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BellTowerPreviewProxy=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BellTower_ViewportProxy"));
     BellTowerPreviewProxy->SetupAttachment(BellTowerPreviewAnchor);
