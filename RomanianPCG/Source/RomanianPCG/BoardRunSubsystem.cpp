@@ -27,6 +27,9 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "NiagaraEmitter.h"
+#include "NiagaraEmitterHandle.h"
+#include "NiagaraSpriteRendererProperties.h"
 #include "UObject/UObjectIterator.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
@@ -589,22 +592,54 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
                                 if(Current!=SkyMaterial) Mesh->SetMaterial(Slot,SkyMaterial);
             }
     }
-    // Rain streaks are emissive; in evening their white emission can overpower
-    // the intended blue fill. Apply a softer, translucent rain treatment on the
-    // Niagara renderer without touching the authored weather/forecast rules.
-    for(TObjectIterator<UNiagaraComponent> It;It;++It)
+    // Niagara sprite renderers are not mesh material slots (GetNumMaterials is zero).
+    // Select authored material-instance presets on the actual renderer, separately
+    // for board and biome. These eight MIs expose independent RainOpacity and
+    // RainBrightness scalars editable in the Content Browser.
+    const TCHAR* PhaseName = TEXT("Morning");
+    switch(Conditions.Phase)
     {
-        UNiagaraComponent* Rain= *It;
-        if(!Rain || Rain->GetWorld()!=&World || !Rain->GetAsset()
-            || !Rain->GetAsset()->GetName().Contains(TEXT("Rain"))) continue;
-        UMaterialInterface* Existing=Rain->GetMaterial(0);
-        if(!Existing || !Existing->GetName().Contains(TEXT("RainStreak"))) continue;
-        UMaterialInstanceDynamic* Dynamic=Cast<UMaterialInstanceDynamic>(Existing);
-        if(!Dynamic) Dynamic=Rain->CreateDynamicMaterialInstance(0,Existing);
-        if(!Dynamic) continue;
-        const bool bEvening=Conditions.Phase==EBoardTimePhase::Evening;
-        Dynamic->SetScalarParameterValue(TEXT("RainBrightness"),bEvening ? .19f : .42f);
-        Dynamic->SetScalarParameterValue(TEXT("RainOpacity"),bEvening ? .38f : .56f);
+        case EBoardTimePhase::Noon: PhaseName=TEXT("Noon"); break;
+        case EBoardTimePhase::Afternoon: PhaseName=TEXT("Afternoon"); break;
+        case EBoardTimePhase::Evening: PhaseName=TEXT("Evening"); break;
+        default: break;
+    }
+    const FString PresetName = FString::Printf(TEXT("MI_RainStreak_%s_%s"),
+        bBoard ? TEXT("Board") : TEXT("Biome"),PhaseName);
+    const FString PresetPath = FString::Printf(
+        TEXT("/Game/RomanianPCG/Materials/%s.%s"),*PresetName,*PresetName);
+    UMaterialInterface* RainPreset = LoadObject<UMaterialInterface>(nullptr,*PresetPath);
+    if(RainPreset)
+    {
+        for(TObjectIterator<UNiagaraComponent> It;It;++It)
+        {
+            UNiagaraComponent* Rain=*It;
+            if(!Rain || Rain->GetWorld()!=&World || !Rain->GetAsset()
+                || !Rain->GetAsset()->GetName().Contains(TEXT("Rain"))) continue;
+            bool bNeedsRefresh=false;
+            for(const FNiagaraEmitterHandle& Handle:Rain->GetAsset()->GetEmitterHandles())
+            {
+                const FVersionedNiagaraEmitterData* Data=Handle.GetEmitterData();
+                if(!Data) continue;
+                for(UNiagaraRendererProperties* Renderer:Data->GetRenderers())
+                {
+                    UNiagaraSpriteRendererProperties* Sprite=Cast<UNiagaraSpriteRendererProperties>(Renderer);
+                    if(!Sprite) continue;
+                    // FaceCamera is explicit even if an emitter has SpriteFacing data.
+                    if(Sprite->FacingMode!=ENiagaraSpriteFacingMode::FaceCamera)
+                    {
+                        Sprite->FacingMode=ENiagaraSpriteFacingMode::FaceCamera;
+                        bNeedsRefresh=true;
+                    }
+                    if(Sprite->Material!=RainPreset)
+                    {
+                        Sprite->Material=RainPreset;
+                        bNeedsRefresh=true;
+                    }
+                }
+            }
+            if(bNeedsRefresh) Rain->ReinitializeSystem();
+        }
     }
 }
 
