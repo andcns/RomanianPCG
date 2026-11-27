@@ -92,7 +92,7 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     LadderTopLanding->SetRelativeLocation(FVector(0.f,0.f,785.f));
 
     // Use fitted primitive collision, NOT the imported one-piece convex hull.
-    // Four columns leave the ground-level passage walkable; deck is traversable.
+    // Simple volumes match the authored tower without relying on imported mesh collision.
     auto AddCollider=[this](const TCHAR* Name,const FVector& Center,const FVector& HalfSize)
     {
         UBoxComponent* Box=CreateDefaultSubobject<UBoxComponent>(Name);
@@ -102,27 +102,17 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
         Box->SetCollisionProfileName(TEXT("BlockAll"));
         CollisionPieces.Add(Box);
     };
-    AddCollider(TEXT("TowerColumn_00"),FVector(-430,-430,340),FVector(70,70,340));
-    AddCollider(TEXT("TowerColumn_01"),FVector(-430,430,340),FVector(70,70,340));
-    AddCollider(TEXT("TowerColumn_10"),FVector(430,-430,340),FVector(70,70,340));
-    AddCollider(TEXT("TowerColumn_11"),FVector(430,430,340),FVector(70,70,340));
-    // Four strips leave a real central opening for the ladder (no invisible lid).
-    AddCollider(TEXT("UpperDeck_North"),FVector(0,335,680),FVector(455,120,20));
-    AddCollider(TEXT("UpperDeck_South"),FVector(0,-335,680),FVector(455,120,20));
-    AddCollider(TEXT("UpperDeck_East"),FVector(335,0,680),FVector(120,215,20));
-    AddCollider(TEXT("UpperDeck_West"),FVector(-335,0,680),FVector(120,215,20));
-    // Safe invisible floor across the ladder opening. The climb is a scripted
-    // teleport/traversal, so keeping this collision enabled prevents accidental falls.
-    AddCollider(TEXT("LadderOpening_SafetyFloor"),FVector(0,0,680),FVector(215,215,20));
-    // Guardrails are separate invisible blocking volumes and can be fitted to
-    // the authored railings with preview gizmos in LVL_Biome_Graveyard.
+    // Exactly two lower side walls, leaving the front and back entrances open.
+    AddCollider(TEXT("LowerWall_Left"),FVector(0,-400,340),FVector(440,65,340));
+    AddCollider(TEXT("LowerWall_Right"),FVector(0,400,340),FVector(440,65,340));
+    // Climbing is a teleport, so the platform needs one continuous safe floor.
+    AddCollider(TEXT("UpperDeck_FullFloor"),FVector(0,0,680),FVector(455,455,20));
+    // Four simple balcony barriers prevent walking off the raised platform.
     AddCollider(TEXT("Guard_North"),FVector(0,475,885),FVector(480,35,205));
     AddCollider(TEXT("Guard_South"),FVector(0,-475,885),FVector(480,35,205));
     AddCollider(TEXT("Guard_East"),FVector(475,0,885),FVector(35,480,205));
     AddCollider(TEXT("Guard_West"),FVector(-475,0,885),FVector(35,480,205));
-    // The authored ladder mesh has no simple collision. A thin dedicated blocker
-    // prevents walking straight through the rungs without closing the tower passage.
-    // Append after existing pieces so saved manual collider indices remain stable.
+    // The tenth box is refitted to the ladder's imported mesh bounds at runtime.
     AddCollider(TEXT("Ladder_Rungs"),FVector(52.f,88.f,340.f),FVector(30.f,75.f,340.f));
     // The player is already placed above deck level after the ladder traversal.
 
@@ -140,7 +130,8 @@ void AGraveyardBellTowerBlockout::ApplyManualTuning(const FVector& LadderOffset,
     LadderBottomStart->AddRelativeLocation(LadderOffset);
     LadderTopStart->AddRelativeLocation(LadderOffset);
     LadderTopLanding->AddRelativeLocation(LadderOffset);
-    for(int32 Index=0;Index<CollisionPieces.Num() && Index<ColliderAdjustments.Num();++Index)
+    // Old saved 13-piece arrays describe a different layout; never remap them by index.
+    for(int32 Index=0;ColliderAdjustments.Num()==CollisionPieces.Num() && Index<CollisionPieces.Num();++Index)
     {
         UBoxComponent* Box=CollisionPieces[Index];
         if(Box) Box->SetRelativeTransform(ColliderAdjustments[Index]*Box->GetRelativeTransform());

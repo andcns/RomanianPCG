@@ -18,13 +18,11 @@ FVector AGraveyardVisualTuning::GetLadderPreviewOffset() const
 
 TArray<FTransform> AGraveyardVisualTuning::GetTowerPreviewCollisionAdjustments() const
 {
-    const FVector Centers[]={FVector(-430,-430,340),FVector(-430,430,340),
-        FVector(430,-430,340),FVector(430,430,340),FVector(0,335,680),
-        FVector(0,-335,680),FVector(335,0,680),FVector(-335,0,680),
+    const FVector Centers[]={FVector(0,-400,340),FVector(0,400,340),
         FVector(0,0,680),FVector(0,475,885),FVector(0,-475,885),
-        FVector(475,0,885),FVector(-475,0,885)};
+        FVector(475,0,885),FVector(-475,0,885),FVector(52,88,340)};
     TArray<FTransform> Adjustments;
-    for(int32 Index=0;Index<13;++Index)
+    for(int32 Index=0;Index<8;++Index)
     {
         const UBoxComponent* Box=TowerCollisionPreviews.IsValidIndex(Index) ? TowerCollisionPreviews[Index] : nullptr;
         const FTransform Default(FRotator::ZeroRotator,Centers[Index]);
@@ -129,22 +127,17 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     if(AuthoredLadderPreview.Succeeded()) TowerLadderPreview->SetStaticMesh(AuthoredLadderPreview.Object);
     TowerLadderPreview->SetRelativeLocation(FVector(52.f,88.f,0.f));
     TowerLadderPreview->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    const FVector Centers[]={FVector(-430,-430,340),FVector(-430,430,340),
-        FVector(430,-430,340),FVector(430,430,340),FVector(0,335,680),
-        FVector(0,-335,680),FVector(335,0,680),FVector(-335,0,680),
+    const FVector Centers[]={FVector(0,-400,340),FVector(0,400,340),
         FVector(0,0,680),FVector(0,475,885),FVector(0,-475,885),
-        FVector(475,0,885),FVector(-475,0,885)};
-    const FVector Extents[]={FVector(70,70,340),FVector(70,70,340),
-        FVector(70,70,340),FVector(70,70,340),FVector(455,120,20),
-        FVector(455,120,20),FVector(120,215,20),FVector(120,215,20),
-        FVector(215,215,20),FVector(480,35,205),FVector(480,35,205),
-        FVector(35,480,205),FVector(35,480,205)};
-    static const TCHAR* BoxNames[]={TEXT("Collision_Column_00"),TEXT("Collision_Column_01"),
-        TEXT("Collision_Column_10"),TEXT("Collision_Column_11"),TEXT("Collision_Deck_North"),
-        TEXT("Collision_Deck_South"),TEXT("Collision_Deck_East"),TEXT("Collision_Deck_West"),
-        TEXT("Collision_Ladder_SafetyFloor"),TEXT("Collision_Guard_North"),
-        TEXT("Collision_Guard_South"),TEXT("Collision_Guard_East"),TEXT("Collision_Guard_West")};
-    for(int32 Index=0;Index<13;++Index)
+        FVector(475,0,885),FVector(-475,0,885),FVector(52,88,340)};
+    const FVector Extents[]={FVector(440,65,340),FVector(440,65,340),
+        FVector(455,455,20),FVector(480,35,205),FVector(480,35,205),
+        FVector(35,480,205),FVector(35,480,205),FVector(30,75,340)};
+    static const TCHAR* BoxNames[]={TEXT("Collision_Lower_Left"),TEXT("Collision_Lower_Right"),
+        TEXT("Collision_Deck_FullFloor"),TEXT("Collision_Guard_North"),
+        TEXT("Collision_Guard_South"),TEXT("Collision_Guard_East"),
+        TEXT("Collision_Guard_West"),TEXT("Collision_Ladder")};
+    for(int32 Index=0;Index<8;++Index)
     {
         UBoxComponent* Box=CreateDefaultSubobject<UBoxComponent>(BoxNames[Index]);
         Box->SetupAttachment(BellTowerPreviewAnchor);

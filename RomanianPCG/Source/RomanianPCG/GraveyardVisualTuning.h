@@ -65,7 +65,7 @@ public:
 
     // Applied to every generated tower. Edit in LVL_Biome_Graveyard Details and save the map.
     UPROPERTY(EditInstanceOnly, Category="Tower Manual Tuning") FVector LadderPlacementOffset=FVector::ZeroVector;
-    // Thirteen entries: four columns, four deck strips, safety floor, four guards.
+    // Eight entries: two lower side walls, one complete floor, four balcony guards, one ladder.
     // Each transform is an additional local-space offset/rotation/scale on its collision box.
     UPROPERTY(EditInstanceOnly, Category="Tower Manual Tuning") TArray<FTransform> TowerColliderAdjustments;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Visual Gizmos")
