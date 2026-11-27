@@ -30,6 +30,7 @@ public:
     void CancelBellSwing();
     bool IsBellSwinging() const { return bSwinging; }
     void FlashBell(bool bCorrect);
+    virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
 
 private:

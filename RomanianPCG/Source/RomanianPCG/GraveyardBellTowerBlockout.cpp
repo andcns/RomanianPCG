@@ -10,6 +10,7 @@
 AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
 {
     PrimaryActorTick.bCanEverTick=true;
+    PrimaryActorTick.bStartWithTickEnabled=false;
     TowerRoot=CreateDefaultSubobject<USceneComponent>(TEXT("TowerRoot"));
     RootComponent=TowerRoot;
     Tags.Add(TEXT("Graveyard.BellTower"));
@@ -122,6 +123,14 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     BellFeedbackLight->SetIntensity(0.f);
     BellFeedbackLight->SetAttenuationRadius(350.f);
     BellFeedbackLight->SetCastShadows(false);
+}
+
+void AGraveyardBellTowerBlockout::BeginPlay()
+{
+    Super::BeginPlay();
+    // Initialise the resting tint once. The actor only needs to tick while flashing.
+    if(BellCylinder) BellMaterial=BellCylinder->CreateAndSetMaterialInstanceDynamic(0);
+    if(BellMaterial) BellMaterial->SetVectorParameterValue(TEXT("Color"),FLinearColor(.74f,.63f,.37f));
 }
 
 void AGraveyardBellTowerBlockout::ApplyManualTuning(const FVector& LadderOffset,
@@ -252,6 +261,7 @@ void AGraveyardBellTowerBlockout::FlashBell(bool bCorrect)
         BellFeedbackLight->SetLightColor(TintColor);
         BellFeedbackLight->SetIntensity(26000.f);
     }
+    SetActorTickEnabled(true);
 }
 
 void AGraveyardBellTowerBlockout::Tick(float DeltaSeconds)
@@ -259,10 +269,13 @@ void AGraveyardBellTowerBlockout::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     TintElapsed=FMath::Max(0.f,TintElapsed-DeltaSeconds);
     if(BellFeedbackLight) BellFeedbackLight->SetIntensity(26000.f*FMath::Clamp(TintElapsed/.65f,0.f,1.f));
-    if(!BellCylinder) return;
-    if(!BellMaterial) BellMaterial=BellCylinder->CreateAndSetMaterialInstanceDynamic(0);
-    if(!BellMaterial) return;
+    if(!BellCylinder || !BellMaterial)
+    {
+        SetActorTickEnabled(false);
+        return;
+    }
     const float Blend=FMath::Clamp(TintElapsed/.6f,0.f,1.f);
     const FLinearColor Neutral(.74f,.63f,.37f);
     BellMaterial->SetVectorParameterValue(TEXT("Color"),FMath::Lerp(Neutral,TintColor,Blend));
+    if(TintElapsed<=0.f) SetActorTickEnabled(false);
 }
