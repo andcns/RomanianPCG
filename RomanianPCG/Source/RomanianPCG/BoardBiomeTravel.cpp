@@ -347,7 +347,7 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             if(!Door) continue;
             // Choose the swing direction from the cemetery interior to the exit,
             // regardless of how an artist rotated or swapped the two leaf meshes.
-            const FVector Inward=(Door->GetStaticMeshComponent()->Bounds.Origin-GateHingeLocations[Side]).GetSafeNormal2D();
+            const FVector Inward=(GateClosedTransforms[Side].GetLocation()-GateHingeLocations[Side]).GetSafeNormal2D();
             const FVector PositiveMotion=FVector(-Inward.Y,Inward.X,0.f);
             const FVector Outward=(ExitGateLocation-BellTower->GetActorLocation()).GetSafeNormal2D();
             const float Sign=FVector::DotProduct(PositiveMotion,Outward)>=0.f ? 1.f : -1.f;
@@ -492,59 +492,29 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     const FVector Foot=BellTower->GetLadderFoot();
     const FVector Top=BellTower->GetLadderTop();
     const bool bAtFoot=FVector::Dist(Position,Foot)<240.f;
-    const bool bAtTop=FVector::Dist(Position,Top)<260.f;
+    const bool bAtTop=FVector::Dist(Position,Top)<300.f;
     if(!bAtFoot && !bAtTop) return;
-    bLadderDescending=bAtTop;
-    // Keep both directions on the same vertical line, just outside the rungs.
-    // The top entry first moves from the deck onto this line during Mount.
-    const FVector RungTop=BellTower->GetLadderClimbStart(true);
-    LadderStart=BellTower->GetLadderClimbStart(bAtTop);
-    LadderClimbEnd=bAtTop ? BellTower->GetLadderClimbStart(false) : RungTop;
-    LadderEnd=bAtTop ? Foot : Top;
-    LadderElapsed=0.f;
-    LadderPhase=ELadderPhase::Mount;
-    bLadderClimbing=true;
-    Controller->SetIgnoreMoveInput(true);
-    if(UTravellerLocomotionComponent* Locomotion=Traveller->FindComponentByClass<UTravellerLocomotionComponent>())
-        Locomotion->SetTraversalAnimationLock(true);
-    if(UCharacterMovementComponent* Movement=Traveller->GetCharacterMovement())
-    {
-        bLadderPreviousOrientToMovement=Movement->bOrientRotationToMovement;
-        Movement->StopMovementImmediately();
-        Movement->DisableMovement();
-        Movement->bOrientRotationToMovement=false;
-    }
-    // Snap to the authored start socket before playing any ladder animation.
-    // Both entry directions begin centered on the same rung plane.
-    Traveller->SetActorLocationAndRotation(LadderStart,BellTower->GetActorRotation(),false,nullptr,ETeleportType::TeleportPhysics);
-    if(USkeletalMeshComponent* Mesh=Traveller->GetMesh())
-    {
-        LadderMeshRestLocation=Mesh->GetRelativeLocation();
-        LadderMeshRestRotation=Mesh->GetRelativeRotation();
-        // Imported climbing poses face opposite the traveller's usual forward.
-        Mesh->SetRelativeRotation(LadderMeshRestRotation+FRotator(0.f,180.f,0.f));
-        LadderAnimClass=Mesh->GetAnimClass();
-        // The pawn's normal locomotion AnimBP otherwise immediately takes back
-        // control of the mesh during capsule-driven ladder travel.
-        Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-        if(!IsValid(LadderLoopAnimation.Get()))
-            LadderLoopAnimation=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/RomanianPCG/Characters/Player/Anims/Anim_Traveller_ClimbingLadder.Anim_Traveller_ClimbingLadder"));
-        if(IsValid(LadderLoopAnimation.Get()))
-            Mesh->PlayAnimation(LadderLoopAnimation.Get(),true);
-        if(UAnimSingleNodeInstance* SingleNode=Mesh->GetSingleNodeInstance())
-            SingleNode->SetPlayRate(1.4f);
-    }
+
+    // Climbing is a camera-blended teleport. The authored ladder opening is
+    // covered by a safety floor and no physical traversal animation is needed.
     const FTransform TowerTransform=BellTower->GetActorTransform();
-    const FVector Midpoint=(Foot+Top)*.5f;
-    const FVector SideCameraPosition=TowerTransform.TransformPosition(FVector(-1150.f,0.f,1050.f));
-    const FRotator SideCameraRotation=(Midpoint-SideCameraPosition).Rotation();
+    const FVector CameraPos=TowerTransform.TransformPosition(FVector(-1150.f,0.f,1050.f));
+    const FRotator CameraRot=(Top-CameraPos).Rotation();
     if(!LadderSideCamera.IsValid())
-        LadderSideCamera=GetWorld()->SpawnActor<ACameraActor>(SideCameraPosition,SideCameraRotation);
+        LadderSideCamera=GetWorld()->SpawnActor<ACameraActor>(CameraPos,CameraRot);
     else
-        LadderSideCamera->SetActorLocationAndRotation(SideCameraPosition,SideCameraRotation);
-    if(LadderSideCamera.IsValid())
-        Controller->SetViewTargetWithBlend(LadderSideCamera.Get(),.3f);
-    UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder visible climb: %s."),bAtTop ? TEXT("descending") : TEXT("ascending"));
+        LadderSideCamera->SetActorLocationAndRotation(CameraPos,CameraRot);
+    if(!bAtTop && LadderSideCamera.IsValid())
+        Controller->SetViewTargetWithBlend(LadderSideCamera.Get(),.55f);
+
+    if(UCharacterMovementComponent* Movement=Traveller->GetCharacterMovement())
+        Movement->StopMovementImmediately();
+    Traveller->SetActorLocationAndRotation(bAtTop ? Foot : Top,
+        BellTower->GetActorRotation(),false,nullptr,ETeleportType::TeleportPhysics);
+    if(bAtTop)
+        Controller->SetViewTargetWithBlend(Traveller,.55f);
+    UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder camera teleport: %s."),
+        bAtTop ? TEXT("down") : TEXT("up"));
 }
 
 void AGraveyardTravelGameMode::InteractWithBellPuzzle()
@@ -562,7 +532,7 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
         BellFeedbackUntil=GetWorld()->GetTimeSeconds()+7.;
         return;
     }
-    if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<400.f)
+    if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<ChurchInteractionRadius)
     {
         bChurchMessageOpen=true;
         return;
@@ -579,7 +549,7 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     if(!BellCamera.IsValid())
     {
         const FVector Bell=BellTower->GetBellVisualLocation();
-        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(-340.f,0.f,160.f));
+        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(0.f,-170.f,-350.f));
         const FRotator CameraRot=(Bell-CameraPos).Rotation();
         BellCamera=GetWorld()->SpawnActor<ACameraActor>(CameraPos,CameraRot);
     }
@@ -691,7 +661,7 @@ FString AGraveyardTravelGameMode::GetBellPrompt() const
     const FVector Position=Walker->GetActorLocation();
     if(!BellSequence.bSolved && BellGate.IsValid() && FVector::Dist2D(Position,ExitGateLocation)<300.f)
         return TEXT("E - Examine the closed graveyard gate");
-    if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<400.f)
+    if(bHasChurchInteraction && FVector::Dist2D(Position,ChurchInteractionLocation)<ChurchInteractionRadius)
         return TEXT("E - Read about the graveyard bell tradition");
     if(FVector::Dist2D(Position,CryptHintLocation)<750.f) return TEXT("E — Listen to the crypt's bell melody");
     if(FVector::Dist(Position,BellTower->GetLadderFoot())<240.f) return TEXT("Space - Climb the bell tower ladder");
@@ -1050,6 +1020,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     else if(!AuthoredChurch)
         UE_LOG(LogBoardBiomeTravel,Warning,TEXT("Authored SM_Church missing; generator placeholder retained."));
     bHasChurchInteraction=false;
+    ChurchInteractionRadius=400.f;
     if(const USceneComponent* ChurchAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church")))
     {
         ChurchInteractionLocation=ChurchAnchor->GetComponentLocation();
@@ -1077,6 +1048,15 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     }
     if(ChurchVisualAnchor && bTunedObjects)
         ChurchInteractionLocation=(ChurchOffset*ChurchVisualAnchor->GetComponentTransform()).GetLocation();
+    if(AuthoredChurch && ChurchVisualAnchor)
+    {
+        // Large authored churches have pivots far from their doorway. Use a
+        // footprint-aware interaction radius instead of the old 400 cm point.
+        const FVector Half=AuthoredChurch->GetBounds().BoxExtent;
+        const FVector Scale=(bTunedObjects ? (ChurchOffset*ChurchVisualAnchor->GetComponentTransform())
+            : ChurchVisualAnchor->GetComponentTransform()).GetScale3D().GetAbs();
+        ChurchInteractionRadius=FMath::Max(600.f,FMath::Max(Half.X*Scale.X,Half.Y*Scale.Y)+300.f);
+    }
     UE_LOG(LogBoardBiomeTravel,Display,TEXT("Graveyard church interaction: %s at %s"),
         bHasChurchInteraction ? TEXT("located") : TEXT("no church component found"),*ChurchInteractionLocation.ToCompactString());
 

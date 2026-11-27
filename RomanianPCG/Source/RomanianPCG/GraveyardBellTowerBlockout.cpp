@@ -89,7 +89,7 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     LadderTopStart->SetRelativeLocation(FVector(0.f,0.f,700.f));
     LadderTopLanding=CreateDefaultSubobject<USceneComponent>(TEXT("LadderTopLanding"));
     LadderTopLanding->SetupAttachment(TowerRoot);
-    LadderTopLanding->SetRelativeLocation(FVector(170.f,0.f,785.f));
+    LadderTopLanding->SetRelativeLocation(FVector(0.f,0.f,785.f));
 
     // Use fitted primitive collision, NOT the imported one-piece convex hull.
     // Four columns leave the ground-level passage walkable; deck is traversable.

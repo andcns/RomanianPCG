@@ -128,6 +128,7 @@ private:
     FVector CryptHintLocation=FVector::ZeroVector;
     FVector ChurchInteractionLocation=FVector::ZeroVector;
     bool bHasChurchInteraction=false;
+    float ChurchInteractionRadius=400.f;
     bool bChurchMessageOpen=false;
     bool bBellPuzzleReady=false;
     bool bBellMode=false;
