@@ -505,15 +505,37 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     else
         LadderSideCamera->SetActorLocationAndRotation(CameraPos,CameraRot);
     if(!bAtTop && LadderSideCamera.IsValid())
-        Controller->SetViewTargetWithBlend(LadderSideCamera.Get(),.55f);
+        Controller->SetViewTargetWithBlend(LadderSideCamera.Get(),1.35f);
 
-    if(UCharacterMovementComponent* Movement=Traveller->GetCharacterMovement())
-        Movement->StopMovementImmediately();
-    Traveller->SetActorLocationAndRotation(bAtTop ? Foot : Top,
-        BellTower->GetActorRotation(),false,nullptr,ETeleportType::TeleportPhysics);
     if(bAtTop)
-        Controller->SetViewTargetWithBlend(Traveller,.55f);
-    UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder camera teleport: %s."),
+        Controller->SetViewTargetWithBlend(Traveller,1.1f);
+    // A short black midpoint masks the instant teleport without showing the
+    // avatar sliding through the floor while the longer camera blend plays.
+    Controller->SetIgnoreMoveInput(true);
+    if(APlayerCameraManager* Manager=Controller->PlayerCameraManager)
+        Manager->StartCameraFade(0.f,1.f,.28f,FLinearColor::Black,false,true);
+    TWeakObjectPtr<ACharacter> WeakTraveller=Traveller;
+    TWeakObjectPtr<APlayerController> WeakController=Controller;
+    const FVector Destination=bAtTop ? Foot : Top;
+    const FRotator Facing=BellTower->GetActorRotation();
+    FTimerHandle TeleportTimer;
+    GetWorldTimerManager().SetTimer(TeleportTimer,FTimerDelegate::CreateWeakLambda(this,
+        [WeakTraveller,WeakController,Destination,Facing]()
+        {
+            if(ACharacter* Character=WeakTraveller.Get())
+            {
+                if(UCharacterMovementComponent* Movement=Character->GetCharacterMovement())
+                    Movement->StopMovementImmediately();
+                Character->SetActorLocationAndRotation(Destination,Facing,false,nullptr,ETeleportType::TeleportPhysics);
+            }
+            if(APlayerController* PC=WeakController.Get())
+            {
+                PC->SetIgnoreMoveInput(false);
+                if(APlayerCameraManager* Manager=PC->PlayerCameraManager)
+                    Manager->StartCameraFade(1.f,0.f,.8f,FLinearColor::Black,false,false);
+            }
+        }),.32f,false);
+    UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder faded teleport: %s."),
         bAtTop ? TEXT("down") : TEXT("up"));
 }
 
@@ -549,7 +571,7 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     if(!BellCamera.IsValid())
     {
         const FVector Bell=BellTower->GetBellVisualLocation();
-        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(0.f,-170.f,-350.f));
+        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(0.f,-340.f,-670.f));
         const FRotator CameraRot=(Bell-CameraPos).Rotation();
         BellCamera=GetWorld()->SpawnActor<ACameraActor>(CameraPos,CameraRot);
     }
