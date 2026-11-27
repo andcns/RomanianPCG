@@ -571,7 +571,7 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     if(!BellCamera.IsValid())
     {
         const FVector Bell=BellTower->GetBellVisualLocation();
-        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(0.f,-340.f,-670.f));
+        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(0.f,-650.f,-280.f));
         const FRotator CameraRot=(Bell-CameraPos).Rotation();
         BellCamera=GetWorld()->SpawnActor<ACameraActor>(CameraPos,CameraRot);
     }
