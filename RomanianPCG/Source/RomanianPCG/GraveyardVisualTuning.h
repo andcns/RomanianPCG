@@ -61,6 +61,12 @@ public:
     TObjectPtr<UArrowComponent> ChurchFrontArrow;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Landmarks")
     TObjectPtr<UArrowComponent> BellTowerLadderArrow;
+
+    // Applied to every generated tower. Edit in LVL_Biome_Graveyard Details and save the map.
+    UPROPERTY(EditInstanceOnly, Category="Tower Manual Tuning") FVector LadderPlacementOffset=FVector::ZeroVector;
+    // Eight entries in order: four columns, north/south/east/west deck strips.
+    // Each transform is an additional local-space offset/rotation/scale on its collision box.
+    UPROPERTY(EditInstanceOnly, Category="Tower Manual Tuning") TArray<FTransform> TowerColliderAdjustments;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
     TArray<TObjectPtr<UStaticMeshComponent>> GateLeaves;
 

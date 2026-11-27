@@ -412,7 +412,7 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
                     LadderPhase=ELadderPhase::Dismount;
                     LadderElapsed=0.f;
                     // Hide the step off the ladder behind the camera blend.
-                    Controller->SetViewTargetWithBlend(Climber,.35f);
+                    if(bLadderDescending) Controller->SetViewTargetWithBlend(Climber,.35f);
                 }
             }
             else if(LadderPhase==ELadderPhase::Dismount && LadderElapsed<ExitDuration)
@@ -536,7 +536,7 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     }
     const FTransform TowerTransform=BellTower->GetActorTransform();
     const FVector Midpoint=(Foot+Top)*.5f;
-    const FVector SideCameraPosition=TowerTransform.TransformPosition(FVector(-580.f,850.f,455.f));
+    const FVector SideCameraPosition=TowerTransform.TransformPosition(FVector(1150.f,0.f,1050.f));
     const FRotator SideCameraRotation=(Midpoint-SideCameraPosition).Rotation();
     if(!LadderSideCamera.IsValid())
         LadderSideCamera=GetWorld()->SpawnActor<ACameraActor>(SideCameraPosition,SideCameraRotation);
@@ -601,7 +601,13 @@ void AGraveyardTravelGameMode::LeaveBellMode()
     {
         Controller->SetIgnoreMoveInput(false);
         Controller->SetIgnoreLookInput(false);
-        if(Controller->GetPawn()) Controller->SetViewTargetWithBlend(Controller->GetPawn(),.3f);
+        // Remain on the authored fixed camera while standing on the tower.
+        if(Controller->GetPawn() && BellTower.IsValid() &&
+           FVector::Dist(Controller->GetPawn()->GetActorLocation(),BellTower->GetLadderTop())<300.f)
+        {
+            if(LadderSideCamera.IsValid()) Controller->SetViewTargetWithBlend(LadderSideCamera.Get(),.3f);
+        }
+        else if(Controller->GetPawn()) Controller->SetViewTargetWithBlend(Controller->GetPawn(),.3f);
     }
 }
 
@@ -910,7 +916,12 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             TowerScale=Desired.GetScale3D();
         }
         BellTower=GetWorld()->SpawnActor<AGraveyardBellTowerBlockout>(TowerLocation,TowerFacing,Spawn);
-        if(BellTower.IsValid()) BellTower->SetActorScale3D(TowerScale);
+        if(BellTower.IsValid())
+        {
+            BellTower->SetActorScale3D(TowerScale);
+            if(VisualTuning) BellTower->ApplyManualTuning(
+                VisualTuning->LadderPlacementOffset,VisualTuning->TowerColliderAdjustments);
+        }
         if(!BellTower.IsValid())
             UE_LOG(LogBoardBiomeTravel,Error,TEXT("Could not spawn bell tower blockout at authored landmark."));
     }
@@ -931,8 +942,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             ? CryptOffset*HintFrame : HintFrame;
         TInlineComponentArray<UStaticMeshComponent*> CryptParts;
         Generator->GetComponents(CryptParts);
-        if(bTunedObjects &&
-            VisualTuning->CryptPreview && VisualTuning->CryptPreview->GetStaticMesh())
+        if(VisualTuning && VisualTuning->CryptPreview && VisualTuning->CryptPreview->GetStaticMesh())
         {
             // The generator can own its crypt as separate spawned actors, not just
             // components on the generator itself. Remove all nearby old crypt
@@ -947,8 +957,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
                 for(UStaticMeshComponent* Part:ActorMeshes)
                 {
                     const UStaticMesh* Mesh=Part->GetStaticMesh();
-                    if(!Mesh || !Mesh->GetName().Equals(TEXT("crypt"),ESearchCase::IgnoreCase) ||
-                       FVector::Dist2D(Part->GetComponentLocation(),CryptHintLocation)>1800.f) continue;
+                    if(!Mesh || !Mesh->GetName().Contains(TEXT("crypt"),ESearchCase::IgnoreCase)) continue;
                     Part->SetVisibility(false,true);
                     Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
                     ++RemovedOldCrypts;
@@ -959,7 +968,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             for(UStaticMeshComponent* Part:CryptParts)
                 if((Part->GetName().Contains(TEXT("Crypt")) ||
                     (Part->GetStaticMesh() && Part->GetStaticMesh()->GetName().Contains(TEXT("crypt"),ESearchCase::IgnoreCase))) &&
-                   FVector::Dist2D(Part->GetComponentLocation(),CryptHintLocation)<1800.f)
+                   true)
                 {
                     Part->SetVisibility(false,true);
                     Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -980,17 +989,14 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         }
         else
         {
-            // Legacy layout when no artist capture exists.
+            // Never leave a legacy crypt visible, even in an uncaptured layout.
             for(UStaticMeshComponent* Part:CryptParts)
             {
-                if(!Part->GetName().Contains(TEXT("Crypt")) || FVector::Dist2D(Part->GetComponentLocation(),CryptHintLocation)>800.f) continue;
-                const FVector Relative=Part->GetComponentLocation()-CryptHintLocation;
-                const FTransform Correction=(VisualTuning && VisualTuning->CryptPreview)
-                    ? VisualTuning->CryptPreview->GetRelativeTransform() : FTransform(FRotator(0,180.f,0));
-                Part->SetMobility(EComponentMobility::Movable);
-                Part->SetWorldLocation(CryptHintLocation+Correction.TransformPosition(Relative));
-                Part->SetWorldRotation(Correction.GetRotation()*Part->GetComponentQuat());
-                Part->SetWorldScale3D(Part->GetComponentScale()*Correction.GetScale3D());
+                if(!Part->GetName().Contains(TEXT("Crypt")) &&
+                   !(Part->GetStaticMesh() && Part->GetStaticMesh()->GetName().Contains(TEXT("crypt"),ESearchCase::IgnoreCase))) continue;
+                Part->SetVisibility(false,true);
+                Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
             }
         }
         CryptHintLocation=CryptFrame.GetLocation();
@@ -1000,7 +1006,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     const USceneComponent* ChurchVisualAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Church"));
     if(!ChurchVisualAnchor) ChurchVisualAnchor=FindLandmark(*Generator,TEXT("Biome.Landmark.Chapel"));
     UStaticMesh* AuthoredChurch=LoadObject<UStaticMesh>(nullptr,
-        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/SM_Church.SM_Church"));
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/SM_Church_UVd.SM_Church_UVd"));
     if(ChurchVisualAnchor && AuthoredChurch)
     {
         TInlineComponentArray<UStaticMeshComponent*> Parts;

@@ -121,6 +121,19 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     BellFeedbackLight->SetCastShadows(false);
 }
 
+void AGraveyardBellTowerBlockout::ApplyManualTuning(const FVector& LadderOffset, const TArray<FTransform>& ColliderAdjustments)
+{
+    LadderMesh->AddRelativeLocation(LadderOffset);
+    LadderBottomStart->AddRelativeLocation(LadderOffset);
+    LadderTopStart->AddRelativeLocation(LadderOffset);
+    LadderTopLanding->AddRelativeLocation(LadderOffset);
+    for(int32 Index=0;Index<CollisionPieces.Num() && Index<ColliderAdjustments.Num();++Index)
+    {
+        UBoxComponent* Box=CollisionPieces[Index];
+        if(Box) Box->SetRelativeTransform(ColliderAdjustments[Index]*Box->GetRelativeTransform());
+    }
+}
+
 FVector AGraveyardBellTowerBlockout::GetLadderFoot() const
 {
     return LadderBottomStart->GetComponentLocation();
