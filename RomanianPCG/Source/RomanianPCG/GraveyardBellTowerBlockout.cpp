@@ -111,6 +111,15 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     AddCollider(TEXT("UpperDeck_South"),FVector(0,-335,680),FVector(455,120,20));
     AddCollider(TEXT("UpperDeck_East"),FVector(335,0,680),FVector(120,215,20));
     AddCollider(TEXT("UpperDeck_West"),FVector(-335,0,680),FVector(120,215,20));
+    // Safe invisible floor across the ladder opening. The climb is a scripted
+    // teleport/traversal, so keeping this collision enabled prevents accidental falls.
+    AddCollider(TEXT("LadderOpening_SafetyFloor"),FVector(0,0,680),FVector(215,215,20));
+    // Guardrails are separate invisible blocking volumes and can be fitted to
+    // the authored railings with preview gizmos in LVL_Biome_Graveyard.
+    AddCollider(TEXT("Guard_North"),FVector(0,475,885),FVector(480,35,205));
+    AddCollider(TEXT("Guard_South"),FVector(0,-475,885),FVector(480,35,205));
+    AddCollider(TEXT("Guard_East"),FVector(475,0,885),FVector(35,480,205));
+    AddCollider(TEXT("Guard_West"),FVector(-475,0,885),FVector(35,480,205));
     // The player is already placed above deck level after the ladder traversal.
 
     BellFeedbackLight=CreateDefaultSubobject<UPointLightComponent>(TEXT("BellFeedbackLight"));

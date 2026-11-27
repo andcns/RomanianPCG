@@ -536,7 +536,7 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     }
     const FTransform TowerTransform=BellTower->GetActorTransform();
     const FVector Midpoint=(Foot+Top)*.5f;
-    const FVector SideCameraPosition=TowerTransform.TransformPosition(FVector(1150.f,0.f,1050.f));
+    const FVector SideCameraPosition=TowerTransform.TransformPosition(FVector(-1150.f,0.f,1050.f));
     const FRotator SideCameraRotation=(Midpoint-SideCameraPosition).Rotation();
     if(!LadderSideCamera.IsValid())
         LadderSideCamera=GetWorld()->SpawnActor<ACameraActor>(SideCameraPosition,SideCameraRotation);
