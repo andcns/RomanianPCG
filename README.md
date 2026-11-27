@@ -8,7 +8,7 @@ resources and route choices. PCG recombines authored rules and validates results
 
 ## Open the project
 
-1. Install Unreal Engine **5.8.3** and Git with Git LFS. Use the same engine patch across the team.
+1. Install Unreal Engine **5.8.4** and Git with Git LFS. Use the same engine patch across the team.
 2. Clone the repository. From the repository root, run `git lfs install --local` and `git lfs pull`.
 3. Open `RomanianPCG/RomanianPCG.uproject`.
 4. The startup map is `Content/TopDown/Lvl_TopDown.umap`. Press Play and click the floating arrows to travel the board.
@@ -59,7 +59,9 @@ developer scratch content are ignored. Authored `Build/` settings, map data,
 plugin source and external map actors/objects remain tracked. Lower-case binary
 extensions are covered by LFS. Packaged builds go outside the source repository.
 
-## Team ownership
+## Provisional responsibility plan
+
+These are planning roles, not verified contribution credits. Confirm actual contributors before publishing the jam submission.
 
 | Person | Responsibility |
 | --- | --- |

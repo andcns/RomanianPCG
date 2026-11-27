@@ -8,6 +8,7 @@
 
 class UAudioComponent;
 class UStaticMeshComponent;
+class UStaticMesh;
 class UAnimMontage;
 class UAnimSequence;
 class UBoardRumorWidget;
@@ -281,6 +282,10 @@ private:
 
     UPROPERTY()
     TObjectPtr<UAnimSequence> WalkAnimation;
+
+    // Cook-visible dependency for closure markers on blocked board roads.
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> RoadClosureSignMesh;
 
     TWeakObjectPtr<UAnimMontage> TravelMontage;
     TWeakObjectPtr<UAudioComponent> TravelFootsteps;

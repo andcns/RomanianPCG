@@ -20,7 +20,7 @@ FVector AGraveyardVisualTuning::GetLadderPreviewOffset() const
 // array can contain null entries in older placed tuning actors after recompilation.
 static TArray<UBoxComponent*> ResolveTowerPreviewBoxes(const AGraveyardVisualTuning* Actor)
 {
-    static const FName Names[]={
+    static const FName TowerCollisionNames[]={
         TEXT("Collision_Lower_Left"),TEXT("Collision_Lower_Right"),
         TEXT("Collision_Deck_FullFloor"),TEXT("Collision_Guard_North"),
         TEXT("Collision_Guard_South"),TEXT("Collision_Guard_East"),
@@ -28,7 +28,7 @@ static TArray<UBoxComponent*> ResolveTowerPreviewBoxes(const AGraveyardVisualTun
     TArray<UBoxComponent*> Components;
     Actor->GetComponents<UBoxComponent>(Components);
     TArray<UBoxComponent*> Result;
-    for(const FName Name : Names)
+    for(const FName Name : TowerCollisionNames)
     {
         UBoxComponent* Found=nullptr;
         for(UBoxComponent* Candidate : Components)

@@ -148,6 +148,9 @@ ABoardNavigationController::ABoardNavigationController()
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Walk(
         TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd"));
     WalkAnimation = Walk.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> ClosureSign(
+        TEXT("/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/sign"));
+    RoadClosureSignMesh = ClosureSign.Object;
 }
 
 void ABoardNavigationController::BeginPlay()
@@ -488,8 +491,7 @@ void ABoardNavigationController::RefreshBlockedRoadSigns()
     if (!Run || !Run->IsInitialized()) return;
     const TArray<int32>& Visited = Run->GetState().ArrivedNodeIDs;
 
-    static UStaticMesh* SignMesh = LoadObject<UStaticMesh>(
-        nullptr, TEXT("/Game/RomanianPCG/Art/ThirdParty/Kenney_Scatter/FBX_format/sign.sign"));
+    UStaticMesh* SignMesh = RoadClosureSignMesh.Get();
     if (!SignMesh)
     {
         UE_LOG(LogBoardNavigation, Warning, TEXT("Road closure sign mesh was not found."));

@@ -311,7 +311,10 @@ bool FBoardRunRules::AssignNodes(FBoardNavigationGraph& Graph, const UBoardNavig
     TArray<int32> InnCandidates;
     for (const FBoardNavigationNode& Node : Graph.Nodes)
     {
-        if (Node.NodeID==Graph.Start || Node.bIsFinish || Node.NodeType==EBoardNodeType::Graveyard) continue;
+        // Never replace a route's guaranteed opening lesson with a paid inn.
+        // The lesson frontier is allocated first and must remain traversable.
+        if (Node.NodeID==Graph.Start || Node.bIsFinish || Node.NodeType==EBoardNodeType::Graveyard
+            || Node.bFreeKnowledge) continue;
         if (!Graph.Links.IsValidIndex(Node.NodeID) || Graph.Links[Node.NodeID].Num()!=1) continue;
         const int32 Next=Graph.Links[Node.NodeID][0].Destination;
         if (Graph.Links.IsValidIndex(Next) && Graph.Links[Next].Num()>=2)
