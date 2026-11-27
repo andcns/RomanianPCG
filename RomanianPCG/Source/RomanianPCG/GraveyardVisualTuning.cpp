@@ -4,10 +4,32 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/ArrowComponent.h"
+#include "Components/BoxComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
+
+FVector AGraveyardVisualTuning::GetLadderPreviewOffset() const
+{
+    return TowerLadderPreview
+        ? TowerLadderPreview->GetRelativeLocation()-FVector(52.f,88.f,0.f) : FVector::ZeroVector;
+}
+
+TArray<FTransform> AGraveyardVisualTuning::GetTowerPreviewCollisionAdjustments() const
+{
+    const FVector Centers[]={FVector(-430,-430,340),FVector(-430,430,340),
+        FVector(430,-430,340),FVector(430,430,340),FVector(0,335,680),
+        FVector(0,-335,680),FVector(335,0,680),FVector(-335,0,680)};
+    TArray<FTransform> Adjustments;
+    for(int32 Index=0;Index<8;++Index)
+    {
+        const UBoxComponent* Box=TowerCollisionPreviews.IsValidIndex(Index) ? TowerCollisionPreviews[Index] : nullptr;
+        const FTransform Default(FRotator::ZeroRotator,Centers[Index]);
+        Adjustments.Add(Box ? Box->GetRelativeTransform().GetRelativeTransform(Default) : FTransform::Identity);
+    }
+    return Adjustments;
+}
 
 AGraveyardVisualTuning::AGraveyardVisualTuning()
 {
@@ -73,7 +95,7 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     ChurchPreviewProxy=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Church_ViewportProxy"));
     ChurchPreviewProxy->SetupAttachment(ChurchPreviewAnchor);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredChurchPreview(
-        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/SM_Church.SM_Church"));
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/SM_Church_UVd.SM_Church_UVd"));
     if(AuthoredChurchPreview.Succeeded())
     {
         ChurchPreviewProxy->SetStaticMesh(AuthoredChurchPreview.Object);
@@ -88,10 +110,43 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
     ChurchPreviewProxy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BellTowerPreviewProxy=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BellTower_ViewportProxy"));
     BellTowerPreviewProxy->SetupAttachment(BellTowerPreviewAnchor);
-    if(PreviewCube.Succeeded()) BellTowerPreviewProxy->SetStaticMesh(PreviewCube.Object);
-    BellTowerPreviewProxy->SetRelativeLocation(FVector(0,0,300));
-    BellTowerPreviewProxy->SetRelativeScale3D(FVector(4.5f,4.5f,6.f));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredTowerPreview(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/bellTower_Tower.bellTower_Tower"));
+    if(AuthoredTowerPreview.Succeeded()) BellTowerPreviewProxy->SetStaticMesh(AuthoredTowerPreview.Object);
+    else if(PreviewCube.Succeeded())
+    {
+        BellTowerPreviewProxy->SetStaticMesh(PreviewCube.Object);
+        BellTowerPreviewProxy->SetRelativeLocation(FVector(0,0,300));
+        BellTowerPreviewProxy->SetRelativeScale3D(FVector(4.5f,4.5f,6.f));
+    }
     BellTowerPreviewProxy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    TowerLadderPreview=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Tower_Ladder_GIZMO"));
+    TowerLadderPreview->SetupAttachment(BellTowerPreviewAnchor);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> AuthoredLadderPreview(
+        TEXT("/Game/RomanianPCG/Art/Authored/EnvModels/bellTower_Ladder.bellTower_Ladder"));
+    if(AuthoredLadderPreview.Succeeded()) TowerLadderPreview->SetStaticMesh(AuthoredLadderPreview.Object);
+    TowerLadderPreview->SetRelativeLocation(FVector(52.f,88.f,0.f));
+    TowerLadderPreview->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    const FVector Centers[]={FVector(-430,-430,340),FVector(-430,430,340),
+        FVector(430,-430,340),FVector(430,430,340),FVector(0,335,680),
+        FVector(0,-335,680),FVector(335,0,680),FVector(-335,0,680)};
+    const FVector Extents[]={FVector(70,70,340),FVector(70,70,340),
+        FVector(70,70,340),FVector(70,70,340),FVector(455,120,20),
+        FVector(455,120,20),FVector(120,215,20),FVector(120,215,20)};
+    static const TCHAR* BoxNames[]={TEXT("Collision_Column_00"),TEXT("Collision_Column_01"),
+        TEXT("Collision_Column_10"),TEXT("Collision_Column_11"),TEXT("Collision_Deck_North"),
+        TEXT("Collision_Deck_South"),TEXT("Collision_Deck_East"),TEXT("Collision_Deck_West")};
+    for(int32 Index=0;Index<8;++Index)
+    {
+        UBoxComponent* Box=CreateDefaultSubobject<UBoxComponent>(BoxNames[Index]);
+        Box->SetupAttachment(BellTowerPreviewAnchor);
+        Box->SetRelativeLocation(Centers[Index]);
+        Box->SetBoxExtent(Extents[Index]);
+        Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Box->SetHiddenInGame(true);
+        Box->ShapeColor=FColor::Cyan;
+        TowerCollisionPreviews.Add(Box);
+    }
     // Arrows sit on the FRONT faces, pointing outwards toward the approach.
     ChurchFrontArrow=CreateDefaultSubobject<UArrowComponent>(TEXT("Church_FRONT_EntranceSide"));
     ChurchFrontArrow->SetupAttachment(ChurchPreviewAnchor);

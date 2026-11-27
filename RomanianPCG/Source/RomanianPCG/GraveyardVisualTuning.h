@@ -7,6 +7,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class UPointLightComponent;
 class UArrowComponent;
+class UBoxComponent;
 
 USTRUCT(BlueprintType)
 struct FGraveyardLayoutTuning
@@ -67,6 +68,12 @@ public:
     // Eight entries in order: four columns, north/south/east/west deck strips.
     // Each transform is an additional local-space offset/rotation/scale on its collision box.
     UPROPERTY(EditInstanceOnly, Category="Tower Manual Tuning") TArray<FTransform> TowerColliderAdjustments;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Visual Gizmos")
+    TObjectPtr<UStaticMeshComponent> TowerLadderPreview;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Visual Gizmos")
+    TArray<TObjectPtr<UBoxComponent>> TowerCollisionPreviews;
+    FVector GetLadderPreviewOffset() const;
+    TArray<FTransform> GetTowerPreviewCollisionAdjustments() const;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
     TArray<TObjectPtr<UStaticMeshComponent>> GateLeaves;
 

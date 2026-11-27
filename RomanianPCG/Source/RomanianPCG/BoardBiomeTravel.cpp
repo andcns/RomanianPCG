@@ -919,8 +919,15 @@ void AGraveyardTravelGameMode::PrepareEncounter()
         if(BellTower.IsValid())
         {
             BellTower->SetActorScale3D(TowerScale);
-            if(VisualTuning) BellTower->ApplyManualTuning(
-                VisualTuning->LadderPlacementOffset,VisualTuning->TowerColliderAdjustments);
+            if(VisualTuning)
+            {
+                TArray<FTransform> ColliderEdits=VisualTuning->GetTowerPreviewCollisionAdjustments();
+                // Legacy numeric adjustments remain additive for existing saved maps.
+                for(int32 Index=0;Index<ColliderEdits.Num() && Index<VisualTuning->TowerColliderAdjustments.Num();++Index)
+                    ColliderEdits[Index]=VisualTuning->TowerColliderAdjustments[Index]*ColliderEdits[Index];
+                BellTower->ApplyManualTuning(VisualTuning->LadderPlacementOffset+
+                    VisualTuning->GetLadderPreviewOffset(),ColliderEdits);
+            }
         }
         if(!BellTower.IsValid())
             UE_LOG(LogBoardBiomeTravel,Error,TEXT("Could not spawn bell tower blockout at authored landmark."));
