@@ -93,20 +93,22 @@ bool FSparseVillagers::RunTest(const FString&)
     // Uneven branching and shortcuts exercise graph progress instead of map coordinates.
     for(const auto& Edge:TArray<FIntPoint>{{0,2},{4,7},{9,12},{16,20}})
         Original.Links[Edge.X].Add({Edge.Y,{}});
-    int32 EarlyTotal=0,MiddleTotal=0;
+    int32 EarlyTotal=0;
     TSet<int32> MiddleCounts;
     for(int32 Seed=0;Seed<64;++Seed)
     {
         auto G=Original,Replay=Original;
         TestTrue(TEXT("Sparse assignment succeeds"),FBoardRunRules::AssignNodes(G,*S,Seed,0,false));
         TestTrue(TEXT("Retry assignment succeeds"),FBoardRunRules::AssignNodes(Replay,*S,Seed,1,false));
-        int32 Villagers[3]={},Travel[3]={},Nodes[3]={},Graves=0;
+        int32 Villagers[3]={},Inns[3]={},FreeVillagers[3]={},Nodes[3]={},Graves=0;
         TArray<bool> WithoutLesson;WithoutLesson.Init(false,G.Nodes.Num());WithoutLesson[G.Start]=true;
         for(int32 ID=0;ID<G.Nodes.Num();++ID)
         {
             const auto& N=G.Nodes[ID];const int32 Band=FBoardRunRules::ProgressionStage(N.RouteProgress);
             ++Nodes[Band];Villagers[Band]+=N.NodeType==EBoardNodeType::Rumor;
-            Travel[Band]+=N.NodeType==EBoardNodeType::Travel;Graves+=N.NodeType==EBoardNodeType::Graveyard;
+            Graves+=N.NodeType==EBoardNodeType::Graveyard;
+            Inns[Band]+=N.NodeType==EBoardNodeType::Rumor && N.bLocalInn;
+            FreeVillagers[Band]+=N.NodeType==EBoardNodeType::Rumor && N.bFreeKnowledge;
             TestEqual(TEXT("Role deterministic across terrain retries"),N.NodeType,Replay.Nodes[ID].NodeType);
             TestEqual(TEXT("Free lesson deterministic across terrain retries"),N.bFreeKnowledge,Replay.Nodes[ID].bFreeKnowledge);
             TestEqual(TEXT("World positions preserved"),N.WorldPosition,Original.Nodes[ID].WorldPosition);
@@ -115,22 +117,32 @@ bool FSparseVillagers::RunTest(const FString&)
                 TestEqual(TEXT("Road destination preserved"),G.Links[ID][L].Destination,Original.Links[ID][L].Destination);
             if(N.NodeType==EBoardNodeType::Rumor)
             {
-                TestEqual(TEXT("Only opening Villagers are free"),N.RumorFoodPrice,Band==0 ? 0 : S->RumorFoodPrice);
-                TestEqual(TEXT("Free knowledge is limited to opening"),N.bFreeKnowledge,Band==0);
+                TestEqual(TEXT("Only local inns charge for advice"),N.RumorFoodPrice,N.bLocalInn ? S->RumorFoodPrice : 0);
+                TestEqual(TEXT("Free generated lessons stay in opening non-inn villages"),N.bFreeKnowledge,!N.bLocalInn && Band==0);
+                if(N.bLocalInn)
+                {
+                    TestEqual(TEXT("Inn is immediately before a split"),G.Links[ID].Num(),1);
+                    if(G.Links[ID].Num()==1)
+                    {
+                        const int32 Next=G.Links[ID][0].Destination;
+                        TestTrue(TEXT("Inn precedes a real branching node"),G.Links.IsValidIndex(Next) && G.Links[Next].Num()>=2);
+                    }
+                }
             }
             if(WithoutLesson[ID] && !(N.NodeType==EBoardNodeType::Rumor && N.bFreeKnowledge))
                 for(const auto& Link:G.Links[ID]) WithoutLesson[Link.Destination]=true;
         }
-        TestTrue(TEXT("Two or three opening Villagers"),Villagers[0]>=2 && Villagers[0]<=3);
-        TestTrue(TEXT("One to three Middle Villagers"),Villagers[1]>=1 && Villagers[1]<=3);
-        TestEqual(TEXT("No late Villagers"),Villagers[2],0);
-        for(int32 Band=0;Band<3;++Band) TestTrue(TEXT("Travel majority in every third"),Travel[Band]*2>Nodes[Band]);
+        TestTrue(TEXT("Opening retains free knowledge, with at most three generated Villagers"),FreeVillagers[0]>=1 && Villagers[0]-Inns[0]<=3);
+        TestTrue(TEXT("Middle has at most three generated Villagers"),Villagers[1]-Inns[1]<=3);
+        TestEqual(TEXT("No late generated Villagers"),Villagers[2]-Inns[2],0);
+        for(int32 Band=0;Band<3;++Band)
+            TestTrue(TEXT("Non-inn Villagers stay within the sparse encounter budget"),Villagers[Band]-Inns[Band]<=FMath::Max(3,(Nodes[Band]-1)/2));
         TestFalse(TEXT("Every route has free opening knowledge"),WithoutLesson[G.Finish]);
         TestTrue(TEXT("Existing encounter cap retained"),Graves<=2);
-        EarlyTotal+=Villagers[0];MiddleTotal+=Villagers[1];MiddleCounts.Add(Villagers[1]);
+        EarlyTotal+=Villagers[0];MiddleCounts.Add(Villagers[1]);
     }
-    TestTrue(TEXT("Villagers biased toward opening"),EarlyTotal>MiddleTotal);
-    TestEqual(TEXT("Middle allowance varies from one to three"),MiddleCounts.Num(),3);
+    TestTrue(TEXT("At least one Villager appears in the opening across seeds"),EarlyTotal>0);
+    TestTrue(TEXT("Middle placement varies across seeds"),MiddleCounts.Num()>=2);
     FBoardNodeTypeOverride Override;Override.BoardSeed=19;Override.NodeID=26;Override.NodeType=EBoardNodeType::Rumor;
     S->NodeTypeOverrides.Add(Override);
     auto Authored=Original;

@@ -5,10 +5,8 @@
 #include "BoardSfxBank.h"
 #include "GraveyardBellTowerBlockout.h"
 #include "GraveyardVisualTuning.h"
-#include "TravellerLocomotionComponent.h"
 #include "Components/AudioComponent.h"
 #include "Camera/CameraActor.h"
-#include "GameFramework/SpringArmComponent.h"
 #include "Sound/SoundBase.h"
 #include "BoardNavigationController.h"
 #include "BoardVisualTransition.h"
@@ -19,8 +17,6 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Animation/AnimSequence.h"
-#include "Animation/AnimSingleNodeInstance.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/TriggerBox.h"
@@ -352,115 +348,14 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
             const FVector Outward=(ExitGateLocation-BellTower->GetActorLocation()).GetSafeNormal2D();
             const float Sign=FVector::DotProduct(PositiveMotion,Outward)>=0.f ? 1.f : -1.f;
             const float Yaw=Sign*95.f*Smooth;
-            if(Door)
-            {
-                // Swing the leaf around its far bottom corner, not the mesh pivot.
-                const FTransform& Closed=GateClosedTransforms[Side];
-                const FQuat OpenRotation(FVector::UpVector,FMath::DegreesToRadians(Yaw));
-                const FVector Hinge=GateHingeLocations[Side];
-                Door->SetActorLocationAndRotation(Hinge+OpenRotation.RotateVector(Closed.GetLocation()-Hinge),
-                    (OpenRotation*Closed.GetRotation()).Rotator());
-                continue;
-            }
-            const float HalfWidth=GateLeafWidths[Side]*.5f;
-            const FVector Hinge=ExitGateLocation+FVector(0,0,GateLeafBaseOffsets[Side])
-                +ExitGateRotation.RotateVector(FVector(0.f,Sign*GateLeafWidths[Side],0.f));
-            const FVector CentreOffset=FRotator(0.f,Yaw,0.f).RotateVector(
-                ExitGateRotation.RotateVector(FVector(0.f,-Sign*HalfWidth,0.f)));
-            const FRotator BaseRotation=GateMeshRotation+FRotator(0.f,Yaw+(Side==0 ? 0.f : 180.f),0.f);
-            const FRotator DoorRotation=(BaseRotation.Quaternion()*GateLeafTuning[Side].GetRotation()).Rotator();
-            const FVector TuningOffset=FRotator(0.f,Yaw,0.f).RotateVector(
-                ExitGateRotation.RotateVector(GateLeafTuning[Side].GetLocation()));
-            Door->SetActorLocationAndRotation(Hinge+CentreOffset+TuningOffset
-                -DoorRotation.RotateVector(GateLeafMeshCenters[Side]*GateLeafTuning[Side].GetScale3D()),DoorRotation);
+            // Swing the leaf around its far bottom corner, not the mesh pivot.
+            const FTransform& Closed=GateClosedTransforms[Side];
+            const FQuat OpenRotation(FVector::UpVector,FMath::DegreesToRadians(Yaw));
+            const FVector Hinge=GateHingeLocations[Side];
+            Door->SetActorLocationAndRotation(Hinge+OpenRotation.RotateVector(Closed.GetLocation()-Hinge),
+                (OpenRotation*Closed.GetRotation()).Rotator());
         }
         if(GateOpenElapsed>=1.f) bGateOpening=false;
-    }
-    if(bLadderClimbing)
-    {
-        APlayerController* Controller=GetWorld()->GetFirstPlayerController();
-        ACharacter* Climber=Controller ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
-        USkeletalMeshComponent* Mesh=Climber ? Climber->GetMesh() : nullptr;
-        if(!Climber || !Mesh)
-        {
-            bLadderClimbing=false;
-            if(Controller) Controller->SetIgnoreMoveInput(false);
-        }
-        else
-        {
-            LadderElapsed+=DeltaSeconds;
-            // The imported ladder clips have Hips as their skeleton root. Move the
-            // capsule explicitly; never add root-motion displacement a second time.
-            const float MountDuration=.35f;
-            const float AscendDuration=2.3f;
-            const float ExitDuration=.35f;
-            if(LadderPhase==ELadderPhase::Mount)
-            {
-                // The pawn was snapped to its entry socket before the sequence began.
-                if(LadderElapsed>=MountDuration)
-                {
-                    LadderPhase=ELadderPhase::Ascend;
-                    LadderElapsed=0.f;
-                }
-            }
-            else if(LadderPhase==ELadderPhase::Ascend)
-            {
-                const float Alpha=FMath::Clamp(LadderElapsed/AscendDuration,0.f,1.f);
-                Climber->SetActorLocation(FMath::Lerp(LadderStart,LadderClimbEnd,Alpha),false,nullptr,ETeleportType::TeleportPhysics);
-                if(Alpha>=1.f)
-                {
-                    LadderPhase=ELadderPhase::Dismount;
-                    LadderElapsed=0.f;
-                    // Hide the step off the ladder behind the camera blend.
-                    if(bLadderDescending) Controller->SetViewTargetWithBlend(Climber,.35f);
-                }
-            }
-            else if(LadderPhase==ELadderPhase::Dismount && LadderElapsed<ExitDuration)
-            {
-                // Hold the last climbing pose until the transition ends.
-            }
-            else if(LadderPhase==ELadderPhase::Dismount)
-            {
-                Climber->SetActorLocation(LadderEnd,false,nullptr,ETeleportType::TeleportPhysics);
-                // Keep the camera behind the player on the cramped upper deck.
-                // The normal spring-arm collision test was pushing it into their back.
-                if(USpringArmComponent* Arm=Climber->FindComponentByClass<USpringArmComponent>())
-                {
-                    if(!bLadderDescending)
-                    {
-                        if(!bLadderCameraAdjusted)
-                        {
-                            LadderPreviousCameraArmLength=Arm->TargetArmLength;
-                            bLadderPreviousCameraCollision=Arm->bDoCollisionTest;
-                        }
-                        Arm->TargetArmLength=FMath::Max(Arm->TargetArmLength,460.f);
-                        Arm->bDoCollisionTest=false;
-                        bLadderCameraAdjusted=true;
-                    }
-                    else if(bLadderCameraAdjusted)
-                    {
-                        Arm->TargetArmLength=LadderPreviousCameraArmLength;
-                        Arm->bDoCollisionTest=bLadderPreviousCameraCollision;
-                        bLadderCameraAdjusted=false;
-                    }
-                }
-                Mesh->SetRelativeLocation(LadderMeshRestLocation);
-                Mesh->SetRelativeRotation(LadderMeshRestRotation);
-                if(LadderAnimClass)
-                    Mesh->SetAnimInstanceClass(LadderAnimClass);
-                if(UCharacterMovementComponent* Movement=Climber->GetCharacterMovement())
-                {
-                    Movement->StopMovementImmediately();
-                    Movement->SetMovementMode(MOVE_Walking);
-                    Movement->bOrientRotationToMovement=bLadderPreviousOrientToMovement;
-                }
-                bLadderClimbing=false;
-                if(UTravellerLocomotionComponent* Locomotion=Climber->FindComponentByClass<UTravellerLocomotionComponent>())
-                    Locomotion->SetTraversalAnimationLock(false);
-                Controller->SetIgnoreMoveInput(false);
-                // The return blend was started as soon as climbing finished.
-            }
-        }
     }
     if(!bTutorialControlsActive) return;
     APlayerController* Controller=GetWorld()->GetFirstPlayerController();
@@ -484,7 +379,7 @@ void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
 
 void AGraveyardTravelGameMode::TryInteractWithLadder()
 {
-    if(bLadderClimbing || !BellTower.IsValid()) return;
+    if(bLadderTransitionActive || !BellTower.IsValid()) return;
     APlayerController* Controller=GetWorld()->GetFirstPlayerController();
     ACharacter* Traveller=Controller ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
     if(!Traveller) return;
@@ -494,6 +389,7 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     const bool bAtFoot=FVector::Dist(Position,Foot)<240.f;
     const bool bAtTop=FVector::Dist(Position,Top)<300.f;
     if(!bAtFoot && !bAtTop) return;
+    bLadderTransitionActive=true;
 
     // Climbing is a camera-blended teleport. The authored ladder opening is
     // covered by a safety floor and no physical traversal animation is needed.
@@ -530,18 +426,25 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
             }
             if(APlayerController* PC=WeakController.Get())
             {
-                PC->SetIgnoreMoveInput(false);
                 if(APlayerCameraManager* Manager=PC->PlayerCameraManager)
                     Manager->StartCameraFade(1.f,0.f,.8f,FLinearColor::Black,false,false);
             }
         }),.32f,false);
+    // Wait for the full camera blend before allowing another ladder interaction.
+    FTimerHandle UnlockTimer;
+    GetWorldTimerManager().SetTimer(UnlockTimer,FTimerDelegate::CreateWeakLambda(this,
+        [this,WeakController]()
+        {
+            bLadderTransitionActive=false;
+            if(APlayerController* PC=WeakController.Get()) PC->SetIgnoreMoveInput(false);
+        }),1.35f,false);
     UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell ladder faded teleport: %s."),
         bAtTop ? TEXT("down") : TEXT("up"));
 }
 
 void AGraveyardTravelGameMode::InteractWithBellPuzzle()
 {
-    if(!bBellPuzzleReady || bLadderClimbing) return;
+    if(!bBellPuzzleReady || bLadderTransitionActive) return;
     if(bChurchMessageOpen) { bChurchMessageOpen=false; return; }
     APlayerController* Controller=GetWorld()->GetFirstPlayerController();
     APawn* Walker=Controller ? Controller->GetPawn() : nullptr;
@@ -676,7 +579,7 @@ FString AGraveyardTravelGameMode::GetChurchMessage() const
 
 FString AGraveyardTravelGameMode::GetBellPrompt() const
 {
-    if(!bBellPuzzleReady || bLadderClimbing || bChurchMessageOpen) return {};
+    if(!bBellPuzzleReady || bLadderTransitionActive || bChurchMessageOpen) return {};
     if(BellSequence.bSolved)
         return GetWorld() && GetWorld()->GetTimeSeconds()<BellFeedbackUntil ? BellFeedback : FString();
     if(bBellMode || (GetWorld() && GetWorld()->GetTimeSeconds()<BellFeedbackUntil)) return BellFeedback;
@@ -917,9 +820,11 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             if(VisualTuning)
             {
                 TArray<FTransform> ColliderEdits=VisualTuning->GetTowerPreviewCollisionAdjustments();
-                // Legacy numeric adjustments remain additive for existing saved maps.
-                for(int32 Index=0;Index<ColliderEdits.Num() && Index<VisualTuning->TowerColliderAdjustments.Num();++Index)
-                    ColliderEdits[Index]=VisualTuning->TowerColliderAdjustments[Index]*ColliderEdits[Index];
+                // Old saved tuning arrays used thirteen different collider indices.
+                // Only apply manual offsets when they match the current eight-piece layout.
+                if(VisualTuning->TowerColliderAdjustments.Num()==ColliderEdits.Num())
+                    for(int32 Index=0;Index<ColliderEdits.Num();++Index)
+                        ColliderEdits[Index]=VisualTuning->TowerColliderAdjustments[Index]*ColliderEdits[Index];
                 BellTower->ApplyManualTuning(VisualTuning->LadderPlacementOffset+
                     VisualTuning->GetLadderPreviewOffset(),ColliderEdits);
             }

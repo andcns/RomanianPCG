@@ -145,7 +145,8 @@ bool FPaidVillagerPurchaseTest::RunTest(const FString&)
         const auto Bought=R.PaidVillagerAdvice[0];
         TestTrue(TEXT("Record captures actual seed/progress/after-payment Food"),Bought.Seed==11 && Bought.NodeID==1 && Bought.PurchaseElapsedTime==R.ElapsedTimeUnits && Bought.FoodAfterPayment==R.Resources.Food);
         TestFalse(TEXT("Duplicate purchase rejected"),Run->ResolveRumor(true));
-        TestTrue(TEXT("Paid advice is a short local tip rather than a generic folklore lesson"),!Bought.Text.Contains(TEXT("Garlic")) && Bought.Text.Len()<300 && !Bought.Text.Contains(TEXT(" -> ")));
+        TestTrue(TEXT("Paid advice is readable local guidance, including multi-road inn comparisons"),!Bought.Text.IsEmpty() && Bought.Text.Len()<900 && !Bought.Text.Contains(TEXT(" -> ")));
+        TestTrue(TEXT("Paid advice does not expose hidden folklore"),!Bought.Text.Contains(TEXT("Strigoi")) && !Bought.Text.Contains(TEXT("Iele")) && !Bought.Text.Contains(TEXT("Muma")));
         if(Trial==0) FirstReport=Bought.Text;
         else TestEqual(TEXT("Same seed and purchase state replay the same advice"),Bought.Text,FirstReport);
         Run->CloseVillagerShop(); // Skip optional trade before continuing.
