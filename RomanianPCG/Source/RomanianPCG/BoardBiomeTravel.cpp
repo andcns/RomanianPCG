@@ -626,7 +626,7 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
     if(BellSequence.Strike(Direction))
     {
         BellFeedback=TEXT("The four notes ring true! The exit gate is open.");
-        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+8.;
+        BellFeedbackUntil=GetWorld()->GetTimeSeconds()+3.5f;
         if(BellGate.IsValid())
         {
             BellGate->SetActorEnableCollision(false);
@@ -648,7 +648,8 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
         }
         if(BellTower.IsValid()) BellTower->FlashBell(true);
         GetWorldTimerManager().SetTimer(BellCompletionTimer,this,
-            &AGraveyardTravelGameMode::LeaveBellMode,FMath::Max(1.65f,NoteSeconds),false);
+            // 1.2 seconds to open the leaves, then roughly one second to view the open gate.
+            &AGraveyardTravelGameMode::LeaveBellMode,2.2f,false);
         UE_LOG(LogBoardBiomeTravel,Display,TEXT("Bell puzzle solved for this encounter."));
     }
     else if(BellSequence.Progress<PreviousProgress+1)
@@ -676,7 +677,8 @@ FString AGraveyardTravelGameMode::GetChurchMessage() const
 FString AGraveyardTravelGameMode::GetBellPrompt() const
 {
     if(!bBellPuzzleReady || bLadderClimbing || bChurchMessageOpen) return {};
-    if(BellSequence.bSolved) return TEXT("Bell puzzle solved — the exit is open.");
+    if(BellSequence.bSolved)
+        return GetWorld() && GetWorld()->GetTimeSeconds()<BellFeedbackUntil ? BellFeedback : FString();
     if(bBellMode || (GetWorld() && GetWorld()->GetTimeSeconds()<BellFeedbackUntil)) return BellFeedback;
     const APlayerController* Controller=GetWorld()->GetFirstPlayerController();
     const APawn* Walker=Controller ? Controller->GetPawn() : nullptr;

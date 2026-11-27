@@ -145,9 +145,18 @@ void AGraveyardBellTowerBlockout::ApplyManualTuning(const FVector& LadderOffset,
         UBoxComponent* Box=CollisionPieces[Index];
         if(Box) Box->SetRelativeTransform(ColliderAdjustments[Index]*Box->GetRelativeTransform());
     }
-    // Keep the dedicated ladder blocker aligned with the manually tuned ladder.
-    if(!CollisionPieces.IsEmpty() && CollisionPieces.Last())
-        CollisionPieces.Last()->AddRelativeLocation(LadderOffset);
+    // Fit the ladder blocker to the actual imported mesh bounds, rather than
+    // guessing which axis the Blender export used for the ladder's depth.
+    // The authored ladder is a separate static mesh; its bounds follow manual offsets.
+    if(!CollisionPieces.IsEmpty() && CollisionPieces.Last() && LadderMesh->GetStaticMesh())
+    {
+        FVector Min,Max;
+        LadderMesh->GetLocalBounds(Min,Max);
+        UBoxComponent* LadderBox=CollisionPieces.Last();
+        LadderBox->SetRelativeLocation(LadderMesh->GetRelativeTransform().TransformPosition((Min+Max)*.5f));
+        LadderBox->SetRelativeRotation(LadderMesh->GetRelativeRotation());
+        LadderBox->SetBoxExtent((Max-Min)*.5f+FVector(5.f,5.f,5.f));
+    }
 }
 
 FVector AGraveyardBellTowerBlockout::GetLadderFoot() const
