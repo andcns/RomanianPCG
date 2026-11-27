@@ -22,7 +22,8 @@ public:
     FVector GetLadderClimbStart(bool bDescending) const;
     FVector GetBellLocation() const;
     FVector GetBellVisualLocation() const;
-    void ApplyManualTuning(const FVector& LadderOffset, const TArray<FTransform>& ColliderAdjustments);
+    void ApplyManualTuning(const FVector& LadderOffset,
+        const TArray<FTransform>& ColliderTransforms, const TArray<FVector>& ColliderExtents);
     bool BeginBellSwing(uint8 Direction);
     bool AdvanceBellSwing(float DeltaSeconds,uint8& PeakDirection);
     void HoldBellUntilNoteEnds(float Seconds);

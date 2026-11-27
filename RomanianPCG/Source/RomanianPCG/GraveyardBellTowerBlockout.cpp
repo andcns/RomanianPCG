@@ -124,29 +124,44 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     BellFeedbackLight->SetCastShadows(false);
 }
 
-void AGraveyardBellTowerBlockout::ApplyManualTuning(const FVector& LadderOffset, const TArray<FTransform>& ColliderAdjustments)
+void AGraveyardBellTowerBlockout::ApplyManualTuning(const FVector& LadderOffset,
+    const TArray<FTransform>& ColliderTransforms, const TArray<FVector>& ColliderExtents)
 {
     LadderMesh->AddRelativeLocation(LadderOffset);
     LadderBottomStart->AddRelativeLocation(LadderOffset);
     LadderTopStart->AddRelativeLocation(LadderOffset);
     LadderTopLanding->AddRelativeLocation(LadderOffset);
-    // Old saved 13-piece arrays describe a different layout; never remap them by index.
-    for(int32 Index=0;ColliderAdjustments.Num()==CollisionPieces.Num() && Index<CollisionPieces.Num();++Index)
+    // The editor gizmos are the sole source of truth. Copy their complete local
+    // transforms AND unscaled extents; never layer old offset arrays over them.
+    // In particular, do not auto-fit the ladder box afterwards: that used to
+    // discard the artist's manual ladder collision edits every time.
+    if(ColliderTransforms.Num()!=CollisionPieces.Num() || ColliderExtents.Num()!=CollisionPieces.Num())
+    {
+        UE_LOG(LogTemp,Error,TEXT("Tower collision tuning ignored: expected %d box transforms and extents, got %d/%d."),
+            CollisionPieces.Num(),ColliderTransforms.Num(),ColliderExtents.Num());
+        return;
+    }
+    for(int32 Index=0;Index<ColliderExtents.Num();++Index)
+    {
+        if(ColliderExtents[Index].GetMin()<=1.f ||
+           ColliderTransforms[Index].ContainsNaN() ||
+           ColliderTransforms[Index].GetScale3D().GetAbsMin()<=KINDA_SMALL_NUMBER)
+        {
+            UE_LOG(LogTemp,Error,TEXT("Tower collision tuning invalid at box %d: extent %s. Keeping safe default collision."),
+                Index,*ColliderExtents[Index].ToString());
+            return;
+        }
+    }
+    for(int32 Index=0;Index<CollisionPieces.Num();++Index)
     {
         UBoxComponent* Box=CollisionPieces[Index];
-        if(Box) Box->SetRelativeTransform(ColliderAdjustments[Index]*Box->GetRelativeTransform());
-    }
-    // Fit the ladder blocker to the actual imported mesh bounds, rather than
-    // guessing which axis the Blender export used for the ladder's depth.
-    // The authored ladder is a separate static mesh; its bounds follow manual offsets.
-    if(!CollisionPieces.IsEmpty() && CollisionPieces.Last() && LadderMesh->GetStaticMesh())
-    {
-        FVector Min,Max;
-        LadderMesh->GetLocalBounds(Min,Max);
-        UBoxComponent* LadderBox=CollisionPieces.Last();
-        LadderBox->SetRelativeLocation(LadderMesh->GetRelativeTransform().TransformPosition((Min+Max)*.5f));
-        LadderBox->SetRelativeRotation(LadderMesh->GetRelativeRotation());
-        LadderBox->SetBoxExtent((Max-Min)*.5f+FVector(5.f,5.f,5.f));
+        if(!Box) continue;
+        Box->SetRelativeTransform(ColliderTransforms[Index]);
+        Box->SetBoxExtent(ColliderExtents[Index],true);
+        Box->SetCollisionProfileName(TEXT("BlockAll"));
+        UE_LOG(LogTemp,Display,TEXT("Tower collider %d: local position %s, scale %s, half extent %s."),
+            Index,*Box->GetRelativeLocation().ToCompactString(),
+            *Box->GetRelativeScale3D().ToCompactString(),*Box->GetUnscaledBoxExtent().ToCompactString());
     }
 }
 

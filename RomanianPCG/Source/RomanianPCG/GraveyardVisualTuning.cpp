@@ -16,19 +16,42 @@ FVector AGraveyardVisualTuning::GetLadderPreviewOffset() const
         ? TowerLadderPreview->GetRelativeLocation()-FVector(52.f,88.f,0.f) : FVector::ZeroVector;
 }
 
-TArray<FTransform> AGraveyardVisualTuning::GetTowerPreviewCollisionAdjustments() const
+// Resolve the live component objects by name. The serialized component pointer
+// array can contain null entries in older placed tuning actors after recompilation.
+static TArray<UBoxComponent*> ResolveTowerPreviewBoxes(const AGraveyardVisualTuning* Actor)
 {
-    const FVector Centers[]={FVector(0,-400,340),FVector(0,400,340),
-        FVector(0,0,680),FVector(0,475,885),FVector(0,-475,885),
-        FVector(475,0,885),FVector(-475,0,885),FVector(52,88,340)};
-    TArray<FTransform> Adjustments;
-    for(int32 Index=0;Index<8;++Index)
+    static const FName Names[]={
+        TEXT("Collision_Lower_Left"),TEXT("Collision_Lower_Right"),
+        TEXT("Collision_Deck_FullFloor"),TEXT("Collision_Guard_North"),
+        TEXT("Collision_Guard_South"),TEXT("Collision_Guard_East"),
+        TEXT("Collision_Guard_West"),TEXT("Collision_Ladder")};
+    TArray<UBoxComponent*> Components;
+    Actor->GetComponents<UBoxComponent>(Components);
+    TArray<UBoxComponent*> Result;
+    for(const FName Name : Names)
     {
-        const UBoxComponent* Box=TowerCollisionPreviews.IsValidIndex(Index) ? TowerCollisionPreviews[Index] : nullptr;
-        const FTransform Default(FRotator::ZeroRotator,Centers[Index]);
-        Adjustments.Add(Box ? Box->GetRelativeTransform().GetRelativeTransform(Default) : FTransform::Identity);
+        UBoxComponent* Found=nullptr;
+        for(UBoxComponent* Candidate : Components)
+            if(Candidate && Candidate->GetFName()==Name) { Found=Candidate; break; }
+        Result.Add(Found);
     }
-    return Adjustments;
+    return Result;
+}
+
+TArray<FTransform> AGraveyardVisualTuning::GetTowerPreviewCollisionTransforms() const
+{
+    TArray<FTransform> Transforms;
+    for(const UBoxComponent* Box : ResolveTowerPreviewBoxes(this))
+        Transforms.Add(Box ? Box->GetRelativeTransform() : FTransform::Identity);
+    return Transforms;
+}
+
+TArray<FVector> AGraveyardVisualTuning::GetTowerPreviewCollisionExtents() const
+{
+    TArray<FVector> Extents;
+    for(const UBoxComponent* Box : ResolveTowerPreviewBoxes(this))
+        Extents.Add(Box ? Box->GetUnscaledBoxExtent() : FVector::ZeroVector);
+    return Extents;
 }
 
 AGraveyardVisualTuning::AGraveyardVisualTuning()
@@ -146,6 +169,17 @@ AGraveyardVisualTuning::AGraveyardVisualTuning()
         Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Box->SetHiddenInGame(true);
         Box->ShapeColor=FColor::Cyan;
+        switch(Index)
+        {
+        case 0: CollisionLowerLeft=Box; break;
+        case 1: CollisionLowerRight=Box; break;
+        case 2: CollisionDeckFullFloor=Box; break;
+        case 3: CollisionGuardNorth=Box; break;
+        case 4: CollisionGuardSouth=Box; break;
+        case 5: CollisionGuardEast=Box; break;
+        case 6: CollisionGuardWest=Box; break;
+        case 7: CollisionLadder=Box; break;
+        }
         TowerCollisionPreviews.Add(Box);
     }
     // Arrows sit on the FRONT faces, pointing outwards toward the approach.

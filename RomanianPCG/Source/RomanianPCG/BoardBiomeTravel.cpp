@@ -475,12 +475,13 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     {
         const FVector Bell=BellTower->GetBellVisualLocation();
         // Keep the bell controls aligned with the tower front, with a lower upward-looking view.
-        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(-650.f,0.f,-340.f));
+        const FVector CameraPos=Bell+BellTower->GetActorRotation().RotateVector(FVector(-735.f,0.f,-365.f));
         const FRotator CameraRot=(Bell+FVector(0.f,0.f,75.f)-CameraPos).Rotation();
         BellCamera=GetWorld()->SpawnActor<ACameraActor>(CameraPos,CameraRot);
     }
     if(!BellCamera.IsValid()) return;
     bBellMode=true;
+    NextBellNoteAllowedAt=0.;
     Controller->SetIgnoreMoveInput(true);
     Controller->SetIgnoreLookInput(true);
     Controller->SetViewTargetWithBlend(BellCamera.Get(),.35f);
@@ -510,6 +511,7 @@ void AGraveyardTravelGameMode::LeaveBellMode()
 void AGraveyardTravelGameMode::StrikeBellDirection(uint8 Direction)
 {
     if(!bBellMode || !bBellPuzzleReady || Direction>3 || BellSequence.bSolved) return;
+    if(!GetWorld() || GetWorld()->GetTimeSeconds()<NextBellNoteAllowedAt) return;
     if(BellTower.IsValid()) BellTower->BeginBellSwing(Direction);
 }
 
@@ -525,6 +527,9 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
         if(FMath::IsFinite(Duration) && Duration>0.f) NoteSeconds=FMath::Clamp(Duration,.2f,8.f);
     }
     if(BellTower.IsValid()) BellTower->HoldBellUntilNoteEnds(NoteSeconds);
+    // The four authored samples can have different lengths (notably layout 2).
+    // Count from the actual sound trigger, not the start of the swing.
+    NextBellNoteAllowedAt=GetWorld()->GetTimeSeconds()+FMath::Max(.9f,NoteSeconds);
     const int32 PreviousProgress=BellSequence.Progress;
     if(BellSequence.Strike(Direction))
     {
@@ -561,8 +566,14 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
         {
             UGameplayStatics::PlaySound2D(this,WrongBellSound);
             const float Duration=WrongBellSound->GetDuration();
-            if(BellTower.IsValid() && FMath::IsFinite(Duration) && Duration>0.f)
-                BellTower->HoldBellUntilNoteEnds(FMath::Max(NoteSeconds,FMath::Clamp(Duration,.2f,8.f)));
+            if(FMath::IsFinite(Duration) && Duration>0.f)
+            {
+                const float WrongSeconds=FMath::Clamp(Duration,.2f,8.f);
+                NextBellNoteAllowedAt=FMath::Max(NextBellNoteAllowedAt,
+                    GetWorld()->GetTimeSeconds()+WrongSeconds);
+                if(BellTower.IsValid())
+                    BellTower->HoldBellUntilNoteEnds(FMath::Max(NoteSeconds,WrongSeconds));
+            }
         }
         if(BellTower.IsValid()) BellTower->FlashBell(false);
     }
@@ -813,20 +824,21 @@ void AGraveyardTravelGameMode::PrepareEncounter()
             TowerFacing=Desired.GetRotation().Rotator();
             TowerScale=Desired.GetScale3D();
         }
+        // Shared small foundation correction for all eight layouts. Apply after
+        // ground alignment so it cannot be undone by the terrain height clamp.
+        TowerLocation.Z-=5.f;
         BellTower=GetWorld()->SpawnActor<AGraveyardBellTowerBlockout>(TowerLocation,TowerFacing,Spawn);
         if(BellTower.IsValid())
         {
             BellTower->SetActorScale3D(TowerScale);
             if(VisualTuning)
             {
-                TArray<FTransform> ColliderEdits=VisualTuning->GetTowerPreviewCollisionAdjustments();
-                // Old saved tuning arrays used thirteen different collider indices.
-                // Only apply manual offsets when they match the current eight-piece layout.
-                if(VisualTuning->TowerColliderAdjustments.Num()==ColliderEdits.Num())
-                    for(int32 Index=0;Index<ColliderEdits.Num();++Index)
-                        ColliderEdits[Index]=VisualTuning->TowerColliderAdjustments[Index]*ColliderEdits[Index];
+                // Copy the editor's eight collider gizmos exactly, for every layout.
+                // Legacy TowerColliderAdjustments are deliberately not stacked on top.
                 BellTower->ApplyManualTuning(VisualTuning->LadderPlacementOffset+
-                    VisualTuning->GetLadderPreviewOffset(),ColliderEdits);
+                    VisualTuning->GetLadderPreviewOffset(),
+                    VisualTuning->GetTowerPreviewCollisionTransforms(),
+                    VisualTuning->GetTowerPreviewCollisionExtents());
             }
         }
         if(!BellTower.IsValid())

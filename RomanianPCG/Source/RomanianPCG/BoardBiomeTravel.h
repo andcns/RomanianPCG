@@ -136,6 +136,8 @@ private:
     bool bClueHeard=false;
     FString BellFeedback;
     double BellFeedbackUntil=0.;
+    // Ignore repeated key presses until the current bell sample has finished.
+    double NextBellNoteAllowedAt=0.;
     bool bLadderTransitionActive=false;
     TWeakObjectPtr<class ACameraActor> LadderSideCamera;
     bool bEncounterGenerated=false;

@@ -70,10 +70,30 @@ public:
     UPROPERTY(EditInstanceOnly, Category="Tower Manual Tuning") TArray<FTransform> TowerColliderAdjustments;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Visual Gizmos")
     TObjectPtr<UStaticMeshComponent> TowerLadderPreview;
+    // Explicit component properties make each box selectable in the placed actor's
+    // Components tree. The array below is retained in the same index order for runtime.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Collider Gizmos")
+    TObjectPtr<UBoxComponent> CollisionLowerLeft;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Collider Gizmos")
+    TObjectPtr<UBoxComponent> CollisionLowerRight;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Collider Gizmos")
+    TObjectPtr<UBoxComponent> CollisionDeckFullFloor;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Collider Gizmos")
+    TObjectPtr<UBoxComponent> CollisionGuardNorth;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Collider Gizmos")
+    TObjectPtr<UBoxComponent> CollisionGuardSouth;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Collider Gizmos")
+    TObjectPtr<UBoxComponent> CollisionGuardEast;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Collider Gizmos")
+    TObjectPtr<UBoxComponent> CollisionGuardWest;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Collider Gizmos")
+    TObjectPtr<UBoxComponent> CollisionLadder;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Tower Visual Gizmos")
     TArray<TObjectPtr<UBoxComponent>> TowerCollisionPreviews;
     FVector GetLadderPreviewOffset() const;
-    TArray<FTransform> GetTowerPreviewCollisionAdjustments() const;
+    // One authoritative set of eight tower-local shapes, shared by all layouts.
+    TArray<FTransform> GetTowerPreviewCollisionTransforms() const;
+    TArray<FVector> GetTowerPreviewCollisionExtents() const;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gates")
     TArray<TObjectPtr<UStaticMeshComponent>> GateLeaves;
 

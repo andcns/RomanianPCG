@@ -1760,16 +1760,43 @@ void ABoardNavigationHUD::DrawHUD()
                 const FString BellPrompt=Grave ? Grave->GetBellPrompt() : FString();
                 if(!BellPrompt.IsEmpty())
                 {
-                    const float Width=FMath::Min(690.f*HudScale,Canvas->SizeX*.7f);
-                    const float Height=85.f*HudScale;
-                    const float X=(Canvas->SizeX-Width)*.5f;
-                    const float Y=Canvas->SizeY-260.f*HudScale;
-                    DrawParchment(FVector2D(X,Y),FVector2D(Width,Height),14.f*HudScale);
-                    float TextW,TextH;
-                    const float PromptScale=1.15f*HudScale;
-                    GetTextSize(BellPrompt,TextW,TextH,BoardParchmentStyle::CanvasFont(),PromptScale);
-                    DrawText(BellPrompt,FLinearColor(.30f,.20f,.12f),X+(Width-TextW)*.5f,Y+(Height-TextH)*.5f,
-                        BoardParchmentStyle::CanvasFont(),PromptScale);
+                    if(Grave && Grave->IsBellMode())
+                    {
+                        // Portrait instruction card at screen left; keep the bell itself clear.
+                        const float Width=300.f*HudScale;
+                        const float Height=276.f*HudScale;
+                        const float X=24.f*HudScale;
+                        const float Y=FMath::Max(InstructionsY+14.f*HudScale,240.f*HudScale);
+                        DrawParchment(FVector2D(X,Y),FVector2D(Width,Height),14.f*HudScale);
+                        const FLinearColor Ink(.30f,.20f,.12f);
+                        const float TextX=X+22.f*HudScale;
+                        const float Step=38.f*HudScale;
+                        DrawText(TEXT("BELL MELODY"),Ink,TextX,Y+20.f*HudScale,
+                            BoardParchmentStyle::CanvasFont(),1.25f*HudScale);
+                        DrawText(TEXT("UP / DOWN"),Ink,TextX,Y+20.f*HudScale+Step,
+                            BoardParchmentStyle::CanvasFont(),1.15f*HudScale);
+                        DrawText(TEXT("LEFT / RIGHT"),Ink,TextX,Y+20.f*HudScale+Step*2,
+                            BoardParchmentStyle::CanvasFont(),1.15f*HudScale);
+                        DrawText(TEXT("E - Leave"),Ink,TextX,Y+20.f*HudScale+Step*3,
+                            BoardParchmentStyle::CanvasFont(),1.15f*HudScale);
+                        const FString Feedback=BellPrompt.StartsWith(TEXT("Match the crypt melody"))
+                            ? TEXT("Match the crypt clue") : BellPrompt;
+                        DrawText(Feedback,Ink,TextX,Y+20.f*HudScale+Step*4.4f,
+                            BoardParchmentStyle::CanvasFont(),.96f*HudScale);
+                    }
+                    else
+                    {
+                        const float Width=FMath::Min(690.f*HudScale,Canvas->SizeX*.7f);
+                        const float Height=85.f*HudScale;
+                        const float X=(Canvas->SizeX-Width)*.5f;
+                        const float Y=Canvas->SizeY-260.f*HudScale;
+                        DrawParchment(FVector2D(X,Y),FVector2D(Width,Height),14.f*HudScale);
+                        float TextW,TextH;
+                        const float PromptScale=1.15f*HudScale;
+                        GetTextSize(BellPrompt,TextW,TextH,BoardParchmentStyle::CanvasFont(),PromptScale);
+                        DrawText(BellPrompt,FLinearColor(.30f,.20f,.12f),X+(Width-TextW)*.5f,Y+(Height-TextH)*.5f,
+                            BoardParchmentStyle::CanvasFont(),PromptScale);
+                    }
                 }
             }
             if(Run && Run->IsTutorialActive() && !Run->HasTutorialStep(128))
