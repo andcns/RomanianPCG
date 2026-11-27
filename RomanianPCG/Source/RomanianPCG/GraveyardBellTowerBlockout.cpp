@@ -120,6 +120,10 @@ AGraveyardBellTowerBlockout::AGraveyardBellTowerBlockout()
     AddCollider(TEXT("Guard_South"),FVector(0,-475,885),FVector(480,35,205));
     AddCollider(TEXT("Guard_East"),FVector(475,0,885),FVector(35,480,205));
     AddCollider(TEXT("Guard_West"),FVector(-475,0,885),FVector(35,480,205));
+    // The authored ladder mesh has no simple collision. A thin dedicated blocker
+    // prevents walking straight through the rungs without closing the tower passage.
+    // Append after existing pieces so saved manual collider indices remain stable.
+    AddCollider(TEXT("Ladder_Rungs"),FVector(52.f,88.f,340.f),FVector(30.f,75.f,340.f));
     // The player is already placed above deck level after the ladder traversal.
 
     BellFeedbackLight=CreateDefaultSubobject<UPointLightComponent>(TEXT("BellFeedbackLight"));
@@ -141,6 +145,9 @@ void AGraveyardBellTowerBlockout::ApplyManualTuning(const FVector& LadderOffset,
         UBoxComponent* Box=CollisionPieces[Index];
         if(Box) Box->SetRelativeTransform(ColliderAdjustments[Index]*Box->GetRelativeTransform());
     }
+    // Keep the dedicated ladder blocker aligned with the manually tuned ladder.
+    if(!CollisionPieces.IsEmpty() && CollisionPieces.Last())
+        CollisionPieces.Last()->AddRelativeLocation(LadderOffset);
 }
 
 FVector AGraveyardBellTowerBlockout::GetLadderFoot() const
