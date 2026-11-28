@@ -139,15 +139,28 @@ FBoardVillagerAdvice FBoardRunRules::BuildVillagerAdvice(const FBoardNavigationG
                     FString Label(Road);
                     Label.RemoveFromStart(TEXT("the "));
                     if(!Label.IsEmpty()) Label[0]=FChar::ToUpper(Label[0]);
-                    if(!Advice.JournalText.IsEmpty()) Advice.JournalText+=TEXT("  ");
-                    Advice.JournalText+=FString::Printf(TEXT("%s: %s. %s."),*Label,*Comparison,*Caution);
+                    // Keep the journal as short, route-specific weather/terrain field notes.
+                    // The spoken innkeeper report below retains its full comparison.
+                    const TCHAR* JournalTip=O.Terrains.Contains(EBoardTerrain::Marshland)
+                        ? TEXT("rain slows marsh crossings")
+                        : O.Terrains.Contains(EBoardTerrain::Forest)
+                        ? TEXT("rain or fog raises forest costs")
+                        : O.Terrains.Contains(EBoardTerrain::MountainPath)
+                        ? TEXT("poor weather slows mountain paths")
+                        : O.Terrains.Contains(EBoardTerrain::Hills)
+                        ? TEXT("rain or fog raises hill costs")
+                        : O.Terrains.Contains(EBoardTerrain::FarmFields)
+                        ? TEXT("rainy afternoons need extra time and food")
+                        : TEXT("rest stops cost no travel food");
+                    if(!Advice.JournalText.IsEmpty()) Advice.JournalText+=TEXT("\n\n");
+                    Advice.JournalText+=FString::Printf(TEXT("%s %s"),*Label,JournalTip);
                     FString SpokenRoad(Road);
                     if(!SpokenRoad.IsEmpty()) SpokenRoad[0]=FChar::ToUpper(SpokenRoad[0]);
                     if(!Comparison.IsEmpty()) Comparison[0]=FChar::ToLower(Comparison[0]);
                     if(!Caution.IsEmpty()) Caution[0]=FChar::ToLower(Caution[0]);
                     Advice.Text+=FString::Printf(TEXT("%s through %s looks %s, but %s. "),*SpokenRoad,VillagerAdviceTerrain(O.FirstTerrain),*Comparison,*Caution);
                 }
-                Advice.Text+=TEXT("These are estimates; the weather may change.");
+                Advice.Text.TrimEndInline();
                 return Advice;
             }
         }

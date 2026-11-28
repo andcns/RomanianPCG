@@ -101,6 +101,7 @@ private:
     void PrepareEncounter();
     void PlayBiomeOneShot();
     void ResolveBellPeak(uint8 Direction);
+    void ReplaySolvedBellMelody();
     TWeakObjectPtr<class UAudioComponent> BiomeAmbience;
     TWeakObjectPtr<class UAudioComponent> BiomeRainLoop;
     FTimerHandle BiomeOneShotTimer;
@@ -133,10 +134,11 @@ private:
     bool bBellPuzzleReady=false;
     bool bBellMode=false;
     FTimerHandle BellCompletionTimer;
+    FTimerHandle BellVictoryMelodyTimer;
     bool bClueHeard=false;
     FString BellFeedback;
     double BellFeedbackUntil=0.;
-    // Ignore repeated key presses until the current bell sample has finished.
+    // Briefly pace input without waiting for the long imported audio tails.
     double NextBellNoteAllowedAt=0.;
     bool bLadderTransitionActive=false;
     TWeakObjectPtr<class ACameraActor> LadderSideCamera;

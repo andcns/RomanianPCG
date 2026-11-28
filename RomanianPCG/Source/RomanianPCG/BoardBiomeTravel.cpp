@@ -412,7 +412,9 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
         Manager->StartCameraFade(0.f,1.f,.28f,FLinearColor::Black,false,true);
     TWeakObjectPtr<ACharacter> WeakTraveller=Traveller;
     TWeakObjectPtr<APlayerController> WeakController=Controller;
-    const FVector Destination=bAtTop ? Foot : Top;
+    // Descending should land in front of the rungs, not behind their mesh.
+    const FVector LadderFront=BellTower->GetActorRotation().RotateVector(FVector(110.f,0.f,0.f));
+    const FVector Destination=bAtTop ? Foot+LadderFront : Top;
     const FRotator Facing=BellTower->GetActorRotation();
     FTimerHandle TeleportTimer;
     GetWorldTimerManager().SetTimer(TeleportTimer,FTimerDelegate::CreateWeakLambda(this,
@@ -465,7 +467,7 @@ void AGraveyardTravelGameMode::InteractWithBellPuzzle()
     if(FVector::Dist2D(Position,CryptHintLocation)<750.f)
     {
         bClueHeard=true;
-        UGameplayStatics::PlaySound2D(this,BellHint,1.15f);
+        UGameplayStatics::PlaySound2D(this,BellHint,1.3f);
         BellFeedback=TEXT("Listen carefully. Remember the four bell notes.");
         BellFeedbackUntil=GetWorld()->GetTimeSeconds()+8.;
         return;
@@ -508,6 +510,12 @@ void AGraveyardTravelGameMode::LeaveBellMode()
     }
 }
 
+void AGraveyardTravelGameMode::ReplaySolvedBellMelody()
+{
+    if(BellSequence.bSolved && BellHint)
+        UGameplayStatics::PlaySound2D(this,BellHint,1.3f);
+}
+
 void AGraveyardTravelGameMode::StrikeBellDirection(uint8 Direction)
 {
     if(!bBellMode || !bBellPuzzleReady || Direction>3 || BellSequence.bSolved) return;
@@ -522,14 +530,14 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
     float NoteSeconds=1.f;
     if(BellNotes.IsValidIndex(SoundIndex) && BellNotes[SoundIndex])
     {
-        UGameplayStatics::PlaySound2D(this,BellNotes[SoundIndex],1.25f);
+        UGameplayStatics::PlaySound2D(this,BellNotes[SoundIndex],1.38f);
         const float Duration=BellNotes[SoundIndex]->GetDuration();
         if(FMath::IsFinite(Duration) && Duration>0.f) NoteSeconds=FMath::Clamp(Duration,.2f,8.f);
     }
     if(BellTower.IsValid()) BellTower->HoldBellUntilNoteEnds(NoteSeconds);
-    // The four authored samples can have different lengths (notably layout 2).
-    // Count from the actual sound trigger, not the start of the swing.
-    NextBellNoteAllowedAt=GetWorld()->GetTimeSeconds()+FMath::Max(.9f,NoteSeconds);
+    // Some imported note files have long silence/reverb tails. Pace strikes by
+    // the swing rather than the full file duration so the rhythm stays playable.
+    NextBellNoteAllowedAt=GetWorld()->GetTimeSeconds()+1.05f;
     const int32 PreviousProgress=BellSequence.Progress;
     if(BellSequence.Strike(Direction))
     {
@@ -555,6 +563,9 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
             }
         }
         if(BellTower.IsValid()) BellTower->FlashBell(true);
+        // Reward the correct sequence by replaying its authored four-note hint.
+        GetWorldTimerManager().SetTimer(BellVictoryMelodyTimer,this,
+            &AGraveyardTravelGameMode::ReplaySolvedBellMelody,.7f,false);
         GetWorldTimerManager().SetTimer(BellCompletionTimer,this,
             // 1.2 seconds to open the leaves, then roughly one second to view the open gate.
             &AGraveyardTravelGameMode::LeaveBellMode,2.2f,false);
@@ -562,19 +573,7 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
     }
     else if(BellSequence.Progress<PreviousProgress+1)
     {
-        if(WrongBellSound)
-        {
-            UGameplayStatics::PlaySound2D(this,WrongBellSound);
-            const float Duration=WrongBellSound->GetDuration();
-            if(FMath::IsFinite(Duration) && Duration>0.f)
-            {
-                const float WrongSeconds=FMath::Clamp(Duration,.2f,8.f);
-                NextBellNoteAllowedAt=FMath::Max(NextBellNoteAllowedAt,
-                    GetWorld()->GetTimeSeconds()+WrongSeconds);
-                if(BellTower.IsValid())
-                    BellTower->HoldBellUntilNoteEnds(FMath::Max(NoteSeconds,WrongSeconds));
-            }
-        }
+        if(WrongBellSound) UGameplayStatics::PlaySound2D(this,WrongBellSound);
         if(BellTower.IsValid()) BellTower->FlashBell(false);
     }
     else
@@ -613,6 +612,7 @@ void AGraveyardTravelGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     GetWorldTimerManager().ClearTimer(BiomeOneShotTimer);
     GetWorldTimerManager().ClearTimer(BellCompletionTimer);
+    GetWorldTimerManager().ClearTimer(BellVictoryMelodyTimer);
     if (UAudioComponent* Ambience = BiomeAmbience.Get()) Ambience->Stop();
     if (UAudioComponent* Rain = BiomeRainLoop.Get()) Rain->Stop();
     BiomeAmbience.Reset();

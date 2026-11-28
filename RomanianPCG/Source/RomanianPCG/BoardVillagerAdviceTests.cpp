@@ -193,9 +193,11 @@ bool FInnComparisons::RunTest(const FString&)
         const auto Advice=FBoardRunRules::BuildVillagerAdvice(G,*Settings,State,1);
         TestTrue(TEXT("Inn compares both roads and names their terrain"),Advice.Text.Contains(TEXT("Farm Fields")) && Advice.Text.Contains(TEXT("Marshland")) && Advice.Text.Contains(TEXT("North")) && Advice.Text.Contains(TEXT("East")));
         TestFalse(TEXT("Inn does not expose hidden folklore names"),Advice.Text.Contains(TEXT("Strigoi")) || Advice.Text.Contains(TEXT("Iele")));
-        TestTrue(TEXT("Inn warns that forecasts are estimates"),Advice.Text.Contains(TEXT("weather may change")));
-        TestTrue(TEXT("Paid advice warns about actual marshland and rain risk"),Advice.JournalText.Contains(TEXT("Marshland ahead")) && Advice.JournalText.Contains(TEXT("rain can")));
-        TestTrue(TEXT("Every branch includes actionable terrain context"),Advice.JournalText.Contains(TEXT("Mostly fields")) && Advice.JournalText.Contains(TEXT("Quicker")));
+        TestFalse(TEXT("Inn no longer appends an estimate disclaimer"),Advice.Text.Contains(TEXT("These are estimates")) || Advice.Text.Contains(TEXT("weather may change")));
+        TestTrue(TEXT("Marshland branch uses a compact weather warning"),Advice.JournalText.Contains(TEXT("rain slows marsh crossings")));
+        TestTrue(TEXT("Each road has a brief directional terrain/weather note"),Advice.JournalText.Contains(TEXT("rainy afternoons need extra time and food"))
+            && Advice.JournalText.Contains(TEXT("North")) && Advice.JournalText.Contains(TEXT("East"))
+            && Advice.JournalText.Len()<180);
         TestFalse(TEXT("Terrain warnings disclose no folklore"),Advice.JournalText.Contains(TEXT("Strigoi")) || Advice.JournalText.Contains(TEXT("Iele")));
     }
     return true;

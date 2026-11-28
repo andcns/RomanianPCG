@@ -95,7 +95,8 @@ void UBoardSfxBank::Play(const UObject* WorldContext, FName Cue)
         if (*Sound)
         {
             // Frequent hover sounds should sit below clicks, alerts and arrivals.
-            const float Volume=Cue==TEXT("UIHover") ? .65f : Cue==TEXT("UIAccept") ? .85f : 1.f;
+            const float Volume=Cue==TEXT("UIHover") ? .65f : Cue==TEXT("UIAccept") ? .85f
+                : Cue.ToString().StartsWith(TEXT("BiomeWind")) ? .82f : 1.f;
             const UBoardAudioSettings* Audio=GetAudioSettings(WorldContext);
             const float UserVolume=Audio ? Audio->GetVolume(CategoryForCue(Cue)) : 1.f;
             UGameplayStatics::PlaySound2D(WorldContext,Sound->Get(),Volume*UserVolume);

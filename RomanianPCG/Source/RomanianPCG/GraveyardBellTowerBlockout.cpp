@@ -212,7 +212,8 @@ bool AGraveyardBellTowerBlockout::BeginBellSwing(uint8 Direction)
 
 void AGraveyardBellTowerBlockout::HoldBellUntilNoteEnds(float Seconds)
 {
-    SwingMinimumDuration=FMath::Max(1.2f,SwingElapsed+FMath::Clamp(Seconds*.35f,.2f,.8f));
+    // Long imported sound tails must not hold the bell motion or block the next note.
+    SwingMinimumDuration=FMath::Max(1.05f,SwingElapsed+FMath::Clamp(Seconds*.08f,.1f,.32f));
 }
 
 bool AGraveyardBellTowerBlockout::AdvanceBellSwing(float DeltaSeconds,uint8& PeakDirection)

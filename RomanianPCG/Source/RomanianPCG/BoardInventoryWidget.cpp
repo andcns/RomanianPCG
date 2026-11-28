@@ -34,6 +34,27 @@ const TCHAR* Effects[]={TEXT(""),
     TEXT("Farm + departure Morning: positive Food reward +1; protects reward from being blocked. With no reward, prevents -1 Food. Equip in either slot.")};
 FText Text(const FString& S) { return FText::FromString(S); }
 const FLinearColor Gold(1.f,.74f,.36f);
+
+UFont* JournalHandwriting()
+{
+    static UFont* Font=LoadObject<UFont>(nullptr,
+        TEXT("/Game/RomanianPCG/UI/Fonts/Tomatoes-O8L8_Font.Tomatoes-O8L8_Font"));
+    if(Font && !Font->IsRooted()) Font->AddToRoot();
+    return Font;
+}
+
+FSlateFontInfo JournalHeadingFont()
+{
+    UFont* Handwriting=JournalHandwriting();
+    FSlateFontInfo Font=Handwriting ? FSlateFontInfo(Handwriting,25) : BoardParchmentStyle::TitleFont(24);
+    // Tomatoes has no separate bold asset; a fine ink-coloured outline thickens its strokes.
+    if(Handwriting)
+    {
+        Font.OutlineSettings.OutlineSize=1;
+        Font.OutlineSettings.OutlineColor=FLinearColor(.09f,.14f,.35f);
+    }
+    return Font;
+}
 }
 
 UBoardInventoryWidget::UBoardInventoryWidget(const FObjectInitializer& Initializer):Super(Initializer)
@@ -143,22 +164,25 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
                 : FBoardRunPresentation::PaidVillagerText(State,NodeID);
             if(Advice && Advice->TargetNodeID!=INDEX_NONE)
             {
-                static const TCHAR* TerrainNames[]={TEXT("Rest stop"),TEXT("Farm fields"),TEXT("Hills"),
-                    TEXT("Mountain path"),TEXT("Marshland"),TEXT("Forest")};
-                Hint=FString::Printf(TEXT("%s ahead"),TerrainNames[FMath::Clamp(int32(Advice->Terrain),0,5)]);
-                if(Advice->Weather==EBoardWeather::Rain) Hint+=TEXT(" in rain");
-                else if(Advice->Weather==EBoardWeather::HeavyFog) Hint+=TEXT(" in heavy fog");
-            }
-            else
-            {
-                // Fork advice is generated from actual outgoing links and turn directions.
-                // Keep the direction and terrain clauses, not the conversational caveat.
-                for(const TCHAR* EndPhrase : {TEXT("That's what I know"),TEXT("I only know"),TEXT("That's as far")})
+                // Single short environmental notes, not forecasts or cost estimates.
+                switch(Advice->Terrain)
                 {
-                    const int32 End=Hint.Find(EndPhrase);
-                    if(End!=INDEX_NONE) Hint=Hint.Left(End);
+                case EBoardTerrain::Rest: Hint=TEXT("Rest stops use no travel food"); break;
+                case EBoardTerrain::FarmFields:
+                    Hint=Advice->Weather==EBoardWeather::Rain && Advice->Phase==EBoardTimePhase::Afternoon
+                        ? TEXT("Rainy afternoons demand extra time and food")
+                        : TEXT("Rain can make farm paths costlier");
+                    break;
+                case EBoardTerrain::Hills: Hint=TEXT("Rain or fog raises hill journey costs"); break;
+                case EBoardTerrain::MountainPath: Hint=TEXT("Poor weather slows mountain paths"); break;
+                case EBoardTerrain::Marshland: Hint=TEXT("Rain makes marsh crossings slower"); break;
+                case EBoardTerrain::Forest: Hint=TEXT("Rain or fog raises forest costs"); break;
+                default: Hint=TEXT("Rain or fog can raise journey costs"); break;
                 }
-                Hint.ReplaceInline(TEXT("If you take "),TEXT(""));
+            }
+            else if(!Advice || Advice->JournalText.IsEmpty())
+            {
+                Hint=TEXT("Rain or fog can increase journey cost");
             }
         }
         else
@@ -171,29 +195,33 @@ FString UBoardInventoryWidget::JournalNotes(int32 Column) const
             else if(Title.Contains(TEXT("close"),ESearchCase::IgnoreCase)) Hint=Copy->EquipmentHint;
             else Hint=Copy->GeneralHint;
         }
-        // The handwriting font cannot render punctuation or bullets consistently.
-        FString Safe;
-        for(const TCHAR Ch:Hint)
+        TArray<FString> IndividualNotes;
+        Hint.ParseIntoArray(IndividualNotes,TEXT("\n\n"),true);
+        if(IndividualNotes.IsEmpty()) IndividualNotes.Add(Hint);
+        for(const FString& Note : IndividualNotes)
         {
-            const bool bLetter=(Ch>=TEXT('A') && Ch<=TEXT('Z')) || (Ch>=TEXT('a') && Ch<=TEXT('z'));
-            if(bLetter || (Ch>=TEXT('0') && Ch<=TEXT('9'))) Safe.AppendChar(Ch);
-            else if(!Safe.IsEmpty() && !Safe.EndsWith(TEXT(" "))) Safe.AppendChar(TEXT(' '));
+            // The handwriting font cannot render punctuation or bullets consistently.
+            FString Safe;
+            for(const TCHAR Ch:Note)
+            {
+                const bool bLetter=(Ch>=TEXT('A') && Ch<=TEXT('Z')) || (Ch>=TEXT('a') && Ch<=TEXT('z'));
+                if(bLetter || (Ch>=TEXT('0') && Ch<=TEXT('9'))) Safe.AppendChar(Ch);
+                else if(!Safe.IsEmpty() && !Safe.EndsWith(TEXT(" "))) Safe.AppendChar(TEXT(' '));
+            }
+            Safe.TrimStartAndEndInline();
+            // Two villagers can repeat the same clue. Record it only once per page.
+            if(Safe.IsEmpty() || SeenNotes.Contains(Safe)) continue;
+            SeenNotes.Add(Safe);
+            if(!Page.IsEmpty()) Page+=TEXT("\n\n");
+            Page+=Safe;
         }
-        Safe.TrimStartAndEndInline();
-        // Two villagers can repeat the same clue. Record it only once per page.
-        if(Safe.IsEmpty() || SeenNotes.Contains(Safe)) continue;
-        SeenNotes.Add(Safe);
-        if(!Page.IsEmpty()) Page+=TEXT("\n\n");
-        Page+=Safe;
     }
     return Page;
 }
 
 TSharedRef<SWidget> UBoardInventoryWidget::MakeJournalPage(int32 Column) const
 {
-    static UFont* Handwriting=LoadObject<UFont>(nullptr,
-        TEXT("/Game/RomanianPCG/UI/Fonts/Tomatoes-O8L8_Font.Tomatoes-O8L8_Font"));
-    if(Handwriting && !Handwriting->IsRooted()) Handwriting->AddToRoot();
+    UFont* Handwriting=JournalHandwriting();
     const FSlateFontInfo Font=Handwriting ? FSlateFontInfo(Handwriting,19) : BoardParchmentStyle::Font(19);
     TArray<FString> Entries;
     JournalNotes(Column).ParseIntoArray(Entries,TEXT("\n\n"),true);
@@ -339,7 +367,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         [SNew(SVerticalBox)
          +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
          [SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->JournalLeftTitle);})
-          .Font(BoardParchmentStyle::TitleFont(24)).ColorAndOpacity(FLinearColor(.09f,.14f,.35f))]
+          .Font(JournalHeadingFont()).ColorAndOpacity(FLinearColor(.09f,.14f,.35f))]
          +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,3,0,16)
          [SNew(SBox).WidthOverride(110).HeightOverride(2)
           [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.09f,.14f,.35f))]]
@@ -349,7 +377,7 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         [SNew(SVerticalBox)
          +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
          [SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->JournalRightTitle);})
-          .Font(BoardParchmentStyle::TitleFont(24)).ColorAndOpacity(FLinearColor(.09f,.14f,.35f))]
+          .Font(JournalHeadingFont()).ColorAndOpacity(FLinearColor(.09f,.14f,.35f))]
          +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,3,0,16)
          [SNew(SBox).WidthOverride(120).HeightOverride(2)
           [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.09f,.14f,.35f))]]
