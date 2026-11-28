@@ -413,7 +413,7 @@ void AGraveyardTravelGameMode::TryInteractWithLadder()
     TWeakObjectPtr<ACharacter> WeakTraveller=Traveller;
     TWeakObjectPtr<APlayerController> WeakController=Controller;
     // Descending should land in front of the rungs, not behind their mesh.
-    const FVector LadderFront=BellTower->GetActorRotation().RotateVector(FVector(110.f,0.f,0.f));
+    const FVector LadderFront=BellTower->GetActorRotation().RotateVector(FVector(-160.f,0.f,0.f));
     const FVector Destination=bAtTop ? Foot+LadderFront : Top;
     const FRotator Facing=BellTower->GetActorRotation();
     FTimerHandle TeleportTimer;
@@ -565,7 +565,7 @@ void AGraveyardTravelGameMode::ResolveBellPeak(uint8 Direction)
         if(BellTower.IsValid()) BellTower->FlashBell(true);
         // Reward the correct sequence by replaying its authored four-note hint.
         GetWorldTimerManager().SetTimer(BellVictoryMelodyTimer,this,
-            &AGraveyardTravelGameMode::ReplaySolvedBellMelody,.7f,false);
+            &AGraveyardTravelGameMode::ReplaySolvedBellMelody,1.2f,false);
         GetWorldTimerManager().SetTimer(BellCompletionTimer,this,
             // 1.2 seconds to open the leaves, then roughly one second to view the open gate.
             &AGraveyardTravelGameMode::LeaveBellMode,2.2f,false);

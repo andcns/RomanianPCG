@@ -46,7 +46,7 @@ UFont* JournalHandwriting()
 FSlateFontInfo JournalHeadingFont()
 {
     UFont* Handwriting=JournalHandwriting();
-    FSlateFontInfo Font=Handwriting ? FSlateFontInfo(Handwriting,25) : BoardParchmentStyle::TitleFont(24);
+    FSlateFontInfo Font=Handwriting ? FSlateFontInfo(Handwriting,22) : BoardParchmentStyle::TitleFont(21);
     // Tomatoes has no separate bold asset; a fine ink-coloured outline thickens its strokes.
     if(Handwriting)
     {

@@ -151,6 +151,11 @@ void UBoardRunSubsystem::EnsureMusic(const UObject* Context,bool bMenu)
     else UE_LOG(LogBoardRun,Warning,TEXT("SpawnSound2D failed for music %s"),*Track->GetName());
 }
 
+void UBoardRunSubsystem::PauseMusicForStudioIntro(bool bPaused)
+{
+    if(MusicComponent) MusicComponent->SetPaused(bPaused);
+}
+
 void UBoardRunSubsystem::SetInnMusic(bool bInside)
 {
     if(!MusicComponent || bMenuMusic) return;

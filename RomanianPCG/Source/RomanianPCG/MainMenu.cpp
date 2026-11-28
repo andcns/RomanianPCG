@@ -1,4 +1,5 @@
 #include "MainMenu.h"
+#include "MoviePlayer.h"
 #include "BoardParchmentStyle.h"
 #include "BoardSfxBank.h"
 #include "BoardRunSubsystem.h"
@@ -90,6 +91,10 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
     const auto Display=Button(TAttribute<FText>::CreateLambda([this](){return DisplayModeText();}),
         FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::CycleDisplayMode));
     FirstSettingsAction=Display;
+    const auto IntroReplay=Button(NSLOCTEXT("MainMenu","PlayStudioIntro","Play Studio Intro"),
+        FSimpleDelegate::CreateWeakLambda(this,[this](){if(auto* C=GetOwningPlayer<AMainMenuController>()) C->PlayStudioIntro();}),true,
+        TAttribute<bool>::CreateLambda([](){return IsMoviePlayerEnabled();}));
+    FirstCreditsAction=IntroReplay;
 
     return SNew(SOverlay)
         +SOverlay::Slot()[SNew(SBorder).BorderImage(White).BorderBackgroundColor(Ink)]
@@ -108,10 +113,11 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
               .Font(BoardParchmentStyle::TitleFont(48)).ColorAndOpacity(FLinearColor(.97f,.94f,.85f))]
              +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,36)
              [SNew(STextBlock).Text_Lambda([this](){return bSettingsOpen ? NSLOCTEXT("MainMenu","SettingsHeading","Settings") :
+                bCreditsOpen ? NSLOCTEXT("MainMenu","CreditsHeading","Credits") :
                 NSLOCTEXT("MainMenu","Subtitle","A journey through the Romanian countryside.");})
               .Font(BoardParchmentStyle::Font(23)).ColorAndOpacity(FLinearColor(.69f,.74f,.65f))]
              +SVerticalBox::Slot().AutoHeight()
-             [SNew(SWidgetSwitcher).WidgetIndex_Lambda([this](){return bSettingsOpen ? 1 : 0;})
+             [SNew(SWidgetSwitcher).WidgetIndex_Lambda([this](){return bSettingsOpen ? 1 : bCreditsOpen ? 2 : 0;})
               +SWidgetSwitcher::Slot()
               [SNew(SVerticalBox)
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,6)[Row(NewJourney)]
@@ -123,6 +129,8 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
                [Row(TutorialAction)]
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
                [Row(Button(NSLOCTEXT("MainMenu","Settings","Settings"),FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::OpenSettings)))]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
+               [Row(Button(NSLOCTEXT("MainMenu","Credits","Credits"),FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::OpenCredits)))]
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
                [Row(Button(NSLOCTEXT("MainMenu","Quit","Quit"),FSimpleDelegate::CreateWeakLambda(this,[this]()
                    {if(auto* C=GetOwningPlayer<AMainMenuController>()) C->QuitToDesktop();})))]
@@ -139,13 +147,55 @@ TSharedRef<SWidget> UMainMenuWidget::RebuildWidget()
                +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
                [Row(Button(NSLOCTEXT("MainMenu","Back","Back"),FSimpleDelegate::CreateWeakLambda(this,[this](){CloseSettings(false);}))) ]
               ]
+              +SWidgetSwitcher::Slot()
+              [SNew(SVerticalBox)
+               +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,18)
+               [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","Studio","CAMP N TALE STUDIOS"))
+                .Font(BoardParchmentStyle::Font(30,true)).ColorAndOpacity(Paper)]
+               +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,9)
+               [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","GameCredit","A Random Road Home"))
+                .Font(BoardParchmentStyle::Font(23,true)).ColorAndOpacity(Paper)]
+               +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,9)
+               [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","CreatorCredit","Created and directed by Andrei"))
+                .Font(BoardParchmentStyle::Font(20)).ColorAndOpacity(Paper)]
+               +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,9)
+               [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","AICredit","Development with AI-assisted coding and tooling"))
+                .Font(BoardParchmentStyle::Font(20)).ColorAndOpacity(Paper)]
+               +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,9)
+               [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","EngineCredit","Made with Unreal Engine 5.8"))
+                .Font(BoardParchmentStyle::Font(20)).ColorAndOpacity(Paper)]
+               +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,25)
+               [SNew(STextBlock).Text(NSLOCTEXT("MainMenu","IntroSfxCredit","Intro sound effects: yodguard and freesound_community (Pixabay)"))
+                .Font(BoardParchmentStyle::Font(19)).ColorAndOpacity(Paper)]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0,0,0,12)
+               [Row(IntroReplay)]
+               +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
+               [Row(Button(NSLOCTEXT("MainMenu","CreditsBack","Back"),
+                   FSimpleDelegate::CreateUObject(this,&UMainMenuWidget::CloseCredits)))]
+              ]
              ]
             ]]
            +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(160,0,0,40)
            [SNew(STextBlock).Text_Lambda([this](){return bSettingsOpen ? NSLOCTEXT("MainMenu","SettingsKeys","Select an option to change it.  Esc: Back") :
+                bCreditsOpen ? NSLOCTEXT("MainMenu","CreditsKeys","Enter: Select     Esc: Back") :
                 NSLOCTEXT("MainMenu","Keys","Tab / Arrow keys: Choose     Enter: Select     Esc: Quit");})
             .Font(BoardParchmentStyle::Font(16)).ColorAndOpacity(FLinearColor(.48f,.56f,.47f))]
           ]]];
+}
+
+void UMainMenuWidget::OpenCredits()
+{
+    if(!CanChoose()) return;
+    bSettingsOpen=false;
+    bCreditsOpen=true;
+    if(FirstCreditsAction) FSlateApplication::Get().SetKeyboardFocus(FirstCreditsAction);
+}
+
+void UMainMenuWidget::CloseCredits()
+{
+    if(!bCreditsOpen || !CanChoose()) return;
+    bCreditsOpen=false;
+    if(FirstAction) FSlateApplication::Get().SetKeyboardFocus(FirstAction);
 }
 
 void UMainMenuWidget::OpenSettings()
@@ -156,6 +206,7 @@ void UMainMenuWidget::OpenSettings()
     PendingDisplayMode=int32(Settings->GetFullscreenMode());
     PendingQuality=Settings->GetOverallScalabilityLevel();
     PendingFrameLimit=Settings->GetFrameRateLimit();
+    bCreditsOpen=false;
     bSettingsOpen=true;
     if(FirstSettingsAction) FSlateApplication::Get().SetKeyboardFocus(FirstSettingsAction);
 }
@@ -207,15 +258,15 @@ FReply UMainMenuWidget::NativeOnKeyDown(const FGeometry& Geometry,const FKeyEven
 {
     if (auto* Controller=GetOwningPlayer<AMainMenuController>())
     {
-        if (Event.GetKey()==EKeys::Escape) { if(bSettingsOpen) CloseSettings(false);else Controller->QuitToDesktop();return FReply::Handled(); }
-        if (!bSettingsOpen && Event.GetKey()==EKeys::Enter) { Controller->StartNewRun();return FReply::Handled(); }
+        if (Event.GetKey()==EKeys::Escape) { if(bSettingsOpen) CloseSettings(false);else if(bCreditsOpen) CloseCredits();else Controller->QuitToDesktop();return FReply::Handled(); }
+        if (!bSettingsOpen && !bCreditsOpen && Event.GetKey()==EKeys::Enter) { Controller->StartNewRun();return FReply::Handled(); }
     }
     return Super::NativeOnKeyDown(Geometry,Event);
 }
 
 void UMainMenuWidget::ReleaseSlateResources(bool bReleaseChildren)
 {
-    Super::ReleaseSlateResources(bReleaseChildren); FirstAction.Reset();FirstSettingsAction.Reset();
+    Super::ReleaseSlateResources(bReleaseChildren); FirstAction.Reset();FirstSettingsAction.Reset();FirstCreditsAction.Reset();
 }
 
 AMainMenuController::AMainMenuController()
@@ -276,6 +327,34 @@ void AMainMenuController::StartJourney(int32 Seed)
     bStartingRun=true;
     // Both choices initialize the same certified board through the existing RunSeed option.
     UGameplayStatics::OpenLevel(this,TEXT("/Game/TopDown/Lvl_TopDown"),true,FString::Printf(TEXT("RunSeed=%d"),Seed));
+}
+
+void AMainMenuController::PlayStudioIntro()
+{
+    if(bStartingRun || !IsLocalController() || !IsMoviePlayerEnabled()) return;
+    IGameMoviePlayer* MoviePlayer=GetMoviePlayer();
+    if(!MoviePlayer || !MoviePlayer->IsInitialized() || MoviePlayer->IsMovieCurrentlyPlaying())
+    {
+        UE_LOG(LogTemp,Warning,TEXT("Studio intro replay unavailable: MoviePlayer not initialized or busy"));
+        return;
+    }
+
+    FLoadingScreenAttributes Movie;
+    Movie.MoviePaths.Add(TEXT("CampNTaleIntro"));
+    Movie.PlaybackType=MT_Normal;
+    Movie.bAutoCompleteWhenLoadingCompletes=false;
+    Movie.bMoviesAreSkippable=false;
+    Movie.bAllowEngineTick=false;
+
+    UBoardRunSubsystem* Run=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardRunSubsystem>() : nullptr;
+    if(Run) Run->PauseMusicForStudioIntro(true);
+    MoviePlayer->SetupLoadingScreen(Movie);
+    if(MoviePlayer->PlayMovie()) MoviePlayer->WaitForMovieToFinish();
+    else UE_LOG(LogTemp,Warning,TEXT("Studio intro replay failed to start CampNTaleIntro"));
+    if(Run) Run->PauseMusicForStudioIntro(false);
+
+    if(Menu && FSlateApplication::IsInitialized())
+        FSlateApplication::Get().SetKeyboardFocus(Menu->GetCreditsFocusWidget());
 }
 
 void AMainMenuController::QuitToDesktop()

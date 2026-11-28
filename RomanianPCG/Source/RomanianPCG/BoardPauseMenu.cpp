@@ -44,8 +44,10 @@ void UBoardPauseMenu::Show(APlayerController* Player)
 TSharedRef<SWidget> UBoardPauseMenu::RebuildWidget()
 {
     ButtonStyle=BoardParchmentStyle::Button();
-    ButtonStyle.SetNormalForeground(BoardParchmentStyle::Ink());
-    ButtonStyle.SetHoveredForeground(BoardParchmentStyle::Ink());
+    const FSlateColor BrightButtonText(FLinearColor(.98f,.94f,.82f));
+    ButtonStyle.SetNormalForeground(BrightButtonText);
+    ButtonStyle.SetHoveredForeground(BrightButtonText);
+    ButtonStyle.SetPressedForeground(BrightButtonText);
     const auto Button=[this](const FText& Label,TFunction<void()> Action)->TSharedRef<SButton>
     {
         return SNew(SButton).ButtonStyle(&ButtonStyle).HAlign(HAlign_Center).VAlign(VAlign_Center)

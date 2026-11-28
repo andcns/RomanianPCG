@@ -13,7 +13,12 @@ class UMainMenuWidget : public UUserWidget
 public:
     UMainMenuWidget(const FObjectInitializer& Initializer);
     TSharedPtr<SWidget> GetInitialFocusWidget() const { return FirstAction; }
+    TSharedPtr<SWidget> GetCreditsFocusWidget() const { return FirstCreditsAction; }
     virtual void ReleaseSlateResources(bool bReleaseChildren) override;
+    UFUNCTION(BlueprintCallable, Category="Main Menu|Credits")
+    void OpenCredits();
+    UFUNCTION(BlueprintCallable, Category="Main Menu|Credits")
+    void CloseCredits();
     UFUNCTION(BlueprintCallable, Category="Main Menu|Settings")
     void OpenSettings();
     UFUNCTION(BlueprintCallable, Category="Main Menu|Settings")
@@ -38,6 +43,7 @@ private:
     FText FrameLimitText() const;
     // Draft settings are committed only by Apply; Back/Escape discards them.
     bool bSettingsOpen = false;
+    bool bCreditsOpen = false;
     bool bShowTutorialRequired = false;
     int32 PendingDisplayMode = 0;
     int32 PendingQuality = 2;
@@ -45,7 +51,7 @@ private:
     FButtonStyle PrimaryStyle, SecondaryStyle;
     FSlateBrush SecondaryNormalBrush, SecondaryHoverBrush, SecondaryPressedBrush;
     FSlateBrush PatternBrush;
-    TSharedPtr<SWidget> FirstAction, FirstSettingsAction;
+    TSharedPtr<SWidget> FirstAction, FirstSettingsAction, FirstCreditsAction;
     UPROPERTY()
     TObjectPtr<class UTexture2D> PatternTexture;
 };
@@ -65,6 +71,8 @@ public:
     bool HasCompletedTutorial() const;
     UFUNCTION(BlueprintCallable, Category="Main Menu")
     void QuitToDesktop();
+    UFUNCTION(BlueprintCallable, Category="Main Menu")
+    void PlayStudioIntro();
     UFUNCTION(BlueprintPure, Category="Main Menu")
     bool IsStartingRun() const { return bStartingRun; }
 protected:

@@ -19,6 +19,7 @@ public:
     virtual void Deinitialize() override;
     void EnsureMusic(const UObject* Context,bool bMenu);
     void SetInnMusic(bool bInside);
+    void PauseMusicForStudioIntro(bool bPaused);
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     UFUNCTION(BlueprintPure, Category="Board Run|Inventory")
     int32 GetOwnedItemCapacity() const;
