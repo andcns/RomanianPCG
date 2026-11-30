@@ -234,7 +234,7 @@ void ABoardNavigationController::OnPossess(APawn* BoardPawn)
         CameraHomeLength=Boom->TargetArmLength;
         CameraHomeRotation=Boom->GetComponentRotation();
         CameraHomeOffset=Boom->TargetOffset;
-        CameraPan=CameraOrbit=FVector2D::ZeroVector; CameraZoom=1.f;
+        CameraPan=CameraPanSmoothed=CameraOrbit=FVector2D::ZeroVector; CameraZoom=1.f;
         bCameraInitialized=true;
     }
     StartAtCurrentNode();
@@ -1579,6 +1579,7 @@ void ABoardNavigationHUD::DrawParchment(FVector2D Pos,FVector2D Size,float Corne
 void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
 {
     if(!Canvas) return;
+    Scale*=.81f; // Weather wheel is 10% smaller again (81% of original).
     const double Now=GetWorld()->GetTimeSeconds();
     if(!bWeatherSeen) {PreviousWeather=TargetWeather=Weather;bWeatherSeen=true;WeatherChangeStarted=Now;}
     if(Weather!=TargetWeather)
@@ -1592,17 +1593,47 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
     const int32 Turns=(To-From+3)%3;
     const float Rotation=(2.f*PI/3.f)*Turns*Ease;
     const FVector2D Size(275.f*Scale,175.f*Scale);
-    const FVector2D Pos(Canvas->SizeX*.5f-Size.X*.5f,26.f);
-    // A muted half-disc supports the moving weather icons without a parchment frame.
+    const FVector2D Pos(Canvas->SizeX*.5f-Size.X*.5f,14.f);
+    // The half-disc has a stepped, dark timber rim with a restrained brass inner edge,
+    // echoing the pixel-cut ornament on the parchment panels.
     const FVector2D DiscCenter(Pos.X+Size.X*.5f,Pos.Y+Size.Y*.84f);
     const float DiscRadius=Size.X*.49f;
-    for(int32 Band=0;Band<46;++Band)
+    const float Rim=FMath::Max(5.f,7.f*Scale);
+    const FLinearColor RimDark(.17f,.12f,.065f,.94f);
+    const FLinearColor RimGold(.58f,.43f,.20f,.88f);
+    // One triangle fan gives a uniform translucent grey: no stacked alpha bands.
+    const FLinearColor DiscGrey(.25f,.27f,.28f,.56f);
+    constexpr int32 ArcSteps=256;
+    for(int32 I=0;I<ArcSteps;++I)
     {
-        const float Y=float(Band)*DiscRadius/46.f;
-        const float HalfWidth=FMath::Sqrt(FMath::Max(0.f,DiscRadius*DiscRadius-Y*Y));
-        const float DrawY=DiscCenter.Y-Y;
-        DrawRect(FLinearColor(.11f,.13f,.14f,.58f),DiscCenter.X-HalfWidth,DrawY,HalfWidth*2.f,DiscRadius/46.f+1.f);
+        const float A0=PI*(1.f-float(I)/ArcSteps);
+        const float A1=PI*(1.f-float(I+1)/ArcSteps);
+        const FVector2D P0=DiscCenter+FVector2D(FMath::Cos(A0),-FMath::Sin(A0))*DiscRadius;
+        const FVector2D P1=DiscCenter+FVector2D(FMath::Cos(A1),-FMath::Sin(A1))*DiscRadius;
+        FCanvasUVTri Tri;
+        Tri.V0_Pos=DiscCenter;
+        Tri.V1_Pos=P0;
+        Tri.V2_Pos=P1;
+        Tri.V0_UV=Tri.V1_UV=Tri.V2_UV=FVector2D::ZeroVector;
+        Tri.V0_Color=Tri.V1_Color=Tri.V2_Color=DiscGrey;
+        Canvas->K2_DrawTriangle(nullptr,{Tri});
     }
+    // Joined perimeter: the flat base touches both ends of the curved rim.
+    for(int32 I=0;I<ArcSteps;++I)
+    {
+        const float A0=PI*(1.f-float(I)/ArcSteps);
+        const float A1=PI*(1.f-float(I+1)/ArcSteps);
+        const FVector2D P0=DiscCenter+FVector2D(FMath::Cos(A0),-FMath::Sin(A0))*DiscRadius;
+        const FVector2D P1=DiscCenter+FVector2D(FMath::Cos(A1),-FMath::Sin(A1))*DiscRadius;
+        DrawLine(P0.X,P0.Y,P1.X,P1.Y,RimDark,Rim);
+        const float InnerRadius=DiscRadius-Rim*.65f;
+        const FVector2D G0=DiscCenter+FVector2D(FMath::Cos(A0),-FMath::Sin(A0))*InnerRadius;
+        const FVector2D G1=DiscCenter+FVector2D(FMath::Cos(A1),-FMath::Sin(A1))*InnerRadius;
+        DrawLine(G0.X,G0.Y,G1.X,G1.Y,RimGold,FMath::Max(2.f,3.3f*Scale));
+    }
+    DrawRect(RimDark,DiscCenter.X-DiscRadius,DiscCenter.Y-Rim*.5f,DiscRadius*2.f,Rim);
+    DrawRect(RimGold,DiscCenter.X-DiscRadius+Rim,DiscCenter.Y-Rim*.5f,
+        DiscRadius*2.f-Rim*2.f,FMath::Max(2.f,3.3f*Scale));
     const FVector2D Center(Pos.X+Size.X*.5f,Pos.Y+132.f*Scale);
     const float Radius=57.f*Scale,IconSize=76.f*Scale;
     UTexture2D* Icons[]={WeatherSunIcon,WeatherRainIcon,WeatherFogIcon};
@@ -1618,6 +1649,12 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
         const float Reveal=I==From ? 1.f : FMath::Clamp((Pos.Y+101.f*Scale-(TopLeft.Y+IconSize*.5f))/(17.f*Scale),0.f,1.f);
         if(Reveal<=0.f)continue;
         const float UVTop=(DrawTop-TopLeft.Y)/IconSize,UVHeight=(DrawBottom-DrawTop)/IconSize;
+        // Offset silhouette gives each weather symbol a soft, readable drop shadow.
+        const FVector2D ShadowOffset(2.5f*Scale,3.f*Scale);
+        Canvas->K2_DrawTexture(Icons[I],FVector2D(TopLeft.X+ShadowOffset.X,DrawTop+ShadowOffset.Y),
+            FVector2D(IconSize,DrawBottom-DrawTop),FVector2D(0.f,UVTop),
+            FVector2D(1.f,UVHeight),FLinearColor(.02f,.025f,.03f,Reveal*.48f),
+            BLEND_Translucent,0.f,FVector2D(.5f,.5f));
         Canvas->K2_DrawTexture(Icons[I],FVector2D(TopLeft.X,DrawTop),FVector2D(IconSize,DrawBottom-DrawTop),
             FVector2D(0.f,UVTop),FVector2D(1.f,UVHeight),FLinearColor(1.f,1.f,1.f,Reveal),BLEND_Translucent,0.f,FVector2D(.5f,.5f));
     }
@@ -1625,14 +1662,20 @@ void ABoardNavigationHUD::DrawWeatherWheel(EBoardWeather Weather,float Scale)
     const float TextScale=1.78f*Scale;
     const FString Label=WeatherNames[Raw<.55f ? From : To];
     float TW,TH;GetTextSize(Label,TW,TH,BoardParchmentStyle::CanvasFont(),TextScale);
-    DrawText(Label,FLinearColor(.96f,.93f,.84f),Center.X-TW*.5f,Pos.Y+124.f*Scale,BoardParchmentStyle::CanvasFont(),TextScale);
+    UFont* Face=BoardParchmentStyle::CanvasFont();
+    const int32 PixelSize=FMath::Max(1,FMath::RoundToInt(Face->LegacyFontSize*TextScale));
+    FCanvasTextItem WeatherText(FVector2D(FMath::RoundToInt(Center.X-TW*.5f),
+        FMath::RoundToInt(Pos.Y+117.f*Scale)),FText::FromString(Label),
+        FSlateFontInfo(Face,PixelSize),FLinearColor(.96f,.93f,.84f));
+    WeatherText.EnableShadow(FLinearColor(.025f,.02f,.015f,.75f),FVector2D(2.f*Scale,2.5f*Scale));
+    Canvas->DrawItem(WeatherText);
 }
 
 void ABoardNavigationHUD::DrawCompass(float Scale)
 {
     if(!Canvas || !CompassIcon) return;
     // Anchor opposite the centred top weather wheel, at a deliberately smaller scale.
-    const float Side=FMath::Min(140.f*Scale,Canvas->SizeY*.18f);
+    const float Side=FMath::Min(143.f*Scale,Canvas->SizeY*.184f); // 15% larger for compass lettering.
     const FVector2D Position((Canvas->SizeX-Side)*.5f,Canvas->SizeY-Side-20.f*Scale);
     // North is the objective from the player's present location, never world +Y.
     // The same convention is used by innkeeper advice at its referenced fork.
@@ -1686,7 +1729,8 @@ float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoa
     const float TextScale = 1.53f * Scale;
     const float DetailScale = 1.16f * Scale;
     // Keep both lines inside the repeating 12px border and corner ornaments.
-    const float Padding = 38.f * Scale, Gap = 11.f * Scale, Margin = 24.f;
+    const float PaddingX = 27.f * Scale, PaddingY = 18.f * Scale;
+    const float Gap = 8.f * Scale, Margin = 24.f;
     const FString Time = FBoardRunPresentation::RemainingTime(Turn.TimeUnitsRemaining);
     const TCHAR* Difficulties[] = {TEXT("Easy"), TEXT("Medium"), TEXT("Hard")};
     const TCHAR* Phases[] = {TEXT("Morning"), TEXT("Noon"), TEXT("Afternoon"), TEXT("Evening")};
@@ -1700,24 +1744,50 @@ float ABoardNavigationHUD::DrawRunPanels(const FBoardRunState& State, const FBoa
     float FoodW, FoodH, BaniW, BaniH;
     GetTextSize(Food, FoodW, FoodH, Font, TextScale);
     GetTextSize(Bani, BaniW, BaniH, Font, TextScale);
-    const float PanelW=FMath::Max(414.f*Scale,
-        FMath::Max(FMath::Max(TimeW,DetailW),FMath::Max(FoodW,BaniW))+2*Padding+16.f*Scale);
-    const float PanelH=FMath::Max(TimeH+DetailH,FoodH+BaniH)+Gap+2*Padding+10.f*Scale;
+    // Both corners use the same content-driven dimensions and safe ornament inset.
+    const float PanelW=FMath::Max(296.f*Scale,
+        FMath::Max(FMath::Max(TimeW,DetailW),FMath::Max(FoodW,BaniW))+2*PaddingX+16.f*Scale);
+    const float PanelH=FMath::Max(TimeH+DetailH,FoodH+BaniH)+Gap+2*PaddingY+8.f*Scale;
     const float RightX=Canvas->SizeX-Margin-PanelW;
     DrawParchment(FVector2D(Margin,Margin),FVector2D(PanelW,PanelH),22.f*Scale);
     DrawParchment(FVector2D(RightX,Margin),FVector2D(PanelW,PanelH),22.f*Scale);
     const FLinearColor Ink(.18f,.11f,.06f);
-    const auto Emphasise=[this,&Ink,Font](const FString& Label,float X,float Y,float Size)
+    // Subtle warning breath: one full dark-to-red-to-dark cycle every 3s.
+    // The two resources trigger independently; no flashing or panel-scale changes.
+    const bool bLowTime=State.InitialDeadline>0 &&
+        Turn.TimeUnitsRemaining*4<State.InitialDeadline;
+    const bool bLowFood=State.Resources.Food<4;
+    const float Phase=GetWorld()->GetTimeSeconds()*(2.f*PI/3.f);
+    const float Breath=FMath::SmoothStep(0.f,1.f,.5f-.5f*FMath::Cos(Phase));
+    static UFont* StrongFont=LoadObject<UFont>(nullptr,
+        TEXT("/Game/RomanianPCG/UI/Fonts/Alegreya/static/Alegreya-Bold_Font.Alegreya-Bold_Font"));
+    if(StrongFont && !StrongFont->IsRooted()) StrongFont->AddToRoot();
+    const auto DrawLabel=[this,Font,&Ink,Breath](const FString& Label,float CenterX,float Y,float Size,bool bWarning,bool bBold)
     {
-        DrawText(Label,Ink,X,Y,Font,Size);
-        DrawText(Label,Ink,X+0.65f,Y,Font,Size);
+        UFont* Face=bBold && StrongFont ? StrongFont : Font;
+        const float BreathingScale=bWarning ? 1.f+.055f*Breath : 1.f;
+        float Width=0.f,Height=0.f;
+        GetTextSize(Label,Width,Height,Face,Size);
+        // Keep the font atlas at a fixed pixel size: rounding an animated font size
+        // caused visible one-pixel jumps even while the HUD was otherwise idle.
+        const int32 PixelSize=FMath::Max(1,FMath::RoundToInt(Face->LegacyFontSize*Size));
+        const FLinearColor WarningInk=FMath::Lerp(FLinearColor(.10f,.08f,.07f),
+            FLinearColor(.70f,.06f,.055f),Breath);
+        const float DrawX=CenterX-Width*BreathingScale*.5f;
+        const float DrawY=Y-Height*(BreathingScale-1.f)*.5f;
+        FCanvasTextItem TextItem(FVector2D(DrawX,DrawY),
+            FText::FromString(Label),FSlateFontInfo(Face,PixelSize),bWarning ? WarningInk : Ink);
+        TextItem.Scale=FVector2D(BreathingScale,BreathingScale);
+        Canvas->DrawItem(TextItem);
     };
-    Emphasise(Time,Margin+Padding,Margin+Padding,TextScale);
-    Emphasise(Detail,Margin+Padding,Margin+Padding+TimeH+Gap,DetailScale);
-    Emphasise(Food,RightX+Padding,Margin+Padding,TextScale);
-    Emphasise(Bani,RightX+Padding,Margin+Padding+FoodH+Gap,TextScale);
-    const float LeftH=PanelH;
-    return Margin + LeftH + Padding;
+    // Centre each panel's two-line group and lower it slightly inside the ornament frame.
+    const float LeftY=Margin+(PanelH-(TimeH+Gap+DetailH))*.5f+2.f*Scale;
+    const float RightY=Margin+(PanelH-(FoodH+Gap+BaniH))*.5f+2.f*Scale;
+    DrawLabel(Time,Margin+PanelW*.5f,LeftY,TextScale,bLowTime,false);
+    DrawLabel(Detail,Margin+PanelW*.5f,LeftY+TimeH+Gap,DetailScale,false,false);
+    DrawLabel(Food,RightX+PanelW*.5f,RightY,TextScale,bLowFood,true);
+    DrawLabel(Bani,RightX+PanelW*.5f,RightY+FoodH+Gap,TextScale,false,true);
+    return Margin + PanelH + PaddingY;
 }
 
 void ABoardNavigationHUD::DrawHUD()
@@ -1847,8 +1917,16 @@ void ABoardNavigationHUD::DrawHUD()
             GetTextSize(Result,TitleW,TitleH,BoardParchmentStyle::CanvasFont(),1.8f*BaseScale);
             GetTextSize(Action,ActionW,ActionH,BoardParchmentStyle::CanvasFont(),1.25f*BaseScale);
             const FLinearColor Ink(.24f,.13f,.07f);
-            DrawText(Result,Ink,X+(PanelW-TitleW)*.5f,Y+24.f*BaseScale,BoardParchmentStyle::CanvasFont(),1.8f*BaseScale);
-            DrawText(Action,Ink,X+(PanelW-ActionW)*.5f,Y+70.f*BaseScale,BoardParchmentStyle::CanvasFont(),1.25f*BaseScale);
+            UFont* Face=BoardParchmentStyle::CanvasFont();
+            const auto DrawEndText=[this,Face,&Ink](const FString& Label,float TextX,float TextY,float Size)
+            {
+                const int32 PixelSize=FMath::Max(1,FMath::RoundToInt(Face->LegacyFontSize*Size));
+                FCanvasTextItem Item(FVector2D(FMath::RoundToInt(TextX),FMath::RoundToInt(TextY)),
+                    FText::FromString(Label),FSlateFontInfo(Face,PixelSize),Ink);
+                Canvas->DrawItem(Item);
+            };
+            DrawEndText(Result,X+(PanelW-TitleW)*.5f,Y+24.f*BaseScale,1.8f*BaseScale);
+            DrawEndText(Action,X+(PanelW-ActionW)*.5f,Y+70.f*BaseScale,1.25f*BaseScale);
         }
     }
 
@@ -1886,21 +1964,21 @@ void ABoardNavigationHUD::DrawHUD()
         DrawHead(9, 0, 12, Fill);
 
         TArray<FString> Lines; Navigation->GetDestinationDescription(Node.NodeID).ParseIntoArrayLines(Lines,false);
-        const float CardScale=FMath::Clamp(BaseScale,.8f,1.15f);
-        float FontScale=1.15f*CardScale,TextW=0,LineH=0;
+        const float CardScale=FMath::Clamp(BaseScale*.90f,.74f,1.04f);
+        float FontScale=1.04f*CardScale+2.f/BoardParchmentStyle::CanvasFont()->LegacyFontSize,TextW=0,LineH=0;
         for(const auto& Line:Lines)
         {
             float W,H; GetTextSize(Line,W,H,BoardParchmentStyle::CanvasFont(),FontScale);
             TextW=FMath::Max(TextW,W); LineH=FMath::Max(LineH,H);
         }
-        const float Pad=14.f*CardScale,Gap=5.f*CardScale;
+        const float PadX=24.f*CardScale,PadY=20.f*CardScale,Gap=5.f*CardScale;
         const FVector2D Size(290.f*CardScale,118.f*CardScale);
-        const float MaxTextW=Size.X-2*Pad;
+        const float MaxTextW=Size.X-2*PadX;
         if(TextW>MaxTextW) { const float Fit=MaxTextW/TextW; FontScale*=Fit; LineH*=Fit; TextW=MaxTextW; }
         const float TotalH=Lines.Num()*(LineH+Gap)-Gap;
-        if(TotalH>Size.Y-2*Pad)
+        if(TotalH>Size.Y-2*PadY)
         {
-            const float Fit=(Size.Y-2*Pad)/TotalH;
+            const float Fit=(Size.Y-2*PadY)/TotalH;
             FontScale*=Fit; LineH*=Fit;
         }
         FVector2D Top(Position.X-Size.X*.5f,Position.Y-Size.Y-28*Scale);
@@ -1922,16 +2000,38 @@ void ABoardNavigationHUD::DrawHUD()
             else Top.Y=Hit->Max.Y+12;
             ClampCard();
         }
+        Top.X=FMath::RoundToFloat(Top.X);
+        Top.Y=FMath::RoundToFloat(Top.Y);
         Cards.Add(FBox2D(Top,Top+Size));
         DrawParchment(Top,Size,13.f*CardScale);
         if(bHovered) DrawRect(FLinearColor(1.f,.74f,.36f,.75f),Top.X+6,Top.Y+5,Size.X-12,2*CardScale);
         DrawLine(Top.X+Size.X*.5f,Top.Y+Size.Y,Position.X,Position.Y-18*Scale,FLinearColor(.8f,.7f,.5f,.8f));
+        static UFont* BoldFace=LoadObject<UFont>(nullptr,
+            TEXT("/Game/RomanianPCG/UI/Fonts/Alegreya/static/Alegreya-Bold_Font.Alegreya-Bold_Font"));
+        if(BoldFace && !BoldFace->IsRooted()) BoldFace->AddToRoot();
+        UFont* Regular=BoardParchmentStyle::CanvasFont();
+        const auto DrawCardText=[this,FontScale](const FString& Value,UFont* Face,float X,float Y,const FLinearColor& Color,bool bTitle)
+        {
+            FCanvasTextItem Item(FVector2D(FMath::RoundToInt(X),FMath::RoundToInt(Y)),FText::FromString(Value),
+                FSlateFontInfo(Face,FMath::Max(1,FMath::RoundToInt(Face->LegacyFontSize*FontScale)+(bTitle ? 2 : 0))),Color);
+            Canvas->DrawItem(Item);
+        };
         for(int32 I=0;I<Lines.Num();++I)
         {
-            float LineWidth,LineHeight;
-            GetTextSize(Lines[I],LineWidth,LineHeight,BoardParchmentStyle::CanvasFont(),FontScale);
-            DrawText(Lines[I],I==0 ? FLinearColor(.34f,.20f,.08f) : FLinearColor(.23f,.15f,.08f),
-                Top.X+(Size.X-LineWidth)*.5f,Top.Y+Pad+I*(LineH+Gap),BoardParchmentStyle::CanvasFont(),FontScale);
+            FString Label=Lines[I],Value;
+            if(I==0) Label=Label.ToUpper();
+            // Bold the stop name, Feature: and Estimated cost: without emboldening values.
+            if(I>0 && Lines[I].Split(TEXT(":"),&Label,&Value)) Label+=TEXT(":");
+            UFont* LabelFace=BoldFace ? BoldFace : Regular;
+            float LabelW=0,LabelH=0,ValueW=0,ValueH=0;
+            const float LabelScale=FontScale+(I==0 ? 2.f/FMath::Max(1,LabelFace->LegacyFontSize) : 0.f);
+            GetTextSize(Label,LabelW,LabelH,LabelFace,LabelScale);
+            if(!Value.IsEmpty()) GetTextSize(Value,ValueW,ValueH,Regular,FontScale);
+            const float X=Top.X+(Size.X-LabelW-ValueW)*.5f;
+            const float Y=Top.Y+(Size.Y-FMath::Min(TotalH,Size.Y-2*PadY))*.5f+I*(LineH+Gap);
+            const FLinearColor Color=I==0 ? FLinearColor(.34f,.20f,.08f) : FLinearColor(.23f,.15f,.08f);
+            DrawCardText(Label,LabelFace,X,Y,Color,I==0);
+            if(!Value.IsEmpty()) DrawCardText(Value,Regular,X+LabelW,Y,Color,false);
         }
     }
 

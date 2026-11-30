@@ -32,17 +32,40 @@ public:
         if(P<1 || P>5) return Layer;
         const FVector2D V=Geometry.GetLocalSize();
         FVector2D Top, Size;
-        if(P==1) { Top=FVector2D(24,24); Size=FVector2D(480,145); }
-        else if(P==2) { Top=FVector2D(V.X*.5f-160.f,24); Size=FVector2D(320,185); }
-        else if(P==3) { Top=FVector2D(V.X-504.f,24); Size=FVector2D(480,145); }
-        else if(P==4) { Top=FVector2D(20,V.Y-233.f); Size=FVector2D(215,215); }
-        else { Top=FVector2D(V.X-263.f,V.Y-263.f); Size=FVector2D(245,245); }
+        const float HudScale=FMath::Clamp(V.Y/900.f,.8f,1.5f);
+        const float Margin=24.f;
+        // Match the compact HUD and the 85%-scaled inventory/journal docks.
+        // All target rects are computed from the current viewport, not 1080p offsets.
+        if(P==1 || P==3)
+        {
+            Size=FVector2D(296.f*HudScale,116.f*HudScale);
+            Top=FVector2D(P==1 ? Margin : V.X-Margin-Size.X,Margin);
+        }
+        else if(P==2)
+        {
+            Size=FVector2D(275.f*.81f*HudScale,175.f*.81f*HudScale);
+            Top=FVector2D((V.X-Size.X)*.5f,14.f);
+        }
+        else if(P==4)
+        {
+            Size=FVector2D(210.f*.85f,210.f*.85f);
+            Top=FVector2D(18.f,V.Y-18.f-Size.Y);
+        }
+        else
+        {
+            Size=FVector2D(245.f*.85f,245.f*.85f);
+            Top=FVector2D(V.X-18.f-Size.X,V.Y-18.f-Size.Y);
+        }
         const FVector2D Target=Top+Size*.5f;
         const FVector2D Origin=Target+FVector2D(P==3 || P==5 ? -140.f : 140.f,
             P==4 || P==5 ? -140.f : 140.f);
         const FVector2D Dir=(Target-Origin).GetSafeNormal();
         const FVector2D Side(-Dir.Y,Dir.X);
         const FLinearColor Red(1.f,.10f,.08f,1.f);
+        const TArray<FVector2D> FramePoints={Top,Top+FVector2D(Size.X,0),Top+Size,
+            Top+FVector2D(0,Size.Y),Top};
+        FSlateDrawElement::MakeLines(Elements,Layer+1,Geometry.ToPaintGeometry(),
+            FramePoints,ESlateDrawEffect::None,Red,false,4.f);
         TArray<FVector2D> Shaft={Origin,Target};
         TArray<FVector2D> HeadA={Target-Dir*25.f+Side*10.f,Target};
         TArray<FVector2D> HeadB={Target-Dir*25.f-Side*10.f,Target};
@@ -131,28 +154,7 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
                  }).Font(BoardParchmentStyle::Font(20,true))
                   .ColorAndOpacity(FLinearColor(.98f,.93f,.77f))]]]]];
     };
-    // Slate tutorial highlights are drawn AFTER the cards, above the inventory,
-    // journal and every HUD canvas element. They never intercept pointer input.
-    const auto Frame=[this](int32 Page,float Width,float Height)->TSharedRef<SWidget>
-    {
-        const FLinearColor Red(1.f,.08f,.065f,1.f);
-        const FSlateBrush* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
-        return SNew(SBox).WidthOverride(Width).HeightOverride(Height)
-        .Visibility_Lambda([this,Page](){return FocusPage==Page ? EVisibility::HitTestInvisible : EVisibility::Collapsed;})
-        [SNew(SOverlay)
-         +SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Top)
-         [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
-          [SNew(SBox).HeightOverride(4)]]
-         +SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Bottom)
-         [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
-          [SNew(SBox).HeightOverride(4)]]
-         +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Fill)
-         [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
-          [SNew(SBox).WidthOverride(4)]]
-         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill)
-         [SNew(SBorder).BorderImage(Brush).BorderBackgroundColor(Red).Padding(0)
-          [SNew(SBox).WidthOverride(4)]]];
-    };
+    // The pointer layer owns the highlight frame and arrow using one target rectangle.
     // No global dark veil: the referenced HUD panels remain legible while the
     // lesson floats opposite them. The backpack remains clickable underneath.
     return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
@@ -162,11 +164,6 @@ TSharedRef<SWidget> UBoardTutorialWidget::RebuildWidget()
         +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20,200,0,0)[Popup(3)]
         +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,200,20,0)[Popup(4)]
         +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(225,0,0,0)[Popup(5)]
-        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(24,24,0,0)[Frame(1,480,145)]
-        +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0,24,0,0)[Frame(2,320,185)]
-        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(24,24,24,0)[Frame(3,480,145)]
-        +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(20,0,0,18)[Frame(4,215,215)]
-        +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0,0,18,18)[Frame(5,245,245)]
         +SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
         [SNew(STutorialPointerLayer).FocusPage_Lambda([this](){return FocusPage;}).Visibility(EVisibility::HitTestInvisible)];
 }

@@ -2,6 +2,7 @@
 #include "BoardNavigationController.h"
 #include "Components/InputComponent.h"
 #include "BoardAudioSettings.h"
+#include "BoardNavigationSettings.h"
 #include "BoardBiomeTravel.h"
 #include "BoardParchmentStyle.h"
 #include "BoardSfxBank.h"
@@ -72,6 +73,24 @@ TSharedRef<SWidget> UBoardPauseMenu::RebuildWidget()
              .SliderHandleColor(FLinearColor(.22f,.14f,.08f))
              .OnValueChanged_Lambda([Audio,Category](float Value){Audio->SetVolume(Category,Value);})];
     };
+    const auto PanSensitivityRow=[]()->TSharedRef<SWidget>
+    {
+        UBoardNavigationSettings* Settings=GetMutableDefault<UBoardNavigationSettings>();
+        return SNew(SVerticalBox)
+            +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,6)
+            [SNew(STextBlock).Text_Lambda([Settings](){return FText::FromString(FString::Printf(
+                TEXT("Camera pan sensitivity  %d%%"),FMath::RoundToInt(Settings->CameraPanSensitivity*100.f)));})
+                .Font(BoardParchmentStyle::Font(21)).ColorAndOpacity(BoardParchmentStyle::Ink())]
+            +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,16)
+            [SNew(SSlider).Value_Lambda([Settings](){return (Settings->CameraPanSensitivity-.5f)/1.5f;})
+                .SliderBarColor(FLinearColor(.48f,.32f,.19f))
+                .SliderHandleColor(FLinearColor(.22f,.14f,.08f))
+                .OnValueChanged_Lambda([Settings](float Value)
+                {
+                    Settings->CameraPanSensitivity=.5f+1.5f*FMath::Clamp(Value,0.f,1.f);
+                    Settings->SaveConfig();
+                })];
+    };
     ResumeFocus=Button(FText::FromString(TEXT("Resume Journey")),[this](){ClosePause();});
     const FSlateBrush* White=FCoreStyle::Get().GetBrush("WhiteBrush");
     return SNew(SOverlay)
@@ -97,7 +116,8 @@ TSharedRef<SWidget> UBoardPauseMenu::RebuildWidget()
               +SVerticalBox::Slot().AutoHeight()[SliderRow(TEXT("Sound Effects"),EBoardAudioCategory::Sfx)]
               +SVerticalBox::Slot().AutoHeight()[SliderRow(TEXT("Music"),EBoardAudioCategory::Music)]
               +SVerticalBox::Slot().AutoHeight()[SliderRow(TEXT("Ambience"),EBoardAudioCategory::Ambience)]
-              +SVerticalBox::Slot().AutoHeight().Padding(0,20,0,0)[Row(Button(FText::FromString(TEXT("Back")),[this](){bSettings=false;}))]]]
+              +SVerticalBox::Slot().AutoHeight()[PanSensitivityRow()]
+              +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,0)[Row(Button(FText::FromString(TEXT("Back")),[this](){bSettings=false;}))]]]
             +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,16,0,0)
             [SNew(STextBlock).Text(FText::FromString(TEXT("ESC  -  Back / Resume")))
              .Font(BoardParchmentStyle::Font(17)).ColorAndOpacity(BoardParchmentStyle::Ink())]

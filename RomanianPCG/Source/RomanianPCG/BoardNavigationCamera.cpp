@@ -25,10 +25,10 @@ void ABoardNavigationController::PanBoardCamera(FVector2D Direction, float Delta
     const FRotationMatrix Yaw(FRotator(0,Boom->GetComponentRotation().Yaw,0));
     const FVector Move=Yaw.GetUnitAxis(EAxis::X)*Direction.X+Yaw.GetUnitAxis(EAxis::Y)*Direction.Y;
     const FVector2D PreviousPan=CameraPan;
-    CameraPan=(CameraPan+FVector2D(Move.X,Move.Y)*FMath::Max(1.f,S->CameraPanSpeed)*FMath::Min(DeltaSeconds,.1f))
+    CameraPan=(CameraPan+FVector2D(Move.X,Move.Y)*FMath::Max(1.f,S->CameraPanSpeed)*FMath::Clamp(S->CameraPanSensitivity,.5f,2.f)*FMath::Min(DeltaSeconds,.1f))
         .GetClampedToMaxSize(FMath::Max(0.f,S->CameraPanRadius));
     if (!CameraPan.Equals(PreviousPan,1.f)) bTutorialPanned=true;
-    Boom->TargetOffset=CameraHomeOffset+FVector(CameraPan.X,CameraPan.Y,0);
+    // The spring arm follows a smoothed target in TickBoardCamera.
 }
 
 void ABoardNavigationController::OrbitBoardCamera(FVector2D Degrees)
@@ -38,7 +38,7 @@ void ABoardNavigationController::OrbitBoardCamera(FVector2D Degrees)
     if(!Boom) return;
     CameraOrbit.X=FMath::Clamp(CameraOrbit.X+Degrees.X,-70.f,70.f);
     const float Pitch=FMath::Clamp(CameraHomeRotation.Pitch+CameraOrbit.Y+Degrees.Y,
-        FMath::Max(-80.f,CameraHomeRotation.Pitch-15.f),FMath::Min(-25.f,CameraHomeRotation.Pitch+15.f));
+        FMath::Max(-85.f,CameraHomeRotation.Pitch-25.f),FMath::Min(-20.f,CameraHomeRotation.Pitch+25.f));
     CameraOrbit.Y=Pitch-CameraHomeRotation.Pitch;
     Boom->SetWorldRotation(FRotator(Pitch,CameraHomeRotation.Yaw+CameraOrbit.X,CameraHomeRotation.Roll));
 }
@@ -54,8 +54,9 @@ void ABoardNavigationController::ZoomBoardCamera(float Steps)
 
 void ABoardNavigationController::ResetBoardCamera()
 {
-    if(!CanControlBoardCamera()) return;
-    CameraPan=CameraOrbit=FVector2D::ZeroVector; CameraZoom=1.f;
+    // Home always restores the pawn-centred original isometric view, even with a panel open.
+    if(!bCameraInitialized || !GetPawn()) return;
+    CameraPan=CameraPanSmoothed=CameraOrbit=FVector2D::ZeroVector; CameraZoom=1.f;
     if(auto* Boom=GetPawn()->FindComponentByClass<USpringArmComponent>())
     {
         Boom->TargetOffset=CameraHomeOffset;
@@ -79,5 +80,9 @@ void ABoardNavigationController::TickBoardCamera(float DeltaSeconds)
         }
     }
     if(auto* Boom=GetPawn()->FindComponentByClass<USpringArmComponent>())
+    {
+        CameraPanSmoothed=FMath::Vector2DInterpTo(CameraPanSmoothed,CameraPan,DeltaSeconds,9.f);
+        Boom->TargetOffset=CameraHomeOffset+FVector(CameraPanSmoothed.X,CameraPanSmoothed.Y,0);
         Boom->TargetArmLength=FMath::FInterpTo(Boom->TargetArmLength,CameraHomeLength*CameraZoom,DeltaSeconds,8.f);
+    }
 }

@@ -3,6 +3,7 @@
 #include "BoardNavigationSettings.h"
 #include "BoardRunPresentation.h"
 #include "Engine/Canvas.h"
+#include "CanvasItem.h"
 #include "Engine/Engine.h"
 
 TArray<FBoardNodeFloater> ABoardNavigationController::GetUpcomingNodeFloaters() const
@@ -17,17 +18,24 @@ void ABoardNavigationHUD::DrawUpcomingNodeFloaters(const ABoardNavigationControl
 {
     if(!Canvas || !GEngine) return;
     // World-space identity wins over screen-space collision avoidance. Future labels never relocate.
-    const float CardScale=FMath::Clamp(BaseScale*1.10f,.90f,1.25f),FontScale=1.10f*CardScale;
-    const float Pad=12*CardScale,Gap=10*CardScale;
+    const float CardScale=FMath::Clamp(BaseScale*1.03f,.85f,1.17f);
+    const float Gap=10*CardScale;
     for(const auto& F:Navigation.GetUpcomingNodeFloaters())
     {
         FVector2D Anchor;
         if(!Navigation.ProjectWorldLocationToScreen(F.WorldPosition+FVector(0,0,GetDefault<UBoardNavigationSettings>()->ArrowHeight),Anchor)) continue;
         // Off-screen future stops stay attached to the board, rather than being pinned to a viewport edge.
         if(Anchor.X<12 || Anchor.Y<12 || Anchor.X>Canvas->SizeX-12 || Anchor.Y>Canvas->SizeY-55) continue;
+        float FontScale=1.08f*CardScale+2.f/BoardParchmentStyle::CanvasFont()->LegacyFontSize;
         float TextW,TextH; GetTextSize(F.TypeLabel,TextW,TextH,BoardParchmentStyle::CanvasFont(),FontScale);
-        const FVector2D Size(176.f*CardScale,44.f*CardScale);
-        const FVector2D Top(Anchor.X-Size.X*.5f,Anchor.Y-Size.Y-Gap);
+        const FVector2D Size(172.f*CardScale,42.f*CardScale);
+        if(TextW>Size.X-28.f*CardScale)
+        {
+            FontScale*=(Size.X-28.f*CardScale)/TextW;
+            GetTextSize(F.TypeLabel,TextW,TextH,BoardParchmentStyle::CanvasFont(),FontScale);
+        }
+        const FVector2D Top(FMath::RoundToFloat(Anchor.X-Size.X*.5f),
+            FMath::RoundToFloat(Anchor.Y-Size.Y-Gap));
         const float Alpha=.88f;
         const FVector2D LineStart(Top.X+Size.X*.5,Top.Y+Size.Y);
         FBox2D ConnectorBounds(ForceInit); ConnectorBounds+=LineStart; ConnectorBounds+=Anchor;
@@ -59,7 +67,11 @@ void ABoardNavigationHUD::DrawUpcomingNodeFloaters(const ABoardNavigationControl
             DrawRect(Edge,Anchor.X-3,Anchor.Y-3,6,6);
             DrawRect(FLinearColor(.98f,.79f,.34f,Alpha),Anchor.X-1,Anchor.Y-1,2,2);
         }
-        DrawText(F.TypeLabel,FLinearColor(.94f,.82f,.58f,Alpha),
-            Top.X+(Size.X-TextW)*.5f,Top.Y+(Size.Y-TextH)*.5f,BoardParchmentStyle::CanvasFont(),FontScale);
+        UFont* Face=BoardParchmentStyle::CanvasFont();
+        FCanvasTextItem Label(FVector2D(FMath::RoundToInt(Top.X+(Size.X-TextW)*.5f),
+            FMath::RoundToInt(Top.Y+(Size.Y-TextH)*.5f)),FText::FromString(F.TypeLabel),
+            FSlateFontInfo(Face,FMath::Max(1,FMath::RoundToInt(Face->LegacyFontSize*FontScale))),
+            FLinearColor(.94f,.82f,.58f,Alpha));
+        Canvas->DrawItem(Label);
     }
 }

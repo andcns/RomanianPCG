@@ -232,6 +232,7 @@ private:
     bool bTutorialPanned = false;
     bool bTutorialZoomed = false;
     FVector2D CameraPan = FVector2D::ZeroVector;
+    FVector2D CameraPanSmoothed = FVector2D::ZeroVector;
     FVector2D CameraOrbit = FVector2D::ZeroVector;
     float CameraZoom = 1.f;
     float CameraHomeLength = 1.f;

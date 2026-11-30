@@ -152,9 +152,11 @@ public:
     float RotationInterpSpeed = 11;
 
     UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="0", Units="cm"))
-    float CameraPanRadius = 900.f;
+    float CameraPanRadius = 1250.f;
     UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="1", Units="cm/s"))
-    float CameraPanSpeed = 1000.f;
+    float CameraPanSpeed = 1250.f;
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="0.5", ClampMax="2.0"))
+    float CameraPanSensitivity = 1.f;
     UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="0.4", ClampMax="1"))
     float CameraMinimumZoom = .65f;
     UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="1", ClampMax="2.5"))

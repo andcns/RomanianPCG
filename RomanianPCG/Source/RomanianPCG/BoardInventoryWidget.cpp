@@ -331,23 +331,24 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
     }
     return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
     +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(18)
-    [SNew(SVerticalBox)
+    [SNew(SScaleBox).Stretch(EStretch::UserSpecified).UserSpecifiedScale(.85f)
+     [SNew(SVerticalBox)
      +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
      [SAssignNew(Panel,SBox).WidthOverride(384).MinDesiredHeight(470).MaxDesiredHeight(620)
       .Visibility_Lambda([this](){return bOpen ? EVisibility::Visible : EVisibility::Collapsed;})
       [SNew(SBoardPixelPanel).BorderImage(&BoardParchmentStyle::PixelPanelFill()).BorderBackgroundColor(FLinearColor::White).Padding(12)
        [SNew(SVerticalBox)
-        +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->BackpackHeading);})
+        +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SNew(STextBlock).Text_Lambda([](){return Text(GetDefault<UBoardTextSettings>()->BackpackHeading);})
          .Font(BoardParchmentStyle::TitleFont(20)).ColorAndOpacity(BoardParchmentStyle::Ink())]
 
         +SVerticalBox::Slot().FillHeight(1).MaxHeight(440)[SNew(SScrollBox)+SScrollBox::Slot()[SNew(SBox).HAlign(HAlign_Center)[Rows]]]
-        +SVerticalBox::Slot().AutoHeight().Padding(0,4)[SNew(STextBlock)
+        +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,4)[SNew(STextBlock)
          .Text_Lambda([this](){return Text(Run() && Run()->HasEquipmentSwapAvailable()
              ? TEXT("Equipment swaps: 1 remaining this turn") : TEXT("Equipment swaps: 0 remaining - travel to refresh"));})
-         .WrapTextAt(330).Font(BoardParchmentStyle::Font(13)).ColorAndOpacity(BoardParchmentStyle::Ink())]
+         .Justification(ETextJustify::Center).WrapTextAt(330).Font(BoardParchmentStyle::Font(13)).ColorAndOpacity(BoardParchmentStyle::Ink())]
         +SVerticalBox::Slot().AutoHeight().Padding(0,6)[Actions]
-        +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text_Lambda([this](){return Text(CanEdit() ? Feedback : TEXT("Read only during travel, transitions or pending decisions."));})
-         .WrapTextAt(325).Font(BoardParchmentStyle::Font(13)).ColorAndOpacity(BoardParchmentStyle::Ink())]]]]
+        +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SNew(STextBlock).Text_Lambda([this](){return Text(CanEdit() ? Feedback : TEXT("Read only during travel, transitions or pending decisions."));})
+         .Justification(ETextJustify::Center).WrapTextAt(325).Font(BoardParchmentStyle::Font(13)).ColorAndOpacity(BoardParchmentStyle::Ink())]]]]
      +SVerticalBox::Slot().AutoHeight()
      [SAssignNew(Dock,SHorizontalBox)
       +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(210).HeightOverride(210)
@@ -355,9 +356,10 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
         .OnClicked_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIAccept"));ToggleInventory();return FReply::Handled();})
         [SNew(SImage).Image(&BackpackBrush).ToolTipText(Text(TEXT("Open or close backpack")))]]]
       +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(0)]
-      +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(1)]]]
+      +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(8,0,0,0)[MakeSlot(1)]]]]
     +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18)
-    [SNew(SVerticalBox)
+    [SNew(SScaleBox).Stretch(EStretch::UserSpecified).UserSpecifiedScale(.85f)
+     [SNew(SVerticalBox)
      +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
      [SAssignNew(JournalPanel,SBox).WidthOverride(720).HeightOverride(570)
       .Visibility_Lambda([this](){return bJournalOpen ? EVisibility::Visible : EVisibility::Collapsed;})
@@ -389,5 +391,5 @@ TSharedRef<SWidget> UBoardInventoryWidget::RebuildWidget()
        .ContentPadding(1).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
        .OnHovered_Lambda([this](){UBoardSfxBank::Play(this,TEXT("UIHover"));})
        .OnClicked_Lambda([this](){bJournalOpen=!bJournalOpen;if(bJournalOpen){bTutorialJournalOpened=true;if(JournalLeftContent.IsValid())JournalLeftContent->SetContent(MakeJournalPage(0));if(JournalRightContent.IsValid())JournalRightContent->SetContent(MakeJournalPage(1));}UBoardSfxBank::Play(this,TEXT("UIAccept"));return FReply::Handled();})
-       [SNew(SImage).Image(&JournalButtonBrush).ToolTipText(Text(TEXT("Open or close travel journal")))]]]];
+       [SNew(SImage).Image(&JournalButtonBrush).ToolTipText(Text(TEXT("Open or close travel journal")))]]]]];
 }
