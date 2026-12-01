@@ -1964,6 +1964,17 @@ void ABoardNavigationHUD::DrawHUD()
         DrawHead(9, 0, 12, Fill);
 
         TArray<FString> Lines; Navigation->GetDestinationDescription(Node.NodeID).ParseIntoArrayLines(Lines,false);
+        bool bSplitTitle=false;
+        if(!Lines.IsEmpty())
+        {
+            FString Location,Effect;
+            if(Lines[0].Split(TEXT(" - "),&Location,&Effect) && !Effect.IsEmpty())
+            {
+                Lines[0]=Location;
+                Lines.Insert(Effect,1);
+                bSplitTitle=true;
+            }
+        }
         const float CardScale=FMath::Clamp(BaseScale*.90f,.74f,1.04f);
         float FontScale=1.04f*CardScale+2.f/BoardParchmentStyle::CanvasFont()->LegacyFontSize,TextW=0,LineH=0;
         for(const auto& Line:Lines)
@@ -1972,7 +1983,7 @@ void ABoardNavigationHUD::DrawHUD()
             TextW=FMath::Max(TextW,W); LineH=FMath::Max(LineH,H);
         }
         const float PadX=24.f*CardScale,PadY=20.f*CardScale,Gap=5.f*CardScale;
-        const FVector2D Size(290.f*CardScale,118.f*CardScale);
+        const FVector2D Size(290.f*CardScale,(bSplitTitle ? 146.f : 118.f)*CardScale);
         const float MaxTextW=Size.X-2*PadX;
         if(TextW>MaxTextW) { const float Fit=MaxTextW/TextW; FontScale*=Fit; LineH*=Fit; TextW=MaxTextW; }
         const float TotalH=Lines.Num()*(LineH+Gap)-Gap;
@@ -2019,7 +2030,7 @@ void ABoardNavigationHUD::DrawHUD()
         for(int32 I=0;I<Lines.Num();++I)
         {
             FString Label=Lines[I],Value;
-            if(I==0) Label=Label.ToUpper();
+            if(I==0 || (bSplitTitle && I==1)) Label=Label.ToUpper();
             // Bold the stop name, Feature: and Estimated cost: without emboldening values.
             if(I>0 && Lines[I].Split(TEXT(":"),&Label,&Value)) Label+=TEXT(":");
             UFont* LabelFace=BoldFace ? BoldFace : Regular;

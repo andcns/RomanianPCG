@@ -157,7 +157,7 @@ struct FLightingFrame
     TWeakObjectPtr<UMaterialInterface> SkyMaterial;
     TStrongObjectPtr<UMaterialInstanceDynamic> SkyParameters;
     float SunIntensity=0, SkyIntensity=0, FogDensity=0;
-    FLinearColor SunColor=FLinearColor::White, FogColor=FLinearColor::Black;
+    FLinearColor SunColor=FLinearColor::White, SkyColor=FLinearColor::White, FogColor=FLinearColor::Black;
     FQuat SunRotation=FQuat::Identity;
     FPostProcessSettings PostSettings;
 
@@ -168,7 +168,8 @@ struct FLightingFrame
             if (auto* C=Actor->FindComponentByClass<ULightComponent>())
             { Frame.Sun=C; Frame.SunIntensity=C->Intensity; Frame.SunColor=C->GetLightColor(); Frame.SunRotation=C->GetComponentQuat(); }
         if (auto* Actor=ReferencedActor(Owner,TEXT("SkyLightRef")))
-            if (auto* C=Actor->FindComponentByClass<USkyLightComponent>()) { Frame.Sky=C; Frame.SkyIntensity=C->Intensity; }
+            if (auto* C=Actor->FindComponentByClass<USkyLightComponent>())
+            { Frame.Sky=C; Frame.SkyIntensity=C->Intensity; Frame.SkyColor=C->GetLightColor(); }
         if (auto* Actor=ReferencedActor(Owner,TEXT("FogRef")))
             if (auto* C=Actor->FindComponentByClass<UExponentialHeightFogComponent>())
             { Frame.Fog=C; Frame.FogDensity=C->FogDensity; Frame.FogColor=C->FogInscatteringLuminance; }
@@ -239,7 +240,11 @@ struct FBoardLightingBlend
                 C->SetLightColor(FMath::Lerp(A.SunColor,B.SunColor,Alpha));
                 C->SetWorldRotation(FQuat::Slerp(A.SunRotation,B.SunRotation,Alpha));
             }
-            if (auto* C=B.Sky.Get()) C->SetIntensity(FMath::Lerp(A.SkyIntensity,B.SkyIntensity,Alpha));
+            if (auto* C=B.Sky.Get())
+            {
+                C->SetIntensity(FMath::Lerp(A.SkyIntensity,B.SkyIntensity,Alpha));
+                C->SetLightColor(FMath::Lerp(A.SkyColor,B.SkyColor,Alpha));
+            }
             if (auto* C=B.Fog.Get())
             {
                 C->SetFogDensity(FMath::Lerp(A.FogDensity,B.FogDensity,Alpha));
@@ -255,6 +260,7 @@ struct FBoardLightingBlend
                 P.ColorSaturation=FMath::Lerp(A.PostSettings.ColorSaturation,B.PostSettings.ColorSaturation,Alpha);
                 P.ColorContrast=FMath::Lerp(A.PostSettings.ColorContrast,B.PostSettings.ColorContrast,Alpha);
                 P.ColorGainShadows=FMath::Lerp(A.PostSettings.ColorGainShadows,B.PostSettings.ColorGainShadows,Alpha);
+                P.ColorOffsetShadows=FMath::Lerp(A.PostSettings.ColorOffsetShadows,B.PostSettings.ColorOffsetShadows,Alpha);
                 P.FilmGrainIntensity=FMath::Lerp(A.PostSettings.FilmGrainIntensity,B.PostSettings.FilmGrainIntensity,Alpha);
                 P.FilmGrainScale=FMath::Lerp(A.PostSettings.FilmGrainScale,B.PostSettings.FilmGrainScale,Alpha);
                 P.VignetteIntensity=FMath::Lerp(A.PostSettings.VignetteIntensity,B.PostSettings.VignetteIntensity,Alpha);

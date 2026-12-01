@@ -9,6 +9,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
+#include "Engine/PostProcessVolume.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Sound/SoundWave.h"
@@ -516,7 +517,7 @@ static bool ApplyBiomePhaseVisuals(AActor& Actor, const FBoardTravelTurn& Condit
     // Negative pitch aims downward. Noon stays the authored high sun.
     const FRotator SunRotation(bMorning ? -25.0 : -32.0, bMorning ? 180.0 : 0.0, 0.0);
     const FLinearColor SunColor = bMorning
-        ? FLinearColor(1.0f, 0.74f, 0.51f, 1.0f)
+        ? FLinearColor(1.0f, 0.86f, 0.74f, 1.0f)
         : FLinearColor(1.0f, 0.61f, 0.34f, 1.0f);
     SetStruct(TEXT("DirectionalRotation"), &SunRotation);
     SetStruct(TEXT("DirectionalColor"), &SunColor);
@@ -617,34 +618,136 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
         if (!bApplied) UE_LOG(LogBoardRun,Warning,TEXT("Lighting API mismatch on %s."),*It->GetName());
     }
 
-    // Skylight is the broad, shadowless bounce/fill component. Keep its hue
-    // phase-specific in both maps; the Blueprint presets still own intensity,
-    // directional sunlight, weather fog and post-process treatment.
-    FLinearColor BounceTint = FLinearColor::White;
-    if (Conditions.Phase == EBoardTimePhase::Afternoon)
-        BounceTint = bBoard ? FLinearColor(1.0f, 0.84f, 0.71f) : FLinearColor(1.0f, 0.78f, 0.62f);
-    else if (Conditions.Phase == EBoardTimePhase::Evening)
-        BounceTint = bBoard ? FLinearColor(0.045f, 0.085f, 0.25f) : FLinearColor(0.30f, 0.54f, 1.0f);
-    else if (Conditions.Phase == EBoardTimePhase::Morning)
-        BounceTint = FLinearColor(1.0f, 0.90f, 0.77f);
-    for (TActorIterator<ASkyLight> It(&World); It; ++It)
-        if (USkyLightComponent* Sky = It->GetLightComponent())
+    // A restrained coloured skylight supplies diffuse light inside cast shadows.
+    // The old evening clamp (0.32) and nearly black-blue tint crushed detail.
+    // Keep the same palette on the board and in the graveyard, while leaving
+    // the directional light and authored weather presets in charge of mood.
+    FLinearColor BounceTint(.92f,.96f,1.0f);
+    float MinimumFill=.72f;
+    switch(Conditions.Phase)
+    {
+        case EBoardTimePhase::Morning:
+            BounceTint=bBoard ? FLinearColor(1.0f,.89f,.78f) : FLinearColor(1.0f,.94f,.87f); MinimumFill=.86f; break;
+        case EBoardTimePhase::Afternoon:
+            BounceTint=FLinearColor(.88f,.83f,.94f); MinimumFill=bBoard ? .90f : 1.30f; break;
+        case EBoardTimePhase::Evening:
+            BounceTint=FLinearColor(.84f,.87f,.92f); MinimumFill=bBoard ? .62f : 1.18f; break;
+        default: break;
+    }
+    for(TActorIterator<ASkyLight> It(&World);It;++It)
+        if(USkyLightComponent* Sky=It->GetLightComponent())
         {
             Sky->SetLightColor(BounceTint);
-            if (bBoard && Conditions.Phase == EBoardTimePhase::Evening)
-                Sky->SetIntensity(FMath::Min(Sky->Intensity, 0.32f));
+            Sky->SetIntensity(bBoard && Conditions.Phase==EBoardTimePhase::Noon
+                ? FMath::Min(Sky->Intensity,.75f)
+                : bBoard && Conditions.Phase==EBoardTimePhase::Evening
+                    ? FMath::Min(Sky->Intensity,.66f)
+                    : FMath::Max(Sky->Intensity,MinimumFill));
         }
+
+    // Lift only the dark tonal range. This also works with Lumen/GI disabled;
+    // black shadow pixels receive a tiny coloured offset instead of staying black.
+    FVector4 ShadowOffset(.015f,.017f,.019f,0.f);
+    FVector4 ShadowGain(1.f,1.f,1.f,1.f);
+    switch(Conditions.Phase)
+    {
+        case EBoardTimePhase::Morning:
+            ShadowOffset=FVector4(.023f,.020f,.016f,0.f);
+            ShadowGain=FVector4(1.03f,1.0f,.98f,1.f); break;
+        case EBoardTimePhase::Afternoon:
+            ShadowOffset=bBoard ? FVector4(.027f,.024f,.032f,0.f) : FVector4(.050f,.042f,.055f,0.f);
+            ShadowGain=FVector4(1.0f,.99f,1.025f,1.f); break;
+        case EBoardTimePhase::Evening:
+            ShadowOffset=bBoard ? FVector4(.029f,.032f,.038f,0.f) : FVector4(.027f,.030f,.036f,0.f);
+            ShadowGain=FVector4(.99f,1.0f,1.025f,1.f); break;
+        default: break;
+    }
+    for(TActorIterator<APostProcessVolume> It(&World);It;++It)
+    {
+        It->Settings.bOverride_ColorOffsetShadows=true;
+        It->Settings.ColorOffsetShadows=ShadowOffset;
+        It->Settings.bOverride_ColorGainShadows=true;
+        It->Settings.ColorGainShadows=ShadowGain;
+        // Raise detail within the shadowed tonal range without making every surface
+        // receive more flat ambient light. Keep the board's grading untouched.
+        if(!bBoard)
+        {
+            It->Settings.bOverride_ColorGammaShadows=true;
+            It->Settings.ColorGammaShadows=Conditions.Phase==EBoardTimePhase::Evening
+                ? FVector4(1.045f,1.045f,1.04f,1.f) : FVector4(1.f,1.f,1.f,1.f);
+        }
+    }
+    // The board uses cascaded shadow maps, not virtual shadow maps. At wide zoom,
+    // small shadow casters can be rejected by the renderer's screen-radius cutoff.
+    if(bBoard)
+        if(IConsoleVariable* Radius=IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.RadiusThreshold")))
+            Radius->Set(0.005f,ECVF_SetByCode);
+
+    // Respect both mobility paths: stationary lights use a separate CSM cutoff.
+    // A zoomed-out board camera can otherwise leave the authored shadow range.
+    for(TActorIterator<ADirectionalLight> It(&World);It;++It)
+        if(UDirectionalLightComponent* Sun=It->FindComponentByClass<UDirectionalLightComponent>())
+        {
+            const float Distance=bBoard ? 32000.f : 14000.f;
+            Sun->SetDynamicShadowDistanceMovableLight(FMath::Max(Sun->DynamicShadowDistanceMovableLight,Distance));
+            Sun->SetDynamicShadowDistanceStationaryLight(FMath::Max(Sun->DynamicShadowDistanceStationaryLight,Distance));
+            if(bBoard && Conditions.Phase==EBoardTimePhase::Noon)
+                Sun->SetIntensity(FMath::Min(Sun->Intensity,2.8f));
+        }
+
     if (Conditions.Phase == EBoardTimePhase::Evening || (bBoard && Conditions.Phase == EBoardTimePhase::Afternoon))
         for (TActorIterator<ADirectionalLight> It(&World); It; ++It)
             if (UDirectionalLightComponent* Sun = It->FindComponentByClass<UDirectionalLightComponent>())
             {
                 if (Conditions.Phase==EBoardTimePhase::Evening)
                 {
-                    Sun->SetLightColor(FLinearColor(.65f,.78f,1.f));
-                    Sun->SetIntensity(FMath::Min(Sun->Intensity,bBoard ? 0.68f : 2.2f));
+                    Sun->SetLightColor(FLinearColor(.87f,.90f,.96f));
+                    Sun->SetIntensity(FMath::Min(Sun->Intensity,bBoard ? 0.48f : 2.7f));
                 }
                 else Sun->SetLightColor(FLinearColor(1.f,.81f,.68f));
             }
+
+    // Consistent shadow-free bounce across biome phases; the authored sun
+    // remains the primary directional light and sole shadow caster.
+    static const FName BiomeFillTag(TEXT("BoardBiomeEveningFill"));
+    ADirectionalLight* BiomeFill=nullptr;
+    for(TActorIterator<ADirectionalLight> It(&World);It;++It)
+        if(It->ActorHasTag(BiomeFillTag)) { BiomeFill=*It; break; }
+    if(!bBoard)
+    {
+        if(!BiomeFill)
+        {
+            BiomeFill=World.SpawnActor<ADirectionalLight>();
+            if(BiomeFill) BiomeFill->Tags.Add(BiomeFillTag);
+        }
+        for(TActorIterator<ADirectionalLight> It(&World);It;++It)
+            if(!It->ActorHasTag(BiomeFillTag))
+                if(UDirectionalLightComponent* Sun=It->FindComponentByClass<UDirectionalLightComponent>())
+                    Sun->SetForwardShadingPriority(1);
+        if(BiomeFill)
+            if(UDirectionalLightComponent* Fill=BiomeFill->FindComponentByClass<UDirectionalLightComponent>())
+            {
+                Fill->SetMobility(EComponentMobility::Movable);
+                Fill->SetForwardShadingPriority(0);
+                Fill->SetCastShadows(false);
+                FLinearColor Tint(1.f,1.f,.97f);
+                float Strength=.35f;
+                switch(Conditions.Phase)
+                {
+                    case EBoardTimePhase::Morning:
+                        Tint=FLinearColor(1.f,.93f,.86f); Strength=.50f; break;
+                    case EBoardTimePhase::Afternoon:
+                        Tint=FLinearColor(.95f,.89f,.91f); Strength=.68f; break;
+                    case EBoardTimePhase::Evening:
+                        Tint=FLinearColor(.94f,.91f,.86f); Strength=.85f; break;
+                    default: break;
+                }
+                Fill->SetLightColor(Tint);
+                Fill->SetIntensity(Strength);
+                BiomeFill->SetActorRotation(FRotator(-62.f,90.f,0.f));
+            }
+    }
+    else if(BiomeFill) BiomeFill->Destroy();
 
     // Cool evening haze softens the landscape without adding a separate blue light.
     // The existing Blueprint remains authoritative for non-evening weather/fog.
@@ -652,7 +755,7 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
         for (TActorIterator<AExponentialHeightFog> It(&World); It; ++It)
             if (UExponentialHeightFogComponent* Fog = It->GetComponent())
             {
-                Fog->SetFogInscatteringColor(FLinearColor(0.018f, 0.038f, 0.16f));
+                Fog->SetFogInscatteringColor(FLinearColor(0.065f, 0.070f, 0.095f));
                 Fog->SetFogDensity(FMath::Max(Fog->FogDensity, 0.012f));
             }
 
@@ -726,6 +829,21 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
             }
             if(bNeedsRefresh) Rain->ReinitializeSystem();
         }
+    }
+
+    // Weather may advance through several authored days before this snapshot.
+    // Enforce the final committed weather after renderer refreshes: Niagara
+    // reinitialisation can otherwise leave rain emitting in clear/fog weather.
+    const bool bShouldRain = Conditions.Weather == EBoardWeather::Rain;
+    for (TObjectIterator<UNiagaraComponent> It; It; ++It)
+    {
+        UNiagaraComponent* Rain = *It;
+        if (!Rain || Rain->GetWorld() != &World || !Rain->GetAsset()
+            || !Rain->GetAsset()->GetName().Contains(TEXT("Rain"))) continue;
+        if (!bShouldRain)
+            Rain->DeactivateImmediate(); // Clear already spawned streaks, too.
+        else if (!Rain->IsActive())
+            Rain->Activate(true);
     }
 }
 
