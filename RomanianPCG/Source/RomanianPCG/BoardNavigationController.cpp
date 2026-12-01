@@ -910,7 +910,11 @@ void ABoardNavigationController::UpdateAmbience()
         AmbienceSecondary=UBoardSfxBank::StartLoop(this,bNight ? TEXT("AmbienceNight2") : TEXT("AmbienceDay2"),.055f);
     }
     const bool bRaining=Turn.Weather==EBoardWeather::Rain;
-    if (bRaining && !RainLoop.IsValid()) RainLoop=UBoardSfxBank::StartLoop(this,TEXT("Rain"),.20f);
+    if (bRaining && (!RainLoop.IsValid() || !RainLoop->IsPlaying()))
+    {
+        if (UAudioComponent* Stopped=RainLoop.Get()) Stopped->Stop();
+        RainLoop=UBoardSfxBank::StartLoop(this,TEXT("Rain"),.23f);
+    }
     else if (!bRaining && RainLoop.IsValid())
     {
         if (UAudioComponent* Audio=RainLoop.Get()) Audio->Stop();

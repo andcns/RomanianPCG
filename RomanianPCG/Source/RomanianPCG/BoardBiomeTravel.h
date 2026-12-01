@@ -105,6 +105,7 @@ private:
     TWeakObjectPtr<class UAudioComponent> BiomeAmbience;
     TWeakObjectPtr<class UAudioComponent> BiomeRainLoop;
     FTimerHandle BiomeOneShotTimer;
+    float RainHealthCheckElapsed=0.f;
     TWeakObjectPtr<class AGraveyardBellTowerBlockout> BellTower;
     TWeakObjectPtr<class ACameraActor> BellCamera;
     TWeakObjectPtr<class ACameraActor> GateRevealCamera;

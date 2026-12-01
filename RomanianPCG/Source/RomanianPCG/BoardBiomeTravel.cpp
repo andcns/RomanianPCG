@@ -314,6 +314,20 @@ void AGraveyardTravelGameMode::StartPlay()
 void AGraveyardTravelGameMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    // Some lengthy bell sequences can outlive a rain component interrupted by the
+    // audio device/voice manager. Restore only a missing loop, never layer voices.
+    RainHealthCheckElapsed+=DeltaSeconds;
+    if(RainHealthCheckElapsed>=2.f)
+    {
+        RainHealthCheckElapsed=0.f;
+        const UBoardRunSubsystem* Run=GetGameInstance() ? GetGameInstance()->GetSubsystem<UBoardRunSubsystem>() : nullptr;
+        if(Run && Run->IsInitialized() && Run->GetConditions().Weather==EBoardWeather::Rain
+            && (!BiomeRainLoop.IsValid() || !BiomeRainLoop->IsPlaying()))
+        {
+            if(UAudioComponent* Stopped=BiomeRainLoop.Get()) Stopped->Stop();
+            BiomeRainLoop=UBoardSfxBank::StartLoop(this,TEXT("Rain"),.23f);
+        }
+    }
 #if !UE_BUILD_SHIPPING
     if (DeltaSeconds >= .10f)
     {
@@ -1261,7 +1275,7 @@ void AGraveyardTravelGameMode::PrepareEncounter()
     // Board time and weather do not advance during the encounter. Reuse the
     // same rain loop and level as the board, stopping it on biome exit.
     if (Run->GetConditions().Weather == EBoardWeather::Rain)
-        BiomeRainLoop = UBoardSfxBank::StartLoop(this, TEXT("Rain"), .20f);
+        BiomeRainLoop = UBoardSfxBank::StartLoop(this, TEXT("Rain"), .23f);
     GetWorldTimerManager().SetTimer(BiomeOneShotTimer, this,
         &AGraveyardTravelGameMode::PlayBiomeOneShot, FMath::FRandRange(12.f, 24.f), false);
     Travel->DestinationReady(*GetWorld());

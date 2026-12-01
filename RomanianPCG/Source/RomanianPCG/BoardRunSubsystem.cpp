@@ -6,6 +6,7 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/MeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
@@ -618,6 +619,26 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
         if (!bApplied) UE_LOG(LogBoardRun,Warning,TEXT("Lighting API mismatch on %s."),*It->GetName());
     }
 
+    // Only the Graveyard generator's path ISMs receive the matte atlas copy.
+    // The original Kenney atlas instance remains assigned to all other meshes.
+    if(!bBoard)
+        if(UMaterialInterface* MattePath=LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Game/RomanianPCG/Biomes/Graveyard/MI_GraveyardPath_Matte.MI_GraveyardPath_Matte")))
+            for(TActorIterator<AActor> It(&World);It;++It)
+            {
+                TArray<UInstancedStaticMeshComponent*> Instances;
+                It->GetComponents<UInstancedStaticMeshComponent>(Instances);
+                for(UInstancedStaticMeshComponent* Component:Instances)
+                {
+                    const FString ComponentName=Component->GetName();
+                    if(!ComponentName.StartsWith(TEXT("PathStraight")) &&
+                       !ComponentName.StartsWith(TEXT("PathCurve")) &&
+                       !ComponentName.StartsWith(TEXT("PathJunction"))) continue;
+                    if(UMaterialInterface* Current=Component->GetMaterial(0))
+                        if(Current->GetName()==TEXT("colormap1")) Component->SetMaterial(0,MattePath);
+                }
+            }
+
     // A restrained coloured skylight supplies diffuse light inside cast shadows.
     // The old evening clamp (0.32) and nearly black-blue tint crushed detail.
     // Keep the same palette on the board and in the graveyard, while leaving
@@ -631,7 +652,7 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
         case EBoardTimePhase::Afternoon:
             BounceTint=FLinearColor(.88f,.83f,.94f); MinimumFill=bBoard ? .90f : 1.30f; break;
         case EBoardTimePhase::Evening:
-            BounceTint=FLinearColor(.84f,.87f,.92f); MinimumFill=bBoard ? .62f : 1.18f; break;
+            BounceTint=bBoard ? FLinearColor(.78f,.84f,.96f) : FLinearColor(.84f,.87f,.92f); MinimumFill=bBoard ? .62f : 1.18f; break;
         default: break;
     }
     for(TActorIterator<ASkyLight> It(&World);It;++It)
@@ -668,6 +689,14 @@ void UBoardRunSubsystem::ApplyVisualSnapshot(UWorld& World, bool bBoard, const F
         It->Settings.ColorOffsetShadows=ShadowOffset;
         It->Settings.bOverride_ColorGainShadows=true;
         It->Settings.ColorGainShadows=ShadowGain;
+        // The board's authored evening preset remains too luminous, especially in rain.
+        // Darken the whole image via exposure while preserving the phase's shadow tint.
+        if(bBoard && Conditions.Phase==EBoardTimePhase::Evening)
+        {
+            It->Settings.bOverride_AutoExposureBias=true;
+            It->Settings.AutoExposureBias=FMath::Min(It->Settings.AutoExposureBias,
+                Conditions.Weather==EBoardWeather::Rain ? -.65f : -.50f);
+        }
         // Raise detail within the shadowed tonal range without making every surface
         // receive more flat ambient light. Keep the board's grading untouched.
         if(!bBoard)
