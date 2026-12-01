@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "BoardNavigationTypes.h"
+#include "GraveyardBellSequence.h"
 #include "GameFramework/GameModeBase.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Tickable.h"
@@ -24,6 +25,8 @@ class UBoardBiomeTravel : public UGameInstanceSubsystem, public FTickableGameObj
 
 public:
     bool EnterGraveyard(UWorld& World, const FBoardReturnState& State);
+    // Development-only entry point: keep the board return state, but select a specific visual layout.
+    bool DebugEnterGraveyardLayout(UWorld& World, const FBoardReturnState& State, int32 Layout);
     void ReturnToBoard(UWorld& World);
     const FBoardReturnState* GetBoardReturn() const;
     void CompleteBoardReturn();
@@ -76,13 +79,79 @@ class AGraveyardTravelGameMode : public AGameModeBase
 public:
     AGraveyardTravelGameMode();
     virtual void StartPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
 
     UFUNCTION(BlueprintPure, Category="Graveyard")
-    bool CanExitGraveyard() const { return true; }
+    bool CanExitGraveyard() const { return !bBellPuzzleReady || BellSequence.bSolved; }
+    void TryInteractWithLadder();
+    void InteractWithBellPuzzle();
+    void StrikeBellDirection(uint8 Direction);
+    void LeaveBellMode();
+    bool IsBellMode() const { return bBellMode; }
+    FString GetBellPrompt() const;
+    bool IsChurchMessageOpen() const { return bChurchMessageOpen; }
+    FString GetChurchMessage() const;
+    bool HasTutorialWalked() const { return bTutorialWalked; }
+    bool HasTutorialLooked() const { return bTutorialLooked; }
+    bool HasTutorialSprinted() const { return bTutorialSprinted; }
 
 private:
     void PrepareEncounter();
+    void PlayBiomeOneShot();
+    void ResolveBellPeak(uint8 Direction);
+    void ReplaySolvedBellMelody();
+    TWeakObjectPtr<class UAudioComponent> BiomeAmbience;
+    TWeakObjectPtr<class UAudioComponent> BiomeRainLoop;
+    FTimerHandle BiomeOneShotTimer;
+    float RainHealthCheckElapsed=0.f;
+    TWeakObjectPtr<class AGraveyardBellTowerBlockout> BellTower;
+    TWeakObjectPtr<class ACameraActor> BellCamera;
+    TWeakObjectPtr<class ACameraActor> GateRevealCamera;
+    TWeakObjectPtr<class AStaticMeshActor> BellGate;
+    TWeakObjectPtr<class AStaticMeshActor> BellGateRight;
+    bool bGateOpening=false;
+    float GateOpenElapsed=0.f;
+    float GateLeafWidths[2]={175.f,175.f};
+    float GateLeafBaseOffsets[2]={145.f,145.f};
+    FVector GateLeafMeshCenters[2]={FVector::ZeroVector,FVector::ZeroVector};
+    FTransform GateLeafTuning[2]={FTransform::Identity,FTransform::Identity};
+    FTransform GateClosedTransforms[2]={FTransform::Identity,FTransform::Identity};
+    FVector GateHingeLocations[2]={FVector::ZeroVector,FVector::ZeroVector};
+    bool bGateUsesCapturedAssembly=false;
+    FVector ExitGateLocation=FVector::ZeroVector;
+    FRotator ExitGateRotation=FRotator::ZeroRotator;
+    FRotator GateMeshRotation=FRotator::ZeroRotator;
+    UPROPERTY() TObjectPtr<class USoundBase> BellHint;
+    UPROPERTY() TObjectPtr<class USoundBase> WrongBellSound;
+    UPROPERTY() TArray<TObjectPtr<class USoundBase>> BellNotes;
+    FGraveyardBellSequence BellSequence;
+    FVector CryptHintLocation=FVector::ZeroVector;
+    FVector ChurchInteractionLocation=FVector::ZeroVector;
+    bool bHasChurchInteraction=false;
+    float ChurchInteractionRadius=400.f;
+    bool bChurchMessageOpen=false;
+    bool bBellPuzzleReady=false;
+    bool bBellMode=false;
+    FTimerHandle BellCompletionTimer;
+    FTimerHandle BellVictoryMelodyTimer;
+    bool bClueHeard=false;
+    FString BellFeedback;
+    double BellFeedbackUntil=0.;
+    // Briefly pace input without waiting for the long imported audio tails.
+    double NextBellNoteAllowedAt=0.;
+    bool bLadderTransitionActive=false;
+    TWeakObjectPtr<class ACameraActor> LadderSideCamera;
+    bool bEncounterGenerated=false;
+    bool bTutorialControlsActive=false;
+    bool bTutorialWalked=false;
+    bool bTutorialLooked=false;
+    bool bTutorialSprinted=false;
+    FVector TutorialLastLocation=FVector::ZeroVector;
+    FVector TutorialStartLocation=FVector::ZeroVector;
+    FRotator TutorialStartRotation=FRotator::ZeroRotator;
+    double EntranceReadyDeadline=0;
 
     UFUNCTION()
     void OnExitEntered(AActor* Trigger, AActor* OtherActor);

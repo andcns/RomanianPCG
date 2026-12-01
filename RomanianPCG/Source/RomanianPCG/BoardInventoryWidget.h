@@ -16,6 +16,10 @@ class UBoardInventoryWidget : public UUserWidget
 public:
     UBoardInventoryWidget(const FObjectInitializer& Initializer);
     bool BlocksBoardPointer() const;
+    void ResetBackpackTutorialActions() { bTutorialOpened=false; bTutorialEquipped=false; }
+    bool HasFinishedBackpackTutorialActions() const { return bTutorialOpened && bTutorialEquipped; }
+    void ResetJournalTutorialAction() { bTutorialJournalOpened=false; }
+    bool HasOpenedJournalForTutorial() const { return bTutorialJournalOpened; }
     UFUNCTION(BlueprintCallable, Category="Board UI|Inventory")
     void ToggleInventory();
     UFUNCTION(BlueprintCallable, Category="Board UI|Inventory")
@@ -42,9 +46,25 @@ private:
     UPROPERTY()
     TArray<TObjectPtr<UTexture2D>> Textures;
     TArray<FSlateBrush> Brushes;
+    UPROPERTY() TObjectPtr<UTexture2D> BackpackTexture;
+    FSlateBrush BackpackBrush;
+    UPROPERTY() TObjectPtr<UTexture2D> JournalButtonTexture;
+    UPROPERTY() TObjectPtr<UTexture2D> JournalPanelTexture;
+    FSlateBrush JournalButtonBrush;
+    FSlateBrush JournalPanelBrush;
+    FString JournalNotes(int32 Column) const;
+    TSharedRef<SWidget> MakeJournalPage(int32 Column) const;
+    bool bJournalOpen=false;
+    TSharedPtr<class SBox> JournalLeftContent;
+    TSharedPtr<class SBox> JournalRightContent;
+    TSharedPtr<SWidget> JournalDock;
+    TSharedPtr<SWidget> JournalPanel;
     TSharedPtr<SWidget> Dock;
     TSharedPtr<SWidget> Panel;
     bool bOpen=false;
+    bool bTutorialOpened=false;
+    bool bTutorialEquipped=false;
+    bool bTutorialJournalOpened=false;
     EBoardItem Selected=EBoardItem::None;
-    FString Feedback=TEXT("All 7 items available. Select an item, then choose slot 1 or 2.");
+    FString Feedback=TEXT("Select an owned item, then choose slot 1 or 2. Equipped items count toward capacity.");
 };

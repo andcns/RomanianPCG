@@ -15,7 +15,7 @@ namespace
 constexpr auto BoardRunTestsFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 UBoardNavigationSettings* TestSettings()
 {
-    auto* S = NewObject<UBoardNavigationSettings>();
+    auto* S = NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     S->TurnsPerDay = 4;
     return S;
 }
@@ -183,7 +183,7 @@ bool FBoardResourceTests::RunTest(const FString&)
     auto N=Graph.Nodes[4]; // First actual adjacent gameplay node.
     const auto Move=Run->CommitMove(N);
     Run->Arrive(N,Move.TimeCost,Move.FoodCost);
-    TestEqual(TEXT("Authored food-granting travel node restores food"),Run->GetState().Resources.Food,6);
+    TestEqual(TEXT("Morning Farm reward is blocked without equipped Martisor"),Run->GetState().Resources.Food,0);
     TestEqual(TEXT("Hungry fields use four time units"),Run->GetState().ElapsedTimeUnits,4);
     const auto Weather=Run->GetState().DailyWeather;
     S->HardMaximumDays=15;
@@ -270,10 +270,10 @@ bool FBoardBudgetTests::RunTest(const FString&)
         {
             TestTrue(TEXT("Certificate follows actual connections"),G.Links[Previous].ContainsByPredicate([ID](const auto& L){return L.Destination==ID;}));
             const auto& N=G.Nodes[ID];
-            FBoardRunRules::Arrive(Play,*S,N,FBoardRunRules::QuoteMove(Play,*S,N.Terrain).TimeCost);
+            FBoardRunRules::ProjectMove(Play,*S,N,true);
             if(Play.PendingRumorNodeID!=INDEX_NONE)
                 TestTrue(TEXT("Certificate includes legal explicit rumour choice"),FBoardRunRules::ResolveRumor(Play,Initial.CertifiedRumorPayNodeIDs.Contains(ID)));
-            Previous=ID;
+            Previous=Play.NodeID;
         }
         TestTrue(TEXT("Certified route really finishes"),Play.Status==EBoardRunStatus::Succeeded);
         TestEqual(TEXT("Certified cost reproduced"),Play.ElapsedTimeUnits,Initial.OptimalRouteCost);
@@ -282,12 +282,14 @@ bool FBoardBudgetTests::RunTest(const FString&)
         Walk=[&](int32 ID,FBoardRunState Current)
         {
             if(ID==G.Finish) { ++TotalRoutes; LosingRoutes+=Current.Status!=EBoardRunStatus::Succeeded; return; }
+            if(Current.Status==EBoardRunStatus::Expired) { ++TotalRoutes; ++LosingRoutes; return; }
+            if(Current.Status!=EBoardRunStatus::InProgress || Current.MovesCompleted>2*G.Nodes.Num()) return;
             for(const auto& Link:G.Links[ID])
             {
                 auto Next=Current; const auto& N=G.Nodes[Link.Destination];
-                FBoardRunRules::Arrive(Next,*S,N,FBoardRunRules::QuoteMove(Next,*S,N.Terrain).TimeCost);
+                FBoardRunRules::ProjectMove(Next,*S,N,true);
                 if(Next.PendingRumorNodeID!=INDEX_NONE) FBoardRunRules::ResolveRumor(Next,FBoardRunRules::CanPayRumor(Next));
-                Walk(Link.Destination,Next);
+                Walk(Next.NodeID,Next);
             }
         };
         Walk(G.Start,Initial);

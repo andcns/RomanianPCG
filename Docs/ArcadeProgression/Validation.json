@@ -1,0 +1,1618 @@
+{
+  "validated_at_utc": "2026-11-17T03:20:53.678124+00:00",
+  "base_commit": "2f2068298322251e1c7ab63d6b797170a2704fe2",
+  "branch": "feature/arcade-pacing",
+  "summary": {
+    "baseline": {
+      "seeds": 1024,
+      "certified": 1024,
+      "replay_failures": 0,
+      "greedy_wins": 818,
+      "random_wins_of_4_per_seed": 3110,
+      "starting_configurations": 7168,
+      "finishable_configurations": 7168,
+      "finishable_percent": 100.0,
+      "visible_cost_policy_win_percent": 79.8828125,
+      "random_route_policy_win_percent": 75.927734375,
+      "failure_reasons": {},
+      "fixed_equipment_failures": [],
+      "optimal_time": {
+        "min": 28,
+        "median": 65.0,
+        "mean": 67.0283203125,
+        "p90": 91,
+        "max": 124
+      },
+      "deadline": {
+        "min": 36,
+        "median": 76.0,
+        "mean": 78.4443359375,
+        "p90": 105,
+        "max": 140
+      },
+      "food_spent": {
+        "min": 36,
+        "median": 57.0,
+        "mean": 57.1318359375,
+        "p90": 63,
+        "max": 78
+      },
+      "slack": {
+        "min": 6,
+        "median": 12.0,
+        "mean": 11.416015625,
+        "p90": 14,
+        "max": 20
+      },
+      "minimum_starting_food": {
+        "min": 0,
+        "median": 27.0,
+        "mean": 26.85546875,
+        "p90": 43,
+        "max": 60
+      },
+      "max_graveyards_any_path": {
+        "min": 1,
+        "median": 5.0,
+        "mean": 4.8359375,
+        "p90": 7,
+        "max": 12
+      },
+      "max_adverse_streak": {
+        "min": 4,
+        "median": 4.0,
+        "mean": 4,
+        "p90": 4,
+        "max": 4
+      },
+      "bands": [
+        {
+          "nodes": 8458,
+          "terrain_mean_ordinal": 1.6911799479782454,
+          "villagers": 2097,
+          "paid_villagers": 836,
+          "folklore_nodes": 1163,
+          "travel_time_per_step": 2.9802692664809656,
+          "food_per_step": 8.38857938718663,
+          "weather_departures": [
+            4167,
+            141,
+            0
+          ],
+          "weather_percent": [
+            96.727,
+            3.273,
+            0.0
+          ]
+        },
+        {
+          "nodes": 11494,
+          "terrain_mean_ordinal": 2.143205150513311,
+          "villagers": 2930,
+          "paid_villagers": 1163,
+          "folklore_nodes": 3092,
+          "travel_time_per_step": 5.560293137908062,
+          "food_per_step": 5.374417055296469,
+          "weather_departures": [
+            1693,
+            1307,
+            2
+          ],
+          "weather_percent": [
+            56.396,
+            43.538,
+            0.067
+          ]
+        },
+        {
+          "nodes": 9203,
+          "terrain_mean_ordinal": 2.1554927740954035,
+          "villagers": 1829,
+          "paid_villagers": 757,
+          "folklore_nodes": 3075,
+          "travel_time_per_step": 6.789723737462608,
+          "food_per_step": 1.0964279429878585,
+          "weather_departures": [
+            3145,
+            2048,
+            490
+          ],
+          "weather_percent": [
+            55.34,
+            36.037,
+            8.622
+          ]
+        }
+      ],
+      "all_paths_contain_free_knowledge": 793,
+      "all_paths_have_early_free_knowledge": 468,
+      "all_layout_pairs_unique": 1024,
+      "boards_with_different_route_lengths": 1024,
+      "greedy_policy_recovery_acceptances": 337,
+      "repair_attempts": {
+        "0": 999,
+        "1": 15,
+        "3": 4,
+        "2": 4,
+        "4": 1,
+        "5": 1
+      }
+    },
+    "arcade": {
+      "seeds": 2048,
+      "certified": 2048,
+      "replay_failures": 0,
+      "greedy_wins": 1567,
+      "random_wins_of_4_per_seed": 6433,
+      "starting_configurations": 14336,
+      "finishable_configurations": 14325,
+      "finishable_percent": 100.0,
+      "visible_cost_policy_win_percent": 76.513671875,
+      "random_route_policy_win_percent": 78.52783203125,
+      "failure_reasons": {},
+      "fixed_equipment_failures": [
+        {
+          "seed": 851,
+          "slot1": 0,
+          "slot2": 7,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 851,
+          "slot1": 7,
+          "slot2": 5,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 871,
+          "slot1": 0,
+          "slot2": 7,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 1108,
+          "slot1": 0,
+          "slot2": 1,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 1108,
+          "slot1": 5,
+          "slot2": 1,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 1402,
+          "slot1": 7,
+          "slot2": 3,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 1743,
+          "slot1": 0,
+          "slot2": 7,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 1743,
+          "slot1": 4,
+          "slot2": 7,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 1934,
+          "slot1": 0,
+          "slot2": 7,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 1934,
+          "slot1": 7,
+          "slot2": 6,
+          "reason": "No route can finish within the maximum journey horizon."
+        },
+        {
+          "seed": 1934,
+          "slot1": 7,
+          "slot2": 4,
+          "reason": "No route can finish within the maximum journey horizon."
+        }
+      ],
+      "optimal_time": {
+        "min": 10,
+        "median": 61.0,
+        "mean": 61.36962890625,
+        "p90": 85,
+        "max": 117
+      },
+      "deadline": {
+        "min": 14,
+        "median": 71.0,
+        "mean": 71.82958984375,
+        "p90": 98,
+        "max": 135
+      },
+      "food_spent": {
+        "min": 24,
+        "median": 54.0,
+        "mean": 55.47509765625,
+        "p90": 63,
+        "max": 78
+      },
+      "slack": {
+        "min": 4,
+        "median": 10.0,
+        "mean": 10.4599609375,
+        "p90": 14,
+        "max": 18
+      },
+      "minimum_starting_food": {
+        "min": 0,
+        "median": 26.0,
+        "mean": 24.9658203125,
+        "p90": 46,
+        "max": 60
+      },
+      "max_graveyards_any_path": {
+        "min": 1,
+        "median": 2.0,
+        "mean": 1.77880859375,
+        "p90": 2,
+        "max": 2
+      },
+      "max_adverse_streak": {
+        "min": 0,
+        "median": 2.0,
+        "mean": 1.51123046875,
+        "p90": 2,
+        "max": 2
+      },
+      "bands": [
+        {
+          "nodes": 16945,
+          "terrain_mean_ordinal": 0.9448804957214517,
+          "villagers": 5210,
+          "paid_villagers": 0,
+          "folklore_nodes": 70,
+          "travel_time_per_step": 2.0654088050314465,
+          "food_per_step": 5.859691252144082,
+          "weather_departures": [
+            8740,
+            3,
+            2
+          ],
+          "weather_percent": [
+            99.943,
+            0.034,
+            0.023
+          ]
+        },
+        {
+          "nodes": 22990,
+          "terrain_mean_ordinal": 2.0444541104828184,
+          "villagers": 10631,
+          "paid_villagers": 10576,
+          "folklore_nodes": 2446,
+          "travel_time_per_step": 3.901557838912827,
+          "food_per_step": 7.123632747762678,
+          "weather_departures": [
+            5042,
+            715,
+            277
+          ],
+          "weather_percent": [
+            83.56,
+            11.85,
+            4.591
+          ]
+        },
+        {
+          "nodes": 18286,
+          "terrain_mean_ordinal": 2.5256480367494256,
+          "villagers": 3057,
+          "paid_villagers": 3050,
+          "folklore_nodes": 3194,
+          "travel_time_per_step": 7.246864511570394,
+          "food_per_step": 1.712241653418124,
+          "weather_departures": [
+            6774,
+            2482,
+            2066
+          ],
+          "weather_percent": [
+            59.83,
+            21.922,
+            18.248
+          ]
+        }
+      ],
+      "all_paths_contain_free_knowledge": 2048,
+      "all_paths_have_early_free_knowledge": 2006,
+      "all_layout_pairs_unique": 2048,
+      "boards_with_different_route_lengths": 2048,
+      "greedy_policy_recovery_acceptances": 883,
+      "repair_attempts": {
+        "0": 2048
+      }
+    },
+    "tutorial_candidates": [
+      {
+        "seed": 175,
+        "certificate_time": 59,
+        "deadline": 69,
+        "minimum_starting_food": 25,
+        "greedy_time": 33,
+        "greedy_slack": 36,
+        "route": [
+          6,
+          1,
+          7,
+          2,
+          14,
+          15,
+          16,
+          3,
+          18,
+          19,
+          4,
+          20,
+          21,
+          5
+        ]
+      },
+      {
+        "seed": 707,
+        "certificate_time": 87,
+        "deadline": 99,
+        "minimum_starting_food": 5,
+        "greedy_time": 63,
+        "greedy_slack": 36,
+        "route": [
+          8,
+          1,
+          9,
+          2,
+          21,
+          22,
+          3,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          6,
+          7
+        ]
+      },
+      {
+        "seed": 259,
+        "certificate_time": 72,
+        "deadline": 82,
+        "minimum_starting_food": 41,
+        "greedy_time": 47,
+        "greedy_slack": 35,
+        "route": [
+          6,
+          7,
+          8,
+          1,
+          13,
+          14,
+          2,
+          15,
+          16,
+          3,
+          22,
+          23,
+          4,
+          24,
+          5
+        ]
+      },
+      {
+        "seed": 1681,
+        "certificate_time": 76,
+        "deadline": 90,
+        "minimum_starting_food": 15,
+        "greedy_time": 59,
+        "greedy_slack": 31,
+        "route": [
+          1,
+          16,
+          17,
+          18,
+          19,
+          2,
+          20,
+          21,
+          4,
+          25,
+          26,
+          5
+        ]
+      },
+      {
+        "seed": 1240,
+        "certificate_time": 67,
+        "deadline": 79,
+        "minimum_starting_food": 20,
+        "greedy_time": 46,
+        "greedy_slack": 33,
+        "route": [
+          6,
+          1,
+          13,
+          14,
+          15,
+          2,
+          16,
+          3,
+          20,
+          4,
+          21,
+          22,
+          5
+        ]
+      }
+    ],
+    "source_hashes": {
+      "arcade-legacy-final.json": "ed14b637b74ff19c8d37239a85752c139f0e3af556499859b95f9aaf59545847",
+      "arcade-release.json": "f089972f0b2931eb9260045c3d6b409e4dfcaa37878356f5fe3d3beff21304bf"
+    }
+  },
+  "native": {
+    "succeeded": 39,
+    "succeededWithWarnings": 1,
+    "failed": 0,
+    "notRun": 0,
+    "totalDuration": 56.8820686340332
+  },
+  "playthrough": {
+    "passed": true,
+    "fixture": "Actual first-run tutorial -> complete beginner-policy run -> replay -> normal New Run.\nUses production costs, weather, resources, rules and inventory. No resource/time grants.\nOnly movement presentation speed is accelerated. No assets or player preferences saved in PIE.\n",
+    "seed": 175,
+    "checks": [
+      "First run selects locked tutorial seed",
+      "Production starting resources, no grants",
+      "Normal capacity and seeded three items",
+      "Only day zero committed initially",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Existing generator receives persisted distinct-layout seed",
+      "No repeated existing layout in run",
+      "Biome exploration freezes board time",
+      "Inventory, equipment and Bani persist into Graveyard",
+      "Existing puzzle/exit gate allows return; test never bypasses bell completion",
+      "Run resources and time persist on return",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Visible-cost beginner policy completes tutorial without folklore foresight",
+      "Approachable Graveyard visited; at most two",
+      "Layout choices do not repeat",
+      "Explicit tutorial replay resets to the exact locked initial state",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Existing generator receives persisted distinct-layout seed",
+      "No repeated existing layout in run",
+      "Biome exploration freezes board time",
+      "Inventory, equipment and Bani persist into Graveyard",
+      "Existing puzzle/exit gate allows return; test never bypasses bell completion",
+      "Run resources and time persist on return",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Existing generator receives persisted distinct-layout seed",
+      "No repeated existing layout in run",
+      "Biome exploration freezes board time",
+      "Inventory, equipment and Bani persist into Graveyard",
+      "Existing puzzle/exit gate allows return; test never bypasses bell completion",
+      "Run resources and time persist on return",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Advice resolves through existing controller",
+      "Shop remains available after every completed tutorial conversation",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Actual outgoing graph offers a move",
+      "Only owned items equip into two slots",
+      "Movement commits using authoritative quote",
+      "Frozen commitment blocks equipment changes",
+      "Physical arrival charges the frozen departure time/Food once",
+      "Committed weather history is immutable",
+      "Seeded future tracks remain immutable",
+      "Owned-item limit remains four throughout",
+      "Visible-cost beginner policy completes tutorial without folklore foresight",
+      "Approachable Graveyard visited; at most two",
+      "Layout choices do not repeat",
+      "Optional route completes both Graveyards",
+      "Subsequent New Run is procedural",
+      "New Run resets ownership and currency"
+    ],
+    "visits": [
+      {
+        "node": 15,
+        "seed": 324138754,
+        "layout": 2
+      }
+    ],
+    "moves": [
+      {
+        "from": 0,
+        "to": 6,
+        "resolved_node": 6,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 6,
+        "to": 1,
+        "resolved_node": 1,
+        "time": 1,
+        "food": 0,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "resolved_node": 7,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 7,
+        "to": 2,
+        "resolved_node": 2,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.NOON: 1>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 2,
+        "to": 14,
+        "resolved_node": 14,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.NOON: 1>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 14,
+        "to": 15,
+        "resolved_node": 15,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.NOON: 1>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "resolved_node": 16,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 16,
+        "to": 3,
+        "resolved_node": 3,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 3,
+        "to": 18,
+        "resolved_node": 18,
+        "time": 4,
+        "food": 12,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 18,
+        "to": 19,
+        "resolved_node": 19,
+        "time": 1,
+        "food": 0,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.RAIN: 1>"
+      },
+      {
+        "from": 19,
+        "to": 4,
+        "resolved_node": 4,
+        "time": 5,
+        "food": 15,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.RAIN: 1>"
+      },
+      {
+        "from": 4,
+        "to": 20,
+        "resolved_node": 20,
+        "time": 8,
+        "food": 0,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.RAIN: 1>"
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "resolved_node": 21,
+        "time": 4,
+        "food": 0,
+        "phase": "<BoardTimePhase.NOON: 1>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 21,
+        "to": 5,
+        "resolved_node": 5,
+        "time": 1,
+        "food": 0,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "resolved_node": 6,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 6,
+        "to": 1,
+        "resolved_node": 1,
+        "time": 1,
+        "food": 0,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "resolved_node": 7,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 7,
+        "to": 2,
+        "resolved_node": 2,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.NOON: 1>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 2,
+        "to": 14,
+        "resolved_node": 14,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.NOON: 1>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 14,
+        "to": 15,
+        "resolved_node": 15,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.NOON: 1>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "resolved_node": 16,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 16,
+        "to": 3,
+        "resolved_node": 3,
+        "time": 1,
+        "food": 3,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 3,
+        "to": 17,
+        "resolved_node": 17,
+        "time": 6,
+        "food": 18,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 17,
+        "to": 4,
+        "resolved_node": 4,
+        "time": 10,
+        "food": 0,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.RAIN: 1>"
+      },
+      {
+        "from": 4,
+        "to": 20,
+        "resolved_node": 20,
+        "time": 2,
+        "food": 6,
+        "phase": "<BoardTimePhase.MORNING: 0>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "resolved_node": 21,
+        "time": 4,
+        "food": 0,
+        "phase": "<BoardTimePhase.NOON: 1>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      },
+      {
+        "from": 21,
+        "to": 5,
+        "resolved_node": 5,
+        "time": 1,
+        "food": 0,
+        "phase": "<BoardTimePhase.AFTERNOON: 2>",
+        "weather": "<BoardWeather.CLEAR: 0>"
+      }
+    ],
+    "result": {
+      "elapsed_time": 33,
+      "deadline": 69,
+      "food": 1,
+      "bani": 7,
+      "moves": 14,
+      "weather": [
+        "<BoardWeather.CLEAR: 0>",
+        "<BoardWeather.RAIN: 1>",
+        "<BoardWeather.CLEAR: 0>"
+      ]
+    },
+    "optional_visits": [
+      {
+        "node": 15,
+        "seed": 324138754,
+        "layout": 2
+      },
+      {
+        "node": 17,
+        "seed": 202313450,
+        "layout": 1
+      }
+    ],
+    "optional_result": {
+      "elapsed_time": 33,
+      "deadline": 69,
+      "food": 4,
+      "bani": 7,
+      "moves": 13,
+      "weather": [
+        "<BoardWeather.CLEAR: 0>",
+        "<BoardWeather.RAIN: 1>",
+        "<BoardWeather.CLEAR: 0>"
+      ]
+    },
+    "next_normal_seed": 1187796441
+  },
+  "preset": {
+    "seed": 175,
+    "certified": true,
+    "failure": "",
+    "certificate_replayed": true,
+    "optimal_time": 59,
+    "deadline": 69,
+    "food_spent": 45,
+    "food_remaining": 0,
+    "slack": 10,
+    "terrain_attempt": 0,
+    "retreats": 0,
+    "folklore_delay": 0,
+    "route_graveyards": 1,
+    "greedy_win": true,
+    "greedy_recovery_used": false,
+    "greedy_time": 33,
+    "greedy_slack": 36,
+    "random_wins_of_4": 4,
+    "static_equipment_failures": [],
+    "starting_configs": 7,
+    "finishable_starting_configs": 7,
+    "minimum_starting_food": 25,
+    "unique_graveyard_layouts": true,
+    "shortest_moves": 13,
+    "longest_moves": 19,
+    "max_graveyards_any_path": 2,
+    "nodes": [
+      {
+        "id": 0,
+        "x": 2099.99902382235,
+        "y": 3637.306701,
+        "progress": 0,
+        "terrain": 0,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          6
+        ]
+      },
+      {
+        "id": 6,
+        "x": 2699.99874491445,
+        "y": 3637.306701,
+        "progress": 0.05263157933950424,
+        "terrain": 1,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          1
+        ]
+      },
+      {
+        "id": 1,
+        "x": 3299.99846600655,
+        "y": 3637.306701,
+        "progress": 0.10526315867900848,
+        "terrain": 0,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          7,
+          8
+        ]
+      },
+      {
+        "id": 8,
+        "x": 3625.6894012935254,
+        "y": 3073.1931905003466,
+        "progress": 0.15789473056793213,
+        "terrain": 1,
+        "role": 2,
+        "free_knowledge_cut": true,
+        "food": 0,
+        "price": 0,
+        "links": [
+          9
+        ]
+      },
+      {
+        "id": 9,
+        "x": 3951.3803365805,
+        "y": 2509.079680000693,
+        "progress": 0.21052631735801697,
+        "terrain": 2,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          10
+        ]
+      },
+      {
+        "id": 7,
+        "x": 2999.9986054605006,
+        "y": 3117.691458,
+        "progress": 0.2142857164144516,
+        "terrain": 1,
+        "role": 2,
+        "free_knowledge_cut": true,
+        "food": 0,
+        "price": 0,
+        "links": [
+          2
+        ]
+      },
+      {
+        "id": 10,
+        "x": 4277.071271867475,
+        "y": 1944.966169501039,
+        "progress": 0.2631579041481018,
+        "terrain": 0,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          11
+        ]
+      },
+      {
+        "id": 11,
+        "x": 4107.34816516728,
+        "y": 1558.8457290000001,
+        "progress": 0.31578946113586426,
+        "terrain": 1,
+        "role": 2,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          12
+        ]
+      },
+      {
+        "id": 12,
+        "x": 3457.267499519087,
+        "y": 1575.7591709617404,
+        "progress": 0.3684210479259491,
+        "terrain": 1,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          13
+        ]
+      },
+      {
+        "id": 13,
+        "x": 3025.6896802014257,
+        "y": 2033.9627045003463,
+        "progress": 0.42105263471603394,
+        "terrain": 2,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          2
+        ]
+      },
+      {
+        "id": 2,
+        "x": 2699.9987449144505,
+        "y": 2598.076215,
+        "progress": 0.4736842215061188,
+        "terrain": 1,
+        "role": 2,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 3,
+        "links": [
+          14
+        ]
+      },
+      {
+        "id": 14,
+        "x": 2348.3890714323616,
+        "y": 1989.0701121471586,
+        "progress": 0.5263158082962036,
+        "terrain": 1,
+        "role": 2,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 3,
+        "links": [
+          15
+        ]
+      },
+      {
+        "id": 15,
+        "x": 1996.7793979502737,
+        "y": 1380.0640092943167,
+        "progress": 0.5789473652839661,
+        "terrain": 1,
+        "role": 1,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          16
+        ]
+      },
+      {
+        "id": 16,
+        "x": 1645.6770310775073,
+        "y": 770.7848527771391,
+        "progress": 0.6315789222717285,
+        "terrain": 1,
+        "role": 2,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 3,
+        "links": [
+          3
+        ]
+      },
+      {
+        "id": 3,
+        "x": 2099.99902382235,
+        "y": 519.615243,
+        "progress": 0.6842105388641357,
+        "terrain": 1,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          17,
+          18
+        ]
+      },
+      {
+        "id": 18,
+        "x": 2574.055812071024,
+        "y": 1025.6231977503423,
+        "progress": 0.7368420958518982,
+        "terrain": 3,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          19
+        ]
+      },
+      {
+        "id": 17,
+        "x": 2699.99874491445,
+        "y": 519.615243,
+        "progress": 0.7777777910232544,
+        "terrain": 5,
+        "role": 1,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          4
+        ]
+      },
+      {
+        "id": 19,
+        "x": 3292.985529278395,
+        "y": 1039.230486,
+        "progress": 0.7894737124443054,
+        "terrain": 0,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          4
+        ]
+      },
+      {
+        "id": 4,
+        "x": 3299.99846600655,
+        "y": 519.615243,
+        "progress": 0.8421052694320679,
+        "terrain": 4,
+        "role": 2,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 3,
+        "links": [
+          20
+        ]
+      },
+      {
+        "id": 20,
+        "x": 3854.5197986479197,
+        "y": 580.697825352409,
+        "progress": 0.8947368264198303,
+        "terrain": 2,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": [
+          21
+        ]
+      },
+      {
+        "id": 21,
+        "x": 4245.4764360954305,
+        "y": 978.147903647591,
+        "progress": 0.9473684430122375,
+        "terrain": 2,
+        "role": 2,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 3,
+        "links": [
+          5
+        ]
+      },
+      {
+        "id": 5,
+        "x": 4799.9977687368,
+        "y": 1039.230486,
+        "progress": 1,
+        "terrain": 0,
+        "role": 0,
+        "free_knowledge_cut": false,
+        "food": 0,
+        "price": 0,
+        "links": []
+      }
+    ],
+    "start": 0,
+    "finish": 5,
+    "route": [
+      6,
+      1,
+      7,
+      2,
+      14,
+      15,
+      16,
+      3,
+      18,
+      19,
+      4,
+      20,
+      21,
+      5
+    ],
+    "bands": [
+      {
+        "nodes": 8,
+        "travel_time": 5,
+        "travel_steps": 3,
+        "travel_food": 12,
+        "terrain_sum": 6,
+        "villagers": 3,
+        "paid": 0,
+        "folklore_nodes": 0,
+        "weather_departures": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "nodes": 6,
+        "travel_time": 8,
+        "travel_steps": 4,
+        "travel_food": 24,
+        "terrain_sum": 7,
+        "villagers": 3,
+        "paid": 3,
+        "folklore_nodes": 1,
+        "weather_departures": [
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "nodes": 8,
+        "travel_time": 45,
+        "travel_steps": 7,
+        "travel_food": 9,
+        "terrain_sum": 17,
+        "villagers": 2,
+        "paid": 2,
+        "folklore_nodes": 1,
+        "weather_departures": [
+          4,
+          0,
+          3
+        ]
+      }
+    ],
+    "forecast": [
+      0,
+      2,
+      0,
+      2,
+      0
+    ],
+    "weather_tracks": [
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        2,
+        2,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        2,
+        0,
+        2,
+        2,
+        0,
+        2,
+        0,
+        1,
+        2,
+        0,
+        2,
+        2,
+        0,
+        0,
+        2,
+        2,
+        0,
+        2,
+        1,
+        0,
+        2
+      ]
+    ],
+    "max_adverse_streak": 1
+  },
+  "limits": [
+    "Board certificate assumes empty slots and no purchases/recovery; minimum Food is scoped to that policy.",
+    "Beginner-policy results are deterministic simulation proxies, not human playtest success rates.",
+    "Headless end-to-end tests and offscreen geometry inspection; no packaged first-launch/restart or another-PC test.",
+    "Existing shared-biome Blueprint comment nodes emitted 8 missing-NodeGuid warnings; no assets resaved."
+  ],
+  "evidence_hashes": {
+    "arcade-release.json": "f089972f0b2931eb9260045c3d6b409e4dfcaa37878356f5fe3d3beff21304bf",
+    "arcade-legacy-final.json": "ed14b637b74ff19c8d37239a85752c139f0e3af556499859b95f9aaf59545847",
+    "ArcadeReleaseNative/index.json": "f452e8a4f04732ae6aaeb6da29b3e7066e13265f86bd7e4dc1679f91c0a33c1d",
+    "arcade-playthrough.json": "21dc4996de800fdfa25880cf0e8dba74fb48b8268313d5aa00a742814945bf63",
+    "arcade-release-shipping.log": "60eb0b29ce37a802cbdc490a6a3fd2194a933e48600d26743db050bc7dc622da",
+    "arcade-clean-editor.log": "7af63b078b90f8163863bff3e021d83fcd560b7765a2e30561397ec05d0d7284",
+    "arcade-clean-shipping.log": "446d31e004be08e837a275f5ea4a92bfd356b910795b2cdb205270ca5ee4fab4",
+    "ArcadeCommitNative/index.json": "e8e3cc066590e871798b8c9ee4ce4020f0394644cac66d446ba318b98b82878d"
+  },
+  "committed_source_verification": {
+    "editor_build": "Succeeded, normal combined-source compilation",
+    "shipping_build": "Succeeded, up to date",
+    "native_smoke_seed_count": 16,
+    "native_tests": {
+      "succeeded": 39,
+      "succeededWithWarnings": 1,
+      "failed": 0,
+      "notRun": 0
+    }
+  }
+}

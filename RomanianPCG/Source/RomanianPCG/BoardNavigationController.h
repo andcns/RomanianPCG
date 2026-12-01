@@ -6,12 +6,16 @@
 #include "GameFramework/PlayerController.h"
 #include "BoardNavigationController.generated.h"
 
+class UAudioComponent;
+class UStaticMeshComponent;
+class UStaticMesh;
 class UAnimMontage;
 class UAnimSequence;
 class UBoardRumorWidget;
 class UBoardDecisionWidget;
 class UBoardTurnResolutionWidget;
 class UBoardInventoryWidget;
+class UBoardTutorialWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBoardNavigationReady, FBoardNavigationNode, StartNode, int32, Seed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBoardNodeEvent, FBoardNavigationNode, Node);
@@ -25,6 +29,7 @@ class ABoardNavigationController : public APlayerController
 
 public:
     ABoardNavigationController();
+    void OpenPauseMenu();
 
     UPROPERTY(BlueprintAssignable, Category="Board Navigation")
     FBoardNavigationReady OnNavigationReady;
@@ -67,11 +72,27 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     FBoardRunState GetRunState() const;
+    // Native presentation reads without copying histories, assignments and weather arrays.
+    const FBoardRunState& GetRunStateView() const;
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     int32 GetDestinationCost(int32 NodeID) const;
     UFUNCTION(BlueprintPure, Category="Board Navigation|Food")
     FBoardMoveQuote GetDestinationMoveQuote(int32 NodeID) const;
+
+    // Camera-only controls. They never move the pawn or commit gameplay.
+    UFUNCTION(BlueprintCallable, Category="Board Camera")
+    void PanBoardCamera(FVector2D Direction, float DeltaSeconds);
+    UFUNCTION(BlueprintCallable, Category="Board Camera")
+    void OrbitBoardCamera(FVector2D Degrees);
+    UFUNCTION(BlueprintCallable, Category="Board Camera")
+    void ZoomBoardCamera(float Steps);
+    UFUNCTION(BlueprintCallable, Category="Board Camera")
+    void ResetBoardCamera();
+    UFUNCTION(BlueprintPure, Category="Board Camera")
+    FVector2D GetBoardCameraOffset() const { return CameraPan; }
+    UFUNCTION(BlueprintPure, Category="Board Camera")
+    float GetBoardCameraZoom() const { return CameraZoom; }
 
     UFUNCTION(BlueprintCallable, Category="Board Navigation")
     void ReplayRun(int32 Seed);
@@ -100,6 +121,7 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Board Navigation")
     TArray<int32> GetOutgoingNodeIDs(int32 NodeID) const;
+    int32 GetGuidedTutorialDestination() const;
 
     UFUNCTION(BlueprintPure, Category="Board Navigation|Rumor")
     bool IsRumorOpen() const { return RumorWidget != nullptr; }
@@ -114,10 +136,18 @@ public:
     // Development console only. No player control or normal recovery event is added.
     UFUNCTION(Exec)
     void BoardGrantDay();
+    // PIE/Development console shortcut for testing Graveyard puzzles from any idle board node.
+    UFUNCTION(Exec)
+    void BoardGraveyard();
+    // Console: BoardGraveyardLayout 0..7 (development builds only).
+    UFUNCTION(Exec)
+    void BoardGraveyardLayout(int32 Layout);
     UFUNCTION(BlueprintPure, Category="Board UI")
     FString GetJourneyReport() const;
     UFUNCTION(BlueprintPure, Category="Board UI")
     FString GetDestinationDescription(int32 NodeID) const;
+    UFUNCTION(BlueprintPure, Category="Board UI")
+    TArray<FBoardNodeFloater> GetUpcomingNodeFloaters() const;
     UFUNCTION(BlueprintPure, Category="Board UI")
     bool IsRecoveryOpen() const;
     UFUNCTION(BlueprintPure, Category="Board UI")
@@ -126,8 +156,14 @@ public:
     bool ResolveRecovery(bool bAccept);
     UFUNCTION(BlueprintCallable, Category="Board UI")
     void DismissJourneyReport();
+    void ReplayFromJourneyReport();
+    void ReturnToMainMenuFromReport();
     UFUNCTION(Exec)
     void BoardNavDebug();
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Shop")
+    bool PurchaseVillagerItem(EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None);
+    UFUNCTION(BlueprintCallable, Category="Board Navigation|Debug")
+    void DebugUnlockInventory();
 
 protected:
     virtual void BeginPlay() override;
@@ -152,7 +188,24 @@ private:
     void RefreshBoard();
 
     void StartAtCurrentNode();
+    void RefreshBlockedRoadSigns();
+    void ClearBlockedRoadSigns();
+    void EnableBridgeDeckQueries();
+    float BridgeAdjustedPawnZ(const FVector& RoadPosition, float DeltaSeconds) const;
     void SetBoardInputMode();
+    void BeginTutorialIfNeeded();
+public:
+    bool IsBackpackExerciseDone() const;
+    void ResetBackpackExercise();
+    bool IsCameraExerciseDone() const { return bTutorialPanned && bTutorialZoomed; }
+    bool IsJournalExerciseDone() const;
+    bool IsTutorialInnInfoRequired() const;
+    bool IsTutorialInnItemRequired() const;
+private:
+    void ShowTutorialIntro(int32 Page);
+    void ShowJournalLesson();
+    bool ShowNodeTutorial(const FBoardNavigationNode& Node);
+    void FinishTutorialIfReady();
     void PresentRecoveryDecision();
     void ShowDecision(bool bJourney);
     void RemoveDecision();
@@ -171,9 +224,26 @@ private:
     void TickTurnResolution(float DeltaSeconds);
     void CancelTurnResolution();
     void DrawConnections() const;
+    bool CanControlBoardCamera() const;
+    void TickBoardCamera(float DeltaSeconds);
+    void ZoomCameraIn() { ZoomBoardCamera(1.f); }
+    void ZoomCameraOut() { ZoomBoardCamera(-1.f); }
+    bool bCameraInitialized = false;
+    bool bTutorialPanned = false;
+    bool bTutorialZoomed = false;
+    FVector2D CameraPan = FVector2D::ZeroVector;
+    FVector2D CameraPanSmoothed = FVector2D::ZeroVector;
+    FVector2D CameraOrbit = FVector2D::ZeroVector;
+    float CameraZoom = 1.f;
+    float CameraHomeLength = 1.f;
+    FRotator CameraHomeRotation = FRotator::ZeroRotator;
+    FVector CameraHomeOffset = FVector::ZeroVector;
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardInventoryWidget> InventoryWidget;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UBoardTutorialWidget> TutorialWidget;
 
     UPROPERTY(Transient)
     TObjectPtr<UBoardRumorWidget> RumorWidget;
@@ -185,9 +255,27 @@ private:
     FBoardRunState PresentedArrival;
     float ResolutionProgress=0.f;
     bool bFastResolution=false;
+    bool bFastTravel=false;
     float FastResolutionRate=0.f;
+    bool bPlayedTimeSfx=false;
+    bool bPlayedFoodSfx=false;
+    bool bPlayedBaniSfx=false;
+    bool bPlayedRoosterSfx=false;
+    bool bPlayRoosterOnArrival=false;
+    int32 ResolutionBaniDelta=0;
+    int32 ResolutionFoodDelta=0;
+    int32 AmbienceDay=INDEX_NONE;
+    bool bAmbienceNight=false;
+    TWeakObjectPtr<UAudioComponent> AmbiencePrimary;
+    TWeakObjectPtr<UAudioComponent> AmbienceSecondary;
+    TWeakObjectPtr<UAudioComponent> RainLoop;
+    TWeakObjectPtr<UAudioComponent> ArrivalSfx;
+    TWeakObjectPtr<UAudioComponent> InnAmbience;
+    void UpdateAmbience();
+    void StopAmbience();
     bool bJourneyDecision = false;
     bool bReportPresented = false;
+    bool bOutcomeReactionStarted = false;
     bool bRefreshing = false;
     bool bRecoveryDecisionPending = false;
     FString FeedbackText;
@@ -196,10 +284,19 @@ private:
     UPROPERTY()
     TObjectPtr<UAnimSequence> WalkAnimation;
 
+    // Cook-visible dependency for closure markers on blocked board roads.
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> RoadClosureSignMesh;
+
     TWeakObjectPtr<UAnimMontage> TravelMontage;
+    TWeakObjectPtr<UAudioComponent> TravelFootsteps;
     TWeakObjectPtr<AActor> Board;
     FScriptDelegate BoardGenerated;
     FBoardNavigationGraph Graph;
+    FBoardRoadSnapshot RoadSnapshot;
+    TArray<TWeakObjectPtr<AActor>> BlockedRoadSigns;
+    mutable TArray<TWeakObjectPtr<UStaticMeshComponent>> BridgeDeckComponents;
+    TSet<FIntPoint> MarkedBlockedRoadLinks;
     const FBoardRoadLink* ActiveLink = nullptr;
     double DistanceTravelled = 0.0;
     double PawnHeight = 0.0;
@@ -207,6 +304,7 @@ private:
     int32 BoardSeed = 0;
     int32 CommittedMoveCost = 0;
     int32 CommittedFoodCost = 0;
+    int32 HoveredSfxNode=INDEX_NONE;
     bool bDebug = false;
     bool bNotifying = false;
     bool bRefreshPending = false;
@@ -220,10 +318,29 @@ UCLASS()
 class ABoardNavigationHUD : public AHUD
 {
     GENERATED_BODY()
+public:
+    ABoardNavigationHUD();
 
 protected:
+    UPROPERTY() TObjectPtr<UTexture2D> ParchmentPanels;
+    UPROPERTY() TObjectPtr<UFont> HudDisplayFont;
+    UPROPERTY() TObjectPtr<UTexture2D> WeatherSunIcon;
+    UPROPERTY() TObjectPtr<UTexture2D> WeatherRainIcon;
+    UPROPERTY() TObjectPtr<UTexture2D> WeatherFogIcon;
+    UPROPERTY() TObjectPtr<UTexture2D> CompassIcon;
+    EBoardWeather PreviousWeather=EBoardWeather::Clear;
+    EBoardWeather TargetWeather=EBoardWeather::Clear;
+    double WeatherChangeStarted=0.;
+    bool bWeatherSeen=false;
+    void DrawParchment(FVector2D Position,FVector2D Size,float Corner=24.f);
+    void DrawWeatherWheel(EBoardWeather Weather,float Scale);
+    void DrawCompass(float Scale);
     virtual void DrawHUD() override;
+    // A HUD belongs to one world; the weak marker cannot retain a travelled-out map.
+    TWeakObjectPtr<class ATriggerBox> GraveyardExit;
     float DrawRunPanels(const FBoardRunState& State, const FBoardTravelTurn& Turn, float Scale);
+    void DrawUpcomingNodeFloaters(const ABoardNavigationController& Navigation, float Scale,
+        float PanelsBottom, const TArray<FBox2D>& DetailedCards);
 };
 
 UCLASS()

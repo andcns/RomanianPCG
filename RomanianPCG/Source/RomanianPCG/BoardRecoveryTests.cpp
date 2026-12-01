@@ -26,7 +26,7 @@ FBoardNavigationGraph Routes()
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardDeadlineTests,"RomanianPCG.Run.ExtendableDeadline",BoardRecoveryTestsFlags)
 bool FBoardDeadlineTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     FBoardRunState State; FBoardRunRules::Initialize(State,*S,11,0);
     const auto Initial=State; const auto Weather=State.DailyWeather;
     TestFalse(TEXT("Zero rejected"),FBoardRunRules::TryGrantAdditionalDays(State,*S,0,TEXT("invalid")));
@@ -67,7 +67,7 @@ bool FBoardDeadlineTests::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardViabilityTests,"RomanianPCG.Run.RemainingRouteViability",BoardRecoveryTestsFlags)
 bool FBoardViabilityTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>(); auto G=Routes();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; auto G=Routes();
     FBoardRunState State; FBoardRunRules::Initialize(State,*S,11,0);
     for(auto& W:State.DailyWeather) W=EBoardWeather::Clear;
     State.Resources.Food=0; State.CurrentDeadline=State.InitialDeadline=36;

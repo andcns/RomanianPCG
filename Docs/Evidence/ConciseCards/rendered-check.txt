@@ -1,0 +1,1 @@
+Rendered PIE check: Graveyard encounter - Farm Fields; Burial ground | Crossroads; Travel: 4 hours | 6 Food; Folklore: Strigoi, Iele; Strigoi + Iele: need Evening departure. Five readable lines on the existing dark card background; no clipping or repeated terrain/environment rows. Stopped PIE without saving assets.

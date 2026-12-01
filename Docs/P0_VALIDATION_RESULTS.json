@@ -1,0 +1,96 @@
+{
+  "baseline_branch": "playtest02/hotfix",
+  "baseline_commit": "92618c12d8e91087c37017eef209ea5901ad625e",
+  "validated_at_utc": "2026-11-17T00:19:51.054605+00:00",
+  "engine": "Unreal Engine 5.8",
+  "native": {
+    "succeeded": 35,
+    "failed": 0,
+    "not_run": 0,
+    "duration_seconds": 7.668659210205078,
+    "report": "RomanianPCG/Saved/BoardValidation/P0NativeFinal/index.json",
+    "generated_route_sweep": "Certified 518 seeds. Easy 85, Medium 341, Hard 92. Budgets 3.00..11.67 days. Adjusted terrain 7, fallback 0. Losing alternatives 1114/1899."
+  },
+  "builds": {
+    "editor_development": "passed",
+    "game_shipping": "passed"
+  },
+  "play_session_reports": {
+    "p0-inventory.json": {
+      "passed": true,
+      "sha256": "5c9a975bbbeb706aafaea35385af1c8f9ac4dc771bec473bfb3be96b7da9e4b5",
+      "check_count": 126,
+      "case_count": 3,
+      "move_count": 0,
+      "quotes": null,
+      "coverage": null
+    },
+    "inventory-debug.json": {
+      "passed": true,
+      "sha256": "b0cbded16a8efbbe1b928140d2f66cf053b05084636e4c957195c6bc4a7c8aa6",
+      "check_count": 61,
+      "case_count": 0,
+      "move_count": 0,
+      "quotes": null,
+      "coverage": null
+    },
+    "folklore-pie.json": {
+      "passed": true,
+      "sha256": "e43c72221414916a220361a4b9bee363b706afd1af65acd05048ce382f10d0d4",
+      "check_count": 0,
+      "case_count": 0,
+      "move_count": 148,
+      "quotes": null,
+      "coverage": {
+        "strigoi": 6,
+        "blessing": 1,
+        "retreat": 1,
+        "pelin": 6,
+        "muma_delay": 8,
+        "cross": 8,
+        "delay_consumed": 8,
+        "paid_reentry": 1,
+        "evening_departure": 39,
+        "noon_departure": 21
+      }
+    },
+    "martisor-pie.json": {
+      "passed": true,
+      "sha256": "0b0b66b327f963764ed6866823d7710609a2b40d0325836c15557ddfafabea01",
+      "check_count": 176,
+      "case_count": 8,
+      "move_count": 0,
+      "quotes": null,
+      "coverage": null
+    },
+    "travel-equipment.json": {
+      "passed": true,
+      "sha256": "2ca6a5ba7645c5c6567fe432a4ed99c56b3f28ac43e0c46e84e7b0637eb60c12",
+      "check_count": 0,
+      "case_count": 0,
+      "move_count": 30,
+      "quotes": 504,
+      "coverage": null
+    },
+    "folklore-transition.json": {
+      "passed": true,
+      "sha256": "c877c408862950be4d3d6e870fb5bc7e4300a9f39744ec8a12dfeef32dffe919",
+      "check_count": 28,
+      "case_count": 0,
+      "move_count": 0,
+      "quotes": null,
+      "coverage": null
+    }
+  },
+  "scope_preserved": [
+    "Bell puzzle and integration points",
+    "PCG generators",
+    "Maps, Blueprints and content assets",
+    "Authoritative folklore resolver and priority"
+  ],
+  "limits": [
+    "Headless play-session checks; no new packaged build or another-PC launch",
+    "Physical F7 input and rendered UI readability require human verification; F7 action tested through the controller API",
+    "Public Shipping cheat refusal checked by compilation and source guards, not a newly packaged Shipping input test"
+  ]
+}

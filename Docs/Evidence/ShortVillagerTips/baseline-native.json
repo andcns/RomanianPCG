@@ -1,0 +1,59 @@
+﻿{
+	"devices": [
+		{
+			"deviceName": "SS-NUCLEAR",
+			"instance": "AED2DE724E16FC791C1A10B5A8F05997",
+			"instanceName": "SS-NUCLEAR-24236",
+			"platform": "WindowsEditor",
+			"oSVersion": "Windows 11 (26H2) [10.0.26300.9974] ",
+			"model": "Default",
+			"gPU": "NVIDIA GeForce RTX 4060",
+			"cPUModel": "Intel(R) Core(TM) i7-14700F",
+			"rAMInGB": 32,
+			"renderMode": "SM6",
+			"rHI": "",
+			"appInstanceLog": ""
+		}
+	],
+	"reportCreatedOn": "2026.11.16-17.38.06",
+	"succeeded": 2,
+	"succeededWithWarnings": 0,
+	"failed": 0,
+	"notRun": 0,
+	"inProcess": 0,
+	"totalDuration": 0.01618640124797821,
+	"comparisonExported": false,
+	"comparisonExportDirectory": "",
+	"tests": [
+		{
+			"testDisplayName": "ForecastAndHorizon",
+			"fullTestPath": "RomanianPCG.Run.VillagerAdvice.ForecastAndHorizon",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"AED2DE724E16FC791C1A10B5A8F05997"
+			],
+			"duration": 0.0078526996076107025,
+			"dateTime": "2026.11.16-17.38.06",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "PurchaseAndFreeLessons",
+			"fullTestPath": "RomanianPCG.Run.VillagerAdvice.PurchaseAndFreeLessons",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"AED2DE724E16FC791C1A10B5A8F05997"
+			],
+			"duration": 0.0083337016403675079,
+			"dateTime": "2026.11.16-17.38.06",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		}
+	]
+}

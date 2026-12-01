@@ -1,0 +1,26 @@
+[
+  {
+    "File": "BoardNavigationCamera.cpp",
+    "Unchanged": true
+  },
+  {
+    "File": "BoardNavigationController.h",
+    "Unchanged": true
+  },
+  {
+    "File": "BoardNavigationSettings.h",
+    "Unchanged": true
+  },
+  {
+    "File": "BoardInventoryWidget.cpp",
+    "Unchanged": true
+  },
+  {
+    "File": "BoardRunRules.cpp",
+    "Unchanged": true
+  },
+  {
+    "File": "BoardRunSubsystem.cpp",
+    "Unchanged": true
+  }
+]

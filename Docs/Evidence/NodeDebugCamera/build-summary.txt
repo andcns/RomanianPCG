@@ -1,0 +1,18 @@
+  Memory 31.76 GB physical, 18.4 GB/39.51 GB committed
+  UBA Storage capacity 40 GB
+[1/6] Compile [x64] BoardFinalPassTests.cpp [NoUba]
+[2/6] Compile [x64] BoardFolkloreTests.cpp [NoUba]
+[3/6] Compile [x64] Module.RomanianPCG.cpp [NoUba]
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
+	                             ^
+[4/6] Link [x64] UnrealEditor-RomanianPCG.lib [NoUba]
+[5/6] Link [x64] UnrealEditor-RomanianPCG.dll [NoUba]
+[6/6] WriteMetadata RomanianPCGEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 44.07 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Total execution time: 56.54 seconds
+Trace written to file C:\Users\Andrei\AppData\Local\UnrealBuildTool\Trace.uba with size 7.6kb

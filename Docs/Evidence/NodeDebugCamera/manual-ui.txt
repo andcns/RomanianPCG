@@ -1,0 +1,10 @@
+Rendered preview checked on 16 November 2026 at 1920-pixel window width.
+Read the dark bordered node card: Node 7 / Rumour, Mountain Path, environment metadata,
+no eligible folklore, departure Morning/Clear, travel 8 hours / 12 Food, time breakdown,
+and free-information rule. Text remained on-screen and readable.
+Actual wheel input changed the camera view. W panned the view; Home restored framing.
+Food remained 60, Bani 10, and Day 1 Morning / 4 days 20 hours left stayed unchanged.
+Opened the backpack and scrolled its item list: list moved without camera zoom.
+Orbit angles and bounds were verified in the disposable PIE check through the same camera-control methods;
+right-button drag was not driven by the UI automation tool.
+Stopped PIE afterward and left the map open. No asset save performed.

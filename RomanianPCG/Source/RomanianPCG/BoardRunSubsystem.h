@@ -5,6 +5,8 @@
 #include "BoardRunSubsystem.generated.h"
 
 class UBoardNavigationSettings;
+class UAudioComponent;
+class USoundWave;
 struct FBoardNavigationGraph;
 
 // One conditions/resource clock for the board and encounter maps.
@@ -13,10 +15,38 @@ class UBoardRunSubsystem : public UGameInstanceSubsystem
 {
     GENERATED_BODY()
 public:
+    UBoardRunSubsystem();
+    virtual void Deinitialize() override;
+    void EnsureMusic(const UObject* Context,bool bMenu);
+    void SetInnMusic(bool bInside);
+    void PauseMusicForStudioIntro(bool bPaused);
+    virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+    UFUNCTION(BlueprintPure, Category="Board Run|Inventory")
+    int32 GetOwnedItemCapacity() const;
+    UFUNCTION(BlueprintPure, Category="Board Run|Inventory")
+    FString GetPurchaseBlockReason(EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None) const;
+    UFUNCTION(BlueprintCallable, Category="Board Run|Inventory")
+    bool PurchaseItem(EBoardItem Item, EBoardItem ItemToReplace = EBoardItem::None);
+    UFUNCTION(BlueprintCallable, Category="Board Run|Inventory")
+    void CloseVillagerShop();
+    bool PurchaseInnFood();
+    bool ResolveVillagerFoodOffer(bool bAccept);
+    // Compiled as a refusal in Shipping; no public-build override.
+    UFUNCTION(BlueprintCallable, Category="Board Run|Debug Equipment")
+    bool DebugUnlockInventory();
+    // Procedural journeys never select the explicit tutorial preset or repeat the current seed.
+    UFUNCTION(BlueprintCallable, Category="Board Run")
+    int32 ChooseNewRunSeed();
     bool BeginRun(int32 Seed, FBoardNavigationGraph& Graph, const UBoardNavigationSettings& Settings);
     const FBoardRunState& GetState() const { return State; }
+    const TSet<FIntPoint>& GetMarkedBlockedRoadLinks() const { return MarkedBlockedRoadLinks; }
+    void MarkBlockedRoadLink(const FIntPoint& Link) { MarkedBlockedRoadLinks.Add(Link); }
     const UBoardNavigationSettings& GetRules() const;
     bool IsInitialized() const { return Rules != nullptr; }
+    void SetTutorialActive(bool bActive) { bTutorialActive=bActive; TutorialMask=0; }
+    bool IsTutorialActive() const { return bTutorialActive; }
+    bool HasTutorialStep(int32 Bit) const { return (TutorialMask & Bit)!=0; }
+    void MarkTutorialStep(int32 Bit) { TutorialMask |= Bit; }
     bool IsMovementCommitted() const { return PendingMovement.IsSet(); }
     void Arrive(const FBoardNavigationNode& Node, int32 Cost, int32 FoodCost = INDEX_NONE);
     FBoardMoveQuote CommitMove(const FBoardNavigationNode& Node);
@@ -48,6 +78,8 @@ public:
     bool EquipItem(int32 Slot, EBoardItem Item);
     UFUNCTION(BlueprintPure, Category="Board Run|Equipment")
     EBoardItem GetEquippedItem(int32 Slot) const;
+    UFUNCTION(BlueprintPure, Category="Board Run|Equipment")
+    bool HasEquipmentSwapAvailable() const;
     // Legacy debug command bridges to the same two slots. Three items are refused.
     UFUNCTION(BlueprintCallable, Category="Board Run|Debug Equipment")
     bool DebugSetTravelEquipment(bool bBoots, bool bStaff, bool bLantern);
@@ -72,9 +104,25 @@ public:
     // Presentation snapshots only: the iris never delays or modifies the run clock.
     static void ApplyVisualSnapshot(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions);
     static FString VisualTimeKey(UWorld& World, bool bBoard, const FBoardTravelTurn& Conditions);
+    // Non-shipping art preview only; never changes travel costs, time or the forecast.
+    void SetVisualCheat(TOptional<EBoardWeather> Weather, TOptional<EBoardTimePhase> Phase);
+    FBoardTravelTurn GetVisualConditions(const FBoardTravelTurn& Authored) const;
 
 private:
+    UPROPERTY(Transient) TObjectPtr<UAudioComponent> MusicComponent;
+    UPROPERTY() TObjectPtr<USoundWave> MenuSong;
+    UPROPERTY() TObjectPtr<USoundWave> PlaySongA;
+    UPROPERTY() TObjectPtr<USoundWave> PlaySongB;
+    int32 PlaySongIndex=INDEX_NONE;
+    bool bMenuMusic=false;
+    TOptional<EBoardWeather> VisualCheatWeather;
+    TOptional<EBoardTimePhase> VisualCheatPhase;
     FBoardNavigationGraph RunGraph;
+    bool bTutorialActive=false;
+    int32 TutorialMask=0;
+    // One meaningful slot change per completed board move; survives map transitions.
+    int32 LastEquipmentSwapMove=INDEX_NONE;
+    TSet<FIntPoint> MarkedBlockedRoadLinks;
     TOptional<FBoardMovementRecord> PendingMovement;
     TOptional<FBoardRunState> PendingArrival;
     UPROPERTY(Transient)

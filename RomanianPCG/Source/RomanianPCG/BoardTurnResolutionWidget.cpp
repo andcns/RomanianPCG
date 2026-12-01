@@ -1,4 +1,5 @@
 #include "BoardTurnResolutionWidget.h"
+#include "BoardParchmentStyle.h"
 #include "BoardRunRules.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/SOverlay.h"
@@ -58,20 +59,23 @@ TSharedRef<SWidget> UBoardTurnResolutionWidget::RebuildWidget()
     for (int32 Row=0;Row<3;++Row)
         Rows->AddSlot().AutoHeight().Padding(0,5)
         [SNew(STextBlock).Text_Lambda([this,Row](){return RowText(Row);})
-            .Font_Lambda([this](){return FCoreStyle::GetDefaultFontStyle("Regular",FMath::RoundToInt(22.f+6.f*Emphasis(Progress)));})
-            .ColorAndOpacity_Lambda([this,Row](){const float A=RowProgress(Progress,Row);return FSlateColor(A>0.f && A<1.f ? FLinearColor(1.f,.83f,.48f) : FLinearColor(.95f,.95f,.91f));})];
+            .Justification(ETextJustify::Center).AutoWrapText(true)
+            .Font_Lambda([this](){return BoardParchmentStyle::Font(FMath::RoundToInt(25.f+3.f*Emphasis(Progress)));})
+            .ColorAndOpacity_Lambda([this,Row](){const float A=RowProgress(Progress,Row);return FSlateColor(A>0.f && A<1.f ? FLinearColor(.48f,.23f,.06f) : BoardParchmentStyle::Ink());})];
     Rows->AddSlot().AutoHeight().Padding(0,9,0,0)
         [SNew(STextBlock).Text(NSLOCTEXT("TurnResolution","Skip","Space or click to fast-forward"))
-            .Font(FCoreStyle::GetDefaultFontStyle("Regular",13)).ColorAndOpacity(FLinearColor(.7f,.75f,.8f))];
+            .Justification(ETextJustify::Center)
+            .Font(BoardParchmentStyle::Font(16)).ColorAndOpacity(BoardParchmentStyle::MutedInk())];
     Content=SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
         +SOverlay::Slot()[SNew(SBackgroundBlur).BlurStrength_Lambda([this](){return 2.f*Emphasis(Progress);})]
         +SOverlay::Slot()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
             .BorderBackgroundColor_Lambda([this](){return FLinearColor(0,0,0,.07f*Emphasis(Progress));})]
-        +SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Top).Padding(24,24,24,0)
-        [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-            .BorderBackgroundColor(FLinearColor(.022f,.030f,.037f,.94f))
-            .Padding_Lambda([this](){return FMargin(20,12+12*Emphasis(Progress));})
-            [Rows]];
+        +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(24,96,24,0)
+        [SNew(SBox).WidthOverride(840.f)
+            [SNew(SBoardPixelPanel).BorderImage(&BoardParchmentStyle::PixelPanelFill())
+                .BorderBackgroundColor(FLinearColor::White)
+                .Padding_Lambda([this](){return FMargin(38,26+8*Emphasis(Progress));})
+                [Rows]]];
     return Content.ToSharedRef();
 }
 void UBoardTurnResolutionWidget::ReleaseSlateResources(bool bReleaseChildren)

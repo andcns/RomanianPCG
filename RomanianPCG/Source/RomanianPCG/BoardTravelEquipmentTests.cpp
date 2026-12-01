@@ -25,7 +25,7 @@ FBoardNavigationGraph Fixture()
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEquipmentMatrix,"RomanianPCG.Run.TravelEquipment.Matrix",BoardTravelEquipmentTestsFlags)
 bool FBoardEquipmentMatrix::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     // Independent expected values from the authored row, for every condition/flag
     // combination and both sides of the adjusted food threshold.
     for(int32 T=0;T<6;++T) for(int32 W=0;W<3;++W)
@@ -110,7 +110,9 @@ bool FBoardEnvironmentMetadata::RunTest(const FString&)
     TestTrue(TEXT("Travel directly before junction is eligible"),G.Nodes[1].bBeforeCrossroads);
     G.Nodes[1].NodeType=EBoardNodeType::Rumor;
     FBoardRunRules::AssignEnvironmentalMetadata(G);
-    TestFalse(TEXT("Rumour is not the current playable Encounter type"),G.Nodes[1].bBeforeCrossroads);
+    TestTrue(TEXT("Villager predecessor retains geometric metadata"),G.Nodes[1].bBeforeCrossroads);
+    TestFalse(TEXT("Predecessor is not itself a crossroads"),G.Nodes[1].bAtCrossroads);
+    TestTrue(TEXT("Actual junction is a crossroads"),G.Nodes[2].bAtCrossroads);
     TestFalse(TEXT("Reassignment removes old burial tag"),G.Nodes[1].EnvironmentalTags.HasTagExact(BoardEnvironmentTags::BurialGround));
     G.Nodes[1].NodeType=EBoardNodeType::Graveyard;
     G.Links[2].Add({6,{}}); FBoardRunRules::AssignEnvironmentalMetadata(G);
@@ -119,7 +121,7 @@ bool FBoardEnvironmentMetadata::RunTest(const FString&)
     TestFalse(TEXT("Four-way split ineligible"),G.Nodes[1].bBeforeCrossroads);
     G.Links[2].Pop(); G.Links[2].Add({99,{}}); FBoardRunRules::AssignEnvironmentalMetadata(G);
     TestFalse(TEXT("Invalid destination fails closed"),G.Nodes[1].bBeforeCrossroads);
-    auto* S=NewObject<UBoardNavigationSettings>(); G=Fixture();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; G=Fixture();
     for(int32 Attempt=0;Attempt<=FBoardRunRules::BudgetAssignmentAttempts+1;++Attempt)
     {
         TestTrue(TEXT("All assignment fallbacks remain valid"),FBoardRunRules::AssignNodes(G,*S,7,Attempt));
@@ -135,7 +137,7 @@ bool FBoardEnvironmentMetadata::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardEquipmentCommit,"RomanianPCG.Run.TravelEquipment.CommitSnapshot",BoardTravelEquipmentTestsFlags)
 bool FBoardEquipmentCommit::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>(); S->MinimumJourneyDays=1;
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false; S->MinimumJourneyDays=1;
     auto* Instance=NewObject<UGameInstance>(); auto* Run=NewObject<UBoardRunSubsystem>(Instance);
     auto G=Fixture();
     if(!TestTrue(TEXT("No-equipment certificate prepares run"),Run->BeginRun(11,G,*S))) return false;
@@ -144,17 +146,18 @@ bool FBoardEquipmentCommit::RunTest(const FString&)
     TestFalse(TEXT("Legacy bridge rejects a third slot"),Run->DebugSetTravelEquipment(true,true,true));
     TestFalse(TEXT("Invalid slot rejected"),Run->EquipItem(2,EBoardItem::Boots));
     TestFalse(TEXT("Invalid item rejected"),Run->EquipItem(0,static_cast<EBoardItem>(255)));
-    for (int32 I=1;I<=7;++I) TestTrue(TEXT("Every debug item available"),Run->EquipItem(0,static_cast<EBoardItem>(I)));
+    TestTrue(TEXT("Explicit development unlock supplies test items"),Run->DebugUnlockInventory());
+    TestTrue(TEXT("First turn permits one equipment change"),Run->HasEquipmentSwapAvailable());
     TestTrue(TEXT("Equip Boots into first slot"),Run->EquipItem(0,EBoardItem::Boots));
-    TestTrue(TEXT("Move same item into other slot"),Run->EquipItem(1,EBoardItem::Boots));
-    TestTrue(TEXT("Duplicates cannot occupy two slots"),Run->GetEquippedItem(0)==EBoardItem::None && Run->GetEquippedItem(1)==EBoardItem::Boots);
-    Run->EquipItem(0,EBoardItem::Garlic); Run->EquipItem(1,EBoardItem::Martisor);
-    const auto PendingOnly=Run->GetMoveQuote(EBoardTerrain::Marshland);
-    TestEqual(TEXT("Pending effects give no travel reduction"),PendingOnly.EquipmentReduction,0);
-    TestEqual(TEXT("Free swaps do not spend Food"),Run->GetState().Resources.Food,FoodBefore);
-    TestEqual(TEXT("Free swaps do not advance time"),Run->GetState().ElapsedTimeUnits,0);
+    TestFalse(TEXT("Second different change in same turn rejected"),Run->EquipItem(1,EBoardItem::Staff));
+    TestTrue(TEXT("Repeated same-slot selection is harmless"),Run->EquipItem(0,EBoardItem::Boots));
+    TestFalse(TEXT("Moving already equipped Boots is another change"),Run->EquipItem(1,EBoardItem::Boots));
+    TestFalse(TEXT("Turn swap allowance consumed"),Run->HasEquipmentSwapAvailable());
+    TestTrue(TEXT("Rejected changes leave slots intact"),Run->GetEquippedItem(0)==EBoardItem::Boots && Run->GetEquippedItem(1)==EBoardItem::None);
+    TestEqual(TEXT("Swaps do not spend Food"),Run->GetState().Resources.Food,FoodBefore);
+    TestEqual(TEXT("Swaps do not advance time"),Run->GetState().ElapsedTimeUnits,0);
     const auto Forecast=Run->GetState().DailyWeather;
-    TestTrue(TEXT("Idle debug equipment change accepted"),Run->DebugSetTravelEquipment(true,true,false));
+    TestTrue(TEXT("Developer override can still set test equipment"),Run->DebugSetTravelEquipment(true,true,false));
     TestEqual(TEXT("Debug flags do not reprice initial certificate"),Run->GetState().OptimalRouteCost,CertifiedCost);
     const auto Q=Run->CommitMove(G.Nodes[1]);
     if(!TestTrue(TEXT("Move committed"),Q.TimeCost>0)) return false;
@@ -171,6 +174,10 @@ bool FBoardEquipmentCommit::RunTest(const FString&)
     TestEqual(TEXT("History records reduction"),M.EquipmentReduction,Q.EquipmentReduction);
     TestTrue(TEXT("History records exact slots"),M.EquippedItemsSnapshot.Slot1==EBoardItem::Boots && M.EquippedItemsSnapshot.Slot2==EBoardItem::Staff);
     TestTrue(TEXT("History records equipment snapshot"),M.EquipmentSnapshot.bBoots && M.EquipmentSnapshot.bStaff && !M.EquipmentSnapshot.bLantern);
+    TestTrue(TEXT("Arrival refreshes one equipment swap"),Run->HasEquipmentSwapAvailable());
+    TestTrue(TEXT("Can replace first slot after arrival"),Run->EquipItem(0,EBoardItem::Garlic));
+    TestFalse(TEXT("Cannot clear second slot after spending refreshed swap"),Run->EquipItem(1,EBoardItem::None));
+    TestTrue(TEXT("No-op does not alter existing loadout"),Run->GetEquippedItem(0)==EBoardItem::Garlic && Run->GetEquippedItem(1)==EBoardItem::Staff);
     Run->Arrive(G.Nodes[1],999,999);
     TestEqual(TEXT("Arrival remains exactly once"),Run->GetState().MovementHistory.Num(),1);
     Run->CancelCommittedMove();

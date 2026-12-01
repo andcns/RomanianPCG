@@ -10,7 +10,7 @@ editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 assert 'Lvl_TopDown' in editor.get_editor_world().get_name() and not levels.is_in_play_in_editor()
 settings=u.load_object(None,'/Script/RomanianPCG.Default__BoardNavigationSettings')
-changes={'TravelSpeed':100000.,'TurnResolutionDuration':.15,'bRandomizeSeedOnNewRun':False,
+changes={'bArcadePacing':False,'bArcadeWeather':False,'TravelSpeed':100000.,'TurnResolutionDuration':.15,'bRandomizeSeedOnNewRun':False,
  'bEnableGraveyardEncounter':False,'TravelFolkloreChancePercent':0,'TravelNodeWeight':100,'LateTravelNodeWeight':100,
  'RumorNodeWeight':0,'LateRumorNodeWeight':0,'EncounterNodeWeight':0,'LateEncounterNodeWeight':0}
 original={k:settings.get_editor_property(k) for k in [*changes,'WeatherClusters','RecoveryWeights']}
@@ -28,7 +28,10 @@ def forecast(w):
 forecast(weathers[0])
 
 def subsystem(world):
- return u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary').call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
+ run = u.load_object(None,'/Script/Engine.Default__SubsystemBlueprintLibrary').call_method('GetGameInstanceSubsystem',args=(world,u.BoardRunSubsystem))
+ if run.can_edit_equipment() and not run.get_run_state().get_editor_property('bDebugInventoryActive'):
+  assert run.debug_unlock_inventory(), 'Explicit development equipment fixture'
+ return run
 
 def flags(e):return (e.get_editor_property('bBoots'),e.get_editor_property('bStaff'),e.get_editor_property('bLantern'))
 def state_flags(s):
@@ -47,7 +50,8 @@ def metadata(p):
  nodes={n.node_id:n for n in p.get_navigation_nodes()}
  for n in nodes.values():
   out=list(p.call_method('GetOutgoingNodeIDs',args=(n.node_id,)))
-  cross=n.node_type in [u.BoardNodeType.TRAVEL,u.BoardNodeType.GRAVEYARD] and not n.is_finish and n.node_id!=p.get_run_state().get_editor_property('ArrivedNodeIDs')[0] and len(out)==1 and len(set(p.call_method('GetOutgoingNodeIDs',args=(out[0],)))) in [2,3]
+  assert n.get_editor_property('bAtCrossroads')==(len(set(out)) in [2,3])
+  cross=len(set(out))==1 and len(set(p.call_method('GetOutgoingNodeIDs',args=(out[0],)))) in [2,3]
   assert n.get_editor_property('bBeforeCrossroads')==cross
   text=n.environmental_tags.export_text()
   assert tags[terrains.index(n.terrain)] in text,(n.node_id,text,n.terrain)
@@ -122,7 +126,11 @@ def tick(_):
    assert flags(record.equipment_snapshot)==committed_flags==state_flags(after)
    assert list(after.daily_weather)==list(before.daily_weather)
    assert record.destination==chosen.node_id and len(after.movement_history)==len(before.movement_history)+1
-   assert after.resources.food==before.resources.food-quote.food_cost+(chosen.food_gain if chosen.node_type==u.BoardNodeType.TRAVEL and not chosen.is_finish else 0)
+   reward=chosen.food_gain if not chosen.is_finish else 0
+   farm=chosen.terrain==u.BoardTerrain.FARM_FIELDS or 'Environment.Farm' in chosen.environmental_tags.export_text()
+   delta=(0 if reward>0 else -min(1,before.resources.food-quote.food_cost)) if farm and before.elapsed_time_units%12<3 and not chosen.is_finish else reward
+   assert record.arrival_food.food_delta==delta
+   assert after.resources.food==before.resources.food-quote.food_cost+delta
    if after.elapsed_time_units//12!=before.elapsed_time_units//12:report['midnight_moves']+=1
    report['moves'].append(record.export_text());stage='choose'
  except:finish(traceback.format_exc())

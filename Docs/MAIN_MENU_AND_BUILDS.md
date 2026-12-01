@@ -3,12 +3,14 @@
 The packaged game starts in `/Game/RomanianPCG/Maps/LVL_MainMenu`. The editor
 continues to open `Lvl_TopDown` for board authoring.
 
-- **New Run** starts the existing board flow with a fresh random seed. It resets
-  run progress and resources through the existing `RunSeed` level option.
-- **Quit** exits the game. In Play In Editor, it ends the play session.
-- Mouse, Tab/arrow navigation and Enter work with the buttons. Escape quits from
-  the menu. Starting a run disables both buttons to prevent duplicate travel.
-- The menu level contains no board generator or gameplay pawn.
+- **New Journey** starts a fresh procedural run, including the first launch. It avoids the tutorial and current run seeds.
+- **Tutorial** always starts the locked seed **175** and its three authored weather tracks. It is available on every menu visit and resets through the same production `RunSeed` path.
+- **Settings** opens Display (Fullscreen/Borderless/Windowed), Quality (Low/Medium/High/Epic/Cinematic) and Frame limit (30/60/120/Unlimited). **Apply** uses Unreal's existing user settings and saves them; **Back/Escape** discards the draft. Custom quality settings are preserved unless the quality control is changed.
+- **Quit** exits the game; in Play In Editor it ends the play session.
+- Mouse, Tab/arrow navigation and Enter select buttons. Escape returns from Settings or quits from the main panel. Starting either journey disables the menu to prevent duplicate travel.
+- The menu level contains no board generator or gameplay pawn. No tutorial popup or in-game tutorial UI is added.
+
+The previous automatic-first-run selector and `StartedPresetV1` preference are removed. An existing value in an old user INI is ignored; no preference migration is required. The menu uses the same existing pattern texture and visual style.
 
 ## Art and implementation
 
@@ -50,10 +52,7 @@ Share the entire packaged **Windows** directory, not the executable alone.
 
 Load `LVL_MainMenu` in Unreal Editor and execute
 `Tools/validate_main_menu.py` through the Python console/editor scripting tools.
-The test runs two New Run cycles and writes
-`Saved/BoardValidation/main-menu.json`. It checks idle menu state, no menu pawn
-or board generation, duplicate-start protection, fresh seeds, reset progress,
-starting Food/Bani, a navigable board, and menu removal after level travel.
+The current test runs **New Journey → Tutorial → Tutorial → New Journey**, plus Settings draft/cancel/apply. It writes `Saved/BoardValidation/main-menu.json` and checks that first-run journeys are procedural, repeated tutorials have identical starting state/forecast, resources and equipment reset normally, and duplicate starts cannot override the selected choice. Launch this validator only in a disposable editor, with saved user settings backed up/restored when testing Apply.
 
 The Windows package also needs a visual check of the menu, a New Run click and
 a Quit click. Packaging success alone does not verify those controls.
@@ -73,3 +72,10 @@ passed: Escape exited cleanly, and Enter started a fresh playable board (seed
 MSVC version warnings remain; unrelated assets were not resaved.
 
 No commit or push was performed.
+## Verified 17 November 2026
+
+The permanent menu passed **53 integration checks** across four journeys. Explicit tutorial start, complete routes through one and two Graveyards, replay and subsequent procedural New Journey passed **312 live progression checks**. Both panels were rendered and visually inspected at 1280×720. Editor and Shipping targets compiled; no new packaged cook or physical-input submission test is claimed.
+
+See [menu/performance cleanup report](MENU_PERFORMANCE_CLEANUP.md) for exact changes, measurements, known historical validator failures and remaining release checks.
+
+![Permanent menu](Evidence/MenuPerformance/menu-four-options.png)

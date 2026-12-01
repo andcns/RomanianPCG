@@ -9,7 +9,7 @@ constexpr auto BoardFoodEconomyTestsFlags=EAutomationTestFlags::EditorContext|EA
 FBoardRunState Fresh(const UBoardNavigationSettings& S)
 {
     FBoardRunState State; FBoardRunRules::Initialize(State,S,7,0);
-    State.DailyWeather[0]=EBoardWeather::Clear;
+    State.DailyWeather[0]=EBoardWeather::Clear; State.ElapsedTimeUnits=3; // Noon: ordinary economy baseline.
     return State;
 }
 }
@@ -17,7 +17,7 @@ FBoardRunState Fresh(const UBoardNavigationSettings& S)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardTravelFoodTests,"RomanianPCG.Run.FoodTravelCosts",BoardFoodEconomyTestsFlags)
 bool FBoardTravelFoodTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     for(int32 W=0;W<3;++W) for(int32 Phase=0;Phase<4;++Phase) for(int32 T=0;T<6;++T)
     {
         auto State=Fresh(*S); State.Resources.Food=100;
@@ -41,7 +41,7 @@ bool FBoardTravelFoodTests::RunTest(const FString&)
         TestEqual(TEXT("Full requirement or zero food charged"),Quote.FoodCost,Fed ? 6 : 0);
         FBoardRunRules::Arrive(State,*S,N,Quote.TimeCost,Quote.FoodCost);
         TestEqual(TEXT("Insufficient positive food is retained"),State.Resources.Food,Fed ? Food-6 : Food);
-        TestEqual(TEXT("Committed time is charged"),State.ElapsedTimeUnits,Quote.TimeCost);
+        TestEqual(TEXT("Committed time is charged"),State.ElapsedTimeUnits,3+Quote.TimeCost);
         TestTrue(TEXT("Food cannot become negative"),State.Resources.Food>=0);
         TestTrue(TEXT("Hunger alone is nonfatal"),State.Status==EBoardRunStatus::InProgress);
     }
@@ -62,10 +62,10 @@ bool FBoardTravelFoodTests::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardRumorFoodTests,"RomanianPCG.Run.FoodRumorTransactions",BoardFoodEconomyTestsFlags)
 bool FBoardRumorFoodTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     FBoardNavigationNode N; N.NodeID=1; N.NodeType=EBoardNodeType::Rumor; N.Terrain=EBoardTerrain::FarmFields;
     N.RumorFoodPrice=3;
-    auto State=Fresh(*S); State.Resources.Food=9;
+    auto State=Fresh(*S); State.Resources.Food=9; State.Resources.Bani=3;
     FBoardRunRules::Arrive(State,*S,N,FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost);
     TestEqual(TEXT("Arrival spends travel food only"),State.Resources.Food,3);
     TestFalse(TEXT("Paid information hidden before decision"),State.LastRumorResult.bInformationGained);
@@ -75,21 +75,23 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     FBoardRunRules::Arrive(Blocked,*S,Other,2);
     TestEqual(TEXT("Pending choice blocks next arrival"),Blocked.NodeID,State.NodeID);
     TestTrue(TEXT("Explicit pay succeeds"),FBoardRunRules::ResolveRumor(State,true));
-    TestEqual(TEXT("Travel six plus rumour three"),State.Resources.Food,0);
+    TestEqual(TEXT("Paid advice does not consume food"),State.Resources.Food,3);
+    TestEqual(TEXT("Advice costs Bani"),State.Resources.Bani,0);
+    TestEqual(TEXT("Bani captured in result"),State.LastRumorResult.BaniSpent,3);
     TestTrue(TEXT("Information learned once"),State.KnownRumorNodeIDs==TArray<int32>{1});
-    TestEqual(TEXT("Payment adds no time"),State.ElapsedTimeUnits,2);
+    TestEqual(TEXT("Payment adds no time"),State.ElapsedTimeUnits,5);
     TestFalse(TEXT("Duplicate payment rejected"),FBoardRunRules::ResolveRumor(State,true));
     TestFalse(TEXT("Duplicate decline rejected"),FBoardRunRules::ResolveRumor(State,false));
     FBoardRunRules::Arrive(State,*S,N,2,6);
     TestEqual(TEXT("Reopened popup has no second transaction"),State.EventHistory.Num(),1);
     for(int32 W=0;W<3;++W) for(int32 Phase=0;Phase<4;++Phase)
     {
-        State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=Phase*3;
+        State=Fresh(*S); State.Resources.Food=0; State.Resources.Bani=0; State.ElapsedTimeUnits=Phase*3;
         State.DailyWeather[0]=static_cast<EBoardWeather>(W);
         const int32 Before=State.ElapsedTimeUnits,Move=FBoardRunRules::QuoteMove(State,*S,N.Terrain).TimeCost;
         FBoardRunRules::Arrive(State,*S,N,Move);
         TestEqual(TEXT("Paid arrival charges movement only before explicit decision"),State.ElapsedTimeUnits-Before,Move);
-        TestFalse(TEXT("Insufficient food disables payment"),FBoardRunRules::CanPayRumor(State));
+        TestFalse(TEXT("Insufficient Bani disables payment"),FBoardRunRules::CanPayRumor(State));
         TestFalse(TEXT("Unaffordable payment rejected authoritatively"),FBoardRunRules::ResolveRumor(State,true));
         TestEqual(TEXT("Rejected payment does not resolve choice"),State.PendingRumorNodeID,1);
         TestTrue(TEXT("Explicit decline succeeds"),FBoardRunRules::ResolveRumor(State,false));
@@ -105,7 +107,7 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
     State=Fresh(*S); State.Resources.Food=0; N.RumorFoodPrice=0;
     FBoardRunRules::Arrive(State,*S,N,4);
     TestTrue(TEXT("Free rumour resolves at zero food"),State.LastRumorResult.bResolved && State.LastRumorResult.bInformationGained);
-    TestEqual(TEXT("Free rumour adds no time"),State.ElapsedTimeUnits,4);
+    TestEqual(TEXT("Free rumour adds no time"),State.ElapsedTimeUnits,7);
     TestEqual(TEXT("Free rumour no pending choice"),State.PendingRumorNodeID,INDEX_NONE);
     N.RumorFoodPrice=3; State=Fresh(*S); State.Resources.Food=0; State.ElapsedTimeUnits=State.CurrentDeadline-5;
     FBoardRunRules::Arrive(State,*S,N,4);
@@ -119,7 +121,7 @@ bool FBoardRumorFoodTests::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoardFoodGainTests,"RomanianPCG.Run.FoodGainsAndIdempotence",BoardFoodEconomyTestsFlags)
 bool FBoardFoodGainTests::RunTest(const FString&)
 {
-    auto* S=NewObject<UBoardNavigationSettings>();
+    auto* S=NewObject<UBoardNavigationSettings>(); S->bArcadePacing=S->bArcadeWeather=false;
     auto State=Fresh(*S); State.Resources.Food=0;
     FBoardNavigationNode N; N.NodeID=1; N.Terrain=EBoardTerrain::FarmFields; N.FoodGain=6;
     FBoardRunRules::Arrive(State,*S,N,4,0);

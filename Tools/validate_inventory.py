@@ -10,7 +10,7 @@ editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 assert not levels.is_in_play_in_editor()
 settings=u.load_object(None,'/Script/RomanianPCG.Default__BoardNavigationSettings')
-changes={'bEnableGraveyardEncounter':True,'bRandomizeSeedOnNewRun':False,
+changes={'bArcadePacing':False,'bArcadeWeather':False,'bEnableGraveyardEncounter':True,'bRandomizeSeedOnNewRun':False,
  'TravelSpeed':100000.,'TravelNodeWeight':0,'LateTravelNodeWeight':0,
  'RumorNodeWeight':0,'LateRumorNodeWeight':0,'EncounterNodeWeight':100,'LateEncounterNodeWeight':100,'NodeTypeOverrides':[]}
 original={k:settings.get_editor_property(k) for k in [*changes,'WeatherClusters','RecoveryWeights']}
@@ -35,6 +35,10 @@ def finish(error=None):
  path=Path(u.Paths.project_saved_dir())/'BoardValidation/inventory-debug.json'
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(report,indent=2))
  u.unregister_slate_post_tick_callback(handle);levels.editor_request_end_play()
+ def stopped(_):
+  if levels.is_in_play_in_editor():return
+  u.unregister_slate_post_tick_callback(shutdown);u.SystemLibrary.quit_editor()
+ shutdown=u.register_slate_post_tick_callback(stopped)
 def tick(_):
  global stage,before,quote,dest,graph,identity,wait_at
  try:
@@ -54,6 +58,8 @@ def tick(_):
    check('One functional native inventory widget',len(widgets)==1)
    w=widgets[0]
    check('New run starts with exactly two empty slots',slots(run.get_run_state())==(NONE,NONE))
+   check('Normal seeded start has three owned items',len(run.get_run_state().owned_items)==3 and run.get_owned_item_capacity()==4)
+   check('Explicit debug fixture unlock',run.debug_unlock_inventory())
    baseline=run.get_move_quote(u.BoardTerrain.MARSHLAND)
    check('No-equipment baseline has zero reduction',baseline.equipment_reduction==0)
    w.toggle_inventory();check('Backpack opens',w.is_inventory_open())
@@ -62,8 +68,8 @@ def tick(_):
     w.select_item(item);check('Select '+str(item),w.get_selected_item()==item)
     check('Equip available '+str(item),w.equip_selected(0) and run.get_equipped_item(0)==item)
     if item in items[3:]:
-     check('Pending effect has no travel modifier '+str(item),run.get_move_quote(u.BoardTerrain.MARSHLAND).equipment_reduction==0)
-     check('Literal effect labelled '+str(item),('pending' if item==u.BoardItem.MARTISOR else {u.BoardItem.GARLIC:'Strigoi',u.BoardItem.PELIN:'Iele',u.BoardItem.IRON_CROSS:'Muma'}[item]).lower() in w.get_inventory_feedback().lower())
+     check('Arrival/folklore item has no travel modifier '+str(item),run.get_move_quote(u.BoardTerrain.MARSHLAND).equipment_reduction==0)
+     check('Literal effect labelled '+str(item),('Farm + departure Morning' if item==u.BoardItem.MARTISOR else {u.BoardItem.GARLIC:'Strigoi',u.BoardItem.PELIN:'Iele',u.BoardItem.IRON_CROSS:'Muma'}[item]).lower() in w.get_inventory_feedback().lower())
    w.select_item(u.BoardItem.BOOTS);check('UI equip Boots slot 1',w.equip_selected(0))
    w.select_item(u.BoardItem.STAFF);check('UI equip Staff slot 2',w.equip_selected(1))
    check('Two distinct authoritative slots',slots(run.get_run_state())==(u.BoardItem.BOOTS,u.BoardItem.STAFF))
@@ -117,6 +123,7 @@ def tick(_):
    check('New run reset requested',True);p.replay_run(7);stage='reset'
   elif stage=='reset' and on_board and p.is_navigation_ready() and not p.is_time_transition_paused():
    check('Replay clears equipment',slots(run.get_run_state())==(NONE,NONE))
+   check('Replay restores normal ownership and capacity',len(run.get_run_state().owned_items)==3 and run.get_owned_item_capacity()==4 and not run.get_run_state().get_editor_property('bDebugInventoryActive'))
    finish()
  except:finish(traceback.format_exc())
 handle=u.register_slate_post_tick_callback(tick)

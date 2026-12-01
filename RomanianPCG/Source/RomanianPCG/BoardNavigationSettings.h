@@ -47,6 +47,32 @@ class UBoardNavigationSettings final : public UDeveloperSettings
 
 public:
     UBoardNavigationSettings();
+    // Production opts in through DefaultGame.ini; legacy authored fixtures remain reproducible.
+    UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
+    bool bArcadePacing = false;
+    UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
+    bool bArcadeWeather = false;
+    UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
+    TArray<float> ArcadeEarlyTerrain = {18,62,18,2,0,0};
+    UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
+    TArray<float> ArcadeMiddleTerrain = {12,32,26,16,8,6};
+    UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
+    TArray<float> ArcadeLateTerrain = {10,15,20,20,18,17};
+    // X=Travel, Y=Villager, Z=Encounter candidate weights. Final arcade placement caps
+    // villagers at 2-3 Early / 1-3 Middle / zero Late, with Travel the majority; encounters at two.
+    UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
+    TArray<FVector> ArcadeNodeWeights = {FVector(80,20,0),FVector(58,32,10),FVector(58,17,25)};
+    // X=Clear, Y=Rain, Z=Heavy Fog. Tracks are rolled at New Run, not in response to supplies.
+    UPROPERTY(Config, EditAnywhere, Category="Arcade Pacing")
+    TArray<FVector> ArcadeWeatherWeights = {FVector(75,20,5),FVector(40,40,20),FVector(20,35,45)};
+    UPROPERTY(Config, EditAnywhere, Category="Tutorial")
+    int32 TutorialSeed = -1;
+    // Three complete precomputed tracks, keyed by DifficultyBand 0/1/2. No tutorial-only travel rules.
+    UPROPERTY(Config, EditAnywhere, Category="Tutorial")
+    TArray<FBoardWeatherCluster> TutorialWeatherTracks;
+    // Reports inspect at most six direct gameplay moves; no geometry/weather RNG is consumed.
+    UPROPERTY(Config, EditAnywhere, Category="Villager Advice", meta=(ClampMin="1", ClampMax="6"))
+    int32 PaidVillagerLookahead = 6;
     UPROPERTY(Config, EditAnywhere, Category="Folklore", meta=(ClampMin="0", ClampMax="100"))
     int32 TravelFolkloreChancePercent = 25;
     // Only non-Rest Forest/Marshland Travel nodes receive generated burial features.
@@ -124,6 +150,17 @@ public:
 
     UPROPERTY(Config, EditAnywhere, Category="Movement", meta=(ClampMin="0.1"))
     float RotationInterpSpeed = 11;
+
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="0", Units="cm"))
+    float CameraPanRadius = 1250.f;
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="1", Units="cm/s"))
+    float CameraPanSpeed = 1250.f;
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="0.5", ClampMax="2.0"))
+    float CameraPanSensitivity = 1.f;
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="0.4", ClampMax="1"))
+    float CameraMinimumZoom = .65f;
+    UPROPERTY(Config, EditAnywhere, Category="Board Camera", meta=(ClampMin="1", ClampMax="2.5"))
+    float CameraMaximumZoom = 1.6f;
 
     // Relative to the tile anchor. Accounts for the stone and road surface height.
     UPROPERTY(Config, EditAnywhere, Category="Movement", meta=(Units="cm"))

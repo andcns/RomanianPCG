@@ -1,0 +1,1 @@
+Rendered PIE check: Villager interaction - Forest crossroads card displays Next routes: Villager (Hills) -> Encounter (Farm Fields), or Encounter (Hills) -> Villager (Mountain Path). Both two-stop alternatives are readable within the existing card background without clipping. Immediate destination cost/advice/folklore remain above the preview. Stopped PIE without saving assets.

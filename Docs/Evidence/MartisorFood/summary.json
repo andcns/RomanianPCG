@@ -1,0 +1,79 @@
+{
+  "head": "7f5028ccc3e83353f40134fe5d5f8446bfa7f421",
+  "branch": "playtest02/hotfix",
+  "baseline": {
+    "succeeded": 29,
+    "succeededWithWarnings": 0,
+    "failed": 0,
+    "notRun": 0
+  },
+  "native": {
+    "succeeded": 31,
+    "succeededWithWarnings": 0,
+    "failed": 0,
+    "notRun": 0
+  },
+  "pie": {
+    "martisor-pie": {
+      "passed": true,
+      "checks": 168,
+      "cases": 8,
+      "moves": 0,
+      "quotes": 0
+    },
+    "folklore-pie": {
+      "passed": true,
+      "checks": 0,
+      "cases": 0,
+      "moves": 148,
+      "quotes": 0,
+      "coverage": {
+        "strigoi": 6,
+        "blessing": 1,
+        "retreat": 1,
+        "pelin": 6,
+        "muma_delay": 8,
+        "cross": 8,
+        "delay_consumed": 8,
+        "paid_reentry": 1,
+        "evening_departure": 39,
+        "noon_departure": 21
+      }
+    },
+    "node-camera": {
+      "passed": true,
+      "checks": 44,
+      "cases": 0,
+      "moves": 0,
+      "quotes": 0
+    },
+    "travel-equipment": {
+      "passed": true,
+      "checks": 0,
+      "cases": 0,
+      "moves": 30,
+      "quotes": 504
+    },
+    "villager-tutorials": {
+      "passed": true,
+      "checks": 355,
+      "cases": 0,
+      "moves": 0,
+      "quotes": 0
+    },
+    "inventory-debug": {
+      "passed": true,
+      "checks": 58,
+      "cases": 0,
+      "moves": 0,
+      "quotes": 0
+    },
+    "folklore-transition": {
+      "passed": true,
+      "checks": 27,
+      "cases": 0,
+      "moves": 0,
+      "quotes": 0
+    }
+  }
+}

@@ -12,7 +12,7 @@ editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 assert not levels.is_in_play_in_editor()
 settings=u.load_object(None,'/Script/RomanianPCG.Default__BoardNavigationSettings')
-changes={'bEnableGraveyardEncounter':False,'bRandomizeSeedOnNewRun':False,
+changes={'bArcadePacing':False,'bArcadeWeather':False,'bEnableGraveyardEncounter':False,'bRandomizeSeedOnNewRun':False,
  'TravelSpeed':100000.,'TurnResolutionDuration':.15,'StartingFood':10000,
  'MinimumJourneyDays':1,'HardMaximumDays':30,'TravelNodeWeight':100,'LateTravelNodeWeight':100,
  'RumorNodeWeight':0,'LateRumorNodeWeight':0,'EncounterNodeWeight':0,'LateEncounterNodeWeight':0,
@@ -47,9 +47,10 @@ def active(n,before):
  phase=(before.elapsed_time_units//3)%4
  weather=before.daily_weather[before.elapsed_time_units//12]
  tags=n.environmental_tags.export_text()
- return (present.get_editor_property('bStrigoi') and 'Environment.BurialGround' in tags and phase==3,
-  present.get_editor_property('bIele') and n.get_editor_property('bBeforeCrossroads') and phase==3,
-  present.get_editor_property('bMuma') and 'Environment.Forest' in tags and weather==u.BoardWeather.HEAVY_FOG and phase in [2,3])
+ eligible=n.node_type in [u.BoardNodeType.TRAVEL,u.BoardNodeType.GRAVEYARD] and n.terrain!=u.BoardTerrain.REST and not n.is_finish
+ return (eligible and present.get_editor_property('bStrigoi') and 'Environment.BurialGround' in tags and phase==3,
+  eligible and present.get_editor_property('bIele') and n.get_editor_property('bAtCrossroads') and phase==3,
+  eligible and present.get_editor_property('bMuma') and 'Environment.Forest' in tags and weather==u.BoardWeather.HEAVY_FOG and phase in [2,3])
 
 def finish(error=None):
  global stage
@@ -96,7 +97,8 @@ def tick(_):
    nodes={n.node_id:n for n in p.get_navigation_nodes()}
    for n in nodes.values():
     outgoing=list(p.call_method('GetOutgoingNodeIDs',args=(n.node_id,)))
-    expected=(n.node_id!=s.node_id and not n.is_finish and len(outgoing)==1
+    assert n.get_editor_property('bAtCrossroads')==(len(set(outgoing)) in [2,3])
+    expected=(len(set(outgoing))==1
      and len(set(p.call_method('GetOutgoingNodeIDs',args=(outgoing[0],)))) in [2,3])
     assert n.get_editor_property('bBeforeCrossroads')==expected,(n.node_id,expected)
     assert presence(n.folklore_presence)==presence(next(x for x in s.folklore_assignments if x.node_id==n.node_id))
@@ -105,6 +107,7 @@ def tick(_):
    if key in signatures:assert signatures[key]==signature
    signatures[key]=signature
    report['runs'].append({'case':cases[case],'presence':signature,'terrain_attempt':s.terrain_assignment_attempt,'weather':str(s.daily_weather[0]),'food':s.resources.food})
+   assert run.debug_unlock_inventory(), 'Explicit development-only equipment fixture'
    assert run.try_grant_additional_days(100,'folklore/test/horizon')
    move_index=0;retry=None;stage='choose'
   elif stage=='choose':
@@ -179,17 +182,21 @@ def tick(_):
    S,I,M=active(chosen,before);garlic=u.BoardItem.GARLIC in slots;pelin=u.BoardItem.PELIN in slots;cross=u.BoardItem.IRON_CROSS in slots
    terminal=after.status!=u.BoardRunStatus.IN_PROGRESS
    effects=not recorded and not terminal and not chosen.is_finish
+   reward=chosen.food_gain if effects else 0
+   farm=chosen.terrain==u.BoardTerrain.FARM_FIELDS or 'Environment.Farm' in chosen.environmental_tags.export_text()
+   if effects and farm and before.elapsed_time_units%12<3:
+    reward=(reward+1 if reward>0 else 0) if u.BoardItem.MARTISOR in slots else (0 if reward>0 else -min(1,max(0,before.resources.food-quote.food_cost)))
+   assert m.arrival_food.food_delta==reward
    delta=0;days=0;retreat=False;pending=before.pending_folklore_time if chosen.terrain==u.BoardTerrain.REST else 0
    if effects and S:
     report['coverage']['strigoi']+=1
     if I and garlic and pelin:delta=1;days=12;report['coverage']['blessing']+=1
-    elif not garlic:delta=-min(1,max(0,before.resources.food-quote.food_cost)+chosen.food_gain)
+    elif not garlic:delta=-min(1,max(0,before.resources.food-quote.food_cost)+reward)
    elif effects and I:
     retreat=not pelin;report['coverage']['retreat' if retreat else 'pelin']+=1
    elif effects and M:
     if not cross:pending=2;report['coverage']['muma_delay']+=1
     else:report['coverage']['cross']+=1
-   reward=chosen.food_gain if not recorded and not terminal and not chosen.is_finish else 0
    assert after.resources.food==max(0,before.resources.food-quote.food_cost)+reward+delta,(case,chosen.node_id,after.resources.food,delta)
    assert after.earned_time_extension==before.earned_time_extension+days
    assert after.pending_folklore_time==pending

@@ -1,0 +1,3268 @@
+{
+  "branch": "feature/graveyard-scale",
+  "base_commit": "037953e",
+  "uniform_scale": 0.8,
+  "ground_area_factor": 0.64,
+  "authoring": {
+    "passed": true,
+    "uniform_scale": 0.8,
+    "preserved_seed": 74567,
+    "cases": [
+      {
+        "seed": 2,
+        "layout": 0,
+        "cemetery_fraction": 0.5891996142719382,
+        "forest_fraction": 0.41080038572806177,
+        "main_plan_metres_before": 192.0,
+        "main_plan_metres_after": 153.60000000000002,
+        "before": {
+          "local_geometry_sha256": "471d550b73fadcf5ff62bde272080b8824bf8890baa61ed183b866bc6ff4cb97",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 146,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 425,
+            "GrassLeaves": 804,
+            "GrassTufts": 2878,
+            "GraveDirtPlots": 79,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 1,
+            "PathCurves": 3,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 26,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 92,
+            "ScatterBareB": 94,
+            "ScatterBoulderA": 7,
+            "ScatterBoulderB": 13,
+            "ScatterBroadleafA": 101,
+            "ScatterBroadleafB": 96,
+            "ScatterFallenLog": 10,
+            "ScatterPineA": 92,
+            "ScatterPineB": 79,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 425,
+            "WildLeafPlants": 75,
+            "WildLowPlants": 93,
+            "WildPurpleFlowers": 242,
+            "WildRedFlowers": 253,
+            "WildRedMushrooms": 37,
+            "WildTanMushrooms": 31,
+            "WildYarrow": 247,
+            "YardBushes": 88,
+            "YardHeadstones": 189,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 102,
+            "YardPavingFloor": 74,
+            "YardShrubs": 83,
+            "YardStoneA": 390,
+            "YardStoneB": 376,
+            "YardStoneBedding": 74,
+            "YardStoneC": 383,
+            "YardStoneD": 206
+          },
+          "landmarks": {
+            "BellReserve": [
+              4720.0,
+              -8068.512516844081,
+              315.0
+            ],
+            "EntranceApproach": [
+              -13280.0,
+              -1108.5125168440813,
+              125.0
+            ],
+            "ExitGate": [
+              5220.0,
+              -1108.5125168440813,
+              160.0
+            ],
+            "PuzzleHintAnchor": [
+              -9673.599999999997,
+              3559.144602090492,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -4462.499999999998,
+            -1108.5126060782895,
+            160.0
+          ],
+          "collision_bounds_extent": [
+            9777.500000000002,
+            8160.0000892342105,
+            2000.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "471d550b73fadcf5ff62bde272080b8824bf8890baa61ed183b866bc6ff4cb97",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 146,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 425,
+            "GrassLeaves": 804,
+            "GrassTufts": 2878,
+            "GraveDirtPlots": 79,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 1,
+            "PathCurves": 3,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 26,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 92,
+            "ScatterBareB": 94,
+            "ScatterBoulderA": 7,
+            "ScatterBoulderB": 13,
+            "ScatterBroadleafA": 101,
+            "ScatterBroadleafB": 96,
+            "ScatterFallenLog": 10,
+            "ScatterPineA": 92,
+            "ScatterPineB": 79,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 425,
+            "WildLeafPlants": 75,
+            "WildLowPlants": 93,
+            "WildPurpleFlowers": 242,
+            "WildRedFlowers": 253,
+            "WildRedMushrooms": 37,
+            "WildTanMushrooms": 31,
+            "WildYarrow": 247,
+            "YardBushes": 88,
+            "YardHeadstones": 189,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 102,
+            "YardPavingFloor": 74,
+            "YardShrubs": 83,
+            "YardStoneA": 390,
+            "YardStoneB": 376,
+            "YardStoneBedding": 74,
+            "YardStoneC": 383,
+            "YardStoneD": 206
+          },
+          "landmarks": {
+            "BellReserve": [
+              3776.0,
+              -6454.810013475265,
+              252.0
+            ],
+            "EntranceApproach": [
+              -10624.0,
+              -886.8100134752651,
+              100.0
+            ],
+            "ExitGate": [
+              4176.0,
+              -886.8100134752651,
+              128.0
+            ],
+            "PuzzleHintAnchor": [
+              -7738.879999999997,
+              2847.3156816723936,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -3569.999999999998,
+            -886.8100848626309,
+            128.0
+          ],
+          "collision_bounds_extent": [
+            7822.000000000002,
+            6528.000071387369,
+            1600.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 5,
+        "layout": 1,
+        "cemetery_fraction": 0.5815602836879432,
+        "forest_fraction": 0.4184397163120568,
+        "main_plan_metres_before": 140.8,
+        "main_plan_metres_after": 112.64000000000001,
+        "before": {
+          "local_geometry_sha256": "112971350b5d0098c4c264a4b66cd578b9d3e6e7497d6dbb95681846df81fea2",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 10,
+            "FencePanels": 197,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 521,
+            "GrassLeaves": 1275,
+            "GrassTufts": 4368,
+            "GraveDirtPlots": 107,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 1,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 22,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 140,
+            "ScatterBareB": 124,
+            "ScatterBoulderA": 12,
+            "ScatterBoulderB": 10,
+            "ScatterBroadleafA": 120,
+            "ScatterBroadleafB": 120,
+            "ScatterFallenLog": 13,
+            "ScatterPineA": 135,
+            "ScatterPineB": 134,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 521,
+            "WildLeafPlants": 110,
+            "WildLowPlants": 99,
+            "WildPurpleFlowers": 225,
+            "WildRedFlowers": 226,
+            "WildRedMushrooms": 33,
+            "WildTanMushrooms": 37,
+            "WildYarrow": 218,
+            "YardBushes": 110,
+            "YardHeadstones": 261,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 129,
+            "YardPavingFloor": 129,
+            "YardShrubs": 103,
+            "YardStoneA": 472,
+            "YardStoneB": 465,
+            "YardStoneBedding": 129,
+            "YardStoneC": 432,
+            "YardStoneD": 251
+          },
+          "landmarks": {
+            "BellReserve": [
+              10588.718707889797,
+              4719.999999999999,
+              315.0
+            ],
+            "EntranceApproach": [
+              -2771.2812921102036,
+              -8480.0,
+              125.0
+            ],
+            "ExitGate": [
+              -2771.2812921102027,
+              5220.0,
+              160.0
+            ],
+            "PuzzleHintAnchor": [
+              -8889.45105252032,
+              -7433.599891833473,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -2594.4626700463778,
+            -2222.5,
+            160.0
+          ],
+          "collision_bounds_extent": [
+            14400.00022057863,
+            7537.500000000004,
+            2000.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "112971350b5d0098c4c264a4b66cd578b9d3e6e7497d6dbb95681846df81fea2",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 10,
+            "FencePanels": 197,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 521,
+            "GrassLeaves": 1275,
+            "GrassTufts": 4368,
+            "GraveDirtPlots": 107,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 1,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 22,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 140,
+            "ScatterBareB": 124,
+            "ScatterBoulderA": 12,
+            "ScatterBoulderB": 10,
+            "ScatterBroadleafA": 120,
+            "ScatterBroadleafB": 120,
+            "ScatterFallenLog": 13,
+            "ScatterPineA": 135,
+            "ScatterPineB": 134,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 521,
+            "WildLeafPlants": 110,
+            "WildLowPlants": 99,
+            "WildPurpleFlowers": 225,
+            "WildRedFlowers": 226,
+            "WildRedMushrooms": 33,
+            "WildTanMushrooms": 37,
+            "WildYarrow": 218,
+            "YardBushes": 110,
+            "YardHeadstones": 261,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 129,
+            "YardPavingFloor": 129,
+            "YardShrubs": 103,
+            "YardStoneA": 472,
+            "YardStoneB": 465,
+            "YardStoneBedding": 129,
+            "YardStoneC": 432,
+            "YardStoneD": 251
+          },
+          "landmarks": {
+            "BellReserve": [
+              8470.97496631184,
+              3775.9999999999995,
+              252.0
+            ],
+            "EntranceApproach": [
+              -2217.025033688163,
+              -6784.0,
+              100.0
+            ],
+            "ExitGate": [
+              -2217.0250336881622,
+              4176.0,
+              128.0
+            ],
+            "PuzzleHintAnchor": [
+              -7111.560842016258,
+              -5946.879913466779,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -2075.570136037102,
+            -1777.999999999999,
+            128.0
+          ],
+          "collision_bounds_extent": [
+            11520.000176462905,
+            6030.000000000005,
+            1600.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 1,
+        "layout": 2,
+        "cemetery_fraction": 0.6144702842377261,
+        "forest_fraction": 0.3855297157622739,
+        "main_plan_metres_before": 140.8,
+        "main_plan_metres_after": 112.64000000000001,
+        "before": {
+          "local_geometry_sha256": "1533db401b540a5a513ed8cdb2b74cfa4c1a0f99f0dd918fb99e3833df0f4960",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 188,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 445,
+            "GrassLeaves": 1147,
+            "GrassTufts": 3903,
+            "GraveDirtPlots": 103,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 0,
+            "PathCurves": 8,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 2,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 1,
+            "PathSharpCurves": 1,
+            "PathStraights": 15,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 139,
+            "ScatterBareB": 149,
+            "ScatterBoulderA": 12,
+            "ScatterBoulderB": 15,
+            "ScatterBroadleafA": 105,
+            "ScatterBroadleafB": 102,
+            "ScatterFallenLog": 5,
+            "ScatterPineA": 70,
+            "ScatterPineB": 79,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 445,
+            "WildLeafPlants": 101,
+            "WildLowPlants": 97,
+            "WildPurpleFlowers": 232,
+            "WildRedFlowers": 215,
+            "WildRedMushrooms": 27,
+            "WildTanMushrooms": 38,
+            "WildYarrow": 241,
+            "YardBushes": 114,
+            "YardHeadstones": 226,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 150,
+            "YardPavingFloor": 123,
+            "YardShrubs": 117,
+            "YardStoneA": 444,
+            "YardStoneB": 456,
+            "YardStoneBedding": 123,
+            "YardStoneC": 451,
+            "YardStoneD": 226
+          },
+          "landmarks": {
+            "BellReserve": [
+              -14062.768775266122,
+              -5040.000000000001,
+              475.0
+            ],
+            "EntranceApproach": [
+              -1662.7687752661225,
+              7840.0,
+              125.0
+            ],
+            "ExitGate": [
+              -1662.7687752661218,
+              -5540.0,
+              320.0
+            ],
+            "PuzzleHintAnchor": [
+              4113.400791320619,
+              5686.400050051714,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -1634.4626700463796,
+            1582.500000000001,
+            320.0
+          ],
+          "collision_bounds_extent": [
+            13760.000220578626,
+            7217.500000000005,
+            2000.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "1533db401b540a5a513ed8cdb2b74cfa4c1a0f99f0dd918fb99e3833df0f4960",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 188,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 445,
+            "GrassLeaves": 1147,
+            "GrassTufts": 3903,
+            "GraveDirtPlots": 103,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 0,
+            "PathCurves": 8,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 2,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 1,
+            "PathSharpCurves": 1,
+            "PathStraights": 15,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 139,
+            "ScatterBareB": 149,
+            "ScatterBoulderA": 12,
+            "ScatterBoulderB": 15,
+            "ScatterBroadleafA": 105,
+            "ScatterBroadleafB": 102,
+            "ScatterFallenLog": 5,
+            "ScatterPineA": 70,
+            "ScatterPineB": 79,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 445,
+            "WildLeafPlants": 101,
+            "WildLowPlants": 97,
+            "WildPurpleFlowers": 232,
+            "WildRedFlowers": 215,
+            "WildRedMushrooms": 27,
+            "WildTanMushrooms": 38,
+            "WildYarrow": 241,
+            "YardBushes": 114,
+            "YardHeadstones": 226,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 150,
+            "YardPavingFloor": 123,
+            "YardShrubs": 117,
+            "YardStoneA": 444,
+            "YardStoneB": 456,
+            "YardStoneBedding": 123,
+            "YardStoneC": 451,
+            "YardStoneD": 226
+          },
+          "landmarks": {
+            "BellReserve": [
+              -11250.215020212898,
+              -4032.000000000001,
+              380.0
+            ],
+            "EntranceApproach": [
+              -1330.215020212898,
+              6272.0,
+              100.0
+            ],
+            "ExitGate": [
+              -1330.2150202128978,
+              -4432.0,
+              256.0
+            ],
+            "PuzzleHintAnchor": [
+              3290.720633056495,
+              4549.120040041372,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -1307.570136037104,
+            1266.0,
+            256.0
+          ],
+          "collision_bounds_extent": [
+            11008.000176462901,
+            5774.000000000005,
+            1600.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 4,
+        "layout": 3,
+        "cemetery_fraction": 0.6075757575757575,
+        "forest_fraction": 0.39242424242424245,
+        "main_plan_metres_before": 230.4,
+        "main_plan_metres_after": 184.32000000000002,
+        "before": {
+          "local_geometry_sha256": "18b65633fb11b88fbd49c122fbf9edc7c51f0b91a589b42ce5fb20400703ac8c",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 12,
+            "FencePanels": 170,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 549,
+            "GrassLeaves": 1299,
+            "GrassTufts": 4185,
+            "GraveDirtPlots": 104,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 1,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 35,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 98,
+            "ScatterBareB": 98,
+            "ScatterBoulderA": 6,
+            "ScatterBoulderB": 15,
+            "ScatterBroadleafA": 74,
+            "ScatterBroadleafB": 84,
+            "ScatterFallenLog": 15,
+            "ScatterPineA": 148,
+            "ScatterPineB": 142,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 549,
+            "WildLeafPlants": 109,
+            "WildLowPlants": 113,
+            "WildPurpleFlowers": 216,
+            "WildRedFlowers": 223,
+            "WildRedMushrooms": 21,
+            "WildTanMushrooms": 35,
+            "WildYarrow": 243,
+            "YardBushes": 129,
+            "YardHeadstones": 236,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 144,
+            "YardPavingFloor": 80,
+            "YardShrubs": 109,
+            "YardStoneA": 469,
+            "YardStoneB": 462,
+            "YardStoneBedding": 80,
+            "YardStoneC": 440,
+            "YardStoneD": 233
+          },
+          "landmarks": {
+            "BellReserve": [
+              6960.0,
+              -8708.51251684408,
+              635.0
+            ],
+            "EntranceApproach": [
+              -14560.0,
+              -1108.5125168440813,
+              125.0
+            ],
+            "ExitGate": [
+              7460.0,
+              -1108.5125168440813,
+              480.0
+            ],
+            "PuzzleHintAnchor": [
+              -13513.599999999997,
+              4667.657118934574,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -3982.499999999998,
+            -1108.5126060782895,
+            465.0
+          ],
+          "collision_bounds_extent": [
+            11537.500000000002,
+            8800.00008923421,
+            2015.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "18b65633fb11b88fbd49c122fbf9edc7c51f0b91a589b42ce5fb20400703ac8c",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 12,
+            "FencePanels": 170,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 549,
+            "GrassLeaves": 1299,
+            "GrassTufts": 4185,
+            "GraveDirtPlots": 104,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 1,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 35,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 98,
+            "ScatterBareB": 98,
+            "ScatterBoulderA": 6,
+            "ScatterBoulderB": 15,
+            "ScatterBroadleafA": 74,
+            "ScatterBroadleafB": 84,
+            "ScatterFallenLog": 15,
+            "ScatterPineA": 148,
+            "ScatterPineB": 142,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 549,
+            "WildLeafPlants": 109,
+            "WildLowPlants": 113,
+            "WildPurpleFlowers": 216,
+            "WildRedFlowers": 223,
+            "WildRedMushrooms": 21,
+            "WildTanMushrooms": 35,
+            "WildYarrow": 243,
+            "YardBushes": 129,
+            "YardHeadstones": 236,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 144,
+            "YardPavingFloor": 80,
+            "YardShrubs": 109,
+            "YardStoneA": 469,
+            "YardStoneB": 462,
+            "YardStoneBedding": 80,
+            "YardStoneC": 440,
+            "YardStoneD": 233
+          },
+          "landmarks": {
+            "BellReserve": [
+              5568.0,
+              -6966.810013475265,
+              508.0
+            ],
+            "EntranceApproach": [
+              -11648.0,
+              -886.8100134752651,
+              100.0
+            ],
+            "ExitGate": [
+              5968.0,
+              -886.8100134752651,
+              384.0
+            ],
+            "PuzzleHintAnchor": [
+              -10810.879999999997,
+              3734.1256951476594,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -3185.999999999998,
+            -886.8100848626309,
+            372.0
+          ],
+          "collision_bounds_extent": [
+            9230.000000000002,
+            7040.000071387369,
+            1612.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 0,
+        "layout": 4,
+        "cemetery_fraction": 0.6191359660747416,
+        "forest_fraction": 0.38086403392525836,
+        "main_plan_metres_before": 147.2,
+        "main_plan_metres_after": 117.75999999999999,
+        "before": {
+          "local_geometry_sha256": "b3c8554366ad2d4658a4aa71ee717ca27dc0924ebd7389decb7af2b2dfb2bdb3",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 178,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 438,
+            "GrassLeaves": 1155,
+            "GrassTufts": 3743,
+            "GraveDirtPlots": 100,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 1,
+            "PathCurves": 3,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 19,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 70,
+            "ScatterBareB": 60,
+            "ScatterBoulderA": 11,
+            "ScatterBoulderB": 11,
+            "ScatterBroadleafA": 81,
+            "ScatterBroadleafB": 89,
+            "ScatterFallenLog": 12,
+            "ScatterPineA": 170,
+            "ScatterPineB": 146,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 438,
+            "WildLeafPlants": 100,
+            "WildLowPlants": 100,
+            "WildPurpleFlowers": 225,
+            "WildRedFlowers": 240,
+            "WildRedMushrooms": 39,
+            "WildTanMushrooms": 30,
+            "WildYarrow": 212,
+            "YardBushes": 80,
+            "YardHeadstones": 229,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 140,
+            "YardPavingFloor": 111,
+            "YardShrubs": 89,
+            "YardStoneA": 391,
+            "YardStoneB": 449,
+            "YardStoneBedding": 111,
+            "YardStoneC": 453,
+            "YardStoneD": 229
+          },
+          "landmarks": {
+            "BellReserve": [
+              -13017.025033688162,
+              -5680.000000000001,
+              315.0
+            ],
+            "EntranceApproach": [
+              -2217.025033688163,
+              8160.0,
+              125.0
+            ],
+            "ExitGate": [
+              -2217.0250336881622,
+              -6180.0,
+              160.0
+            ],
+            "PuzzleHintAnchor": [
+              3559.1445155324604,
+              7113.600043307544,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -1942.974787843421,
+            1582.500000000001,
+            160.0
+          ],
+          "collision_bounds_extent": [
+            12320.000178468425,
+            7857.5000000000055,
+            2000.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "b3c8554366ad2d4658a4aa71ee717ca27dc0924ebd7389decb7af2b2dfb2bdb3",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 178,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 438,
+            "GrassLeaves": 1155,
+            "GrassTufts": 3743,
+            "GraveDirtPlots": 100,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 1,
+            "PathCurves": 3,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 19,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 70,
+            "ScatterBareB": 60,
+            "ScatterBoulderA": 11,
+            "ScatterBoulderB": 11,
+            "ScatterBroadleafA": 81,
+            "ScatterBroadleafB": 89,
+            "ScatterFallenLog": 12,
+            "ScatterPineA": 170,
+            "ScatterPineB": 146,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 438,
+            "WildLeafPlants": 100,
+            "WildLowPlants": 100,
+            "WildPurpleFlowers": 225,
+            "WildRedFlowers": 240,
+            "WildRedMushrooms": 39,
+            "WildTanMushrooms": 30,
+            "WildYarrow": 212,
+            "YardBushes": 80,
+            "YardHeadstones": 229,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 140,
+            "YardPavingFloor": 111,
+            "YardShrubs": 89,
+            "YardStoneA": 391,
+            "YardStoneB": 449,
+            "YardStoneBedding": 111,
+            "YardStoneC": 453,
+            "YardStoneD": 229
+          },
+          "landmarks": {
+            "BellReserve": [
+              -10413.62002695053,
+              -4544.000000000001,
+              252.0
+            ],
+            "EntranceApproach": [
+              -1773.620026950531,
+              6528.0,
+              100.0
+            ],
+            "ExitGate": [
+              -1773.6200269505298,
+              -4944.0,
+              128.0
+            ],
+            "PuzzleHintAnchor": [
+              2847.315612425969,
+              5690.880034646036,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -1554.3798302747364,
+            1266.0,
+            128.0
+          ],
+          "collision_bounds_extent": [
+            9856.000142774741,
+            6286.000000000004,
+            1600.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 3,
+        "layout": 5,
+        "cemetery_fraction": 0.6036077705827937,
+        "forest_fraction": 0.3963922294172063,
+        "main_plan_metres_before": 140.8,
+        "main_plan_metres_after": 112.64000000000001,
+        "before": {
+          "local_geometry_sha256": "f8a8f9a041eb55781194013dea6d74b0ccdc147f30623407d52318ef4a3deede",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 204,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 513,
+            "GrassLeaves": 1340,
+            "GrassTufts": 4365,
+            "GraveDirtPlots": 113,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 10,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 2,
+            "PathJunctionsNorth": 1,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 1,
+            "PathStraights": 15,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 134,
+            "ScatterBareB": 123,
+            "ScatterBoulderA": 11,
+            "ScatterBoulderB": 14,
+            "ScatterBroadleafA": 90,
+            "ScatterBroadleafB": 98,
+            "ScatterFallenLog": 14,
+            "ScatterPineA": 141,
+            "ScatterPineB": 135,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 513,
+            "WildLeafPlants": 105,
+            "WildLowPlants": 93,
+            "WildPurpleFlowers": 231,
+            "WildRedFlowers": 224,
+            "WildRedMushrooms": 33,
+            "WildTanMushrooms": 35,
+            "WildYarrow": 217,
+            "YardBushes": 102,
+            "YardHeadstones": 234,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 178,
+            "YardPavingFloor": 136,
+            "YardShrubs": 114,
+            "YardStoneA": 475,
+            "YardStoneB": 462,
+            "YardStoneBedding": 136,
+            "YardStoneC": 489,
+            "YardStoneD": 248
+          },
+          "landmarks": {
+            "BellReserve": [
+              10674.462449467756,
+              5359.999999999999,
+              635.0
+            ],
+            "EntranceApproach": [
+              -3325.5375505322445,
+              -7520.0,
+              125.0
+            ],
+            "ExitGate": [
+              -3325.5375505322436,
+              5860.0,
+              480.0
+            ],
+            "PuzzleHintAnchor": [
+              -9443.707299261117,
+              -6473.599885089306,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -3234.4626700463796,
+            -1422.5,
+            465.0
+          ],
+          "collision_bounds_extent": [
+            15040.000220578628,
+            7377.5000000000055,
+            2015.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "f8a8f9a041eb55781194013dea6d74b0ccdc147f30623407d52318ef4a3deede",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 204,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 513,
+            "GrassLeaves": 1340,
+            "GrassTufts": 4365,
+            "GraveDirtPlots": 113,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 10,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 2,
+            "PathJunctionsNorth": 1,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 1,
+            "PathStraights": 15,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 134,
+            "ScatterBareB": 123,
+            "ScatterBoulderA": 11,
+            "ScatterBoulderB": 14,
+            "ScatterBroadleafA": 90,
+            "ScatterBroadleafB": 98,
+            "ScatterFallenLog": 14,
+            "ScatterPineA": 141,
+            "ScatterPineB": 135,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 513,
+            "WildLeafPlants": 105,
+            "WildLowPlants": 93,
+            "WildPurpleFlowers": 231,
+            "WildRedFlowers": 224,
+            "WildRedMushrooms": 33,
+            "WildTanMushrooms": 35,
+            "WildYarrow": 217,
+            "YardBushes": 102,
+            "YardHeadstones": 234,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 178,
+            "YardPavingFloor": 136,
+            "YardShrubs": 114,
+            "YardStoneA": 475,
+            "YardStoneB": 462,
+            "YardStoneBedding": 136,
+            "YardStoneC": 489,
+            "YardStoneD": 248
+          },
+          "landmarks": {
+            "BellReserve": [
+              8539.569959574204,
+              4287.999999999999,
+              508.0
+            ],
+            "EntranceApproach": [
+              -2660.4300404257956,
+              -6016.0,
+              100.0
+            ],
+            "ExitGate": [
+              -2660.4300404257956,
+              4688.0,
+              384.0
+            ],
+            "PuzzleHintAnchor": [
+              -7554.965839408895,
+              -5178.879908071445,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -2587.570136037102,
+            -1137.999999999999,
+            372.0
+          ],
+          "collision_bounds_extent": [
+            12032.000176462905,
+            5902.000000000005,
+            1612.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 6,
+        "layout": 6,
+        "cemetery_fraction": 0.6079838528818121,
+        "forest_fraction": 0.3920161471181879,
+        "main_plan_metres_before": 147.2,
+        "main_plan_metres_after": 117.75999999999999,
+        "before": {
+          "local_geometry_sha256": "9a7e92e0cfb34d8b45a7b6acc8a53e347b85951e5e511cfa2b7dd35c7b56ff05",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 12,
+            "FencePanels": 204,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 480,
+            "GrassLeaves": 1411,
+            "GrassTufts": 4610,
+            "GraveDirtPlots": 119,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 0,
+            "PathCurves": 3,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 1,
+            "PathSharpCurves": 2,
+            "PathStraights": 19,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 165,
+            "ScatterBareB": 145,
+            "ScatterBoulderA": 11,
+            "ScatterBoulderB": 12,
+            "ScatterBroadleafA": 108,
+            "ScatterBroadleafB": 80,
+            "ScatterFallenLog": 10,
+            "ScatterPineA": 121,
+            "ScatterPineB": 142,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 480,
+            "WildLeafPlants": 100,
+            "WildLowPlants": 102,
+            "WildPurpleFlowers": 221,
+            "WildRedFlowers": 225,
+            "WildRedMushrooms": 33,
+            "WildTanMushrooms": 31,
+            "WildYarrow": 233,
+            "YardBushes": 155,
+            "YardHeadstones": 259,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 171,
+            "YardPavingFloor": 132,
+            "YardShrubs": 117,
+            "YardStoneA": 450,
+            "YardStoneB": 525,
+            "YardStoneBedding": 132,
+            "YardStoneC": 493,
+            "YardStoneD": 269
+          },
+          "landmarks": {
+            "BellReserve": [
+              -15577.025033688162,
+              -5360.000000000001,
+              795.0
+            ],
+            "EntranceApproach": [
+              -2217.025033688163,
+              8800.0,
+              125.0
+            ],
+            "ExitGate": [
+              -2217.0250336881622,
+              -5860.0,
+              640.0
+            ],
+            "PuzzleHintAnchor": [
+              4455.40080213781,
+              7606.400054213159,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -2114.4626700463796,
+            1902.500000000001,
+            545.0
+          ],
+          "collision_bounds_extent": [
+            14560.000220578628,
+            7857.500000000005,
+            2095.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "9a7e92e0cfb34d8b45a7b6acc8a53e347b85951e5e511cfa2b7dd35c7b56ff05",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 12,
+            "FencePanels": 204,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 480,
+            "GrassLeaves": 1411,
+            "GrassTufts": 4610,
+            "GraveDirtPlots": 119,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 0,
+            "PathCurves": 3,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 1,
+            "PathSharpCurves": 2,
+            "PathStraights": 19,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 165,
+            "ScatterBareB": 145,
+            "ScatterBoulderA": 11,
+            "ScatterBoulderB": 12,
+            "ScatterBroadleafA": 108,
+            "ScatterBroadleafB": 80,
+            "ScatterFallenLog": 10,
+            "ScatterPineA": 121,
+            "ScatterPineB": 142,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 480,
+            "WildLeafPlants": 100,
+            "WildLowPlants": 102,
+            "WildPurpleFlowers": 221,
+            "WildRedFlowers": 225,
+            "WildRedMushrooms": 33,
+            "WildTanMushrooms": 31,
+            "WildYarrow": 233,
+            "YardBushes": 155,
+            "YardHeadstones": 259,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 171,
+            "YardPavingFloor": 132,
+            "YardShrubs": 117,
+            "YardStoneA": 450,
+            "YardStoneB": 525,
+            "YardStoneBedding": 132,
+            "YardStoneC": 493,
+            "YardStoneD": 269
+          },
+          "landmarks": {
+            "BellReserve": [
+              -12461.62002695053,
+              -4288.000000000001,
+              636.0
+            ],
+            "EntranceApproach": [
+              -1773.620026950531,
+              7040.0,
+              100.0
+            ],
+            "ExitGate": [
+              -1773.6200269505298,
+              -4688.0,
+              512.0
+            ],
+            "PuzzleHintAnchor": [
+              3564.3206417102483,
+              6085.120043370527,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -1691.570136037104,
+            1522.0,
+            436.0
+          ],
+          "collision_bounds_extent": [
+            11648.000176462901,
+            6286.000000000005,
+            1676.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 124,
+        "layout": 7,
+        "cemetery_fraction": 0.5983957219251337,
+        "forest_fraction": 0.4016042780748663,
+        "main_plan_metres_before": 217.6,
+        "main_plan_metres_after": 174.08,
+        "before": {
+          "local_geometry_sha256": "b4c420e1e0667c531dea1fc7fff82fe4ae8f6c6d4cdfb2f1d088c8fd9ce1e330",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 10,
+            "FencePanels": 163,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 534,
+            "GrassLeaves": 1143,
+            "GrassTufts": 3859,
+            "GraveDirtPlots": 96,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 7,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 2,
+            "PathJunctionsNorth": 1,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 30,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 52,
+            "ScatterBareB": 50,
+            "ScatterBoulderA": 9,
+            "ScatterBoulderB": 15,
+            "ScatterBroadleafA": 98,
+            "ScatterBroadleafB": 93,
+            "ScatterFallenLog": 10,
+            "ScatterPineA": 151,
+            "ScatterPineB": 181,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 534,
+            "WildLeafPlants": 97,
+            "WildLowPlants": 115,
+            "WildPurpleFlowers": 253,
+            "WildRedFlowers": 190,
+            "WildRedMushrooms": 33,
+            "WildTanMushrooms": 42,
+            "WildYarrow": 218,
+            "YardBushes": 98,
+            "YardHeadstones": 224,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 132,
+            "YardPavingFloor": 80,
+            "YardShrubs": 111,
+            "YardStoneA": 467,
+            "YardStoneB": 435,
+            "YardStoneBedding": 80,
+            "YardStoneC": 425,
+            "YardStoneD": 223
+          },
+          "landmarks": {
+            "BellReserve": [
+              6320.0,
+              -6491.487483155919,
+              795.0
+            ],
+            "EntranceApproach": [
+              -13920.0,
+              1108.5125168440813,
+              125.0
+            ],
+            "ExitGate": [
+              6820.0,
+              1108.5125168440813,
+              640.0
+            ],
+            "PuzzleHintAnchor": [
+              -12873.6,
+              6884.682152622736,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -3982.499999999998,
+            1108.5126060782895,
+            545.0
+          ],
+          "collision_bounds_extent": [
+            10897.500000000002,
+            8800.00008923421,
+            2095.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "b4c420e1e0667c531dea1fc7fff82fe4ae8f6c6d4cdfb2f1d088c8fd9ce1e330",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 10,
+            "FencePanels": 163,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 534,
+            "GrassLeaves": 1143,
+            "GrassTufts": 3859,
+            "GraveDirtPlots": 96,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 7,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 2,
+            "PathJunctionsNorth": 1,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 30,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 52,
+            "ScatterBareB": 50,
+            "ScatterBoulderA": 9,
+            "ScatterBoulderB": 15,
+            "ScatterBroadleafA": 98,
+            "ScatterBroadleafB": 93,
+            "ScatterFallenLog": 10,
+            "ScatterPineA": 151,
+            "ScatterPineB": 181,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 534,
+            "WildLeafPlants": 97,
+            "WildLowPlants": 115,
+            "WildPurpleFlowers": 253,
+            "WildRedFlowers": 190,
+            "WildRedMushrooms": 33,
+            "WildTanMushrooms": 42,
+            "WildYarrow": 218,
+            "YardBushes": 98,
+            "YardHeadstones": 224,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 132,
+            "YardPavingFloor": 80,
+            "YardShrubs": 111,
+            "YardStoneA": 467,
+            "YardStoneB": 435,
+            "YardStoneBedding": 80,
+            "YardStoneC": 425,
+            "YardStoneD": 223
+          },
+          "landmarks": {
+            "BellReserve": [
+              5056.0,
+              -5193.189986524736,
+              636.0
+            ],
+            "EntranceApproach": [
+              -11136.0,
+              886.8100134752651,
+              100.0
+            ],
+            "ExitGate": [
+              5456.0,
+              886.8100134752651,
+              512.0
+            ],
+            "PuzzleHintAnchor": [
+              -10298.880000000003,
+              5507.745722098189,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -3186.0,
+            886.8100848626318,
+            436.0
+          ],
+          "collision_bounds_extent": [
+            8718.0,
+            7040.000071387369,
+            1676.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 42,
+        "layout": 1,
+        "cemetery_fraction": 0.5815602836879432,
+        "forest_fraction": 0.4184397163120568,
+        "main_plan_metres_before": 140.8,
+        "main_plan_metres_after": 112.64000000000001,
+        "before": {
+          "local_geometry_sha256": "a07a5e2a68564a74a7363b48688970d8babc9424681dcc6cf51a3d01183cdc76",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 10,
+            "FencePanels": 197,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 521,
+            "GrassLeaves": 1231,
+            "GrassTufts": 4358,
+            "GraveDirtPlots": 107,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 1,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 22,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 143,
+            "ScatterBareB": 162,
+            "ScatterBoulderA": 13,
+            "ScatterBoulderB": 11,
+            "ScatterBroadleafA": 109,
+            "ScatterBroadleafB": 114,
+            "ScatterFallenLog": 7,
+            "ScatterPineA": 129,
+            "ScatterPineB": 121,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 521,
+            "WildLeafPlants": 108,
+            "WildLowPlants": 106,
+            "WildPurpleFlowers": 216,
+            "WildRedFlowers": 249,
+            "WildRedMushrooms": 23,
+            "WildTanMushrooms": 35,
+            "WildYarrow": 228,
+            "YardBushes": 100,
+            "YardHeadstones": 239,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 150,
+            "YardPavingFloor": 129,
+            "YardShrubs": 114,
+            "YardStoneA": 472,
+            "YardStoneB": 465,
+            "YardStoneBedding": 129,
+            "YardStoneC": 432,
+            "YardStoneD": 251
+          },
+          "landmarks": {
+            "BellReserve": [
+              10588.718707889797,
+              4719.999999999999,
+              315.0
+            ],
+            "EntranceApproach": [
+              -2771.2812921102036,
+              -8480.0,
+              125.0
+            ],
+            "ExitGate": [
+              -2771.2812921102027,
+              5220.0,
+              160.0
+            ],
+            "PuzzleHintAnchor": [
+              -8889.45105252032,
+              -7433.599891833473,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -2594.4626700463778,
+            -2222.5,
+            160.0
+          ],
+          "collision_bounds_extent": [
+            14400.00022057863,
+            7537.500000000004,
+            2000.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "a07a5e2a68564a74a7363b48688970d8babc9424681dcc6cf51a3d01183cdc76",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 10,
+            "FencePanels": 197,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 521,
+            "GrassLeaves": 1231,
+            "GrassTufts": 4358,
+            "GraveDirtPlots": 107,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 1,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 22,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 143,
+            "ScatterBareB": 162,
+            "ScatterBoulderA": 13,
+            "ScatterBoulderB": 11,
+            "ScatterBroadleafA": 109,
+            "ScatterBroadleafB": 114,
+            "ScatterFallenLog": 7,
+            "ScatterPineA": 129,
+            "ScatterPineB": 121,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 521,
+            "WildLeafPlants": 108,
+            "WildLowPlants": 106,
+            "WildPurpleFlowers": 216,
+            "WildRedFlowers": 249,
+            "WildRedMushrooms": 23,
+            "WildTanMushrooms": 35,
+            "WildYarrow": 228,
+            "YardBushes": 100,
+            "YardHeadstones": 239,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 150,
+            "YardPavingFloor": 129,
+            "YardShrubs": 114,
+            "YardStoneA": 472,
+            "YardStoneB": 465,
+            "YardStoneBedding": 129,
+            "YardStoneC": 432,
+            "YardStoneD": 251
+          },
+          "landmarks": {
+            "BellReserve": [
+              8470.97496631184,
+              3775.9999999999995,
+              252.0
+            ],
+            "EntranceApproach": [
+              -2217.025033688163,
+              -6784.0,
+              100.0
+            ],
+            "ExitGate": [
+              -2217.0250336881622,
+              4176.0,
+              128.0
+            ],
+            "PuzzleHintAnchor": [
+              -7111.560842016258,
+              -5946.879913466779,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -2075.570136037102,
+            -1777.999999999999,
+            128.0
+          ],
+          "collision_bounds_extent": [
+            11520.000176462905,
+            6030.000000000005,
+            1600.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 1111,
+        "layout": 3,
+        "cemetery_fraction": 0.6075757575757575,
+        "forest_fraction": 0.39242424242424245,
+        "main_plan_metres_before": 230.4,
+        "main_plan_metres_after": 184.32000000000002,
+        "before": {
+          "local_geometry_sha256": "186a54ac3d2c70174511e570547f269c8407713c3a00ad37540d55d40dedcacd",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 12,
+            "FencePanels": 170,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 549,
+            "GrassLeaves": 1239,
+            "GrassTufts": 3977,
+            "GraveDirtPlots": 104,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 1,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 35,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 104,
+            "ScatterBareB": 111,
+            "ScatterBoulderA": 8,
+            "ScatterBoulderB": 10,
+            "ScatterBroadleafA": 98,
+            "ScatterBroadleafB": 127,
+            "ScatterFallenLog": 14,
+            "ScatterPineA": 100,
+            "ScatterPineB": 95,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 549,
+            "WildLeafPlants": 101,
+            "WildLowPlants": 122,
+            "WildPurpleFlowers": 223,
+            "WildRedFlowers": 233,
+            "WildRedMushrooms": 31,
+            "WildTanMushrooms": 31,
+            "WildYarrow": 239,
+            "YardBushes": 118,
+            "YardHeadstones": 243,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 138,
+            "YardPavingFloor": 80,
+            "YardShrubs": 111,
+            "YardStoneA": 469,
+            "YardStoneB": 462,
+            "YardStoneBedding": 80,
+            "YardStoneC": 440,
+            "YardStoneD": 233
+          },
+          "landmarks": {
+            "BellReserve": [
+              6960.0,
+              -8708.51251684408,
+              635.0
+            ],
+            "EntranceApproach": [
+              -14560.0,
+              -1108.5125168440813,
+              125.0
+            ],
+            "ExitGate": [
+              7460.0,
+              -1108.5125168440813,
+              480.0
+            ],
+            "PuzzleHintAnchor": [
+              -13513.599999999997,
+              4667.657118934574,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -3982.499999999998,
+            -1108.5126060782895,
+            465.0
+          ],
+          "collision_bounds_extent": [
+            11537.500000000002,
+            8800.00008923421,
+            2015.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "186a54ac3d2c70174511e570547f269c8407713c3a00ad37540d55d40dedcacd",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 12,
+            "FencePanels": 170,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 549,
+            "GrassLeaves": 1239,
+            "GrassTufts": 3977,
+            "GraveDirtPlots": 104,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 1,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 35,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 104,
+            "ScatterBareB": 111,
+            "ScatterBoulderA": 8,
+            "ScatterBoulderB": 10,
+            "ScatterBroadleafA": 98,
+            "ScatterBroadleafB": 127,
+            "ScatterFallenLog": 14,
+            "ScatterPineA": 100,
+            "ScatterPineB": 95,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 549,
+            "WildLeafPlants": 101,
+            "WildLowPlants": 122,
+            "WildPurpleFlowers": 223,
+            "WildRedFlowers": 233,
+            "WildRedMushrooms": 31,
+            "WildTanMushrooms": 31,
+            "WildYarrow": 239,
+            "YardBushes": 118,
+            "YardHeadstones": 243,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 138,
+            "YardPavingFloor": 80,
+            "YardShrubs": 111,
+            "YardStoneA": 469,
+            "YardStoneB": 462,
+            "YardStoneBedding": 80,
+            "YardStoneC": 440,
+            "YardStoneD": 233
+          },
+          "landmarks": {
+            "BellReserve": [
+              5568.0,
+              -6966.810013475265,
+              508.0
+            ],
+            "EntranceApproach": [
+              -11648.0,
+              -886.8100134752651,
+              100.0
+            ],
+            "ExitGate": [
+              5968.0,
+              -886.8100134752651,
+              384.0
+            ],
+            "PuzzleHintAnchor": [
+              -10810.879999999997,
+              3734.1256951476594,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -3185.999999999998,
+            -886.8100848626309,
+            372.0
+          ],
+          "collision_bounds_extent": [
+            9230.000000000002,
+            7040.000071387369,
+            1612.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": 2147483647,
+        "layout": 3,
+        "cemetery_fraction": 0.6075757575757575,
+        "forest_fraction": 0.39242424242424245,
+        "main_plan_metres_before": 230.4,
+        "main_plan_metres_after": 184.32000000000002,
+        "before": {
+          "local_geometry_sha256": "18b65633fb11b88fbd49c122fbf9edc7c51f0b91a589b42ce5fb20400703ac8c",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 12,
+            "FencePanels": 170,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 549,
+            "GrassLeaves": 1299,
+            "GrassTufts": 4185,
+            "GraveDirtPlots": 104,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 1,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 35,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 98,
+            "ScatterBareB": 98,
+            "ScatterBoulderA": 6,
+            "ScatterBoulderB": 15,
+            "ScatterBroadleafA": 74,
+            "ScatterBroadleafB": 84,
+            "ScatterFallenLog": 15,
+            "ScatterPineA": 148,
+            "ScatterPineB": 142,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 549,
+            "WildLeafPlants": 109,
+            "WildLowPlants": 113,
+            "WildPurpleFlowers": 216,
+            "WildRedFlowers": 223,
+            "WildRedMushrooms": 21,
+            "WildTanMushrooms": 35,
+            "WildYarrow": 243,
+            "YardBushes": 129,
+            "YardHeadstones": 236,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 144,
+            "YardPavingFloor": 80,
+            "YardShrubs": 109,
+            "YardStoneA": 469,
+            "YardStoneB": 462,
+            "YardStoneBedding": 80,
+            "YardStoneC": 440,
+            "YardStoneD": 233
+          },
+          "landmarks": {
+            "BellReserve": [
+              6960.0,
+              -8708.51251684408,
+              635.0
+            ],
+            "EntranceApproach": [
+              -14560.0,
+              -1108.5125168440813,
+              125.0
+            ],
+            "ExitGate": [
+              7460.0,
+              -1108.5125168440813,
+              480.0
+            ],
+            "PuzzleHintAnchor": [
+              -13513.599999999997,
+              4667.657118934574,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -3982.499999999998,
+            -1108.5126060782895,
+            465.0
+          ],
+          "collision_bounds_extent": [
+            11537.500000000002,
+            8800.00008923421,
+            2015.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "18b65633fb11b88fbd49c122fbf9edc7c51f0b91a589b42ce5fb20400703ac8c",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 12,
+            "FencePanels": 170,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 549,
+            "GrassLeaves": 1299,
+            "GrassTufts": 4185,
+            "GraveDirtPlots": 104,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 2,
+            "PathCurves": 2,
+            "PathJunctionA": 1,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 35,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 98,
+            "ScatterBareB": 98,
+            "ScatterBoulderA": 6,
+            "ScatterBoulderB": 15,
+            "ScatterBroadleafA": 74,
+            "ScatterBroadleafB": 84,
+            "ScatterFallenLog": 15,
+            "ScatterPineA": 148,
+            "ScatterPineB": 142,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 549,
+            "WildLeafPlants": 109,
+            "WildLowPlants": 113,
+            "WildPurpleFlowers": 216,
+            "WildRedFlowers": 223,
+            "WildRedMushrooms": 21,
+            "WildTanMushrooms": 35,
+            "WildYarrow": 243,
+            "YardBushes": 129,
+            "YardHeadstones": 236,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 144,
+            "YardPavingFloor": 80,
+            "YardShrubs": 109,
+            "YardStoneA": 469,
+            "YardStoneB": 462,
+            "YardStoneBedding": 80,
+            "YardStoneC": 440,
+            "YardStoneD": 233
+          },
+          "landmarks": {
+            "BellReserve": [
+              5568.0,
+              -6966.810013475265,
+              508.0
+            ],
+            "EntranceApproach": [
+              -11648.0,
+              -886.8100134752651,
+              100.0
+            ],
+            "ExitGate": [
+              5968.0,
+              -886.8100134752651,
+              384.0
+            ],
+            "PuzzleHintAnchor": [
+              -10810.879999999997,
+              3734.1256951476594,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -3185.999999999998,
+            -886.8100848626309,
+            372.0
+          ],
+          "collision_bounds_extent": [
+            9230.000000000002,
+            7040.000071387369,
+            1612.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      },
+      {
+        "seed": -2147483648,
+        "layout": 0,
+        "cemetery_fraction": 0.5891996142719382,
+        "forest_fraction": 0.41080038572806177,
+        "main_plan_metres_before": 192.0,
+        "main_plan_metres_after": 153.60000000000002,
+        "before": {
+          "local_geometry_sha256": "ceb02604cb033fe86a132702a3f76ab5a5a558bbe1467c903cb054bb8284e02b",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 146,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 425,
+            "GrassLeaves": 824,
+            "GrassTufts": 3052,
+            "GraveDirtPlots": 77,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 1,
+            "PathCurves": 3,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 26,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 70,
+            "ScatterBareB": 75,
+            "ScatterBoulderA": 10,
+            "ScatterBoulderB": 10,
+            "ScatterBroadleafA": 78,
+            "ScatterBroadleafB": 83,
+            "ScatterFallenLog": 9,
+            "ScatterPineA": 118,
+            "ScatterPineB": 110,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 425,
+            "WildLeafPlants": 103,
+            "WildLowPlants": 90,
+            "WildPurpleFlowers": 249,
+            "WildRedFlowers": 227,
+            "WildRedMushrooms": 24,
+            "WildTanMushrooms": 32,
+            "WildYarrow": 240,
+            "YardBushes": 64,
+            "YardHeadstones": 167,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 122,
+            "YardPavingFloor": 74,
+            "YardShrubs": 78,
+            "YardStoneA": 390,
+            "YardStoneB": 376,
+            "YardStoneBedding": 74,
+            "YardStoneC": 383,
+            "YardStoneD": 206
+          },
+          "landmarks": {
+            "BellReserve": [
+              4720.0,
+              -8068.512516844081,
+              315.0
+            ],
+            "EntranceApproach": [
+              -13280.0,
+              -1108.5125168440813,
+              125.0
+            ],
+            "ExitGate": [
+              5220.0,
+              -1108.5125168440813,
+              160.0
+            ],
+            "PuzzleHintAnchor": [
+              -9673.599999999997,
+              3559.144602090492,
+              104.0
+            ]
+          },
+          "collision_bounds_origin": [
+            -4462.499999999998,
+            -1108.5126060782895,
+            160.0
+          ],
+          "collision_bounds_extent": [
+            9777.500000000002,
+            8160.0000892342105,
+            2000.0
+          ],
+          "actor_scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "after": {
+          "local_geometry_sha256": "ceb02604cb033fe86a132702a3f76ab5a5a558bbe1467c903cb054bb8284e02b",
+          "counts": {
+            "BellPlaceholder": 2,
+            "BellTowerCap": 2,
+            "BellTowerPosts": 4,
+            "BellTowerShaft": 1,
+            "ChurchBody": 1,
+            "ChurchDoor": 4,
+            "ChurchRoof": 2,
+            "DirtBlocks": 0,
+            "FenceCollision": 8,
+            "FencePanels": 146,
+            "FieldCaps": 0,
+            "FieldDirt": 0,
+            "ForestBoundary": 425,
+            "GrassLeaves": 824,
+            "GrassTufts": 3052,
+            "GraveDirtPlots": 77,
+            "GraveyardJunctionSigns": 1,
+            "GraveyardJunctionSignsLeft": 0,
+            "GroundSlabs": 0,
+            "HintCrypt": 1,
+            "PathCaps": 1,
+            "PathCurves": 3,
+            "PathJunctionA": 0,
+            "PathJunctionD": 0,
+            "PathJunctionF": 0,
+            "PathJunctionsNorth": 0,
+            "PathJunctionsSouth": 0,
+            "PathSharpCurves": 0,
+            "PathStraights": 26,
+            "RampSupportCollision": 0,
+            "ScatterBareA": 70,
+            "ScatterBareB": 75,
+            "ScatterBoulderA": 10,
+            "ScatterBoulderB": 10,
+            "ScatterBroadleafA": 78,
+            "ScatterBroadleafB": 83,
+            "ScatterFallenLog": 9,
+            "ScatterPineA": 118,
+            "ScatterPineB": 110,
+            "TerrainCollision": 0,
+            "TrailBreakLog": 0,
+            "TrailBreakRock": 0,
+            "TrailFence": 425,
+            "WildLeafPlants": 103,
+            "WildLowPlants": 90,
+            "WildPurpleFlowers": 249,
+            "WildRedFlowers": 227,
+            "WildRedMushrooms": 24,
+            "WildTanMushrooms": 32,
+            "WildYarrow": 240,
+            "YardBushes": 64,
+            "YardHeadstones": 167,
+            "YardLandmarkCollision": 3,
+            "YardMarkers": 122,
+            "YardPavingFloor": 74,
+            "YardShrubs": 78,
+            "YardStoneA": 390,
+            "YardStoneB": 376,
+            "YardStoneBedding": 74,
+            "YardStoneC": 383,
+            "YardStoneD": 206
+          },
+          "landmarks": {
+            "BellReserve": [
+              3776.0,
+              -6454.810013475265,
+              252.0
+            ],
+            "EntranceApproach": [
+              -10624.0,
+              -886.8100134752651,
+              100.0
+            ],
+            "ExitGate": [
+              4176.0,
+              -886.8100134752651,
+              128.0
+            ],
+            "PuzzleHintAnchor": [
+              -7738.879999999997,
+              2847.3156816723936,
+              83.2
+            ]
+          },
+          "collision_bounds_origin": [
+            -3569.999999999998,
+            -886.8100848626309,
+            128.0
+          ],
+          "collision_bounds_extent": [
+            7822.000000000002,
+            6528.000071387369,
+            1600.0
+          ],
+          "actor_scale": [
+            0.8,
+            0.8,
+            0.8
+          ]
+        }
+      }
+    ],
+    "new_instance_scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "graph_count": 18,
+    "graph_signature_sha256": "6a9691423fd87e24baf3bc2366c6fe34b4923e3aa0c3fafee64a398d29107193"
+  },
+  "preview_clearance": {
+    "passed": true,
+    "old_world_offset_z": -22.0,
+    "new_world_offset_z": 3.0,
+    "wiring_unchanged": true,
+    "graph_count": 18,
+    "preview_start": [
+      -10624.0,
+      -886.8100134752651,
+      103.0
+    ],
+    "preserved_seed": 74567
+  },
+  "collision": {
+    "passed": true,
+    "cases": [
+      {
+        "seed": 2,
+        "layout": 0,
+        "shape": "Square",
+        "cemetery_fraction": 0.5891996142719382,
+        "trace_samples": 614,
+        "capsule_sweeps": 307,
+        "ground_shapes": [
+          476,
+          103
+        ],
+        "graves": 291,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 5,
+        "layout": 1,
+        "shape": "L",
+        "cemetery_fraction": 0.5815602836879432,
+        "trace_samples": 796,
+        "capsule_sweeps": 398,
+        "ground_shapes": [
+          892,
+          102
+        ],
+        "graves": 390,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 1,
+        "layout": 2,
+        "shape": "Rectangle",
+        "cemetery_fraction": 0.6144702842377261,
+        "trace_samples": 780,
+        "capsule_sweeps": 390,
+        "ground_shapes": [
+          550,
+          117
+        ],
+        "graves": 376,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 4,
+        "layout": 3,
+        "shape": "T",
+        "cemetery_fraction": 0.6075757575757575,
+        "trace_samples": 798,
+        "capsule_sweeps": 399,
+        "ground_shapes": [
+          892,
+          152
+        ],
+        "graves": 380,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 0,
+        "layout": 4,
+        "shape": "Rectangle",
+        "cemetery_fraction": 0.6191359660747416,
+        "trace_samples": 672,
+        "capsule_sweeps": 336,
+        "ground_shapes": [
+          665,
+          116
+        ],
+        "graves": 369,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 3,
+        "layout": 5,
+        "shape": "Square",
+        "cemetery_fraction": 0.6036077705827937,
+        "trace_samples": 872,
+        "capsule_sweeps": 436,
+        "ground_shapes": [
+          611,
+          176
+        ],
+        "graves": 412,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 6,
+        "layout": 6,
+        "shape": "T",
+        "cemetery_fraction": 0.6079838528818121,
+        "trace_samples": 802,
+        "capsule_sweeps": 401,
+        "ground_shapes": [
+          729,
+          176
+        ],
+        "graves": 430,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 124,
+        "layout": 7,
+        "shape": "L",
+        "cemetery_fraction": 0.5983957219251337,
+        "trace_samples": 834,
+        "capsule_sweeps": 417,
+        "ground_shapes": [
+          917,
+          150
+        ],
+        "graves": 356,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 42,
+        "layout": 1,
+        "shape": "L",
+        "cemetery_fraction": 0.5815602836879432,
+        "trace_samples": 796,
+        "capsule_sweeps": 398,
+        "ground_shapes": [
+          892,
+          102
+        ],
+        "graves": 389,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 1111,
+        "layout": 3,
+        "shape": "T",
+        "cemetery_fraction": 0.6075757575757575,
+        "trace_samples": 798,
+        "capsule_sweeps": 399,
+        "ground_shapes": [
+          892,
+          152
+        ],
+        "graves": 381,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": 2147483647,
+        "layout": 3,
+        "shape": "T",
+        "cemetery_fraction": 0.6075757575757575,
+        "trace_samples": 798,
+        "capsule_sweeps": 399,
+        "ground_shapes": [
+          892,
+          152
+        ],
+        "graves": 380,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      },
+      {
+        "seed": -2147483648,
+        "layout": 0,
+        "shape": "Square",
+        "cemetery_fraction": 0.5891996142719382,
+        "trace_samples": 614,
+        "capsule_sweeps": 307,
+        "ground_shapes": [
+          476,
+          103
+        ],
+        "graves": 289,
+        "outside_samples_without_ground": 2,
+        "deterministic": true
+      }
+    ]
+  },
+  "real_character_walks": {
+    "passed": true,
+    "cases": [
+      {
+        "seed": 2,
+        "layout": 0,
+        "routes": [
+          {
+            "name": "route 0",
+            "waypoints": 31,
+            "falling_frames": 0,
+            "seconds": 24.2
+          },
+          {
+            "name": "route 1",
+            "waypoints": 7,
+            "falling_frames": 0,
+            "seconds": 4.98
+          },
+          {
+            "name": "crypt clue",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 0.8
+          },
+          {
+            "name": "church",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 2.52
+          },
+          {
+            "name": "bell",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 5.0
+          }
+        ],
+        "walk_distance_m": 262.85,
+        "seconds": 37.56
+      },
+      {
+        "seed": 5,
+        "layout": 1,
+        "routes": [
+          {
+            "name": "route 0",
+            "waypoints": 23,
+            "falling_frames": 0,
+            "seconds": 17.8
+          },
+          {
+            "name": "route 1",
+            "waypoints": 11,
+            "falling_frames": 0,
+            "seconds": 8.14
+          },
+          {
+            "name": "route 2",
+            "waypoints": 6,
+            "falling_frames": 0,
+            "seconds": 4.23
+          },
+          {
+            "name": "crypt clue",
+            "waypoints": 3,
+            "falling_frames": 0,
+            "seconds": 1.41
+          },
+          {
+            "name": "church",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 4.14
+          },
+          {
+            "name": "bell",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 9.27
+          }
+        ],
+        "walk_distance_m": 343.05,
+        "seconds": 45.05
+      },
+      {
+        "seed": 1,
+        "layout": 2,
+        "routes": [
+          {
+            "name": "route 0",
+            "waypoints": 23,
+            "falling_frames": 0,
+            "seconds": 17.73
+          },
+          {
+            "name": "route 1",
+            "waypoints": 5,
+            "falling_frames": 0,
+            "seconds": 3.42
+          },
+          {
+            "name": "route 2",
+            "waypoints": 4,
+            "falling_frames": 0,
+            "seconds": 2.61
+          },
+          {
+            "name": "route 3",
+            "waypoints": 10,
+            "falling_frames": 0,
+            "seconds": 7.25
+          },
+          {
+            "name": "crypt clue",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 0.8
+          },
+          {
+            "name": "church",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 4.11
+          },
+          {
+            "name": "bell",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 8.62
+          }
+        ],
+        "walk_distance_m": 336.65,
+        "seconds": 44.59
+      },
+      {
+        "seed": 4,
+        "layout": 3,
+        "routes": [
+          {
+            "name": "route 0",
+            "waypoints": 37,
+            "falling_frames": 0,
+            "seconds": 29.19
+          },
+          {
+            "name": "route 1",
+            "waypoints": 11,
+            "falling_frames": 0,
+            "seconds": 8.16
+          },
+          {
+            "name": "route 2",
+            "waypoints": 5,
+            "falling_frames": 0,
+            "seconds": 3.42
+          },
+          {
+            "name": "crypt clue",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 0.81
+          },
+          {
+            "name": "church",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 2.69
+          },
+          {
+            "name": "bell",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 5.44
+          }
+        ],
+        "walk_distance_m": 343.15,
+        "seconds": 49.77
+      },
+      {
+        "seed": 0,
+        "layout": 4,
+        "routes": [
+          {
+            "name": "route 0",
+            "waypoints": 24,
+            "falling_frames": 0,
+            "seconds": 18.59
+          },
+          {
+            "name": "route 1",
+            "waypoints": 10,
+            "falling_frames": 0,
+            "seconds": 7.36
+          },
+          {
+            "name": "crypt clue",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 0.8
+          },
+          {
+            "name": "church",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 3.88
+          },
+          {
+            "name": "bell",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 7.56
+          }
+        ],
+        "walk_distance_m": 290.09,
+        "seconds": 38.23
+      },
+      {
+        "seed": 3,
+        "layout": 5,
+        "routes": [
+          {
+            "name": "route 0",
+            "waypoints": 23,
+            "falling_frames": 0,
+            "seconds": 17.75
+          },
+          {
+            "name": "route 1",
+            "waypoints": 5,
+            "falling_frames": 0,
+            "seconds": 3.42
+          },
+          {
+            "name": "route 2",
+            "waypoints": 11,
+            "falling_frames": 0,
+            "seconds": 8.14
+          },
+          {
+            "name": "route 3",
+            "waypoints": 7,
+            "falling_frames": 0,
+            "seconds": 4.99
+          },
+          {
+            "name": "crypt clue",
+            "waypoints": 3,
+            "falling_frames": 0,
+            "seconds": 1.41
+          },
+          {
+            "name": "church",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 4.39
+          },
+          {
+            "name": "bell",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 9.69
+          }
+        ],
+        "walk_distance_m": 376.17,
+        "seconds": 49.84
+      },
+      {
+        "seed": 6,
+        "layout": 6,
+        "routes": [
+          {
+            "name": "route 0",
+            "waypoints": 24,
+            "falling_frames": 0,
+            "seconds": 18.59
+          },
+          {
+            "name": "route 1",
+            "waypoints": 4,
+            "falling_frames": 0,
+            "seconds": 2.61
+          },
+          {
+            "name": "route 2",
+            "waypoints": 12,
+            "falling_frames": 0,
+            "seconds": 8.95
+          },
+          {
+            "name": "crypt clue",
+            "waypoints": 3,
+            "falling_frames": 0,
+            "seconds": 1.41
+          },
+          {
+            "name": "church",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 4.38
+          },
+          {
+            "name": "bell",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 9.27
+          }
+        ],
+        "walk_distance_m": 346.6,
+        "seconds": 45.25
+      },
+      {
+        "seed": 124,
+        "layout": 7,
+        "routes": [
+          {
+            "name": "route 0",
+            "waypoints": 35,
+            "falling_frames": 0,
+            "seconds": 27.38
+          },
+          {
+            "name": "route 1",
+            "waypoints": 5,
+            "falling_frames": 0,
+            "seconds": 3.41
+          },
+          {
+            "name": "route 2",
+            "waypoints": 11,
+            "falling_frames": 0,
+            "seconds": 8.16
+          },
+          {
+            "name": "route 3",
+            "waypoints": 6,
+            "falling_frames": 0,
+            "seconds": 4.23
+          },
+          {
+            "name": "crypt clue",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 0.81
+          },
+          {
+            "name": "church",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 2.69
+          },
+          {
+            "name": "bell",
+            "waypoints": 2,
+            "falling_frames": 0,
+            "seconds": 5.42
+          }
+        ],
+        "walk_distance_m": 358.81,
+        "seconds": 52.14
+      }
+    ],
+    "requested_max_walk_speed": 1200,
+    "note": "The unchanged character Blueprint retains its own movement settings. The harness reduces speed near waypoints.",
+    "teleport_policy": "Only to the start of each independent test route."
+  },
+  "native": {
+    "succeeded": 40,
+    "succeededWithWarnings": 1,
+    "failed": 0,
+    "notRun": 0
+  },
+  "live": {
+    "checks": 321,
+    "passed": true,
+    "scale_samples": [
+      {
+        "seed": 324138754,
+        "layout": 2,
+        "biome_scale": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "exit_scale": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "pawn_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "seed": 324138754,
+        "layout": 2,
+        "biome_scale": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "exit_scale": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "pawn_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "seed": 202313450,
+        "layout": 1,
+        "biome_scale": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "exit_scale": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "pawn_scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "result": {
+      "elapsed_time": 33,
+      "deadline": 69,
+      "food": 1,
+      "bani": 7,
+      "moves": 14,
+      "weather": [
+        "<BoardWeather.CLEAR: 0>",
+        "<BoardWeather.RAIN: 1>",
+        "<BoardWeather.CLEAR: 0>"
+      ]
+    },
+    "optional_result": {
+      "elapsed_time": 33,
+      "deadline": 69,
+      "food": 4,
+      "bani": 7,
+      "moves": 13,
+      "weather": [
+        "<BoardWeather.CLEAR: 0>",
+        "<BoardWeather.RAIN: 1>",
+        "<BoardWeather.CLEAR: 0>"
+      ]
+    }
+  },
+  "limits": [
+    "Uniform scaling also scales props and terrain height; player size/speed remain unchanged.",
+    "Route distances reduce 20%; total encounter time still includes unchanged interactions.",
+    "PIE validation and Shipping compilation; no new cook/package or physical-input playtest.",
+    "Existing shared-biome comment NodeGuid/compiler-version warnings remain."
+  ],
+  "evidence_sha256": {
+    "scale-authoring.json": "890e23bbcf2786d2735848babd19d1b428d27af33caeacd059c4122f610a2ace",
+    "preview-clearance.json": "fc0bb3f2e4637b937ecc555293ffa6d73599fba59226b1af97d6169e8484a95f",
+    "validation.json": "16542a0f880e604226f179be51a341a4c463283f655dad3014ef248e9a33bf9a",
+    "play_walk.json": "a196d04d1382da46124a503f1acf63d21afb2ee4639b3cba7fe84963ee1be910",
+    "Native/index.json": "74c54e5543bea0e84356ecca766944af0cb7510a63c0e3de96acc4deb3b3f5d8",
+    "live-scale.json": "dd5adcbf4d1cefe352d7f3b3268fe5c06d99ed6c917725506bcbb5e39b029175",
+    "editor-build.log": "7e51de52913cb4fbbcff87b8177423632a8bc0c132f01cdd05290c0e50462cb8",
+    "shipping-build.log": "3d343fa08b7a64765cf26dfddc9bc58283f3b02241b85cb3d5c11e7946f91d8a",
+    "committed-editor.log": "ac9c473a4c179018e98189afa618c053e679f8655b478abdef184b820f5c6a26",
+    "committed-shipping.log": "88a1fde3d44580472f84d38e0e8ac3c855ec205548d4ba0e78758830613a2c15"
+  },
+  "committed_build_verification": {
+    "source_commit": "d6e47a340c0c1358e61f8dc125c14fea6708afca",
+    "editor": "Succeeded, up to date",
+    "shipping": "Succeeded, up to date"
+  }
+}

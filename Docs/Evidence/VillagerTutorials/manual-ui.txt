@@ -1,0 +1,9 @@
+Rendered PIE check — 16 November 2026
+Confirmed the popup title reads Villager interaction.
+Confirmed the first free lesson is Garlic and burial grounds, with readable wrapped text:
+Equip Garlic before an Evening journey to burial grounds. If Strigoi are present,
+Garlic prevents the loss of 1 Food. Keep it in one of your two equipped slots before
+leaving; the departure time matters.
+Free-advice text and Continue button were fully visible. No placeholder/churchyard text remained.
+The preview used transient free-villager weights; the original settings were restored.
+Stopped PIE and closed the temporary script session without saving assets.
