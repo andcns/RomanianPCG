@@ -4,6 +4,8 @@
 
 **GitHub Game Off 2026 — SHIFT | Windows | Unreal Engine 5.8**
 
+🎮 **[Play / download on itch.io](https://andcns.itch.io/a-random-road-home)**
+
 You are a traveller stranded in rural Romania in the 1990s. With no GPS and little time to spare, you need to find your way back to your hosts. Your route is uncertain, supplies are limited, and the locals know stories worth listening to.
 
 **A Random Road Home** is a non-combat board-game adventure about planning a journey, preparing for bad conditions, and discovering fragments of Romanian folklore along the way.
@@ -45,7 +47,7 @@ I plan to evaluate it through playtesting before deciding how far to develop it 
 
 ## Play the game
 
-The packaged Windows version is distributed through the game's itch.io page. Download the ZIP, extract the **entire** folder, and run `A Random Road Home.exe`. Keep the `Engine` and `RomanianPCG` subfolders alongside the launcher. Windows may show an unsigned-app warning for this independent jam build.
+The packaged Windows version is available on **[A Random Road Home's itch.io page](https://andcns.itch.io/a-random-road-home)**. Download the ZIP, extract the **entire** folder, and run `A Random Road Home.exe`. Keep the `Engine` and `RomanianPCG` subfolders alongside the launcher. Windows may show an unsigned-app warning for this independent jam build.
 
 Source code is here for the Game Off submission and technical review; most players should use the packaged download.
 
