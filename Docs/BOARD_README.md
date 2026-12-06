@@ -1,6 +1,6 @@
 # Board generation milestone
 
-The current board uses **BP_BoardGenerator in Unreal Engine 5.8**. It generates an 8×8 stone hex board, seeded branching/rejoining roads and explicit data for gameplay and environment consumers. The topology is Blueprint logic; no runtime Python or PCG graph is required to generate the board.
+At this documented development milestone, the board uses **BP_BoardGenerator in Unreal Engine 5.8**. It generates an 8×8 stone hex board, seeded branching/rejoining roads and explicit data for gameplay and environment consumers. The topology is Blueprint logic; no runtime Python or PCG graph is required to generate the board.
 
 See [BOARD_DATA_HANDOFF.md](BOARD_DATA_HANDOFF.md) for the public Blueprint functions, readiness event and integration instructions.
 
@@ -41,7 +41,7 @@ With exactly one board in the map, run the repository's `Tools/validate_board.py
 
 The script checks 37 seeds and five repeat cases, tile IDs and axial coordinates, valid edges, Start–Finish connectivity, opposite-edge endpoints, simple bending main routes, endpoint/route variation, road masks, the public accessors, scatter sets, mesh placement/counts, disabled board Tick and road collision/navigation settings. It restores the original seed and writes `RomanianPCG/Saved/BoardValidation/latest.json`, which Git ignores. It does not save assets or rewrite Blueprint graphs.
 
-The current topology has also passed 28 exact mesh/rotation and full-journey checks across 6×6, 8×6, 8×8 and 10×8, plus a fresh actor test. The unchanged handoff previously passed invalid-input/readiness and Blueprint notification listener checks. A packaged build has not been verified.
+The current topology has also passed 28 exact mesh/rotation and full-journey checks across 6×6, 8×6, 8×8 and 10×8, plus a fresh actor test. The unchanged handoff previously passed invalid-input/readiness and Blueprint notification listener checks. These checks relate to the board milestone, not final packaged-build validation. The submitted playable Windows build is available from the [project README](../README.md).
 
 ## Commit scope
 
@@ -49,4 +49,4 @@ Include the generator Blueprint, the TopDown map, the board's changed external a
 
 Do not include Saved, Intermediate, DerivedDataCache, crash reports or local authoring helpers. Do not switch branches or pull binary asset changes while Unreal is open.
 
-Andrei owns topology, roads and environment presentation. Abi and Robert build gameplay consumers using the handoff contract. Encounters, economy, movement, scatter implementation and a packaged playable run remain outside this milestone.
+Andrei directed topology, roads, environment presentation and gameplay design, with substantial AI-assisted implementation. Encounters, economy, movement and scatter were outside the scope of this historical board milestone; see the main README for the submitted build.
