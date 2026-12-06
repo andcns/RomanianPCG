@@ -4,7 +4,7 @@ These credits describe sources used in **A Random Road Home** (GitHub Game Off 2
 
 ## Creative direction and original work
 
-**Andrei-Constantin Purcăreață** — project concept and direction, core gameplay and progression design, item interactions, PCG design and authored constraints, weather/gameplay integration, art direction, technical art, environment assembly, material and lighting iteration, original church and bell-tower models, testing and polish.
+**Andrei-Constantin Purcăreață** — project concept and direction, core gameplay and progression design, item interactions, procedural system design and authored constraints, weather/gameplay integration, art direction, technical art, environment assembly, material and lighting iteration, original church and bell-tower models, testing and polish.
 
 **Vlad Popescu** — original audio contributions. Additional music and sound effects originated from Pixabay. The final game uses a mix of these audio sources.
 
@@ -27,7 +27,7 @@ Licensing and attribution requirements differ by source and, in some cases, by i
 
 ## AI-assisted production
 
-Substantial parts of the C++, Blueprint integration, implementation code and editor tooling were developed with AI assistance under Andrei's direction and review. Andrei designed the gameplay concept, progression, item behaviour, weather's mechanical role and the purpose/constraints of PCG, directed the visual result, and tested and iterated the implementation. AI-assisted implementation is acknowledged rather than presented as wholly hand-written code.
+Substantial parts of the C++, Blueprint integration, implementation code and editor tooling were developed with AI assistance under Andrei's direction and review. Andrei designed the gameplay concept, progression, item behaviour, weather's mechanical role and the purpose and constraints of procedural generation, directed the visual result, and tested and iterated the implementation. AI-assisted implementation is acknowledged rather than presented as wholly hand-written code.
 
 ## Source and redistribution
 
