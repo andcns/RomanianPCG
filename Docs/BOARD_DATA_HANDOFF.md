@@ -1,8 +1,8 @@
 # Board data handoff
 
-The road generator is ready to serve as the shared foundation. Freeze topology here while Abi and Robert build gameplay and Andrei builds environment scatter in separate consumers.
+This historical board milestone established the shared foundation for separate gameplay and environment-scatter consumers.
 
-The saved `BP_BoardGenerator` now exposes five public Blueprint functions and an `OnBoardGenerated` event dispatcher. These additions preserve the existing seeded graph and visible roads. No gameplay or environment scatter has been added.
+The saved `BP_BoardGenerator` now exposes five public Blueprint functions and an `OnBoardGenerated` event dispatcher. These additions preserve the existing seeded graph and visible roads. Gameplay and environment scatter were outside this handoff milestone; see the main README for the submitted build.
 
 ## Connect a consumer
 
@@ -51,7 +51,7 @@ Tile IDs identify positions within one generated board. Regeneration replaces th
 
 Start remains on axial Q=0 and Finish on Q=GridWidth-1, with seeded rows on those edges. Always use the returned StartID/FinishID or flags; do not hardcode endpoint tile IDs. The main route now bends with the seed. Version 3 changes earlier seed layouts while preserving the getter signatures.
 
-## Abi and Robert: gameplay entry point
+## Gameplay consumer entry point
 
 For a pawn at CurrentTileID:
 
@@ -66,7 +66,7 @@ Your controller decides travel rules, visited state, encounter placement and con
 
 The old GeneratedBranchCount field is retained for compatibility and means **independent loops + 1**, not the total number of possible journeys. Use the actual graph for gameplay.
 
-## Andrei: environment scatter entry point
+## Environment scatter consumer entry point
 
 ```text
 GetScatterTileIDs
@@ -85,8 +85,7 @@ These are Blueprint data accessors. A native PCG point-data bridge or scatter gr
 
 ## Ownership and stopping point
 
-- **Andrei:** board topology, road presentation, environment generation and art-facing scatter rules.
-- **Abi and Robert:** run/gameplay state, movement policy, encounters and integration using this contract. They allocate their programming packages between themselves.
+Andrei directed board topology, road presentation, environment generation, gameplay design and art-facing scatter rules, with substantial AI-assisted implementation.
 
 Do not add encounter fields to the tile geometry structure yet. Use separate records keyed by TileID. Keep the working road generator stable while consumers develop.
 
